@@ -3,7 +3,7 @@
 A browser app for designing HEX TRAK layouts: drag tiles from a palette onto a hex grid,
 rotate and mirror them, and get a live bill of materials (BOM) of KATO Unitrack parts to buy.
 
-Source: `HEX TRAK_240903_095724.pdf` ("HEX TRAK Expanded", 28 slides, scanned, no text layer).
+Source: [`background/HEX TRAK_240903_095724.pdf`](background/HEX%20TRAK_240903_095724.pdf) ("HEX TRAK Expanded", 28 slides, scanned, no text layer).
 
 ## 0. Scope decisions
 
@@ -32,7 +32,7 @@ apothem 124 mm and the edge length 143.2 mm. Tracks enter and leave **at right a
 either at the edge's midpoint or offset from it in **33 mm steps** (KATO double-track spacing).
 
 **Parts used in phase 1.** Part numbers come from the HEX TRAK PDF and were checked against KATO's lineup
-(https://www.unitrack-kato.com/lineup-en, retrieved 2026-10-20). Geometry codes come from `Unitrack_system.pdf`.
+(https://www.unitrack-kato.com/lineup-en, retrieved 2026-10-20). Geometry codes come from the [KATO Unitrack system chart](https://www.unitrack-kato.com/_files/ugd/241d2f_061a8baf9ab84b3d8d67f16bb8e33826.pdf).
 Pack contents are recorded now for phase 2.
 
 | Part | Geometry code | Description | Pack contents | Used for |
