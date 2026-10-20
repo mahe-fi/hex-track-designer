@@ -1,34 +1,48 @@
-import { billOfMaterials, TILE_TYPES } from './catalog/tiles';
-import { HEX_SIZE } from './geometry/hex';
-import { HexTile } from './ui/HexTile';
+import { useEffect } from 'react';
+import { useEditor } from './state/editorStore';
+import { Canvas } from './ui/Canvas';
+import { DragPreview } from './ui/DragPreview';
+import { Palette } from './ui/Palette';
+import { Toolbar } from './ui/Toolbar';
 
-const ROTATIONS = [0, 1, 2, 3, 4, 5];
-const CELL = 2 * HEX_SIZE + 20;
+function useKeyboardShortcuts() {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const s = useEditor.getState();
+      switch (e.key) {
+        case 'r':
+        case 'R':
+          s.rotate(e.shiftKey ? -1 : 1);
+          break;
+        case 'Delete':
+        case 'Backspace':
+          s.deleteSelected();
+          break;
+        case 'Escape':
+          if (s.drag) s.cancelDrag();
+          else s.select(null);
+          break;
+        default:
+          return;
+      }
+      e.preventDefault();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+}
 
-// Milestone 1 dev view: every catalog tile in all six rotations, with its parts list.
 export default function App() {
+  useKeyboardShortcuts();
+  const dragging = useEditor((s) => s.drag !== null);
   return (
-    <main className="gallery">
-      <h1>HEX TRAK tiles</h1>
-      {TILE_TYPES.map((t) => (
-        <section key={t.id} className="gallery-row">
-          <h2>{t.name}</h2>
-          <svg viewBox={`${-CELL / 2} ${-CELL / 2} ${CELL * 6} ${CELL}`} className="gallery-strip">
-            {ROTATIONS.map((r) => (
-              <g key={r} transform={`translate(${r * CELL} 0)`}>
-                <HexTile tile={t} rotation={r} />
-              </g>
-            ))}
-          </svg>
-          <ul className="bom">
-            {billOfMaterials([t]).map((l) => (
-              <li key={l.code}>
-                {l.qty} × {l.code} — {l.description} ({l.item})
-              </li>
-            ))}
-          </ul>
-        </section>
-      ))}
-    </main>
+    <div className={dragging ? 'app dragging' : 'app'}>
+      <Toolbar />
+      <Palette />
+      <Canvas />
+      <DragPreview />
+    </div>
   );
 }
