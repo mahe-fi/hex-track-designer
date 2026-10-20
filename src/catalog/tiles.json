@@ -1,0 +1,68 @@
+[
+  {
+    "id": "straight",
+    "name": "Straight",
+    "category": "straight",
+    "primitives": [{ "prim": { "kind": "straight", "offset": 0 }, "rotation": 0 }]
+  },
+  {
+    "id": "straight-offset",
+    "name": "Straight, offset",
+    "category": "straight",
+    "primitives": [{ "prim": { "kind": "straight", "offset": 1 }, "rotation": 0 }]
+  },
+  {
+    "id": "straight-double",
+    "name": "Double straight",
+    "category": "straight",
+    "primitives": [
+      { "prim": { "kind": "straight", "offset": 0 }, "rotation": 0 },
+      { "prim": { "kind": "straight", "offset": 1 }, "rotation": 0 }
+    ]
+  },
+  {
+    "id": "straight-triple",
+    "name": "Triple straight",
+    "category": "straight",
+    "primitives": [
+      { "prim": { "kind": "straight", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "straight", "offset": 0 }, "rotation": 0 },
+      { "prim": { "kind": "straight", "offset": 1 }, "rotation": 0 }
+    ]
+  },
+  {
+    "id": "curve-r216",
+    "name": "Curve R216",
+    "category": "curve",
+    "primitives": [{ "prim": { "kind": "curve60", "dir": "L", "offset": 0 }, "rotation": 0 }]
+  },
+  {
+    "id": "curve-r249",
+    "name": "Curve R249 (outer)",
+    "category": "curve",
+    "primitives": [{ "prim": { "kind": "curve60", "dir": "L", "offset": -1 }, "rotation": 0 }]
+  },
+  {
+    "id": "curve-double",
+    "name": "Double curve R216 + R249",
+    "category": "curve",
+    "primitives": [
+      { "prim": { "kind": "curve60", "dir": "L", "offset": 0 }, "rotation": 0 },
+      { "prim": { "kind": "curve60", "dir": "L", "offset": -1 }, "rotation": 0 }
+    ]
+  },
+  {
+    "id": "turnout-compact-L",
+    "name": "Compact turnout, left",
+    "category": "turnout",
+    "companionId": "turnout-compact-R",
+    "primitives": [{ "prim": { "kind": "compactTurnout", "hand": "L" }, "rotation": 0 }]
+  },
+  {
+    "id": "turnout-compact-R",
+    "name": "Compact turnout, right",
+    "category": "turnout",
+    "companionId": "turnout-compact-L",
+    "primitives": [{ "prim": { "kind": "compactTurnout", "hand": "R" }, "rotation": 0 }]
+  }
+]
