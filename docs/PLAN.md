@@ -32,8 +32,8 @@ apothem 124 mm and the edge length 143.2 mm. Tracks enter and leave **at right a
 either at the edge's midpoint or offset from it in **33 mm steps** (KATO double-track spacing).
 
 **Parts used in phase 1.** Part numbers come from the HEX TRAK PDF and were checked against KATO's lineup
-(https://www.unitrack-kato.com/lineup-en, retrieved 2026-10-20). Geometry codes come from the [KATO Unitrack system chart](https://www.unitrack-kato.com/_files/ugd/241d2f_061a8baf9ab84b3d8d67f16bb8e33826.pdf).
-Pack contents are recorded now for phase 2.
+(https://www.unitrack-kato.com/lineup-en, retrieved 2026-10-20). The full lineup, with geometry codes, pack contents and sources, is in
+[`background/kato-unitrack-lineup.md`](background/kato-unitrack-lineup.md). Pack contents are recorded now for phase 2.
 
 | Part | Geometry code | Description | Pack contents | Used for |
 |---|---|---|---|---|
@@ -44,17 +44,17 @@ Pack contents are recorded now for phase 2.
 | 20-041 | S62F | Feeder straight 62 mm | 1 | power-supply module |
 | 20-091 | S29, S45.5 | Short track assortment | 8× S29 + 2× S45.5 | compact turnout tile (S29) |
 | 20-092 | S33, S38 | Short track assortment B | 4× S33 + 4× S38 | compact turnout tile (S33) |
-| 24-818 | — | Terminal unijoiners | ? (not on lineup site) | power feed between 2× 20-020 |
+| 24-818 | — | Terminal Unijoiner (feeder cord) | 1 | power feed between 2× 20-020 |
 | 20-170 | R216-45 | Curve R216 45° | 4 | 60° curve (with 20-171) |
 | 20-171 | R216-15 | Curve R216 15° | 4 | 60° curve (or 4× on its own) |
 | 20-100 | R249-45 | Curve R249 45° | 4 | outer concentric curve |
 | 20-101 | R249-15 | Curve R249 15° | 4 | outer concentric curve |
 | 20-121 | R315-15 | Curve R315 15° | 4 | compact turnout diverging leg |
 | 20-160 | R481-15 | Curve R481 15° | 4 | S-tracks, wye legs |
-| 20-240 / 20-241 | EP150-45L/R | Compact turnout L / R, R150 45°, 124 mm | ? | standard turnout modules. Part of the **Unitrack Compact** series, not the standard lineup pages |
-| 20-220 / 20-221 | EP481-15L/R | #4 turnout L / R, comes with S60 + R481-15 | ? | #4 turnout assembly (+ 20-040) |
-| 20-222 | EP481-15Y | #2 wye turnout | ? | wye module (+ 2× R481-15, whether included needs checking) |
-| 20-230 / 20-231 | SX248L/R | Double-track **single** crossover L / R, 248 mm | ? | crossover modules (not 20-210 WX310, which is 310 mm) |
+| 20-240 / 20-241 | EP150-45L/R | Compact turnout L / R, R150 45°, 124 mm | 1 | standard turnout modules. Part of the **Unitrack Compact** series, listed only in KATO's catalog PDF |
+| 20-220 / 20-221 | EP481-15L/R | #4 turnout L / R | turnout + S64 ×2, R481-15 ×1, S60L ×1, S60R ×1 | #4 turnout assembly (+ 20-040) |
+| 20-222 | EP481-15Y | #2 wye turnout | turnout only | wye module (+ 2× 20-160, not included) |
+| 20-230 / 20-231 | SX248L/R | Double-track **single** crossover L / R, 248 mm | 1 | crossover modules (not 20-210 WX310, which is 310 mm) |
 | *(phase 2)* 20-172 | R183-45 | Curve R183 45° | 4 | R183 curves |
 
 The phase 1 parts list counts **individual pieces** (for example "S29 × 3"). Pack numbers like 20-091 belong to phase 2,
@@ -78,7 +78,7 @@ where pieces are rounded up to packs.
 | Concentric curves at ±33 mm offset are R249 and R183 | 216 ± 33 ✔ |
 | Compact turnout diverging leg: S29 → R150·45° → R315·15° ends at the 60° edge midpoint | lands at (61.1, 109.2) against a target of (62.0, 107.4), within ~2 mm ✔ |
 | S-track = 2× R481·15° | lateral shift 32.8 mm (≈33), length 249 mm ✔ |
-| Compact turnout straight route = S29 + turnout + S62 + S33 = 248 | turnout straight leg 124 mm ✔ (confirmed by `Unitrack_system.pdf`: EP150-45, 45°, 124 mm) |
+| Compact turnout straight route = S29 + turnout + S62 + S33 = 248 | turnout straight leg 124 mm ✔ (confirmed by the [KATO Unitrack system chart](https://www.unitrack-kato.com/_files/ugd/241d2f_061a8baf9ab84b3d8d67f16bb8e33826.pdf): EP150-45, 45°, 124 mm) |
 
 So tile geometry can be **generated from a few primitives** instead of drawn by hand.
 
@@ -245,9 +245,12 @@ checks in §1, which become regression tests.
 ## 8. Open questions and things to verify
 
 - **Part data:** every phase 1 part number is now known. S29 comes from 20-091 and S33 from 20-092, so the compact turnout tile uses
-  S29 + EP150-45 + S62 + S33 as the HEX TRAK deck shows. Still to check:
-  - Does 20-222 (wye) come with its two R481-15 legs, as the #4 turnouts do? This decides whether the BOM adds 2× 20-160.
-  - Pack contents of turnouts and 24-818 (phase 2 only).
+  S29 + EP150-45 + S62 + S33 as the HEX TRAK deck shows. Pack contents are known too: the 20-222 wye has no legs (the BOM adds 2× 20-160),
+  and the #4 turnouts include their S60 and R481-15.
+- **Rolling stock on tight curves:** KATO's catalog says Unitrack Compact (R150 compact turnouts, R183 and tighter curves) isn't suitable for
+  standard N-gauge vehicles, and that **R249 is the minimum radius for any vehicle that doesn't state its own**. HEX TRAK's standard R216 curve
+  is tighter than that, and its compact turnouts use R150. The deck acknowledges this ("sharp curves will limit the locomotives and rolling stock").
+  Should the planner show the tightest radius in a layout, or warn about it?
 - **Module base size:** is the physical base exactly 248 mm across flats, or larger? This only affects the footprint figure.
 
 Decided: individual pieces only (packs, prices and links in phase 2), local storage only, PDF export in phase 1,
