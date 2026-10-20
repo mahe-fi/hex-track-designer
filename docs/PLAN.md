@@ -227,10 +227,12 @@ checks in §1, which become regression tests.
 ## 7. Milestones
 
 **Phase 1**
-1. **Geometry core.** Hex maths, primitives (straight, curve60, compact turnout), path generation, tests.
-2. **Canvas MVP.** Grid, pan and zoom, palette, drag to place, move, rotate, delete. Catalog of about 10 basic tiles.
+1. **Geometry core.** ✔ Done. Hex maths, primitives (straight, curve60, compact turnout, S-track), path generation, tests.
+   The starter catalog in `src/catalog/tiles.json` grew alongside it (straights, curves, compact turnouts, S-tracks and their combinations).
+2. **Canvas MVP.** Grid, pan and zoom, palette, drag to place, move, rotate, delete. The palette shows **every tile in
+   `src/catalog/tiles.json`**, whatever that file contains at the time; no hard-coded count or list, so tiles added later appear automatically.
 3. **Live BOM.** Recipes, adding up quantities of individual pieces, preferences, hex count.
-4. **Full catalog.** #4 turnouts, S-tracks, crossovers, wye, mixed tiles, mirroring (limited to 3 tracks, no R183).
+4. **Full catalog.** #4 turnouts, crossovers, wye, remaining mixed tiles, mirroring (limited to 3 tracks, no R183).
 5. **Connection check and persistence.** Open-end markers, autosave, JSON import and export.
 6. **PDF export.** Layout drawing + piece list + hex count.
 
