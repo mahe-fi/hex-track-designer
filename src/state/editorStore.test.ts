@@ -15,7 +15,7 @@ function dropNew(typeId: string, q: number, r: number, rotateSteps = 0) {
 }
 
 describe('editor store', () => {
-  beforeEach(() => useEditor.setState({ layout: emptyLayout, selectedId: null, drag: null, view: DEFAULT_VIEW }));
+  beforeEach(() => useEditor.setState({ layout: emptyLayout, selectedId: null, drag: null, view: DEFAULT_VIEW, bomPrefs: {} }));
 
   it('places a dropped palette tile and selects it', () => {
     dropNew('curve-r216', 1, 2, 2);
@@ -64,5 +64,12 @@ describe('editor store', () => {
     s().deleteSelected();
     expect(s().layout.tiles).toHaveLength(0);
     expect(s().selectedId).toBeNull();
+  });
+
+  it('remembers a build option per piece without touching the others', () => {
+    s().setBomPref('S248', '2xS124');
+    s().setBomPref('R216-45', '3xR216-15');
+    s().setBomPref('S248', '4xS62');
+    expect(s().bomPrefs).toEqual({ S248: '4xS62', 'R216-45': '3xR216-15' });
   });
 });

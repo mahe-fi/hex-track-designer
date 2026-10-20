@@ -10,7 +10,7 @@ function canvasSize() {
 export function Toolbar() {
   const count = useEditor((s) => s.layout.tiles.length);
   const hasSelection = useEditor((s) => s.selectedId !== null);
-  const { rotate, deleteSelected, setView } = useEditor.getState();
+  const { rotate, deleteSelected, setView, toggleParts } = useEditor.getState();
 
   const zoom = (factor: number) => {
     const size = canvasSize();
@@ -43,6 +43,9 @@ export function Toolbar() {
           Fit
         </button>
       </div>
+      <button className="parts-toggle" onClick={toggleParts}>
+        Parts list
+      </button>
       <span className="status">
         {count} {count === 1 ? 'hex' : 'hexes'}
       </span>

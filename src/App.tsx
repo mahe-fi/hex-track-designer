@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { useEditor } from './state/editorStore';
+import { BomPanel } from './ui/BomPanel';
 import { Canvas } from './ui/Canvas';
 import { DragPreview } from './ui/DragPreview';
 import { Palette } from './ui/Palette';
@@ -8,7 +9,8 @@ import { Toolbar } from './ui/Toolbar';
 function useKeyboardShortcuts() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
+      const t = e.target;
+      if (t instanceof HTMLInputElement || t instanceof HTMLTextAreaElement || t instanceof HTMLSelectElement) return;
       if (e.ctrlKey || e.metaKey || e.altKey) return;
       const s = useEditor.getState();
       switch (e.key) {
@@ -42,6 +44,7 @@ export default function App() {
       <Toolbar />
       <Palette />
       <Canvas />
+      <BomPanel />
       <DragPreview />
     </div>
   );

@@ -235,7 +235,7 @@ primitives lay, so new tiles need no BOM changes.
    The starter catalog in `src/catalog/tiles.json` grew alongside it (straights, curves, compact turnouts, S-tracks and their combinations).
 2. **Canvas MVP.** ✔ Done. Grid, pan and zoom, palette, drag to place, move, rotate, delete. The palette shows **every tile in
    `src/catalog/tiles.json`**, whatever that file contains at the time; no hard-coded count or list, so tiles added later appear automatically.
-3. **Live BOM.** Recipes, adding up quantities of individual pieces, preferences, hex count.
+3. **Live BOM.** ✔ Done. Recipes, adding up quantities of individual pieces, preferences, hex count, copy as text.
 4. **Tile variant research.** Find every tile that can be built from the KATO lineup
    ([`background/kato-unitrack-lineup.md`](background/kato-unitrack-lineup.md)) within the phase 1 rules, instead of relying on the
    deck's examples ("many (NOT all!!)").
