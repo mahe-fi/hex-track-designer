@@ -1,0 +1,68 @@
+import { beforeEach, describe, expect, it } from 'vitest';
+import { useEditor } from './editorStore';
+import { emptyLayout } from './layout';
+import { DEFAULT_VIEW } from '../ui/view';
+
+const s = () => useEditor.getState();
+const pointer = { x: 0, y: 0 };
+
+/** Drag a tile type from the palette and drop it on a hex. */
+function dropNew(typeId: string, q: number, r: number, rotateSteps = 0) {
+  s().startDrag({ typeId, rotation: 0, pointer });
+  for (let i = 0; i < rotateSteps; i++) s().rotate(1);
+  s().updateDrag(pointer, { q, r });
+  s().endDrag();
+}
+
+describe('editor store', () => {
+  beforeEach(() => useEditor.setState({ layout: emptyLayout, selectedId: null, drag: null, view: DEFAULT_VIEW }));
+
+  it('places a dropped palette tile and selects it', () => {
+    dropNew('curve-r216', 1, 2, 2);
+    const [t] = s().layout.tiles;
+    expect(t).toMatchObject({ typeId: 'curve-r216', q: 1, r: 2, rotation: 2 });
+    expect(s().selectedId).toBe(t.id);
+    expect(s().drag).toBeNull();
+  });
+
+  it('refuses to drop onto an occupied hex', () => {
+    dropNew('straight', 0, 0);
+    dropNew('curve-r216', 0, 0);
+    expect(s().layout.tiles.map((t) => t.typeId)).toEqual(['straight']);
+    expect(s().drag).toBeNull();
+  });
+
+  it('cancels a drop off the canvas', () => {
+    s().startDrag({ typeId: 'straight', rotation: 0, pointer });
+    s().updateDrag(pointer, null);
+    s().endDrag();
+    expect(s().layout.tiles).toHaveLength(0);
+  });
+
+  it('moves a placed tile, keeping its id', () => {
+    dropNew('straight', 0, 0);
+    const id = s().layout.tiles[0].id;
+    s().startDrag({ typeId: 'straight', rotation: 0, movingId: id, pointer });
+    s().updateDrag(pointer, { q: 3, r: -1 });
+    s().endDrag();
+    expect(s().layout.tiles).toEqual([{ id, typeId: 'straight', q: 3, r: -1, rotation: 0 }]);
+  });
+
+  it('rotates through distinct rotations only', () => {
+    dropNew('straight', 0, 0);
+    const rotations = [1, 2, 3, 4].map(() => {
+      s().rotate(1);
+      return s().layout.tiles[0].rotation;
+    });
+    expect(rotations).toEqual([1, 2, 0, 1]);
+    s().rotate(-1);
+    expect(s().layout.tiles[0].rotation).toBe(0);
+  });
+
+  it('deletes the selected tile', () => {
+    dropNew('straight', 0, 0);
+    s().deleteSelected();
+    expect(s().layout.tiles).toHaveLength(0);
+    expect(s().selectedId).toBeNull();
+  });
+});

@@ -1,6 +1,6 @@
 import { piece } from './pieces';
 import { deg } from '../geometry/pose';
-import { rotatePort, type Port } from '../geometry/ports';
+import { portKey, rotatePort, type Port } from '../geometry/ports';
 import { assemblyPorts, primitiveAssembly, type Primitive } from '../geometry/primitives';
 import { mergeAssemblies, rotateAssembly, type Assembly } from '../geometry/track';
 import tileData from './tiles.json';
@@ -32,6 +32,56 @@ export function tileAssembly(t: TileType, rotation = 0): Assembly {
 
 export function tilePorts(t: TileType, rotation = 0): Port[] {
   return assemblyPorts(tileAssembly(t)).map((p) => rotatePort(p, rotation));
+}
+
+/**
+ * Identifies how a rotated tile looks: for each primitive, the ports it connects.
+ * Two rotations with the same signature are indistinguishable on the layout.
+ */
+function rotationSignature(t: TileType, rotation: number): string {
+  return t.primitives
+    .map(({ prim, rotation: r }) =>
+      assemblyPorts(primitiveAssembly(prim))
+        .map((p) => portKey(rotatePort(p, r + rotation)))
+        .sort()
+        .join(' '),
+    )
+    .sort()
+    .join(' | ');
+}
+
+const distinctCache = new Map<string, number[]>();
+
+/** The rotations (0..5) that look different, e.g. [0, 1, 2] for a straight. */
+export function distinctRotations(t: TileType): number[] {
+  let result = distinctCache.get(t.id);
+  if (!result) {
+    const seen = new Set<string>();
+    result = [];
+    for (let r = 0; r < 6; r++) {
+      const sig = rotationSignature(t, r);
+      if (!seen.has(sig)) {
+        seen.add(sig);
+        result.push(r);
+      }
+    }
+    distinctCache.set(t.id, result);
+  }
+  return result;
+}
+
+/** The distinct rotation that looks the same as `rotation`. */
+export function canonicalRotation(t: TileType, rotation: number): number {
+  const r = ((rotation % 6) + 6) % 6;
+  const target = rotationSignature(t, r);
+  return distinctRotations(t).find((d) => rotationSignature(t, d) === target) ?? r;
+}
+
+/** Step to the next (`step` = 1) or previous (-1) distinct rotation. */
+export function nextRotation(t: TileType, rotation: number, step: 1 | -1 = 1): number {
+  const list = distinctRotations(t);
+  const i = list.indexOf(canonicalRotation(t, rotation));
+  return list[(i + step + list.length) % list.length];
 }
 
 export interface BomLine {

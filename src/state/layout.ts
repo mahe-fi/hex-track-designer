@@ -1,0 +1,47 @@
+import type { Axial } from '../geometry/hex';
+
+/** A tile on the layout grid. `rotation` is in 60° steps clockwise (0..5). */
+export interface PlacedTile {
+  id: string;
+  typeId: string;
+  q: number;
+  r: number;
+  rotation: number;
+}
+
+export interface Layout {
+  tiles: PlacedTile[];
+}
+
+export const emptyLayout: Layout = { tiles: [] };
+
+const sameHex = (t: PlacedTile, h: Axial) => t.q === h.q && t.r === h.r;
+
+export function tileAt(layout: Layout, hex: Axial): PlacedTile | undefined {
+  return layout.tiles.find((t) => sameHex(t, hex));
+}
+
+/** True if no tile other than `ignoreId` occupies the hex. */
+export function isFree(layout: Layout, hex: Axial, ignoreId?: string): boolean {
+  return !layout.tiles.some((t) => t.id !== ignoreId && sameHex(t, hex));
+}
+
+/** Add a tile; returns the layout unchanged if the hex is taken. */
+export function addTile(layout: Layout, tile: PlacedTile): Layout {
+  if (!isFree(layout, tile)) return layout;
+  return { tiles: [...layout.tiles, tile] };
+}
+
+/** Move a tile to another hex (and rotation); unchanged if the target is taken by another tile. */
+export function moveTile(layout: Layout, id: string, hex: Axial, rotation: number): Layout {
+  if (!isFree(layout, hex, id)) return layout;
+  return { tiles: layout.tiles.map((t) => (t.id === id ? { ...t, q: hex.q, r: hex.r, rotation } : t)) };
+}
+
+export function setRotation(layout: Layout, id: string, rotation: number): Layout {
+  return { tiles: layout.tiles.map((t) => (t.id === id ? { ...t, rotation } : t)) };
+}
+
+export function removeTile(layout: Layout, id: string): Layout {
+  return { tiles: layout.tiles.filter((t) => t.id !== id) };
+}

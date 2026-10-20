@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { billOfMaterials, TILE_TYPES, tilePorts, tileType } from './tiles';
+import { billOfMaterials, canonicalRotation, distinctRotations, nextRotation, TILE_TYPES, tilePorts, tileType } from './tiles';
 import { portKey } from '../geometry/ports';
 import { distance, deg } from '../geometry/pose';
 import { primitiveAssembly } from '../geometry/primitives';
@@ -60,5 +60,23 @@ describe('bill of materials', () => {
       { code: 'S62', item: '20-040', description: 'Straight 62 mm', qty: 1 },
       { code: 'S33', item: '20-092', description: 'Straight 33 mm (assortment B)', qty: 1 },
     ]);
+  });
+});
+
+describe('rotations', () => {
+  it('lists only rotations that look different', () => {
+    expect(distinctRotations(tileType('straight'))).toEqual([0, 1, 2]);
+    expect(distinctRotations(tileType('straight-offset'))).toEqual([0, 1, 2, 3, 4, 5]);
+    expect(distinctRotations(tileType('straight-triple'))).toEqual([0, 1, 2]);
+    expect(distinctRotations(tileType('s-track-double-L'))).toEqual([0, 1, 2]);
+    expect(distinctRotations(tileType('turnout-compact-L'))).toEqual([0, 1, 2, 3, 4, 5]);
+  });
+
+  it('maps equivalent rotations to the first one and steps between distinct ones', () => {
+    const straight = tileType('straight');
+    expect(canonicalRotation(straight, 4)).toBe(1);
+    expect(nextRotation(straight, 2)).toBe(0);
+    expect(nextRotation(straight, 0, -1)).toBe(2);
+    expect(nextRotation(straight, 5)).toBe(0); // 5 looks like 2
   });
 });
