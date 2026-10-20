@@ -227,20 +227,39 @@ checks in §1, which become regression tests.
 ## 7. Milestones
 
 **Phase 1**
+
+Milestone 3 is independent of milestones 4 and 5, so they can proceed in parallel: the BOM reads whatever pieces each tile's
+primitives lay, so new tiles need no BOM changes.
+
 1. **Geometry core.** ✔ Done. Hex maths, primitives (straight, curve60, compact turnout, S-track), path generation, tests.
    The starter catalog in `src/catalog/tiles.json` grew alongside it (straights, curves, compact turnouts, S-tracks and their combinations).
-2. **Canvas MVP.** Grid, pan and zoom, palette, drag to place, move, rotate, delete. The palette shows **every tile in
+2. **Canvas MVP.** ✔ Done. Grid, pan and zoom, palette, drag to place, move, rotate, delete. The palette shows **every tile in
    `src/catalog/tiles.json`**, whatever that file contains at the time; no hard-coded count or list, so tiles added later appear automatically.
 3. **Live BOM.** Recipes, adding up quantities of individual pieces, preferences, hex count.
-4. **Full catalog.** #4 turnouts, crossovers, wye, remaining mixed tiles, mirroring (limited to 3 tracks, no R183).
-5. **Connection check and persistence.** Open-end markers, autosave, JSON import and export.
-6. **PDF export.** Layout drawing + piece list + hex count.
+4. **Tile variant research.** Find every tile that can be built from the KATO lineup
+   ([`background/kato-unitrack-lineup.md`](background/kato-unitrack-lineup.md)) within the phase 1 rules, instead of relying on the
+   deck's examples ("many (NOT all!!)").
+   - *Rules:* track enters and leaves at right angles through edge ports (offset −1, 0 or +1, 33 mm apart); at most 3 parallel tracks;
+     no R183; every end within the snap tolerance (3 mm) of a port; separate tracks at least 30 mm apart (except where a turnout or
+     crossing joins them).
+   - *Step 1, connections:* for every pair of ports, search the lineup for piece sequences that link them (straights, curves of every
+     radius and angle, turnouts, crossings, S60 and the other short pieces). Record each sequence's fit error and the tightest radius it uses.
+   - *Step 2, tiles:* combine connections that don't conflict into tiles. Merge tiles that are rotations of each other, and pair up
+     mirror images as L/R companions.
+   - *Step 3, review:* write the results to `docs/research/tile-variants.md` with a rendered gallery. The user decides which variants
+     join the catalog, weighing usefulness, fit error and minimum radius (KATO's R249 default for rolling stock, see §8).
+   - The search is code built on the existing geometry engine (the piece-laying builder, port snapping, clearance check), so it can
+     be rerun when rules change, for example when R183 arrives in phase 2.
+5. **Full catalog.** Add the variants chosen in milestone 4 to `tiles.json` (expected: #4 turnouts, crossovers, wye and more mixed tiles),
+   with mirroring (limited to 3 tracks, no R183).
+6. **Connection check and persistence.** Open-end markers, autosave, JSON import and export.
+7. **PDF export.** Layout drawing + piece list + hex count.
 
 **Phase 2+**
-7. Pack sizes, prices and shop links.
-8. Tile editor (compose custom tiles from primitives and save them to a user catalog).
-9. R183 curves, which enable triple-track curves.
-10. Multi-select, share links, PNG/SVG export.
+8. Pack sizes, prices and shop links.
+9. Tile editor (compose custom tiles from primitives and save them to a user catalog).
+10. R183 curves, which enable triple-track curves.
+11. Multi-select, share links, PNG/SVG export.
 
 ---
 
