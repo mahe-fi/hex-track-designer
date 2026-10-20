@@ -65,4 +65,25 @@ describe('editor store', () => {
     expect(s().layout.tiles).toHaveLength(0);
     expect(s().selectedId).toBeNull();
   });
+
+  it('mirrors the selected tile to its companion, keeping its place and rotation', () => {
+    dropNew('turnout4-L', 2, 1, 3);
+    const id = s().layout.tiles[0].id;
+    s().mirror();
+    expect(s().layout.tiles).toEqual([{ id, typeId: 'turnout4-R', q: 2, r: 1, rotation: 3 }]);
+    s().mirror();
+    expect(s().layout.tiles[0].typeId).toBe('turnout4-L');
+  });
+
+  it('leaves tiles without a companion alone, and mirrors a tile while dragging', () => {
+    dropNew('wye', 0, 0);
+    const before = s().layout;
+    s().mirror();
+    expect(s().layout).toBe(before);
+    s().startDrag({ typeId: 'crossover-L', rotation: 0, pointer });
+    s().mirror();
+    s().updateDrag(pointer, { q: 1, r: 0 });
+    s().endDrag();
+    expect(s().layout.tiles[1].typeId).toBe('crossover-R');
+  });
 });

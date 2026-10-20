@@ -3,7 +3,7 @@ import { canonicalRotation, nextRotation, tileType } from '../catalog/tiles';
 import type { Axial } from '../geometry/hex';
 import type { Point } from '../geometry/pose';
 import { DEFAULT_VIEW, type View } from '../ui/view';
-import { addTile, emptyLayout, isFree, moveTile, removeTile, setRotation, type Layout } from './layout';
+import { addTile, emptyLayout, isFree, moveTile, removeTile, replaceType, setRotation, type Layout } from './layout';
 
 /** A tile being dragged, from the palette or (with `movingId`) from the layout. */
 export interface DragState {
@@ -30,6 +30,8 @@ interface EditorState {
   cancelDrag(): void;
   /** Rotate the dragged tile, or else the selected one. */
   rotate(step: 1 | -1): void;
+  /** Swap the dragged tile, or else the selected one, for its mirror-image companion (if it has one). */
+  mirror(): void;
   deleteSelected(): void;
   setView(view: View): void;
 }
@@ -82,6 +84,20 @@ export const useEditor = create<EditorState>((set, get) => ({
     }
     const tile = layout.tiles.find((t) => t.id === selectedId);
     if (tile) set({ layout: setRotation(layout, tile.id, nextRotation(tileType(tile.typeId), tile.rotation, step)) });
+  },
+
+  mirror: () => {
+    const { drag, selectedId, layout } = get();
+    if (drag) {
+      const companion = tileType(drag.typeId).companionId;
+      if (companion) set({ drag: { ...drag, typeId: companion, rotation: canonicalRotation(tileType(companion), drag.rotation) } });
+      return;
+    }
+    const tile = layout.tiles.find((t) => t.id === selectedId);
+    const companion = tile && tileType(tile.typeId).companionId;
+    if (tile && companion) {
+      set({ layout: replaceType(layout, tile.id, companion, canonicalRotation(tileType(companion), tile.rotation)) });
+    }
   },
 
   deleteSelected: () => {

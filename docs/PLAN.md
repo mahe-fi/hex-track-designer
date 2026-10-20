@@ -252,6 +252,8 @@ primitives lay, so new tiles need no BOM changes.
      be rerun when rules change, for example when R183 arrives in phase 2.
 5. **Full catalog.** Add the variants chosen in milestone 4 to `tiles.json` (expected: #4 turnouts, crossovers, wye and more mixed tiles),
    with mirroring (limited to 3 tracks, no R183).
+   *First pass done ahead of milestone 4:* #4 turnouts (plain, + parallel straight, + outer straight), the wye, single crossovers
+   (plain, + parallel straight), all as L/R companions, and in-place mirroring (F key / Mirror button). Variants chosen in milestone 4 are still to come.
 6. **Connection check and persistence.** Open-end markers, autosave, JSON import and export.
 7. **PDF export.** Layout drawing + piece list + hex count.
 

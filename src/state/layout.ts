@@ -42,6 +42,11 @@ export function setRotation(layout: Layout, id: string, rotation: number): Layou
   return { tiles: layout.tiles.map((t) => (t.id === id ? { ...t, rotation } : t)) };
 }
 
+/** Swap a tile for another type in place, e.g. its mirror-image companion. */
+export function replaceType(layout: Layout, id: string, typeId: string, rotation: number): Layout {
+  return { tiles: layout.tiles.map((t) => (t.id === id ? { ...t, typeId, rotation } : t)) };
+}
+
 export function removeTile(layout: Layout, id: string): Layout {
   return { tiles: layout.tiles.filter((t) => t.id !== id) };
 }
