@@ -1,0 +1,59 @@
+import { portPose, snapToPort, type Port } from './ports';
+import type { Pose } from './pose';
+import { buildAssembly, type Assembly, type TrackChain } from './track';
+
+/**
+ * One piece of trackwork inside a tile, in the tile's own frame (before rotation).
+ * Every primitive starts at the west edge (edge 3) and heads east.
+ * Offsets count 33 mm steps from the edge midpoint, positive clockwise along the start edge (north for edge 3).
+ */
+export type Primitive =
+  | { kind: 'straight'; offset: number }
+  | { kind: 'curve60'; dir: 'L' | 'R'; offset: number }
+  | { kind: 'compactTurnout'; hand: 'L' | 'R' };
+
+const START_EDGE = 3;
+
+function startPose(offset: number): Pose {
+  const p = portPose({ edge: START_EDGE, offset });
+  return { ...p, heading: p.heading + Math.PI };
+}
+
+/** Radius of a 60° curve: a curve turning left has offset +1 (north) on its inside. */
+export function curveRadius(dir: 'L' | 'R', offset: number): number {
+  return 216 - 33 * offset * (dir === 'L' ? 1 : -1);
+}
+
+const builders: { [K in Primitive['kind']]: (p: Extract<Primitive, { kind: K }>, t: TrackChain) => void } = {
+  straight: (_p, t) => t.straight('S248'),
+  curve60: (p, t) => {
+    const r = curveRadius(p.dir, p.offset);
+    // R183 needs cut track and is left for phase 2.
+    if (r !== 216 && r !== 249) throw new Error(`No 60° curve of radius ${r} in phase 1`);
+    t.curve(`R${r}-45`, p.dir).curve(`R${r}-15`, p.dir);
+  },
+  compactTurnout: (p, t) =>
+    t
+      .straight('S29')
+      .turnout(`EP150-45${p.hand}`, (d) => d.curve('R315-15', p.hand))
+      .straight('S62')
+      .straight('S33'),
+};
+
+function startOffset(p: Primitive): number {
+  return 'offset' in p ? p.offset : 0;
+}
+
+export function primitiveAssembly(p: Primitive): Assembly {
+  const build = builders[p.kind] as (p: Primitive, t: TrackChain) => void;
+  return buildAssembly(startPose(startOffset(p)), (t) => build(p, t));
+}
+
+/** The ports an assembly's loose ends sit on. Throws if an end misses every port. */
+export function assemblyPorts(a: Assembly): Port[] {
+  return a.endpoints.map((e) => {
+    const port = snapToPort(e);
+    if (!port) throw new Error(`Track end at (${e.x.toFixed(1)}, ${e.y.toFixed(1)}) is not on a port`);
+    return port;
+  });
+}
