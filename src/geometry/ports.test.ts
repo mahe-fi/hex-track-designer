@@ -1,0 +1,35 @@
+import { describe, expect, it } from 'vitest';
+import { EDGES, hexToPixel, neighbor } from './hex';
+import { matingPort, portPose, snapToPort } from './ports';
+import { normalizeAngle } from './pose';
+
+describe('ports', () => {
+  it('meets the mating port of the neighbouring tile at the same point, facing the other way', () => {
+    const a = { q: 0, r: 0 };
+    for (const edge of EDGES) {
+      for (const offset of [-1, 0, 1]) {
+        const port = { edge, offset };
+        const b = neighbor(a, edge);
+        const pa = portPose(port);
+        const pb = portPose(matingPort(port));
+        const cb = hexToPixel(b);
+        expect(pb.x + cb.x).toBeCloseTo(pa.x, 6);
+        expect(pb.y + cb.y).toBeCloseTo(pa.y, 6);
+        expect(Math.abs(normalizeAngle(pb.heading - pa.heading))).toBeCloseTo(Math.PI, 6);
+      }
+    }
+  });
+
+  it('snaps poses on a port, within tolerance', () => {
+    const p = portPose({ edge: 2, offset: -1 });
+    expect(snapToPort(p)).toEqual({ edge: 2, offset: -1 });
+    expect(snapToPort({ ...p, x: p.x + 2 })).toEqual({ edge: 2, offset: -1 });
+  });
+
+  it('rejects poses off a port, facing the wrong way, or beyond 3 tracks', () => {
+    const p = portPose({ edge: 0, offset: 0 });
+    expect(snapToPort({ ...p, y: p.y + 16 })).toBeNull();
+    expect(snapToPort({ ...p, heading: p.heading + 0.2 })).toBeNull();
+    expect(snapToPort({ ...p, y: p.y + 66 })).toBeNull();
+  });
+});
