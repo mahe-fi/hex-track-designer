@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { billOfMaterials, TILE_TYPES, tilePorts, tileType } from './tiles';
 import { portKey } from '../geometry/ports';
+import { distance, deg } from '../geometry/pose';
+import { primitiveAssembly } from '../geometry/primitives';
+import { rotateAssembly, samplePoints } from '../geometry/track';
+
+/** Tracks of different primitives on one tile must stay this far apart (centre to centre). */
+const MIN_CLEARANCE = 30;
 
 describe('tile catalog', () => {
   it.each(TILE_TYPES.map((t) => [t.id, t]))('%s: every track end meets a port in all 6 rotations', (_id, t) => {
@@ -9,6 +15,21 @@ describe('tile catalog', () => {
       expect(new Set(keys).size).toBe(keys.length);
     }
   });
+
+  it.each(TILE_TYPES.filter((t) => t.primitives.length > 1).map((t) => [t.id, t]))(
+    '%s: separate tracks never cross or crowd each other',
+    (_id, t) => {
+      const tracks = t.primitives.map(({ prim, rotation }) =>
+        samplePoints(rotateAssembly(primitiveAssembly(prim), deg(60 * rotation))),
+      );
+      for (let i = 0; i < tracks.length; i++) {
+        for (let j = i + 1; j < tracks.length; j++) {
+          const closest = Math.min(...tracks[i].flatMap((a) => tracks[j].map((b) => distance(a, b))));
+          expect(closest).toBeGreaterThan(MIN_CLEARANCE);
+        }
+      }
+    },
+  );
 
   it('names companions that point back to each other', () => {
     for (const t of TILE_TYPES.filter((x) => x.companionId)) {

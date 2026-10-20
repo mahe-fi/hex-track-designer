@@ -8,7 +8,7 @@ import tileData from './tiles.json';
 export interface TileType {
   id: string;
   name: string;
-  category: 'straight' | 'curve' | 'turnout';
+  category: 'straight' | 'curve' | 'turnout' | 's-track';
   /** Primitives with their rotation inside the tile (0..5, in 60° steps clockwise). */
   primitives: { prim: Primitive; rotation: number }[];
   companionId?: string;

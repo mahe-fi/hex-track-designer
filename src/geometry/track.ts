@@ -1,5 +1,5 @@
 import { piece } from '../catalog/pieces';
-import { advanceAll, rotatePose, type Pose, type Segment } from './pose';
+import { advance, advanceAll, rotatePose, type Point, type Pose, type Segment } from './pose';
 
 /** A KATO piece laid at `pose` (its start). `mirrored` flips curves to turn left. */
 export interface PlacedPiece {
@@ -89,4 +89,24 @@ export function mergeAssemblies(parts: Assembly[]): Assembly {
     pieces: parts.flatMap((a) => a.pieces),
     endpoints: parts.flatMap((a) => a.endpoints),
   };
+}
+
+/** Points along every track centreline in an assembly, about `step` mm apart. */
+export function samplePoints(a: Assembly, step = 5): Point[] {
+  const points: Point[] = [];
+  for (const p of a.pieces) {
+    for (const segs of pieceRoutes(p)) {
+      let pose = p.pose;
+      for (const s of segs) {
+        const length = s.kind === 'line' ? s.length : (s.radius * Math.abs(s.angle) * Math.PI) / 180;
+        const n = Math.max(1, Math.ceil(length / step));
+        for (let i = 0; i <= n; i++) {
+          const part: Segment = s.kind === 'line' ? { ...s, length: (s.length * i) / n } : { ...s, angle: (s.angle * i) / n };
+          points.push(advance(pose, part));
+        }
+        pose = advance(pose, s);
+      }
+    }
+  }
+  return points;
 }

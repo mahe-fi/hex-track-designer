@@ -10,7 +10,9 @@ import { buildAssembly, type Assembly, type TrackChain } from './track';
 export type Primitive =
   | { kind: 'straight'; offset: number }
   | { kind: 'curve60'; dir: 'L' | 'R'; offset: number }
-  | { kind: 'compactTurnout'; hand: 'L' | 'R' };
+  | { kind: 'compactTurnout'; hand: 'L' | 'R' }
+  /** Shifts one track spacing towards `dir` (L = north) with 2x R481-15. */
+  | { kind: 'sTrack'; dir: 'L' | 'R'; offset: number };
 
 const START_EDGE = 3;
 
@@ -38,6 +40,10 @@ const builders: { [K in Primitive['kind']]: (p: Extract<Primitive, { kind: K }>,
       .turnout(`EP150-45${p.hand}`, (d) => d.curve('R315-15', p.hand))
       .straight('S62')
       .straight('S33'),
+  sTrack: (p, t) => {
+    const back = p.dir === 'L' ? 'R' : 'L';
+    t.curve('R481-15', p.dir).curve('R481-15', back);
+  },
 };
 
 function startOffset(p: Primitive): number {

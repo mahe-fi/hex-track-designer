@@ -69,4 +69,24 @@ describe('primitives', () => {
       { edge: 1, offset: 0 },
     ]);
   });
+
+  it('shifts an S-track one track spacing with 2x R481-15', () => {
+    const a = primitiveAssembly({ kind: 'sTrack', dir: 'L', offset: 0 });
+    expect(a.pieces.map((p) => p.code)).toEqual(['R481-15', 'R481-15']);
+    // North on the west edge is offset +1; on the east edge it is -1.
+    expect(assemblyPorts(a)).toEqual([
+      { edge: 3, offset: 0 },
+      { edge: 0, offset: -1 },
+    ]);
+    // 249 mm long and 32.8 mm across instead of 248 and 33: about 1 mm off.
+    expect(distance(a.endpoints[1], portPose({ edge: 0, offset: -1 }))).toBeLessThan(1.1);
+    expect(ports({ kind: 'sTrack', dir: 'R', offset: 1 })).toEqual([
+      { edge: 3, offset: 1 },
+      { edge: 0, offset: 0 },
+    ]);
+  });
+
+  it('refuses an S-track that would shift past the third track', () => {
+    expect(() => ports({ kind: 'sTrack', dir: 'L', offset: 1 })).toThrow(/not on a port/);
+  });
 });

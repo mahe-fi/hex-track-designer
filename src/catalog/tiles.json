@@ -52,6 +52,26 @@
     ]
   },
   {
+    "id": "curve-r216-outer-straight-L",
+    "name": "Curve R216 left + outer straight",
+    "category": "curve",
+    "companionId": "curve-r216-outer-straight-R",
+    "primitives": [
+      { "prim": { "kind": "curve60", "dir": "L", "offset": 0 }, "rotation": 0 },
+      { "prim": { "kind": "straight", "offset": -1 }, "rotation": 0 }
+    ]
+  },
+  {
+    "id": "curve-r216-outer-straight-R",
+    "name": "Curve R216 right + outer straight",
+    "category": "curve",
+    "companionId": "curve-r216-outer-straight-L",
+    "primitives": [
+      { "prim": { "kind": "curve60", "dir": "R", "offset": 0 }, "rotation": 0 },
+      { "prim": { "kind": "straight", "offset": 1 }, "rotation": 0 }
+    ]
+  },
+  {
     "id": "turnout-compact-L",
     "name": "Compact turnout, left",
     "category": "turnout",
@@ -64,5 +84,79 @@
     "category": "turnout",
     "companionId": "turnout-compact-L",
     "primitives": [{ "prim": { "kind": "compactTurnout", "hand": "R" }, "rotation": 0 }]
+  },
+  {
+    "id": "turnout-compact-L-parallel",
+    "name": "Compact turnout, left, with parallel straight",
+    "category": "turnout",
+    "companionId": "turnout-compact-R-parallel",
+    "primitives": [
+      { "prim": { "kind": "compactTurnout", "hand": "L" }, "rotation": 0 },
+      { "prim": { "kind": "straight", "offset": -1 }, "rotation": 0 }
+    ]
+  },
+  {
+    "id": "turnout-compact-R-parallel",
+    "name": "Compact turnout, right, with parallel straight",
+    "category": "turnout",
+    "companionId": "turnout-compact-L-parallel",
+    "primitives": [
+      { "prim": { "kind": "compactTurnout", "hand": "R" }, "rotation": 0 },
+      { "prim": { "kind": "straight", "offset": 1 }, "rotation": 0 }
+    ]
+  },
+  {
+    "id": "s-track-L",
+    "name": "S-track, left",
+    "category": "s-track",
+    "companionId": "s-track-R",
+    "primitives": [{ "prim": { "kind": "sTrack", "dir": "L", "offset": 0 }, "rotation": 0 }]
+  },
+  {
+    "id": "s-track-R",
+    "name": "S-track, right",
+    "category": "s-track",
+    "companionId": "s-track-L",
+    "primitives": [{ "prim": { "kind": "sTrack", "dir": "R", "offset": 0 }, "rotation": 0 }]
+  },
+  {
+    "id": "s-track-double-L",
+    "name": "Double S-track, left",
+    "category": "s-track",
+    "companionId": "s-track-double-R",
+    "primitives": [
+      { "prim": { "kind": "sTrack", "dir": "L", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "sTrack", "dir": "L", "offset": 0 }, "rotation": 0 }
+    ]
+  },
+  {
+    "id": "s-track-double-R",
+    "name": "Double S-track, right",
+    "category": "s-track",
+    "companionId": "s-track-double-L",
+    "primitives": [
+      { "prim": { "kind": "sTrack", "dir": "R", "offset": 0 }, "rotation": 0 },
+      { "prim": { "kind": "sTrack", "dir": "R", "offset": 1 }, "rotation": 0 }
+    ]
+  },
+  {
+    "id": "s-track-straight-L",
+    "name": "S-track left + parallel straight",
+    "category": "s-track",
+    "companionId": "s-track-straight-R",
+    "primitives": [
+      { "prim": { "kind": "sTrack", "dir": "L", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "straight", "offset": 1 }, "rotation": 0 }
+    ]
+  },
+  {
+    "id": "s-track-straight-R",
+    "name": "S-track right + parallel straight",
+    "category": "s-track",
+    "companionId": "s-track-straight-L",
+    "primitives": [
+      { "prim": { "kind": "sTrack", "dir": "R", "offset": 1 }, "rotation": 0 },
+      { "prim": { "kind": "straight", "offset": -1 }, "rotation": 0 }
+    ]
   }
 ]
