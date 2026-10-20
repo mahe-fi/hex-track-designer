@@ -1,4 +1,3 @@
-import { piece } from './pieces';
 import { deg } from '../geometry/pose';
 import { portKey, rotatePort, type Port } from '../geometry/ports';
 import { assemblyPorts, primitiveAssembly, type Primitive } from '../geometry/primitives';
@@ -82,27 +81,4 @@ export function nextRotation(t: TileType, rotation: number, step: 1 | -1 = 1): n
   const list = distinctRotations(t);
   const i = list.indexOf(canonicalRotation(t, rotation));
   return list[(i + step + list.length) % list.length];
-}
-
-export interface BomLine {
-  code: string;
-  item: string;
-  description: string;
-  qty: number;
-}
-
-/** KATO pieces needed for the given tiles, in catalog order of first use. */
-export function billOfMaterials(tiles: TileType[]): BomLine[] {
-  const lines = new Map<string, BomLine>();
-  for (const t of tiles) {
-    for (const p of tileAssembly(t).pieces) {
-      const line = lines.get(p.code);
-      if (line) line.qty += 1;
-      else {
-        const def = piece(p.code);
-        lines.set(p.code, { code: def.code, item: def.item, description: def.description, qty: 1 });
-      }
-    }
-  }
-  return [...lines.values()];
 }
