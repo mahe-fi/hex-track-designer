@@ -10,10 +10,14 @@ export interface Pose extends Point {
   heading: number;
 }
 
-/** One stretch of track: a straight line, or an arc turning by `angle` degrees (positive = right turn). */
+/**
+ * One stretch of track: a straight line, or an arc turning by `angle` degrees (positive = right turn).
+ * A `shift` moves sideways without laying track (positive = right), for pieces carrying a second, parallel track.
+ */
 export type Segment =
   | { kind: 'line'; length: number }
-  | { kind: 'arc'; radius: number; angle: number };
+  | { kind: 'arc'; radius: number; angle: number }
+  | { kind: 'shift'; lateral: number };
 
 export const deg = (degrees: number): number => (degrees * Math.PI) / 180;
 
@@ -26,6 +30,13 @@ export function normalizeAngle(a: number): number {
 }
 
 export function advance(p: Pose, seg: Segment): Pose {
+  if (seg.kind === 'shift') {
+    return {
+      x: p.x + seg.lateral * Math.cos(p.heading + Math.PI / 2),
+      y: p.y + seg.lateral * Math.sin(p.heading + Math.PI / 2),
+      heading: p.heading,
+    };
+  }
   if (seg.kind === 'line') {
     return {
       x: p.x + seg.length * Math.cos(p.heading),

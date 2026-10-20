@@ -48,6 +48,21 @@ export class TrackChain {
     return this;
   }
 
+  /**
+   * Lay a double-track piece whose route 1 is the second track (it starts with a sideways shift);
+   * further routes are drawn only. The chain continues on route 0.
+   */
+  doubleTrack(code: string): this {
+    const placed = { code, pose: this.pose, mirrored: false };
+    const [main, second] = pieceRoutes(placed);
+    this.assembly.pieces.push(placed);
+    const secondStart = advance(this.pose, second[0]);
+    this.assembly.loose.push({ ...secondStart, heading: secondStart.heading + Math.PI });
+    this.assembly.chain(advanceAll(this.pose, second));
+    this.pose = advanceAll(this.pose, main);
+    return this;
+  }
+
   private lay(code: string, mirrored: boolean): this {
     const placed = { code, pose: this.pose, mirrored };
     this.assembly.pieces.push(placed);
@@ -59,6 +74,8 @@ export class TrackChain {
 class AssemblyBuilder {
   pieces: PlacedPiece[] = [];
   chains: TrackChain[] = [];
+  /** Loose ends that are not chain ends, such as the start of a double-track piece's second track. */
+  loose: Pose[] = [];
 
   chain(pose: Pose): TrackChain {
     const c = new TrackChain(this, pose);
@@ -73,7 +90,7 @@ export function buildAssembly(start: Pose, build: (chain: TrackChain) => void): 
   build(b.chain(start));
   return {
     pieces: b.pieces,
-    endpoints: [{ ...start, heading: start.heading + Math.PI }, ...b.chains.map((c) => c.pose)],
+    endpoints: [{ ...start, heading: start.heading + Math.PI }, ...b.chains.map((c) => c.pose), ...b.loose],
   };
 }
 
@@ -98,6 +115,10 @@ export function samplePoints(a: Assembly, step = 5): Point[] {
     for (const segs of pieceRoutes(p)) {
       let pose = p.pose;
       for (const s of segs) {
+        if (s.kind === 'shift') {
+          pose = advance(pose, s);
+          continue;
+        }
         const length = s.kind === 'line' ? s.length : (s.radius * Math.abs(s.angle) * Math.PI) / 180;
         const n = Math.max(1, Math.ceil(length / step));
         for (let i = 0; i <= n; i++) {

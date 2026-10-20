@@ -7,7 +7,9 @@ const CATEGORY_NAMES: Record<TileType['category'], string> = {
   straight: 'Straights',
   curve: 'Curves',
   's-track': 'S-tracks',
-  turnout: 'Turnouts',
+  turnout: 'Compact turnouts',
+  turnout4: '#4 / wye',
+  crossover: 'Crossovers',
 };
 
 /** Every tile in the catalog, grouped by category, in catalog order. */

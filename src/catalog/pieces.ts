@@ -5,16 +5,21 @@ import type { Segment } from '../geometry/pose';
  * `item` is the KATO catalog number it's sold under (some come in assortment packs).
  * Curves are defined turning right; the builder mirrors them for left turns.
  * Turnouts: route 0 is the straight route, route 1 the diverging one.
+ * Double-track pieces: route 0 is the first track, route 1 the second (starting with a sideways shift),
+ * further routes are drawn only (e.g. a crossover's diagonal).
  */
 export interface PieceDef {
   code: string;
   item: string;
   description: string;
   routes: Segment[][];
+  /** Set when the piece comes in another item's pack and isn't bought separately. */
+  includedWith?: string;
 }
 
 const line = (length: number): Segment => ({ kind: 'line', length });
 const arc = (radius: number, angle: number): Segment => ({ kind: 'arc', radius, angle });
+const shift = (lateral: number): Segment => ({ kind: 'shift', lateral });
 
 const defs: PieceDef[] = [
   { code: 'S248', item: '20-000', description: 'Straight 248 mm', routes: [[line(248)]] },
@@ -30,6 +35,57 @@ const defs: PieceDef[] = [
   { code: 'R249-15', item: '20-101', description: 'Curve R249 15°', routes: [[arc(249, 15)]] },
   { code: 'R315-15', item: '20-121', description: 'Curve R315 15°', routes: [[arc(315, 15)]] },
   { code: 'R481-15', item: '20-160', description: 'Curve R481 15°', routes: [[arc(481, 15)]] },
+  {
+    code: 'S60L',
+    item: '20-220',
+    description: 'Straight 60 mm, left (included with #4 turnouts)',
+    routes: [[line(60)]],
+    includedWith: '20-220 / 20-221',
+  },
+  {
+    code: 'S60R',
+    item: '20-221',
+    description: 'Straight 60 mm, right (included with #4 turnouts)',
+    routes: [[line(60)]],
+    includedWith: '20-220 / 20-221',
+  },
+  {
+    code: 'R481-15-4',
+    item: '20-220',
+    description: 'Curve R481 15° (included with #4 turnouts)',
+    routes: [[arc(481, 15)]],
+    includedWith: '20-220 / 20-221',
+  },
+  {
+    code: 'EP481-15L',
+    item: '20-220',
+    description: '#4 turnout left R481 15°',
+    routes: [[line(126)], [arc(481, -15)]],
+  },
+  {
+    code: 'EP481-15R',
+    item: '20-221',
+    description: '#4 turnout right R481 15°',
+    routes: [[line(126)], [arc(481, 15)]],
+  },
+  {
+    code: 'EP481-15Y',
+    item: '20-222',
+    description: '#2 wye turnout R481 15°',
+    routes: [[arc(481, -15)], [arc(481, 15)]],
+  },
+  {
+    code: 'SX248L',
+    item: '20-230',
+    description: 'Double-track single crossover left, 248 mm',
+    routes: [[line(248)], [shift(-33), line(248)], [arc(481, -15), arc(481, 15)]],
+  },
+  {
+    code: 'SX248R',
+    item: '20-231',
+    description: 'Double-track single crossover right, 248 mm',
+    routes: [[line(248)], [shift(33), line(248)], [arc(481, 15), arc(481, -15)]],
+  },
   {
     code: 'EP150-45L',
     item: '20-240',

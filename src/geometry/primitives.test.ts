@@ -89,4 +89,45 @@ describe('primitives', () => {
   it('refuses an S-track that would shift past the third track', () => {
     expect(() => ports({ kind: 'sTrack', dir: 'L', offset: 1 })).toThrow(/not on a port/);
   });
+
+  it('builds the #4 turnout assembly of deck slide 11, diverging one track spacing', () => {
+    const a = primitiveAssembly({ kind: 'turnout4', hand: 'L', offset: 0 });
+    expect(a.pieces.map((p) => p.code)).toEqual(['EP481-15L', 'R481-15-4', 'S60L', 'S62']);
+    // start, straight end (126 + 60 + 62 = 248 mm, exact), diverging end (~1 mm off, like the S-track)
+    expect(assemblyPorts(a)).toEqual([
+      { edge: 3, offset: 0 },
+      { edge: 0, offset: 0 },
+      { edge: 0, offset: -1 },
+    ]);
+    expect(distance(a.endpoints[1], portPose({ edge: 0, offset: 0 }))).toBeLessThan(1e-9);
+    expect(ports({ kind: 'turnout4', hand: 'R', offset: 0 })[2]).toEqual({ edge: 0, offset: 1 });
+    expect(() => ports({ kind: 'turnout4', hand: 'L', offset: 1 })).toThrow(/not on a port/);
+  });
+
+  it('splits a wye to both outer tracks', () => {
+    const a = primitiveAssembly({ kind: 'wye' });
+    expect(a.pieces.map((p) => p.code)).toEqual(['EP481-15Y', 'R481-15', 'R481-15']);
+    expect(assemblyPorts(a)).toEqual([
+      { edge: 3, offset: 0 },
+      { edge: 0, offset: -1 },
+      { edge: 0, offset: 1 },
+    ]);
+  });
+
+  it('lays a crossover as one piece with both tracks exactly on ports', () => {
+    const a = primitiveAssembly({ kind: 'crossover', hand: 'L', offset: 0 });
+    expect(a.pieces.map((p) => p.code)).toEqual(['SX248L']);
+    // first track start/end, second track end, second track start
+    expect(assemblyPorts(a)).toEqual([
+      { edge: 3, offset: 0 },
+      { edge: 0, offset: 0 },
+      { edge: 0, offset: -1 },
+      { edge: 3, offset: 1 },
+    ]);
+    for (const [e, port] of a.endpoints.map((e, i) => [e, assemblyPorts(a)[i]] as const)) {
+      expect(distance(e, portPose(port))).toBeLessThan(1e-9);
+    }
+    expect(ports({ kind: 'crossover', hand: 'R', offset: 0 })[3]).toEqual({ edge: 3, offset: -1 });
+  });
 });
+

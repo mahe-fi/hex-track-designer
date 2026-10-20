@@ -158,5 +158,99 @@
       { "prim": { "kind": "sTrack", "dir": "R", "offset": 1 }, "rotation": 0 },
       { "prim": { "kind": "straight", "offset": -1 }, "rotation": 0 }
     ]
+  },
+  {
+    "id": "turnout4-L",
+    "name": "#4 turnout, left",
+    "category": "turnout4",
+    "companionId": "turnout4-R",
+    "primitives": [{ "prim": { "kind": "turnout4", "hand": "L", "offset": 0 }, "rotation": 0 }]
+  },
+  {
+    "id": "turnout4-R",
+    "name": "#4 turnout, right",
+    "category": "turnout4",
+    "companionId": "turnout4-L",
+    "primitives": [{ "prim": { "kind": "turnout4", "hand": "R", "offset": 0 }, "rotation": 0 }]
+  },
+  {
+    "id": "turnout4-parallel-L",
+    "name": "#4 turnout left + parallel straight",
+    "category": "turnout4",
+    "companionId": "turnout4-parallel-R",
+    "primitives": [
+      { "prim": { "kind": "turnout4", "hand": "L", "offset": 0 }, "rotation": 0 },
+      { "prim": { "kind": "straight", "offset": -1 }, "rotation": 0 }
+    ]
+  },
+  {
+    "id": "turnout4-parallel-R",
+    "name": "#4 turnout right + parallel straight",
+    "category": "turnout4",
+    "companionId": "turnout4-parallel-L",
+    "primitives": [
+      { "prim": { "kind": "turnout4", "hand": "R", "offset": 0 }, "rotation": 0 },
+      { "prim": { "kind": "straight", "offset": 1 }, "rotation": 0 }
+    ]
+  },
+  {
+    "id": "turnout4-outer-L",
+    "name": "#4 turnout left + outer straight",
+    "category": "turnout4",
+    "companionId": "turnout4-outer-R",
+    "primitives": [
+      { "prim": { "kind": "turnout4", "hand": "L", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "straight", "offset": 1 }, "rotation": 0 }
+    ]
+  },
+  {
+    "id": "turnout4-outer-R",
+    "name": "#4 turnout right + outer straight",
+    "category": "turnout4",
+    "companionId": "turnout4-outer-L",
+    "primitives": [
+      { "prim": { "kind": "turnout4", "hand": "R", "offset": 1 }, "rotation": 0 },
+      { "prim": { "kind": "straight", "offset": -1 }, "rotation": 0 }
+    ]
+  },
+  {
+    "id": "wye",
+    "name": "Wye (#2) to double track",
+    "category": "turnout4",
+    "primitives": [{ "prim": { "kind": "wye" }, "rotation": 0 }]
+  },
+  {
+    "id": "crossover-L",
+    "name": "Crossover, left",
+    "category": "crossover",
+    "companionId": "crossover-R",
+    "primitives": [{ "prim": { "kind": "crossover", "hand": "L", "offset": 0 }, "rotation": 0 }]
+  },
+  {
+    "id": "crossover-R",
+    "name": "Crossover, right",
+    "category": "crossover",
+    "companionId": "crossover-L",
+    "primitives": [{ "prim": { "kind": "crossover", "hand": "R", "offset": 0 }, "rotation": 0 }]
+  },
+  {
+    "id": "crossover-parallel-L",
+    "name": "Crossover left + parallel straight",
+    "category": "crossover",
+    "companionId": "crossover-parallel-R",
+    "primitives": [
+      { "prim": { "kind": "crossover", "hand": "L", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "straight", "offset": 1 }, "rotation": 0 }
+    ]
+  },
+  {
+    "id": "crossover-parallel-R",
+    "name": "Crossover right + parallel straight",
+    "category": "crossover",
+    "companionId": "crossover-parallel-L",
+    "primitives": [
+      { "prim": { "kind": "crossover", "hand": "R", "offset": 1 }, "rotation": 0 },
+      { "prim": { "kind": "straight", "offset": -1 }, "rotation": 0 }
+    ]
   }
 ]
