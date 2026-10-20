@@ -1,0 +1,254 @@
+# HEX TRAK Planner — Plan
+
+A browser app for designing HEX TRAK layouts: drag tiles from a palette onto a hex grid,
+rotate and mirror them, and get a live bill of materials (BOM) of KATO Unitrack parts to buy.
+
+Source: `HEX TRAK_240903_095724.pdf` ("HEX TRAK Expanded", 28 slides, scanned, no text layer).
+
+## 0. Scope decisions
+
+| Topic | Phase 1 (MVP) | Phase 2+ |
+|---|---|---|
+| BOM | Quantities of individual KATO pieces | Rounding up to packs, prices, shop links |
+| Storage | Local only: browser autosave + JSON import/export | Share links, server-side layouts |
+| Export | **PDF**: layout image, list of track pieces, hex count | PNG/SVG export |
+| Parallel tracks | **At most 3 per hex** (port offsets −1, 0, +1) | — |
+| R183 | **Not included** | R183 curves (cut-track tiles and/or the uncut 3-module 180° set) |
+| Part data | Part numbers in §1, checked against KATO lineup | Pack contents in §1 |
+
+**What the R183 exclusion means:** with offsets limited to −1…+1, the only curve radii are R183, R216 and R249.
+Dropping R183 leaves single curves (R216, or R249 at an offset) and the double curve R249 + R216.
+There are no triple-track curves, and that is fine: an S-track tile can move the outer track of a
+three-track section onto an inner position before a curve, so three-track sections can still turn.
+Supporting triple curves (R183) is phase 2.
+
+---
+
+## 1. What the source document establishes
+
+**The module.** A hexagonal base. Every track crosses the hex across its flats, so the
+across-flats distance is **248 mm**, the length of a KATO 20-000 straight. That makes the
+apothem 124 mm and the edge length 143.2 mm. Tracks enter and leave **at right angles to an edge**,
+either at the edge's midpoint or offset from it in **33 mm steps** (KATO double-track spacing).
+
+**Parts used in phase 1.** Part numbers come from the HEX TRAK PDF and were checked against KATO's lineup
+(https://www.unitrack-kato.com/lineup-en, retrieved 2026-10-20). Geometry codes come from `Unitrack_system.pdf`.
+Pack contents are recorded now for phase 2.
+
+| Part | Geometry code | Description | Pack contents | Used for |
+|---|---|---|---|---|
+| 20-000 | S248 | Straight 248 mm | 4 | basic straight |
+| 20-010 | S186 | Straight 186 mm | 4 | straight, combined with 62 mm |
+| 20-020 | S124 | Straight 124 mm | 4 | 2× as straight, lets you fit 24-818 terminal unijoiners |
+| 20-040 | S62 | Straight 62 mm | 4 | fills out straights and turnout assemblies |
+| 20-041 | S62F | Feeder straight 62 mm | 1 | power-supply module |
+| 20-091 | S29, S45.5 | Short track assortment | 8× S29 + 2× S45.5 | compact turnout tile (S29) |
+| 20-092 | S33, S38 | Short track assortment B | 4× S33 + 4× S38 | compact turnout tile (S33) |
+| 24-818 | — | Terminal unijoiners | ? (not on lineup site) | power feed between 2× 20-020 |
+| 20-170 | R216-45 | Curve R216 45° | 4 | 60° curve (with 20-171) |
+| 20-171 | R216-15 | Curve R216 15° | 4 | 60° curve (or 4× on its own) |
+| 20-100 | R249-45 | Curve R249 45° | 4 | outer concentric curve |
+| 20-101 | R249-15 | Curve R249 15° | 4 | outer concentric curve |
+| 20-121 | R315-15 | Curve R315 15° | 4 | compact turnout diverging leg |
+| 20-160 | R481-15 | Curve R481 15° | 4 | S-tracks, wye legs |
+| 20-240 / 20-241 | EP150-45L/R | Compact turnout L / R, R150 45°, 124 mm | ? | standard turnout modules. Part of the **Unitrack Compact** series, not the standard lineup pages |
+| 20-220 / 20-221 | EP481-15L/R | #4 turnout L / R, comes with S60 + R481-15 | ? | #4 turnout assembly (+ 20-040) |
+| 20-222 | EP481-15Y | #2 wye turnout | ? | wye module (+ 2× R481-15, whether included needs checking) |
+| 20-230 / 20-231 | SX248L/R | Double-track **single** crossover L / R, 248 mm | ? | crossover modules (not 20-210 WX310, which is 310 mm) |
+| *(phase 2)* 20-172 | R183-45 | Curve R183 45° | 4 | R183 curves |
+
+The phase 1 parts list counts **individual pieces** (for example "S29 × 3"). Pack numbers like 20-091 belong to phase 2,
+where pieces are rounded up to packs.
+
+**Rules stated in the document.**
+- Any set of Unitrack pieces that adds up to 248 mm can make a module, so there are far more
+  modules than the ones drawn ("many (NOT all!!)").
+- A module can sit in any of 6 rotations. Some modules have a mirrored **left/right companion**,
+  which is a physically different module with different parts.
+- 90° corners are impossible. The tightest radius is R150, inside the compact turnouts.
+- An R183 curve can't be built as a self-contained 60° module from uncut track. You either cut
+  the pieces or build a 3-module 180° set (4× 20-172). Either way a 180° corner needs 4 pieces.
+- A layout can run 1, 2 or 3 main lines (single main, T-TRAK style, NTRAK style).
+
+### Geometry checks (this is what the renderer and connection checker rely on)
+
+| Claim | Check |
+|---|---|
+| A 60° curve joins two edges with one edge between them, midpoint to midpoint | chord = 214.8 mm, and for a 60° arc chord = R, so **R216 fits** ✔ |
+| Concentric curves at ±33 mm offset are R249 and R183 | 216 ± 33 ✔ |
+| Compact turnout diverging leg: S29 → R150·45° → R315·15° ends at the 60° edge midpoint | lands at (61.1, 109.2) against a target of (62.0, 107.4), within ~2 mm ✔ |
+| S-track = 2× R481·15° | lateral shift 32.8 mm (≈33), length 249 mm ✔ |
+| Compact turnout straight route = S29 + turnout + S62 + S33 = 248 | turnout straight leg 124 mm ✔ (confirmed by `Unitrack_system.pdf`: EP150-45, 45°, 124 mm) |
+
+So tile geometry can be **generated from a few primitives** instead of drawn by hand.
+
+---
+
+## 2. Domain model
+
+### Coordinates
+- Hexes are **pointy-top** (as drawn in the PDF: rows of hexes meeting on vertical edges, straights running horizontally).
+- Use **axial coordinates** `(q, r)`. Edge `e ∈ 0..5`, with edge 0 facing east and edges counted **clockwise on screen** in 60° steps (0 E, 1 SE, 2 SW, 3 W, 4 NW, 5 NE). Geometry is in mm, with y pointing down.
+- The neighbor across edge `e` is `(q, r) + DIR[e]`. That neighbor's matching edge is `(e + 3) % 6`.
+
+### Ports
+A **port** is the point where a track crosses a tile edge: `{ edge: 0..5, offset: -1..1 }`
+(the limit of 3 parallel tracks). The offset counts
+33 mm steps from the edge midpoint, positive clockwise along the edge. Two tiles connect when
+port `(e, o)` on one meets port `(e+3, -o)` on the neighbor. The sign flips because the neighbor sees the edge from the other side.
+
+### Primitives (track elements)
+A primitive is one piece of track inside a tile, defined in the tile's own frame (before rotation):
+
+```ts
+type Primitive =
+  | { kind: 'straight'; offset: number }                 // edge 3 → edge 0
+  | { kind: 'curve60'; offset: number; dir: 'L'|'R' }    // R = 216 - 33*offset*sign; R183 rejected (phase 1)
+  | { kind: 'sTrack'; from: number; to: number }         // 2x R481 15°
+  | { kind: 'compactTurnout'; hand: 'L'|'R'; offset: number }
+  | { kind: 'turnout4'; hand: 'L'|'R'; offset: number }  // #4 assembly, diverges to offset ±1
+  | { kind: 'wye' }
+  | { kind: 'crossover'; hand: 'L'|'R'; offset: number }
+  | { kind: 'feeder'; offset: number }                   // straight with power feed
+```
+
+Each primitive kind provides:
+- `ports(params)`: the ports it connects, and which pairs are routes (a turnout has 3 ports and 2 routes)
+- `path(params)`: SVG path data in millimetres in the tile frame, built from exact lines and arcs
+- `bom(params, prefs)`: KATO parts, choosing between alternative recipes (see §4)
+
+### Tiles
+```ts
+interface TileType {
+  id: string;              // 'turnout-compact-L'
+  name: string;
+  category: 'straight' | 'curve' | 'turnout' | 'turnout4' | 's-track' | 'special';
+  primitives: Array<{ prim: Primitive; rotation: 0..5 }>;
+  companionId?: string;    // the mirrored L/R version
+  label?: string;          // 'STATION', 'POWER SUPPLY'
+}
+
+interface PlacedTile { id: string; typeId: string; q: number; r: number; rotation: 0..5 }
+interface Layout { name: string; tiles: PlacedTile[]; bomPrefs: BomPrefs }
+```
+
+A tile's ports, paths and BOM all come from its primitives. That means:
+- **rotation** adds `rotation` to every edge index, which needs no extra data
+- **mirror** swaps L↔R and negates offsets, so companions can be generated instead of written by hand
+- the document's mixed modules (for example a straight at offset +1 plus a curve between other edges) are just several primitives on one tile
+- users can **compose custom tiles** in a tile editor from the same primitives, which covers the "NOT all" cases
+
+---
+
+## 3. Starting tile catalog
+
+Transcribed from slides 2, 3, 6–8, 11–13 and 19–25. All are generated from primitives:
+
+- **Straights:** single at offset 0 and ±1; double (0, +1); triple (−1, 0, +1); power supply (feeder at offset 0); station (straight + label)
+- **Curves:** R216 single; R249 single (offset +1); R249 + R216 double. *(Leaving out R183 means no R183 single, no R216 + R183 double and no triple curves.)*
+- **Compact turnouts:** L and R, plain and with an added parallel straight or curve (slide 19 grid)
+- **#4 turnouts:** L and R assemblies, and versions with an added parallel track or crossing curve (slides 20–21)
+- **S-tracks:** single, double, and combined with straights or curves (slide 22)
+- **Crossovers:** 20-230 and 20-231
+- **Wye:** 20-222 with R481 legs, and wye + 2× #4 (slide 12)
+- **Mixed modules:** straight + curve on other edges, three-way curve "triangle" tiles (slides 23–25)
+
+Leave out any drawn tile that has more than 3 parallel tracks or needs an R183 curve (most of slide 25).
+The catalog loader rejects such tiles, and so will the tile editor.
+
+The catalog is stored as JSON (`catalog/tiles.json`), so adding a tile means adding data, not code.
+
+---
+
+## 4. BOM
+
+**Phase 1 pipeline:** layout tiles → primitives → part lines → add up by part number → **quantities of individual pieces**.
+Phase 2 adds rounding up to pack sizes and prices.
+
+- **Recipes with alternatives.** The document gives several ways to build some primitives. A
+  `BomPrefs` setting picks the default for each, and the user can change it in the BOM panel:
+  - 248 straight: `20-000` | `2× 20-020` (+ 24-818 option) | `20-010 + 20-040` | `4× 20-040`
+  - R216 60° curve: `20-170 + 20-171` | `4× 20-171`
+  - Feeder: `20-010 + 20-041` | `2× 20-020 + 24-818`
+- **Output:** a live side panel showing part no., description and quantity, grouped by category,
+  with a total hex count. It can be copied as text and is included in the PDF export.
+- **Phase 2:** `packQty`, price and supplier fields in `catalog/parts.json`; the panel shows *packs to buy*,
+  spares and cost. The data model leaves room for these fields from the start.
+- **Per-tile breakdown:** hover a BOM line to highlight the tiles that use it.
+
+---
+
+## 5. UX
+
+- **Canvas:** an SVG hex grid that pans (drag on empty space or middle mouse) and zooms (wheel). Tiles are drawn as in
+  the PDF: tan hex, grey track, joint markers.
+- **Palette:** tiles grouped by category, each shown as an SVG thumbnail. Drag a tile onto the grid and it snaps to the
+  hex under the cursor (pixel → axial, then rounded), with a ghost preview while dragging.
+- **Editing:** drag placed tiles to move them (Alt-drag copies); `R` / `Shift+R` or the mouse wheel over a tile rotates ±60°;
+  `F` swaps to the mirrored companion; `Del` removes; marquee-select moves or rotates a group; undo and redo.
+- **Connection check:** after each change, mark mismatched or dangling ports (a red tick at the edge),
+  plus a status line such as "3 open track ends". This is advice only, because open ends are normal for stub sidings.
+- **Info:** layout footprint (bounding box in metres), tile count, minimum radius used.
+- **Persistence (local only):** autosave to localStorage, plus JSON file import and export.
+- **PDF export:** a page showing the layout drawing (vector, scaled to fit, with layout name and footprint),
+  followed by the track-piece list (part no., description, qty) and the number of hexes.
+  Generated in the browser with jsPDF + svg2pdf.js, so the drawing stays vector and nothing is sent to a server.
+
+---
+
+## 6. Architecture
+
+Client-only single-page app with no backend for the MVP.
+
+| Concern | Choice | Why |
+|---|---|---|
+| Build | Vite + TypeScript, **pnpm**, Node pinned in `.nvmrc` (nvm) | fast, no setup |
+| UI | React | widely used; Svelte would also work |
+| Rendering | SVG | layouts have hundreds of tiles at most; SVG gives exact arcs, hit-testing, crisp zoom and easy export |
+| State | Zustand + immer, undo via patches | small, and undo is simple |
+| Tests | Vitest | geometry, port matching and BOM maths are pure functions |
+| PDF | jsPDF + svg2pdf.js | client-side vector PDF of the SVG canvas |
+
+```
+src/
+  geometry/   hex.ts (axial, pixel<->hex, DIR), ports.ts, primitives.ts (paths + ports)
+  catalog/    tiles.json, parts.json, loader.ts (generate companions/rotations)
+  bom/        recipes.ts, aggregate.ts, packs.ts
+  state/      layoutStore.ts, history.ts, persistence.ts
+  export/     pdf.ts
+  ui/         Canvas, HexTile, Palette, BomPanel, Toolbar, TileEditor (later)
+```
+
+The core (`geometry/`, `bom/`) has no React dependency and gets unit tests, including the geometry
+checks in §1, which become regression tests.
+
+---
+
+## 7. Milestones
+
+**Phase 1**
+1. **Geometry core.** Hex maths, primitives (straight, curve60, compact turnout), path generation, tests.
+2. **Canvas MVP.** Grid, pan and zoom, palette, drag to place, move, rotate, delete. Catalog of about 10 basic tiles.
+3. **Live BOM.** Recipes, adding up quantities of individual pieces, preferences, hex count.
+4. **Full catalog.** #4 turnouts, S-tracks, crossovers, wye, mixed tiles, mirroring (limited to 3 tracks, no R183).
+5. **Connection check and persistence.** Open-end markers, autosave, JSON import and export.
+6. **PDF export.** Layout drawing + piece list + hex count.
+
+**Phase 2+**
+7. Pack sizes, prices and shop links.
+8. Tile editor (compose custom tiles from primitives and save them to a user catalog).
+9. R183 curves, which enable triple-track curves.
+10. Multi-select, share links, PNG/SVG export.
+
+---
+
+## 8. Open questions and things to verify
+
+- **Part data:** every phase 1 part number is now known. S29 comes from 20-091 and S33 from 20-092, so the compact turnout tile uses
+  S29 + EP150-45 + S62 + S33 as the HEX TRAK deck shows. Still to check:
+  - Does 20-222 (wye) come with its two R481-15 legs, as the #4 turnouts do? This decides whether the BOM adds 2× 20-160.
+  - Pack contents of turnouts and 24-818 (phase 2 only).
+- **Module base size:** is the physical base exactly 248 mm across flats, or larger? This only affects the footprint figure.
+
+Decided: individual pieces only (packs, prices and links in phase 2), local storage only, PDF export in phase 1,
+at most 3 parallel tracks, no R183 in phase 1. Triple-track sections turn by using S-tracks to merge onto the inner positions.
