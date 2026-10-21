@@ -32,18 +32,19 @@
 
 ## Browser checks
 
-- The user often has their own dev server on port 5173. Start a separate one for checks
-  (`pnpm dev --port 5174 --strictPort`) and stop it afterwards.
-- Until milestone 2.1 adds Playwright to the project, write Playwright scripts outside the repo (a scratch folder with its
-  own `playwright` dependency). On this machine (WSL) use **Firefox**: Chromium lacks system libraries that need sudo.
+- `pnpm test:e2e` runs the Playwright smoke tests in `e2e/` (Firefox, about 30 s). It starts its own dev server on port
+  5174, so it doesn't clash with the user's server on 5173. Add a test there for new UI behaviour that matters.
+- On this machine (WSL) Firefox needs `libasound.so.2`, which isn't installed system-wide. Run with
+  `LD_LIBRARY_PATH=$HOME/.local/lib/libasound/root/usr/lib/x86_64-linux-gnu pnpm test:e2e`. Chromium lacks more libraries
+  (they need sudo), so the tests use Firefox only.
 - A layout can be set up quickly by writing the autosave key `hex-trak-planner/layout` in localStorage (the export file
-  format) and reloading.
-- Check for console errors, and look at screenshots, not just DOM state.
+  format) and reloading; `openWithLayout` in `e2e/helpers.ts` does this.
+- Check for console errors (the e2e tests fail on them), and look at screenshots, not just DOM state.
 
 ## Project basics
 
 - Package manager: **pnpm** (not npm). Node version: `.nvmrc` (`nvm use`).
 - Tests: `pnpm test` (about 1 s) while working; it skips the slow research search (`pnpm test:research`, about 15 s).
-- Before committing: `pnpm test:all`, `pnpm lint` and `pnpm build` must all pass.
+- Before committing: `pnpm test:all`, `pnpm lint` and `pnpm build` must all pass, and `pnpm test:e2e` when the UI changed.
 - `docs/PLAN.md` is the plan and milestone list; keep it up to date when work changes it.
   Background material is in `docs/background/`, research results in `docs/research/` (regenerate with `pnpm research`).

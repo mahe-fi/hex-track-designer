@@ -186,8 +186,13 @@ Phase 4 adds rounding up to pack sizes and prices.
   the PDF: tan hex, grey track, joint markers.
 - **Palette:** tiles grouped by category, each shown as an SVG thumbnail. Drag a tile onto the grid and it snaps to the
   hex under the cursor (pixel → axial, then rounded), with a ghost preview while dragging.
-- **Editing:** drag placed tiles to move them (Alt-drag copies); `R` / `Shift+R` or the mouse wheel over a tile rotates ±60°;
-  `F` swaps to the mirrored companion; `Del` removes; marquee-select moves or rotates a group; undo and redo.
+- **Editing:** drag placed tiles to move them (Alt-drag copies); `R` / `Shift+R` rotates ±60°, and so does the mouse wheel
+  over the selected tile or while dragging (elsewhere the wheel zooms, so it still zooms over a crowded layout);
+  `F` swaps to the mirrored companion; `Del` removes; marquee-select moves or rotates a group (milestone 2.2);
+  undo and redo (`Ctrl+Z`, `Ctrl+Shift+Z` / `Ctrl+Y`, toolbar buttons) cover every change to the document, including
+  build options, renaming, import and New. Restoring the autosave at startup isn't an undo step.
+- **Layout name:** edited in the toolbar, stored when the field loses focus or on Enter (Escape cancels). Saved in the file,
+  used as the PDF title and for file names (`kitchen-loop-2026-10-21.json`; unnamed layouts are `hex-trak-layout-…`).
 - **Connection check:** after each change, mark mismatched or dangling ports (a red tick at the edge),
   plus a status line such as "3 open track ends". This is advice only, because open ends are normal for stub sidings.
 - **Info:** layout footprint (bounding box in metres), tile count, minimum radius used (milestone 4.4).
@@ -195,7 +200,7 @@ Phase 4 adds rounding up to pack sizes and prices.
 - **PDF export:** a page showing the layout drawing (vector, at the largest standard scale from 1:5 to 1:200 that fits A4,
   with date, hex count, footprint and a scale bar), followed by the track-piece list (part no., KATO number, description,
   qty, pieces included in packs, build options in use). Generated in the browser with jsPDF + svg2pdf.js, so the drawing
-  stays vector and nothing is sent to a server. Layouts have no name yet, so the PDF is titled "HEX TRAK layout" and dated.
+  stays vector and nothing is sent to a server. The PDF is titled with the layout name ("HEX TRAK layout" when it has none) and dated.
 
 ---
 
@@ -208,8 +213,8 @@ Client-only single-page app with no backend.
 | Build | Vite + TypeScript, **pnpm**, Node pinned in `.nvmrc` (nvm) | fast, no setup |
 | UI | React 19 | widely used |
 | Rendering | SVG | layouts have hundreds of tiles at most; SVG gives exact arcs, hit-testing, crisp zoom and easy export |
-| State | Zustand (no immer) | small; every document change goes through one `commit()`, which is where undo will hook in (milestone 2.1) |
-| Tests | Vitest; browser checks with Playwright (added in milestone 2.1) | the logic is pure functions; the UI is checked in a real browser |
+| State | Zustand (no immer) | small; every document change goes through one `commit()`, which records the undo step |
+| Tests | Vitest; Playwright smoke tests in Firefox (`e2e/`, `pnpm test:e2e`) | the logic is pure functions; the UI is checked in a real browser |
 | PDF | jsPDF + svg2pdf.js, loaded on first use | client-side vector PDF, nothing sent to a server |
 
 ```
@@ -220,14 +225,15 @@ src/
   catalog/   pieces.ts (KATO pieces: code, item no., group, routes, pack membership),
              tiles.json (67 tiles; right-hand variants as mirrorOf), tiles.ts (loader, checks, palette tabs, rotations)
   bom/       recipes.ts (alternative ways to buy a piece), aggregate.ts (bill of materials, plain-text list)
-  state/     layout.ts (placed tiles, generic ops), document.ts (LayoutDoc: tiles + build options, readDoc),
-             editorStore.ts (Zustand store: doc via commit(), selection, drag, view, notices),
-             view.ts (pan/zoom maths), shortcuts.ts (keyboard), connections.ts (open/mismatched track ends),
-             persistence.ts (file format, autosave, import)
+  state/     layout.ts (placed tiles, generic ops), document.ts (LayoutDoc: name + tiles + build options, readDoc),
+             editorStore.ts (Zustand store: doc via commit(), undo history, selection, drag, view, notices),
+             history.ts (undo/redo stacks), view.ts (pan/zoom maths), wheel.ts (wheel: rotate or zoom),
+             shortcuts.ts (keyboard), connections.ts (open/mismatched track ends), persistence.ts (file format, autosave, import)
   export/    drawing.ts (print SVG, layout bounds), pages.ts (scale, page plan, parts rows), pdf.ts (jsPDF glue, browser only)
   research/  tile-variant search behind docs/research (run with `pnpm research`, tested by `pnpm test:research`)
-  ui/        Canvas, HexTile, Palette, BomPanel, Toolbar, DragPreview, Notice, download.ts
+  ui/        Canvas, HexTile, Palette, BomPanel, Toolbar, LayoutName, DragPreview, Notice, download.ts
 scripts/     research.ts (regenerates docs/research)
+e2e/         Playwright smoke tests (*.e2e.ts) and helpers
 ```
 
 Everything outside `ui/` (and `export/pdf.ts`) is plain TypeScript with no React or DOM dependency and has unit tests
@@ -286,10 +292,11 @@ primitives lay, so new tiles need no BOM changes.
 
 **Phase 2**: editing (reordered 2026-10-21)
 
-- **2.1 Editing basics.** Undo and redo; Alt-drag copies a tile; the mouse wheel over a tile rotates it; layout names
-  (saved in the file and shown in the PDF title). Add Playwright to the project with browser smoke tests
-  (place, move, rotate, delete, undo, parts list, autosave, import/export, PDF) run by a `pnpm test:e2e` script, so
-  browser checks stop depending on one-off scripts.
+- **2.1 Editing basics.** ✔ Done. Undo and redo (toolbar and `Ctrl+Z` / `Ctrl+Shift+Z` / `Ctrl+Y`, 200 steps) for every
+  document change; Alt-drag copies a tile; the mouse wheel turns the selected tile when over it, or the tile being dragged
+  (only the selected one, so the wheel still zooms over a crowded layout); layout names in the toolbar, saved in the file
+  and used for the PDF title and file names. Playwright is in the project: `pnpm test:e2e` runs browser smoke tests in
+  Firefox (place, move, copy, rotate, mirror, delete, undo, parts list, autosave, name, import/export, PDF, phone width).
 - **2.2 Multi-select.** Box-select tiles, then move, rotate or delete them as a group.
 
 **Phase 3**: multiple levels
