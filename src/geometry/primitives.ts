@@ -82,6 +82,25 @@ const builders: { [K in Primitive['kind']]: (p: Extract<Primitive, { kind: K }>,
   },
 };
 
+/** A primitive placed in a tile at `rotation` (0..5, in 60° steps clockwise). */
+export interface Placement {
+  prim: Primitive;
+  rotation: number;
+}
+
+/**
+ * The same placement mirrored across the tile's east-west axis (edges 3-0): left and right swap,
+ * offsets change sign (north becomes south on the start edge) and the rotation turns the other way.
+ */
+export function mirrorPlacement({ prim, rotation }: Placement): Placement {
+  const flip = (side: 'L' | 'R') => (side === 'L' ? 'R' : 'L');
+  const mirrored = { ...prim } as Record<string, unknown>;
+  if ('dir' in prim) mirrored.dir = flip(prim.dir);
+  if ('hand' in prim) mirrored.hand = flip(prim.hand);
+  if ('offset' in prim) mirrored.offset = -prim.offset + 0;
+  return { prim: mirrored as Primitive, rotation: (6 - rotation) % 6 };
+}
+
 /** Every primitive kind a tile may use. */
 export const PRIMITIVE_KINDS = Object.keys(builders) as Primitive['kind'][];
 

@@ -1,6 +1,6 @@
 import { deg } from '../geometry/pose';
 import { MAX_OFFSET, portKey, rotatePort, type Port } from '../geometry/ports';
-import { assemblyPorts, PRIMITIVE_KINDS, primitiveAssembly, type Primitive } from '../geometry/primitives';
+import { assemblyPorts, mirrorPlacement, PRIMITIVE_KINDS, primitiveAssembly, type Placement, type Primitive } from '../geometry/primitives';
 import { mergeAssemblies, rotateAssembly, type Assembly } from '../geometry/track';
 import tileData from './tiles.json';
 
@@ -30,7 +30,8 @@ export interface TileType {
   name: string;
   category: TileCategory;
   /** Primitives with their rotation inside the tile (0..5, in 60° steps clockwise). */
-  primitives: { prim: Primitive; rotation: number }[];
+  primitives: Placement[];
+  /** The tile's mirror image, if it has one (set from `mirrorOf` in tiles.json). */
   companionId?: string;
   label?: string;
 }
@@ -53,9 +54,11 @@ function primitiveProblems(placement: unknown): string[] {
 }
 
 /**
- * Check tile catalog data (the parsed tiles.json) and return it typed.
+ * Check tile catalog data (the parsed tiles.json) and return the tile types.
+ * An entry is either a full tile ({ id, name, category, primitives }) or the mirror image of one
+ * ({ id, name, mirrorOf }): its category and primitives are derived, and the two become each other's companions.
  * Throws one error listing every problem, so a broken catalog fails at startup with a clear message.
- * Track geometry (ports, clearance, mirroring) is checked by the catalog tests instead.
+ * Track geometry (ports, clearance) is checked by the catalog tests instead.
  */
 export function checkCatalog(data: unknown): TileType[] {
   if (!Array.isArray(data)) throw new Error('Tile catalog must be an array');
@@ -70,18 +73,38 @@ export function checkCatalog(data: unknown): TileType[] {
     if (ids.has(t.id)) at('duplicate id');
     ids.set(t.id, t);
     if (typeof t.name !== 'string' || !t.name) at('missing name');
+    if ('companionId' in t) at('companionId is derived from mirrorOf; remove it');
+    if (t.mirrorOf !== undefined) {
+      if ('category' in t || 'primitives' in t) at('a mirrorOf entry takes its category and primitives from the original');
+      return;
+    }
     if (!CATEGORY_IDS.includes(t.category as string)) at(`unknown category "${String(t.category)}"`);
     if (!Array.isArray(t.primitives) || t.primitives.length === 0) at('no primitives');
     else t.primitives.flatMap(primitiveProblems).forEach(at);
   });
+  const mirrored = new Set<string>();
   for (const [id, t] of ids) {
-    if (t.companionId === undefined) continue;
-    const other = ids.get(String(t.companionId));
-    if (!other) problems.push(`${id}: companion "${String(t.companionId)}" doesn't exist`);
-    else if (other.companionId !== id) problems.push(`${id}: companion "${String(t.companionId)}" doesn't point back`);
+    if (t.mirrorOf === undefined) continue;
+    const original = ids.get(String(t.mirrorOf));
+    if (!original) problems.push(`${id}: mirrorOf "${String(t.mirrorOf)}" doesn't exist`);
+    else if (original.mirrorOf !== undefined) problems.push(`${id}: mirrorOf "${String(t.mirrorOf)}" is itself a mirror`);
+    else if (mirrored.has(String(t.mirrorOf))) problems.push(`${id}: "${String(t.mirrorOf)}" is already mirrored by another tile`);
+    mirrored.add(String(t.mirrorOf));
   }
   if (problems.length) throw new Error(`Tile catalog has problems:\n${problems.join('\n')}`);
-  return data as TileType[];
+
+  const entries = data as (Omit<TileType, 'companionId'> & { mirrorOf?: string })[];
+  const mirrorOf = new Map(entries.filter((e) => e.mirrorOf).map((e) => [e.mirrorOf!, e.id]));
+  return entries.map(({ mirrorOf: originalId, ...e }) => {
+    if (!originalId) return { ...e, ...(mirrorOf.has(e.id) && { companionId: mirrorOf.get(e.id) }) };
+    const original = entries.find((o) => o.id === originalId)!;
+    return {
+      ...e,
+      category: original.category,
+      primitives: original.primitives.map(mirrorPlacement),
+      companionId: originalId,
+    };
+  });
 }
 
 export const TILE_TYPES: readonly TileType[] = checkCatalog(tileData);

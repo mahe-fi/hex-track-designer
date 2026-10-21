@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { canonicalRotation, checkCatalog, distinctRotations, MAX_TILES_PER_TAB, paletteTabs, TILE_CATEGORIES, nextRotation, TILE_TYPES, tilePorts, tileType } from './tiles';
 import { portKey } from '../geometry/ports';
+import tileData from './tiles.json';
 import { edge } from '../geometry/hex';
 import { distance, deg } from '../geometry/pose';
 import { primitiveAssembly } from '../geometry/primitives';
@@ -91,7 +92,7 @@ describe('catalog check', () => {
   };
 
   it('accepts the real catalog and minimal valid data', () => {
-    expect(checkCatalog(TILE_TYPES)).toHaveLength(TILE_TYPES.length);
+    expect(checkCatalog(tileData)).toHaveLength(TILE_TYPES.length);
     expect(problemsOf([ok()])).toBe('');
   });
 
@@ -115,10 +116,28 @@ describe('catalog check', () => {
     expect(problemsOf([prim({ kind: 'curve60', dir: 'left', offset: 0 })])).toMatch(/dir must be "L" or "R"/);
   });
 
-  it('checks that companions exist and point back', () => {
-    expect(problemsOf([ok({ companionId: 'b' })])).toMatch(/a: companion "b" doesn't exist/);
-    expect(problemsOf([ok({ companionId: 'b' }), ok({ id: 'b' })])).toMatch(/a: companion "b" doesn't point back/);
-    expect(problemsOf([ok({ companionId: 'b' }), ok({ id: 'b', companionId: 'a' })])).toBe('');
+  it('derives a mirrorOf entry from its original, making them companions', () => {
+    const [a, b] = checkCatalog([
+      ok({ primitives: [{ prim: { kind: 'sTrack', dir: 'L', offset: -1 }, rotation: 1 }] }),
+      { id: 'b', name: 'B', mirrorOf: 'a' },
+    ]);
+    expect(a.companionId).toBe('b');
+    expect(b).toEqual({
+      id: 'b',
+      name: 'B',
+      category: 'straight',
+      primitives: [{ prim: { kind: 'sTrack', dir: 'R', offset: 1 }, rotation: 5 }],
+      companionId: 'a',
+    });
+  });
+
+  it('checks mirrorOf entries', () => {
+    const mirror = (id: string, of: string, over: Record<string, unknown> = {}) => ({ id, name: id, mirrorOf: of, ...over });
+    expect(problemsOf([ok(), mirror('b', 'x')])).toMatch(/b: mirrorOf "x" doesn't exist/);
+    expect(problemsOf([ok(), mirror('b', 'a'), mirror('c', 'b')])).toMatch(/c: mirrorOf "b" is itself a mirror/);
+    expect(problemsOf([ok(), mirror('b', 'a'), mirror('c', 'a')])).toMatch(/c: "a" is already mirrored by another tile/);
+    expect(problemsOf([ok(), mirror('b', 'a', { category: 'curve' })])).toMatch(/b: a mirrorOf entry takes its category/);
+    expect(problemsOf([ok({ companionId: 'b' })])).toMatch(/a: companionId is derived from mirrorOf/);
   });
 
   it('reports every problem at once', () => {
