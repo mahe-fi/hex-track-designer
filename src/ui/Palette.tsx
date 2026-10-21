@@ -1,49 +1,29 @@
 import { useState } from 'react';
-import { TILE_TYPES, type TileCategory, type TileType } from '../catalog/tiles';
+import { paletteTabs } from '../catalog/tiles';
 import { useEditor } from '../state/editorStore';
 import { TileThumbnail } from './HexTile';
 
-const CATEGORY_NAMES: Record<TileCategory, string> = {
-  straight: 'Straight',
-  curve: 'Curves',
-  turnout: 'Compact',
-  's-track': 'S-track',
-  'wide-s': 'Wide S',
-  turnout4: '#4',
-  'turnout4-combo': '#4 combos',
-  turnout6: '#6',
-  'turnout6-combo': '#6 combos',
-  crossover: 'Crossover',
-};
-
-/** Every tile in the catalog, grouped by category, in catalog order. */
-function groups(): [TileCategory, TileType[]][] {
-  const byCategory = new Map<TileCategory, TileType[]>();
-  for (const t of TILE_TYPES) byCategory.set(t.category, [...(byCategory.get(t.category) ?? []), t]);
-  return [...byCategory];
-}
-
-const GROUPS = groups();
+const TABS = paletteTabs();
 
 export function Palette() {
   const startDrag = useEditor((s) => s.startDrag);
-  const [active, setActive] = useState(GROUPS[0][0]);
-  const tiles = GROUPS.find(([c]) => c === active)?.[1] ?? [];
+  const [active, setActive] = useState(TABS[0].category);
+  const tiles = TABS.find((tab) => tab.category === active)?.tiles ?? [];
 
   return (
     <nav className="palette" aria-label="Tile palette">
       <div className="palette-tabs" role="tablist">
-        {GROUPS.map(([category, list]) => (
+        {TABS.map((tab) => (
           <button
-            key={category}
+            key={tab.category}
             role="tab"
-            id={`tab-${category}`}
-            aria-selected={category === active}
+            id={`tab-${tab.category}`}
+            aria-selected={tab.category === active}
             aria-controls="palette-panel"
             className="palette-tab"
-            onClick={() => setActive(category)}
+            onClick={() => setActive(tab.category)}
           >
-            {CATEGORY_NAMES[category] ?? category} <span className="count">{list.length}</span>
+            {tab.label} <span className="count">{tab.tiles.length}</span>
           </button>
         ))}
       </div>

@@ -4,21 +4,26 @@ import { assemblyPorts, PRIMITIVE_KINDS, primitiveAssembly, type Primitive } fro
 import { mergeAssemblies, rotateAssembly, type Assembly } from '../geometry/track';
 import tileData from './tiles.json';
 
-/** Palette categories, in no particular order (tabs follow the catalog order). */
+/** Palette tabs: category id and tab label, in tab order. */
 export const TILE_CATEGORIES = [
-  'straight',
-  'curve',
-  'turnout',
-  's-track',
-  'wide-s',
-  'turnout4',
-  'turnout4-combo',
-  'turnout6',
-  'turnout6-combo',
-  'crossover',
+  { id: 'straight', label: 'Straight' },
+  { id: 'curve', label: 'Curves' },
+  { id: 'turnout', label: 'Compact' },
+  { id: 's-track', label: 'S-track' },
+  { id: 'wide-s', label: 'Wide S' },
+  { id: 'turnout4', label: '#4' },
+  { id: 'turnout4-combo', label: '#4 combos' },
+  { id: 'turnout6', label: '#6' },
+  { id: 'turnout6-combo', label: '#6 combos' },
+  { id: 'crossover', label: 'Crossover' },
 ] as const;
 
-export type TileCategory = (typeof TILE_CATEGORIES)[number];
+export type TileCategory = (typeof TILE_CATEGORIES)[number]['id'];
+
+const CATEGORY_IDS: readonly string[] = TILE_CATEGORIES.map((c) => c.id);
+
+/** Most tiles one palette tab can show without scrolling (measured at 1280 × 800 with the 220 px palette). */
+export const MAX_TILES_PER_TAB = 8;
 
 export interface TileType {
   id: string;
@@ -65,7 +70,7 @@ export function checkCatalog(data: unknown): TileType[] {
     if (ids.has(t.id)) at('duplicate id');
     ids.set(t.id, t);
     if (typeof t.name !== 'string' || !t.name) at('missing name');
-    if (!TILE_CATEGORIES.includes(t.category as TileCategory)) at(`unknown category "${String(t.category)}"`);
+    if (!CATEGORY_IDS.includes(t.category as string)) at(`unknown category "${String(t.category)}"`);
     if (!Array.isArray(t.primitives) || t.primitives.length === 0) at('no primitives');
     else t.primitives.flatMap(primitiveProblems).forEach(at);
   });
@@ -155,3 +160,17 @@ export function nextRotation(t: TileType, rotation: number, step: 1 | -1 = 1): n
   const i = list.indexOf(canonicalRotation(t, rotation));
   return list[(i + step + list.length) % list.length];
 }
+
+export interface PaletteTab {
+  category: TileCategory;
+  label: string;
+  tiles: TileType[];
+}
+
+/** The palette's tabs in tab order, each with its tiles in catalog order; empty categories are left out. */
+export function paletteTabs(tiles: readonly TileType[] = TILE_TYPES): PaletteTab[] {
+  return TILE_CATEGORIES.map((c) => ({ category: c.id, label: c.label, tiles: tiles.filter((t) => t.category === c.id) })).filter(
+    (tab) => tab.tiles.length > 0,
+  );
+}
+

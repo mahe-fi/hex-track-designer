@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { canonicalRotation, checkCatalog, distinctRotations, nextRotation, TILE_TYPES, tilePorts, tileType } from './tiles';
+import { canonicalRotation, checkCatalog, distinctRotations, MAX_TILES_PER_TAB, paletteTabs, TILE_CATEGORIES, nextRotation, TILE_TYPES, tilePorts, tileType } from './tiles';
 import { portKey } from '../geometry/ports';
 import { edge } from '../geometry/hex';
 import { distance, deg } from '../geometry/pose';
@@ -126,5 +126,27 @@ describe('catalog check', () => {
     expect(message).toMatch(/a: unknown category/);
     expect(message).toMatch(/b: missing name/);
   });
+});
+
+describe('palette tabs', () => {
+  const tabs = paletteTabs();
+
+  it('shows every tile exactly once', () => {
+    const shown = tabs.flatMap((tab) => tab.tiles.map((t) => t.id));
+    expect(shown.sort()).toEqual(TILE_TYPES.map((t) => t.id).sort());
+  });
+
+  it('follows the category order and leaves out empty categories', () => {
+    expect(tabs.map((tab) => tab.label)).toEqual(TILE_CATEGORIES.map((c) => c.label));
+    const onlyCurves = paletteTabs(TILE_TYPES.filter((t) => t.category === 'curve'));
+    expect(onlyCurves.map((tab) => tab.category)).toEqual(['curve']);
+  });
+
+  it.each(tabs.map((tab) => [tab.label, tab.tiles.length]))(
+    'tab %s fits without scrolling (%i tiles)',
+    (_label, count) => {
+      expect(count).toBeLessThanOrEqual(MAX_TILES_PER_TAB);
+    },
+  );
 });
 
