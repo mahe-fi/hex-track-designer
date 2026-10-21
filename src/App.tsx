@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { useEditor } from './state/editorStore';
+import { handleShortcut } from './state/shortcuts';
 import { BomPanel } from './ui/BomPanel';
 import { Canvas } from './ui/Canvas';
 import { DragPreview } from './ui/DragPreview';
@@ -12,28 +13,7 @@ function useKeyboardShortcuts() {
       const t = e.target;
       if (t instanceof HTMLInputElement || t instanceof HTMLTextAreaElement || t instanceof HTMLSelectElement) return;
       if (e.ctrlKey || e.metaKey || e.altKey) return;
-      const s = useEditor.getState();
-      switch (e.key) {
-        case 'r':
-        case 'R':
-          s.rotate(e.shiftKey ? -1 : 1);
-          break;
-        case 'f':
-        case 'F':
-          s.mirror();
-          break;
-        case 'Delete':
-        case 'Backspace':
-          s.deleteSelected();
-          break;
-        case 'Escape':
-          if (s.drag) s.cancelDrag();
-          else s.select(null);
-          break;
-        default:
-          return;
-      }
-      e.preventDefault();
+      if (handleShortcut(e.key, e.shiftKey, useEditor.getState())) e.preventDefault();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);

@@ -17,7 +17,7 @@ export interface DragState {
   hex: Axial | null;
 }
 
-interface EditorState {
+export interface EditorState {
   /** The user's work: tiles and build options. Everything else here is screen state. */
   doc: LayoutDoc;
   selectedId: string | null;
