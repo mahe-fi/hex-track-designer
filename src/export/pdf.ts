@@ -1,0 +1,109 @@
+import { jsPDF } from 'jspdf';
+import { svg2pdf } from 'svg2pdf.js';
+import { billOfMaterials } from '../bom/aggregate';
+import { localDate } from '../state/persistence';
+import type { LayoutDoc } from '../state/document';
+import { layoutBounds, layoutSvg } from './drawing';
+import {
+  A4,
+  chooseScale,
+  drawingPage,
+  footprintLabel,
+  HEADER,
+  lengthLabel,
+  MARGIN,
+  paginate,
+  partsRows,
+  scaleBarLength,
+  type PartsRow,
+} from './pages';
+
+// Browser-only: draws with jsPDF and svg2pdf.js (which needs the DOM). The layout decisions are in pages.ts.
+
+const TITLE = 'HEX TRAK layout';
+/** Height of one parts-list row, in mm. */
+const ROW = 7;
+/** Parts-list columns: right edge of the quantity, then the left edges of part, KATO number and description (mm). */
+const COLUMNS = { qty: MARGIN + 10, code: MARGIN + 15, item: MARGIN + 42, description: MARGIN + 68 };
+
+/**
+ * The layout as a PDF: a page with the drawing at a standard scale (with footprint, hex count and
+ * scale bar), then the parts list on A4 portrait pages. The layout must have at least one tile.
+ */
+export async function layoutPdf(doc: LayoutDoc, date: Date): Promise<Blob> {
+  const drawing = layoutSvg(doc.tiles);
+  const bounds = layoutBounds(doc.tiles);
+  if (!drawing || !bounds) throw new Error('The layout has no tiles.');
+  const footprint = footprintLabel({ width: bounds.maxX - bounds.minX, height: bounds.maxY - bounds.minY });
+  const bom = billOfMaterials(doc.tiles, doc.bomPrefs);
+  const hexes = `${bom.hexes} ${bom.hexes === 1 ? 'hex' : 'hexes'}`;
+  const dated = localDate(date);
+
+  // Page 1: the drawing.
+  const { orientation, page, area } = drawingPage(drawing);
+  const scale = chooseScale(drawing, area);
+  const pdf = new jsPDF({ orientation, unit: 'mm', format: 'a4' });
+  pdf.setProperties({ title: `${TITLE} ${dated}`, creator: 'HEX TRAK Planner' });
+
+  pdf.setFont('helvetica', 'bold').setFontSize(16).text(TITLE, MARGIN, MARGIN + 6);
+  pdf.setFont('helvetica', 'normal').setFontSize(10);
+  pdf.text(`${dated} · ${hexes} · footprint ${footprint} · scale 1:${scale} on A4 at 100%`, MARGIN, MARGIN + 13);
+  drawScaleBar(pdf, scale, page.width - MARGIN, MARGIN + 6);
+
+  const width = drawing.width / scale;
+  const height = drawing.height / scale;
+  const svg = new DOMParser().parseFromString(drawing.svg, 'image/svg+xml').documentElement;
+  await svg2pdf(svg, pdf, {
+    x: MARGIN + (area.width - width) / 2,
+    y: MARGIN + HEADER + (area.height - height) / 2,
+    width,
+    height,
+  });
+
+  // Then the parts list.
+  const perPage = Math.floor((A4.height - 2 * MARGIN - HEADER) / ROW);
+  const pages = paginate(partsRows(bom, doc.bomPrefs), perPage);
+  pages.forEach((rows, i) => {
+    pdf.addPage('a4', 'portrait');
+    pdf.setFont('helvetica', 'bold').setFontSize(16).text('Parts list', MARGIN, MARGIN + 6);
+    pdf.setFont('helvetica', 'normal').setFontSize(10);
+    pdf.text(`${TITLE} · ${dated} · ${hexes}`, MARGIN, MARGIN + 13);
+    if (pages.length > 1) pdf.text(`${i + 1} / ${pages.length}`, A4.width - MARGIN, MARGIN + 6, { align: 'right' });
+    rows.forEach((row, j) => drawRow(pdf, row, MARGIN + HEADER + (j + 1) * ROW - 2));
+  });
+
+  return pdf.output('blob');
+}
+
+/** A scale bar ending at (right, y): a line with end ticks, labelled with its real length. */
+function drawScaleBar(pdf: jsPDF, scale: number, right: number, y: number) {
+  const real = scaleBarLength(scale);
+  const left = right - real / scale;
+  pdf.setLineWidth(0.4).setDrawColor(0);
+  pdf.line(left, y, right, y);
+  pdf.line(left, y - 1.5, left, y + 1.5);
+  pdf.line(right, y - 1.5, right, y + 1.5);
+  pdf.setFontSize(9).text(lengthLabel(real), (left + right) / 2, y - 1.5, { align: 'center' });
+}
+
+/** One parts-list row with its text baseline at y (mm). */
+function drawRow(pdf: jsPDF, row: PartsRow, y: number) {
+  switch (row.kind) {
+    case 'heading':
+      pdf.setFont('helvetica', 'bold').setFontSize(12).text(row.text, MARGIN, y);
+      break;
+    case 'group':
+      pdf.setFont('helvetica', 'bold').setFontSize(10).text(row.text, COLUMNS.code, y);
+      break;
+    case 'part':
+      pdf.setFont('helvetica', 'normal').setFontSize(10);
+      pdf.text(String(row.qty), COLUMNS.qty, y, { align: 'right' });
+      pdf.text(row.code, COLUMNS.code, y);
+      pdf.text(`KATO ${row.item}`, COLUMNS.item, y);
+      pdf.text(row.description, COLUMNS.description, y);
+      break;
+    case 'note':
+      pdf.setFont('helvetica', 'normal').setFontSize(10).text(row.text, COLUMNS.code, y);
+      break;
+  }
+}
