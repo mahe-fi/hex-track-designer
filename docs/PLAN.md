@@ -236,24 +236,30 @@ primitives lay, so new tiles need no BOM changes.
 2. **Canvas MVP.** ✔ Done. Grid, pan and zoom, palette, drag to place, move, rotate, delete. The palette shows **every tile in
    `src/catalog/tiles.json`**, whatever that file contains at the time; no hard-coded count or list, so tiles added later appear automatically.
 3. **Live BOM.** ✔ Done. Recipes, adding up quantities of individual pieces, preferences, hex count, copy as text.
-4. **Tile variant research.** Find every tile that can be built from the KATO lineup
-   ([`background/kato-unitrack-lineup.md`](background/kato-unitrack-lineup.md)) within the phase 1 rules, instead of relying on the
-   deck's examples ("many (NOT all!!)").
+4. **Tile variant research.** ✔ Done: [`research/README.md`](research/README.md) (findings) and
+   [`research/tile-variants.md`](research/tile-variants.md) (generated data, rerun with `pnpm research`).
+   Searched the KATO lineup ([`background/kato-unitrack-lineup.md`](background/kato-unitrack-lineup.md)) for every tile buildable within
+   the phase 1 rules, instead of relying on the deck's examples ("many (NOT all!!)").
    - *Rules:* track enters and leaves at right angles through edge ports (offset −1, 0 or +1, 33 mm apart); at most 3 parallel tracks;
-     no R183; every end within the snap tolerance (3 mm) of a port; separate tracks at least 30 mm apart (except where a turnout or
-     crossing joins them).
-   - *Step 1, connections:* for every pair of ports, search the lineup for piece sequences that link them (straights, curves of every
-     radius and angle, turnouts, crossings, S60 and the other short pieces). Record each sequence's fit error and the tightest radius it uses.
-   - *Step 2, tiles:* combine connections that don't conflict into tiles. Merge tiles that are rotations of each other, and pair up
-     mirror images as L/R companions.
-   - *Step 3, review:* write the results to `docs/research/tile-variants.md` with a rendered gallery. The user decides which variants
-     join the catalog, weighing usefulness, fit error and minimum radius (KATO's R249 default for rolling stock, see §8).
-   - The search is code built on the existing geometry engine (the piece-laying builder, port snapping, clearance check), so it can
-     be rerun when rules change, for example when R183 arrives in phase 2.
-5. **Full catalog.** Add the variants chosen in milestone 4 to `tiles.json` (expected: #4 turnouts, crossovers, wye and more mixed tiles),
-   with mirroring (limited to 3 tracks, no R183).
-   *First pass done ahead of milestone 4:* #4 turnouts (plain, + parallel straight, + outer straight), the wye, single crossovers
-   (plain, + parallel straight), all as L/R companions, and in-place mirroring (F key / Mirror button). Variants chosen in milestone 4 are still to come.
+     every end within the snap tolerance (3 mm) of a port; separate tracks at least 30 mm apart; track centres at least 12 mm inside
+     the hex edge away from the ports.
+   - *Restrictions (user decisions):* **no variable-length track** (S78S expansion track); **no compact curves as plain track** (R150-45,
+     R117-45; the compact turnouts keep their own R150 curve); **no R183** (phase 2).
+   - *Method:* step 1 finds every piece sequence joining two ports (up to 3 arcs), plus routes through one turnout, wye, crossing or
+     crossover; step 2 combines non-conflicting connections into tiles, merges rotations and pairs mirror images. Chained junctions
+     (a turnout on another turnout's branch) are not searched.
+   - *Result:* 76 tiles (12 symmetric + 32 L/R pairs). All 19 catalog tiles and all 11 tiles on the `m5-full-catalog` branch are among
+     them; 46 are new, in four groups (A plain track, B #4 variants, C #6 turnout, D compact turnout variants). No crossing fits.
+   - The search is code (`src/research/`), so it can be rerun when the rules change, for example when R183 arrives in phase 2.
+5. **Full catalog.** Done in two passes on branch `m5-full-catalog`:
+   - *First pass:* 11 tiles (#4 turnouts plain / with a parallel straight / with an outer straight, wye, crossovers plain / with a
+     parallel straight) plus in-place mirroring (F key / Mirror button), all confirmed by milestone 4.
+   - *Second pass, the user's picks from milestone 4* (IDs from [`research/tile-variants.md`](research/tile-variants.md)):
+     **group A** plain track (12 tiles), placed in the existing palette categories (outer-lane straights under Straights, curve
+     combinations under Curves, wide S and S + curve under S-tracks); **group B** #4 turnout variants (8); **group C** #6 turnout (16).
+     Group D (compact turnout variants, 2.5–2.9 mm fit) is left out.
+   - *Added by hand:* the deck's chained wye + 2× #4 turnout ladder (slide 12), which the search doesn't cover.
+   - Still limited to 3 tracks, no R183, no plain compact curves, no variable-length track.
 6. **Connection check and persistence.** Open-end markers, autosave, JSON import and export.
 7. **PDF export.** Layout drawing + piece list + hex count.
 

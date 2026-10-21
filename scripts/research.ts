@@ -1,0 +1,28 @@
+/**
+ * Milestone 4: search the KATO lineup for every tile buildable under the phase 1 rules and write the review files.
+ * Run with `pnpm research`.
+ */
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { combine, placements } from '../src/research/combine';
+import { allConnections } from '../src/research/connections';
+import { gallerySvg, numberTiles, reportMarkdown } from '../src/research/report';
+import { PHASE1_RULES } from '../src/research/search';
+
+const OUT = join(import.meta.dirname, '../docs/research');
+const MAX_CONNECTIONS = 6;
+
+const started = Date.now();
+const rules = PHASE1_RULES;
+const c = allConnections(rules);
+const junctions = [...c.turnouts, ...c.wyes, ...c.crossings, ...c.crossovers];
+const tiles = numberTiles(combine(placements([...c.plain, ...junctions]), rules, MAX_CONNECTIONS));
+
+mkdirSync(OUT, { recursive: true });
+const gallery = 'gallery.svg';
+writeFileSync(join(OUT, gallery), gallerySvg(tiles));
+writeFileSync(
+  join(OUT, 'tile-variants.md'),
+  reportMarkdown({ rules, connections: { plain: c.plain, plainAll: c.plainAll, junctions }, tiles, maxConnections: MAX_CONNECTIONS, gallery }),
+);
+console.log(`${tiles.length} tiles written to ${OUT} in ${((Date.now() - started) / 1000).toFixed(1)} s`);
