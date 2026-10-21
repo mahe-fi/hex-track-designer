@@ -1,0 +1,38 @@
+# Rules for agents working on this project
+
+## Git workflow
+
+- **Work on a branch, never directly on `master`.** Name it after the work, e.g. `m6-persistence`.
+- **Merge into `master` only after the user explicitly says to.** Finished work, passing tests, or permission
+  given for an earlier merge do not count. Ask, then wait.
+- Commit in meaningful, self-contained steps. Each commit should typecheck and pass the tests on its own.
+
+## Code
+
+- **Testable:** keep logic (geometry, catalog, parts list, layout state) in plain functions with no UI or browser
+  dependencies. UI components call that logic; they don't contain it.
+- **Clean, modular structure:** small modules with one job each, grouped by area (`geometry/`, `catalog/`, `bom/`,
+  `state/`, `ui/`). Follow the existing layout before inventing a new one.
+- **Human-readable:** clear names, plain control flow, no clever tricks. Match the style of the surrounding code.
+- **Function comments:** give every exported function a short, clear comment saying what it does, including
+  units and conventions where they matter (mm, degrees, edge numbering). Explain *why* when the code can't;
+  don't restate the code.
+
+## Tests
+
+- **Test logic and corner cases thoroughly; 100% coverage is not the goal.** Spend the effort where mistakes
+  are likely: geometry, fit tolerances, rotations and mirroring, rule checks, totals, empty and boundary cases,
+  invalid input.
+- **Every test must run the real code.** Call the function under test and check its output. Never compute a
+  result inside the test itself and assert on that, as if it tested the app. Expected values come from an
+  independent source: the HEX TRAK deck, KATO specifications, or a hand calculation written down in the test.
+- Name tests after the behaviour they check, so a failure explains itself.
+- Check UI behaviour that matters (drag and drop, panels, layout at phone width) in a real browser before
+  calling the work done.
+
+## Project basics
+
+- Package manager: **pnpm** (not npm). Node version: `.nvmrc` (`nvm use`).
+- Before committing: `pnpm test`, `pnpm lint` and `pnpm build` must all pass.
+- `docs/PLAN.md` is the plan and milestone list; keep it up to date when work changes it.
+  Background material is in `docs/background/`, research results in `docs/research/` (regenerate with `pnpm research`).
