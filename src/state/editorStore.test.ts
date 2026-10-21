@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useEditor } from './editorStore';
 import { emptyDoc } from './document';
-import { DEFAULT_VIEW } from '../ui/view';
+import { DEFAULT_VIEW } from './view';
 
 const s = () => useEditor.getState();
 const pointer = { x: 0, y: 0 };

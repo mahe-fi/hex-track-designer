@@ -2,7 +2,7 @@ import { create } from 'zustand';
 import { canonicalRotation, nextRotation, tileType } from '../catalog/tiles';
 import type { Axial } from '../geometry/hex';
 import type { Point } from '../geometry/pose';
-import { DEFAULT_VIEW, type View } from '../ui/view';
+import { DEFAULT_VIEW, type View } from './view';
 import { emptyDoc, readDoc, type LayoutDoc } from './document';
 import { addTile, isFree, moveTile, newTileId, removeTile, replaceType, setRotation, type Layout } from './layout';
 

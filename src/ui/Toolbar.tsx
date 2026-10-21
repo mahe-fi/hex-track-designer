@@ -1,7 +1,7 @@
 import { tileType } from '../catalog/tiles';
 import { hexToPixel } from '../geometry/hex';
 import { useEditor } from '../state/editorStore';
-import { fitView, zoomAt } from './view';
+import { fitView, zoomAt } from '../state/view';
 
 function canvasSize() {
   const el = document.querySelector('.canvas');

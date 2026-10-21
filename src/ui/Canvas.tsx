@@ -4,7 +4,7 @@ import { HEX_SIZE, hexCorners, hexToPixel, pixelToHex, type Axial } from '../geo
 import { hexOutlinePath } from '../geometry/svg';
 import { canDrop, useEditor } from '../state/editorStore';
 import { HexTile } from './HexTile';
-import { pan, screenToWorld, viewBox, zoomAt, type Size } from './view';
+import { pan, screenToWorld, viewBox, zoomAt, type Size } from '../state/view';
 
 /** Pointer travel (px) before a press on a tile turns into a drag. */
 const DRAG_THRESHOLD = 4;
