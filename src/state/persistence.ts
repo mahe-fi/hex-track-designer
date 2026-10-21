@@ -37,6 +37,12 @@ export function parseDocText(text: string): { data: unknown } | { error: string 
   return { data };
 }
 
+/** File name for an exported layout, dated with the local date, e.g. hex-trak-layout-2026-10-21.json. */
+export function layoutFileName(date: Date): string {
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `hex-trak-layout-${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}.json`;
+}
+
 /** The browser's localStorage, or null where it's unavailable (blocked by the user, some private modes, tests). */
 export function browserStorage(): KeyValueStore | null {
   try {

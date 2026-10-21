@@ -4,6 +4,7 @@ import { useEditor } from './editorStore';
 import {
   FILE_FORMAT,
   importLayout,
+  layoutFileName,
   parseDocText,
   restoreSaved,
   saveDoc,
@@ -52,6 +53,10 @@ describe('layout files', () => {
     const parsed = parseDocText(serializeDoc(doc));
     expect('data' in parsed && s().loadDoc(parsed.data)).toEqual([]);
     expect(s().doc).toEqual(doc);
+  });
+
+  it('names exported files by local date', () => {
+    expect(layoutFileName(new Date(2026, 0, 5, 23, 59))).toBe('hex-trak-layout-2026-01-05.json');
   });
 
   it('labels the file with its format and version', () => {

@@ -1,7 +1,9 @@
 import { tileType } from '../catalog/tiles';
-import { useMemo } from 'react';
+import { useMemo, useRef } from 'react';
 import { checkConnections, countEnds } from '../state/connections';
 import { useEditor } from '../state/editorStore';
+import { importLayout, layoutFileName, serializeDoc } from '../state/persistence';
+import { downloadText } from './download';
 
 export function Toolbar() {
   const tiles = useEditor((s) => s.doc.tiles);
@@ -12,11 +14,39 @@ export function Toolbar() {
     const tile = s.doc.tiles.find((t) => t.id === s.selectedId);
     return !!tile && !!tileType(tile.typeId).companionId;
   });
-  const { rotate, mirror, deleteSelected, zoomBy, fitToLayout, toggleParts } = useEditor.getState();
+  const { rotate, mirror, deleteSelected, zoomBy, fitToLayout, toggleParts, newLayout } = useEditor.getState();
+  const fileInput = useRef<HTMLInputElement>(null);
+
+  const startNew = () => {
+    if (count > 0 && !window.confirm('Start a new layout? The current tiles will be removed.')) return;
+    newLayout();
+  };
+  const exportFile = () => downloadText(layoutFileName(new Date()), serializeDoc(useEditor.getState().doc));
+  const importFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = ''; // so choosing the same file again still triggers a change
+    if (!file) return;
+    const replaced = importLayout(await file.text(), useEditor.getState(), () =>
+      window.confirm('Replace the current layout with the imported one?'),
+    );
+    if (replaced) fitToLayout();
+  };
 
   return (
     <header className="toolbar">
       <h1>HEX TRAK Planner</h1>
+      <div className="toolbar-group" role="group" aria-label="Layout">
+        <button onClick={startNew} title="Start a new, empty layout">
+          New
+        </button>
+        <button onClick={() => fileInput.current?.click()} title="Open a layout file (.json)">
+          Import…
+        </button>
+        <button onClick={exportFile} disabled={count === 0} title="Save the layout as a file (.json)">
+          Export
+        </button>
+        <input ref={fileInput} type="file" accept=".json,application/json" onChange={importFile} hidden />
+      </div>
       <div className="toolbar-group" role="group" aria-label="Selected tile">
         <button onClick={() => rotate(-1)} disabled={!hasSelection} title="Rotate anticlockwise (Shift+R)">
           ⟲
