@@ -12,6 +12,8 @@ export interface PieceDef {
   code: string;
   item: string;
   description: string;
+  /** Where the piece is listed in the parts list. */
+  group: 'straight' | 'curve' | 'turnout';
   routes: Segment[][];
   /** Set when the piece comes in another item's pack and isn't bought separately. */
   includedWith?: string;
@@ -22,22 +24,23 @@ const arc = (radius: number, angle: number): Segment => ({ kind: 'arc', radius, 
 const shift = (lateral: number): Segment => ({ kind: 'shift', lateral });
 
 const defs: PieceDef[] = [
-  { code: 'S248', item: '20-000', description: 'Straight 248 mm', routes: [[line(248)]] },
-  { code: 'S186', item: '20-010', description: 'Straight 186 mm', routes: [[line(186)]] },
-  { code: 'S124', item: '20-020', description: 'Straight 124 mm', routes: [[line(124)]] },
-  { code: 'S62', item: '20-040', description: 'Straight 62 mm', routes: [[line(62)]] },
-  { code: 'S62F', item: '20-041', description: 'Feeder straight 62 mm', routes: [[line(62)]] },
-  { code: 'S33', item: '20-092', description: 'Straight 33 mm (assortment B)', routes: [[line(33)]] },
-  { code: 'S29', item: '20-091', description: 'Straight 29 mm (assortment)', routes: [[line(29)]] },
-  { code: 'R216-45', item: '20-170', description: 'Curve R216 45°', routes: [[arc(216, 45)]] },
-  { code: 'R216-15', item: '20-171', description: 'Curve R216 15°', routes: [[arc(216, 15)]] },
-  { code: 'R249-45', item: '20-100', description: 'Curve R249 45°', routes: [[arc(249, 45)]] },
-  { code: 'R249-15', item: '20-101', description: 'Curve R249 15°', routes: [[arc(249, 15)]] },
-  { code: 'R315-15', item: '20-121', description: 'Curve R315 15°', routes: [[arc(315, 15)]] },
-  { code: 'R481-15', item: '20-160', description: 'Curve R481 15°', routes: [[arc(481, 15)]] },
+  { code: 'S248', item: '20-000', group: 'straight', description: 'Straight 248 mm', routes: [[line(248)]] },
+  { code: 'S186', item: '20-010', group: 'straight', description: 'Straight 186 mm', routes: [[line(186)]] },
+  { code: 'S124', item: '20-020', group: 'straight', description: 'Straight 124 mm', routes: [[line(124)]] },
+  { code: 'S62', item: '20-040', group: 'straight', description: 'Straight 62 mm', routes: [[line(62)]] },
+  { code: 'S62F', item: '20-041', group: 'straight', description: 'Feeder straight 62 mm', routes: [[line(62)]] },
+  { code: 'S33', item: '20-092', group: 'straight', description: 'Straight 33 mm (assortment B)', routes: [[line(33)]] },
+  { code: 'S29', item: '20-091', group: 'straight', description: 'Straight 29 mm (assortment)', routes: [[line(29)]] },
+  { code: 'R216-45', item: '20-170', group: 'curve', description: 'Curve R216 45°', routes: [[arc(216, 45)]] },
+  { code: 'R216-15', item: '20-171', group: 'curve', description: 'Curve R216 15°', routes: [[arc(216, 15)]] },
+  { code: 'R249-45', item: '20-100', group: 'curve', description: 'Curve R249 45°', routes: [[arc(249, 45)]] },
+  { code: 'R249-15', item: '20-101', group: 'curve', description: 'Curve R249 15°', routes: [[arc(249, 15)]] },
+  { code: 'R315-15', item: '20-121', group: 'curve', description: 'Curve R315 15°', routes: [[arc(315, 15)]] },
+  { code: 'R481-15', item: '20-160', group: 'curve', description: 'Curve R481 15°', routes: [[arc(481, 15)]] },
   {
     code: 'S60L',
     item: '20-220',
+    group: 'straight',
     description: 'Straight 60 mm, left (included with #4 turnouts)',
     routes: [[line(60)]],
     includedWith: '20-220 / 20-221',
@@ -45,6 +48,7 @@ const defs: PieceDef[] = [
   {
     code: 'S60R',
     item: '20-221',
+    group: 'straight',
     description: 'Straight 60 mm, right (included with #4 turnouts)',
     routes: [[line(60)]],
     includedWith: '20-220 / 20-221',
@@ -52,6 +56,7 @@ const defs: PieceDef[] = [
   {
     code: 'R481-15-4',
     item: '20-220',
+    group: 'curve',
     description: 'Curve R481 15° (included with #4 turnouts)',
     routes: [[arc(481, 15)]],
     includedWith: '20-220 / 20-221',
@@ -59,54 +64,63 @@ const defs: PieceDef[] = [
   {
     code: 'EP481-15L',
     item: '20-220',
+    group: 'turnout',
     description: '#4 turnout left R481 15°',
     routes: [[line(126)], [arc(481, -15)]],
   },
   {
     code: 'EP481-15R',
     item: '20-221',
+    group: 'turnout',
     description: '#4 turnout right R481 15°',
     routes: [[line(126)], [arc(481, 15)]],
   },
   {
     code: 'EP718-15L',
     item: '20-202',
+    group: 'turnout',
     description: '#6 turnout left R718 15°',
     routes: [[line(186)], [arc(718, -15)]],
   },
   {
     code: 'EP718-15R',
     item: '20-203',
+    group: 'turnout',
     description: '#6 turnout right R718 15°',
     routes: [[line(186)], [arc(718, 15)]],
   },
   {
     code: 'EP481-15Y',
     item: '20-222',
+    group: 'turnout',
     description: '#2 wye turnout R481 15°',
     routes: [[arc(481, -15)], [arc(481, 15)]],
   },
   {
     code: 'SX248L',
     item: '20-230',
+    group: 'turnout',
     description: 'Double-track single crossover left, 248 mm',
     routes: [[line(248)], [shift(-33), line(248)], [arc(481, -15), arc(481, 15)]],
   },
   {
     code: 'SX248R',
     item: '20-231',
+    group: 'turnout',
     description: 'Double-track single crossover right, 248 mm',
     routes: [[line(248)], [shift(33), line(248)], [arc(481, 15), arc(481, -15)]],
   },
   {
     code: 'EP150-45L',
     item: '20-240',
+    group: 'turnout',
     description: 'Compact turnout left R150 45°',
     routes: [[line(124)], [arc(150, -45)]],
   },
   {
     code: 'EP150-45R',
     item: '20-241',
+    group: 'turnout',
     description: 'Compact turnout right R150 45°',
     routes: [[line(124)], [arc(150, 45)]],
   },

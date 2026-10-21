@@ -82,4 +82,9 @@ describe('bill of materials', () => {
     ]);
     expect(bomText(bom)).toContain('Included in the packs above, no need to buy:');
   });
+
+  it('lists crossovers under turnouts, as KATO does (SX248 is a single crossover turnout)', () => {
+    const groups = Object.fromEntries(billOfMaterials(tiles('crossover-L', 'straight')).lines.map((l) => [l.code, l.group]));
+    expect(groups).toEqual({ S248: 'Straight track', SX248L: 'Turnouts' });
+  });
 });

@@ -1,8 +1,8 @@
-import { piece } from '../catalog/pieces';
+import { piece, type PieceDef } from '../catalog/pieces';
 import { tileAssembly, tileType } from '../catalog/tiles';
 import { expandPiece, recipeFor, type BomPrefs, type Recipe } from './recipes';
 
-export type BomGroup = 'Straight track' | 'Curved track' | 'Turnouts' | 'Other';
+export type BomGroup = 'Straight track' | 'Curved track' | 'Turnouts';
 
 export interface BomLine {
   code: string;
@@ -21,14 +21,13 @@ export interface Bom {
   recipes: Recipe[];
 }
 
-const GROUP_ORDER: BomGroup[] = ['Straight track', 'Curved track', 'Turnouts', 'Other'];
-
-function groupOf(code: string): BomGroup {
-  if (code.startsWith('EP')) return 'Turnouts';
-  if (code.startsWith('S')) return 'Straight track';
-  if (code.startsWith('R')) return 'Curved track';
-  return 'Other';
-}
+/** Parts list heading for each piece group, in display order. */
+const GROUP_LABELS: Record<PieceDef['group'], BomGroup> = {
+  straight: 'Straight track',
+  curve: 'Curved track',
+  turnout: 'Turnouts',
+};
+const GROUP_ORDER: BomGroup[] = Object.values(GROUP_LABELS);
 
 const piecesCache = new Map<string, Map<string, number>>();
 
@@ -57,7 +56,7 @@ export function billOfMaterials(tiles: readonly { typeId: string }[], prefs: Bom
 
   const all = [...totals].map(([code, qty]) => {
     const def = piece(code);
-    return { code, item: def.item, description: def.description, qty, group: groupOf(code), includedWith: def.includedWith };
+    return { code, item: def.item, description: def.description, qty, group: GROUP_LABELS[def.group], includedWith: def.includedWith };
   });
   const lines: BomLine[] = all
     .filter((l) => !l.includedWith)
