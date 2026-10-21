@@ -26,8 +26,11 @@ export interface TileType {
 
 export const TILE_TYPES: readonly TileType[] = tileData as TileType[];
 
+const byId = new Map(TILE_TYPES.map((t) => [t.id, t]));
+
+/** The tile type with this id; throws if there is none. */
 export function tileType(id: string): TileType {
-  const t = TILE_TYPES.find((x) => x.id === id);
+  const t = byId.get(id);
   if (!t) throw new Error(`Unknown tile type ${id}`);
   return t;
 }
