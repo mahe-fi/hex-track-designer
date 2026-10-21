@@ -199,29 +199,37 @@ Phase 2 adds rounding up to pack sizes and prices.
 
 ## 6. Architecture
 
-Client-only single-page app with no backend for the MVP.
+Client-only single-page app with no backend.
 
 | Concern | Choice | Why |
 |---|---|---|
 | Build | Vite + TypeScript, **pnpm**, Node pinned in `.nvmrc` (nvm) | fast, no setup |
-| UI | React | widely used; Svelte would also work |
+| UI | React 19 | widely used |
 | Rendering | SVG | layouts have hundreds of tiles at most; SVG gives exact arcs, hit-testing, crisp zoom and easy export |
-| State | Zustand + immer, undo via patches | small, and undo is simple |
-| Tests | Vitest | geometry, port matching and BOM maths are pure functions |
-| PDF | jsPDF + svg2pdf.js | client-side vector PDF of the SVG canvas |
+| State | Zustand (no immer) | small; every document change goes through one `commit()`, which is where undo will hook in (milestone 8) |
+| Tests | Vitest; browser checks with Playwright (added in milestone 8) | the logic is pure functions; the UI is checked in a real browser |
+| PDF | jsPDF + svg2pdf.js, loaded on first use | client-side vector PDF, nothing sent to a server |
 
 ```
 src/
-  geometry/   hex.ts (axial, pixel<->hex, DIR), ports.ts, primitives.ts (paths + ports)
-  catalog/    tiles.json, parts.json, loader.ts (generate companions/rotations)
-  bom/        recipes.ts, aggregate.ts, packs.ts
-  state/      layoutStore.ts, history.ts, persistence.ts
-  export/     drawing.ts (print SVG), pages.ts (scale, page plan), pdf.ts (jsPDF glue, browser only)
-  ui/         Canvas, HexTile, Palette, BomPanel, Toolbar, TileEditor (later)
+  geometry/  hex.ts (axial coords, pixel <-> hex, bounds), pose.ts (poses, line/arc/shift segments),
+             ports.ts (edge + lane offset), track.ts (turtle builder, sampling), primitives.ts (track primitives,
+             mirroring), svg.ts (path data)
+  catalog/   pieces.ts (KATO pieces: code, item no., group, routes, pack membership),
+             tiles.json (67 tiles; right-hand variants as mirrorOf), tiles.ts (loader, checks, palette tabs, rotations)
+  bom/       recipes.ts (alternative ways to buy a piece), aggregate.ts (bill of materials, plain-text list)
+  state/     layout.ts (placed tiles, generic ops), document.ts (LayoutDoc: tiles + build options, readDoc),
+             editorStore.ts (Zustand store: doc via commit(), selection, drag, view, notices),
+             view.ts (pan/zoom maths), shortcuts.ts (keyboard), connections.ts (open/mismatched track ends),
+             persistence.ts (file format, autosave, import)
+  export/    drawing.ts (print SVG, layout bounds), pages.ts (scale, page plan, parts rows), pdf.ts (jsPDF glue, browser only)
+  research/  tile-variant search behind docs/research (run with `pnpm research`, tested by `pnpm test:research`)
+  ui/        Canvas, HexTile, Palette, BomPanel, Toolbar, DragPreview, Notice, download.ts
+scripts/     research.ts (regenerates docs/research)
 ```
 
-The core (`geometry/`, `bom/`) has no React dependency and gets unit tests, including the geometry
-checks in §1, which become regression tests.
+Everything outside `ui/` (and `export/pdf.ts`) is plain TypeScript with no React or DOM dependency and has unit tests
+next to it (`*.test.ts`), including the geometry checks in §1 as regression tests.
 
 ---
 
@@ -274,7 +282,9 @@ primitives lay, so new tiles need no BOM changes.
 
 **Phase 2+** (reordered 2026-10-21)
 8. **Editing basics.** Undo and redo; Alt-drag copies a tile; the mouse wheel over a tile rotates it; layout names
-   (saved in the file and shown in the PDF title).
+   (saved in the file and shown in the PDF title). Add Playwright to the project with browser smoke tests
+   (place, move, rotate, delete, undo, parts list, autosave, import/export, PDF) run by a `pnpm test:e2e` script, so
+   browser checks stop depending on one-off scripts.
 9. **Multi-select.** Box-select tiles, then move, rotate or delete them as a group.
 10. **Multi-level draft.** Design (on paper first) two-level tiles and ramp tiles that connect the levels: how heights are
     stored, how a ramp climbs over a run of hexes, how the canvas shows levels, and the clearance check. Clearances and
