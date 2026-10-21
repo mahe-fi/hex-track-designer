@@ -188,7 +188,7 @@ Phase 2 adds rounding up to pack sizes and prices.
   `F` swaps to the mirrored companion; `Del` removes; marquee-select moves or rotates a group; undo and redo.
 - **Connection check:** after each change, mark mismatched or dangling ports (a red tick at the edge),
   plus a status line such as "3 open track ends". This is advice only, because open ends are normal for stub sidings.
-- **Info:** layout footprint (bounding box in metres), tile count, minimum radius used.
+- **Info:** layout footprint (bounding box in metres), tile count, minimum radius used (milestone 14).
 - **Persistence (local only):** autosave to localStorage, plus JSON file import and export.
 - **PDF export:** a page showing the layout drawing (vector, at the largest standard scale from 1:5 to 1:200 that fits A4,
   with date, hex count, footprint and a scale bar), followed by the track-piece list (part no., KATO number, description,
@@ -272,11 +272,21 @@ primitives lay, so new tiles need no BOM changes.
    (landscape for wide layouts) with footprint, hex count and scale bar, then the parts list on A4 portrait pages.
    The PDF libraries load on first use.
 
-**Phase 2+**
-8. Pack sizes, prices and shop links.
-9. Tile editor (compose custom tiles from primitives and save them to a user catalog).
-10. R183 curves, which enable triple-track curves.
-11. Multi-select, share links, PNG/SVG export, layout names (shown in the PDF title).
+**Phase 2+** (reordered 2026-10-21)
+8. **Editing basics.** Undo and redo; Alt-drag copies a tile; the mouse wheel over a tile rotates it; layout names
+   (saved in the file and shown in the PDF title).
+9. **Multi-select.** Box-select tiles, then move, rotate or delete them as a group.
+10. **Multi-level draft.** Design (on paper first) two-level tiles and ramp tiles that connect the levels: how heights are
+    stored, how a ramp climbs over a run of hexes, how the canvas shows levels, and the clearance check. Clearances and
+    grades are collected in [`background/clearances.md`](background/clearances.md). Decided so far: 60 mm between levels,
+    10 mm thick tiles (≈ 44 mm clearance), ramps rise 10 mm per hex (6 tiles per level, 4% on straights); ramp tiles are
+    any straight, S-tracks and single R249 curves only (no R216, no turnouts), so double-track ramps are straight.
+    Implementation milestones follow from the draft.
+11. Pack sizes, prices and shop links.
+12. Tile editor (compose custom tiles from primitives and save them to a user catalog).
+13. Share links, PNG/SVG export.
+14. Tight-radius info: show the tightest radius in a layout, and possibly warn below KATO's R249 (see §8).
+15. R183 curves, which enable triple-track curves.
 
 ---
 
@@ -288,7 +298,7 @@ primitives lay, so new tiles need no BOM changes.
 - **Rolling stock on tight curves:** KATO's catalog says Unitrack Compact (R150 compact turnouts, R183 and tighter curves) isn't suitable for
   standard N-gauge vehicles, and that **R249 is the minimum radius for any vehicle that doesn't state its own**. HEX TRAK's standard R216 curve
   is tighter than that, and its compact turnouts use R150. The deck acknowledges this ("sharp curves will limit the locomotives and rolling stock").
-  Should the planner show the tightest radius in a layout, or warn about it?
+  Should the planner show the tightest radius in a layout, or warn about it? (Deferred to milestone 14.)
 - **Module base size:** is the physical base exactly 248 mm across flats, or larger? This only affects the footprint figure.
 
 Decided: individual pieces only (packs, prices and links in phase 2), local storage only, PDF export in phase 1,
