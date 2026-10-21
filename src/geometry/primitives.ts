@@ -42,7 +42,7 @@ const builders: { [K in Primitive['kind']]: (p: Extract<Primitive, { kind: K }>,
   straight: (_p, t) => t.straight('S248'),
   curve60: (p, t) => {
     const r = curveRadius(p.dir, p.offset);
-    // R183 needs cut track and is left for phase 3.
+    // R183 needs cut track and is left for phase 4.
     if (r !== 216 && r !== 249) throw new Error(`No 60° curve of radius ${r} in phase 1`);
     t.curve(`R${r}-45`, p.dir).curve(`R${r}-15`, p.dir);
   },

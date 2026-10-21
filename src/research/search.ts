@@ -34,7 +34,7 @@ export interface Rules {
 }
 
 export const PHASE1_RULES: Rules = {
-  // R183 waits for phase 3; the other compact curves (R150, R117) are left out as plain pieces.
+  // R183 waits for phase 4; the other compact curves (R150, R117) are left out as plain pieces.
   // The compact turnouts' own R150 diverging curves are still used.
   excluded: ['R183-45', 'R150-45', 'R117-45'],
   tolerance: SNAP_TOLERANCE,

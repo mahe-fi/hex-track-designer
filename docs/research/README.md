@@ -23,7 +23,7 @@ These are the phase 1 rules, including the user's decisions while the research r
 
 - **No variable-length track.** The S78S expansion track (20-050, 78–108 mm) isn't used; tiles use fixed pieces only.
 - **No compact curves as plain track.** R150-45 (20-174) and R117-45 (20-176) are left out as too tight. R183-45 (20-172) waits for
-  phase 3. The compact turnouts (20-240/241) are kept, including their own R150 diverging curve.
+  phase 4. The compact turnouts (20-240/241) are kept, including their own R150 diverging curve.
 - **Same geometry rules as the app:** at most 3 parallel tracks (port offsets −1, 0, +1), every end within 3 mm of its port, separate
   tracks at least 30 mm apart, and track centres at least 12 mm inside the hex edge away from the ports.
 
