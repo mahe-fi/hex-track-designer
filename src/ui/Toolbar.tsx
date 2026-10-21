@@ -4,6 +4,7 @@ import { checkConnections, countEnds } from '../state/connections';
 import { useEditor } from '../state/editorStore';
 import { importLayout, layoutFileName, serializeDoc } from '../state/persistence';
 import { downloadBlob, downloadText } from './download';
+import { LayoutName } from './LayoutName';
 
 export function Toolbar() {
   const tiles = useEditor((s) => s.doc.tiles);
@@ -14,7 +15,9 @@ export function Toolbar() {
     const tile = s.doc.tiles.find((t) => t.id === s.selectedId);
     return !!tile && !!tileType(tile.typeId).companionId;
   });
-  const { rotate, mirror, deleteSelected, zoomBy, fitToLayout, toggleParts, newLayout } = useEditor.getState();
+  const canUndo = useEditor((s) => s.history.past.length > 0);
+  const canRedo = useEditor((s) => s.history.future.length > 0);
+  const { rotate, mirror, deleteSelected, zoomBy, fitToLayout, toggleParts, newLayout, undo, redo } = useEditor.getState();
   const fileInput = useRef<HTMLInputElement>(null);
   const [printing, setPrinting] = useState(false);
 
@@ -22,14 +25,18 @@ export function Toolbar() {
     if (count > 0 && !window.confirm('Start a new layout? The current tiles will be removed.')) return;
     newLayout();
   };
-  const exportFile = () => downloadText(layoutFileName(new Date()), serializeDoc(useEditor.getState().doc));
+  const exportFile = () => {
+    const { doc } = useEditor.getState();
+    downloadText(layoutFileName(new Date(), 'json', doc.name), serializeDoc(doc));
+  };
   const exportPdf = async () => {
     setPrinting(true);
     try {
       // Loaded on first use: the PDF libraries are larger than the rest of the app.
       const { layoutPdf } = await import('../export/pdf');
       const date = new Date();
-      downloadBlob(layoutFileName(date, 'pdf'), await layoutPdf(useEditor.getState().doc, date));
+      const { doc } = useEditor.getState();
+      downloadBlob(layoutFileName(date, 'pdf', doc.name), await layoutPdf(doc, date));
     } catch (err) {
       useEditor.getState().showNotice({ title: "The PDF couldn't be made", lines: [String(err)] });
     } finally {
@@ -49,6 +56,7 @@ export function Toolbar() {
   return (
     <header className="toolbar">
       <h1>HEX TRAK Planner</h1>
+      <LayoutName />
       <div className="toolbar-group" role="group" aria-label="Layout">
         <button onClick={startNew} title="Start a new, empty layout">
           New
@@ -63,6 +71,14 @@ export function Toolbar() {
           {printing ? 'PDF…' : 'PDF'}
         </button>
         <input ref={fileInput} type="file" accept=".json,application/json" onChange={importFile} hidden />
+      </div>
+      <div className="toolbar-group" role="group" aria-label="History">
+        <button onClick={undo} disabled={!canUndo} title="Undo (Ctrl+Z)" aria-label="Undo">
+          ↶
+        </button>
+        <button onClick={redo} disabled={!canRedo} title="Redo (Ctrl+Shift+Z or Ctrl+Y)" aria-label="Redo">
+          ↷
+        </button>
       </div>
       <div className="toolbar-group" role="group" aria-label="Selected tile">
         <button onClick={() => rotate(-1)} disabled={!hasSelection} title="Rotate anticlockwise (Shift+R)" aria-label="Rotate anticlockwise">
@@ -107,7 +123,7 @@ export function Toolbar() {
           </span>
         )}
       </span>
-      <span className="hint">Drag tiles onto the grid · R / Shift+R rotate · F mirror · Del delete · drag empty space to pan · wheel zooms</span>
+      <span className="hint">Drag tiles onto the grid · R rotate · F mirror · Del delete · Alt-drag copies · Ctrl+Z undo · drag to pan · wheel zooms or turns the selected tile</span>
     </header>
   );
 }

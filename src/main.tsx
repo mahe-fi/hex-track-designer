@@ -9,6 +9,7 @@ import { browserStorage, restoreSaved, startAutosave } from './state/persistence
 const storage = browserStorage()
 if (storage) {
   restoreSaved(storage, useEditor.getState())
+  useEditor.getState().clearHistory() // restoring isn't something to undo
   startAutosave(useEditor, storage)
 }
 

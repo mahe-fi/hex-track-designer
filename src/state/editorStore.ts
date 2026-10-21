@@ -3,7 +3,8 @@ import { canonicalRotation, nextRotation, tileType } from '../catalog/tiles';
 import { hexToPixel, type Axial } from '../geometry/hex';
 import type { Point } from '../geometry/pose';
 import { DEFAULT_VIEW, fitView, zoomAt, type Size, type View } from './view';
-import { emptyDoc, readDoc, type LayoutDoc } from './document';
+import { cleanName, emptyDoc, readDoc, type LayoutDoc } from './document';
+import { emptyHistory, record, redo, undo, type History } from './history';
 import { addTile, isFree, moveTile, newTileId, removeTile, replaceType, setRotation, type Layout } from './layout';
 
 /** A tile being dragged, from the palette or (with `movingId`) from the layout. */
@@ -26,6 +27,8 @@ export interface Notice {
 export interface EditorState {
   /** The user's work: tiles and build options. Everything else here is screen state. */
   doc: LayoutDoc;
+  /** Earlier and undone versions of `doc`. */
+  history: History<LayoutDoc>;
   selectedId: string | null;
   drag: DragState | null;
   view: View;
@@ -37,6 +40,8 @@ export interface EditorState {
 
   select(id: string | null): void;
   startDrag(drag: Omit<DragState, 'hex'>): void;
+  /** Start dragging a placed tile: it moves, or with `copy` a copy is dragged and the original stays put. */
+  startTileDrag(id: string, pointer: Point, copy: boolean): void;
   updateDrag(pointer: Point, hex: Axial | null): void;
   /** Drop the dragged tile on its current hex, if that's allowed; otherwise just cancel. */
   endDrag(): void;
@@ -53,10 +58,18 @@ export interface EditorState {
   /** Show the whole layout (or the default view when it's empty). */
   fitToLayout(): void;
   setBomPref(code: string, optionId: string): void;
+  /** Rename the layout (cleaned up as cleanName describes; empty for no name). */
+  setName(name: string): void;
   /** Replace the document with saved or imported data; returns what had to be dropped (see readDoc). */
   loadDoc(data: unknown): string[];
-  /** Start an empty layout, keeping the build options (they're preferences rather than part of a design). */
+  /** Start an empty, unnamed layout, keeping the build options (they're preferences rather than part of a design). */
   newLayout(): void;
+  /** Go back to the document before the last change (cancels a drag in progress). */
+  undo(): void;
+  /** Bring back the change that was last undone. */
+  redo(): void;
+  /** Forget all undo steps, e.g. after restoring the autosaved layout at startup. */
+  clearHistory(): void;
   showNotice(notice: Notice): void;
   dismissNotice(): void;
   toggleParts(): void;
@@ -67,11 +80,24 @@ export function canDrop(layout: Layout, drag: DragState | null): drag is DragSta
 }
 
 export const useEditor = create<EditorState>((set, get) => {
-  /** Every change to the document goes through here, so watchers (autosave, later undo) see each change. */
-  const commit = (doc: LayoutDoc, rest: Partial<EditorState> = {}) => set({ ...rest, doc });
+  /** Every change to the document goes through here, so each one becomes an undo step and autosave sees it. */
+  const commit = (doc: LayoutDoc, rest: Partial<EditorState> = {}) => {
+    const previous = get();
+    if (doc === previous.doc) set(rest);
+    else set({ ...rest, doc, history: record(previous.history, previous.doc) });
+  };
+
+  /** Show a document from the history, keeping the selection if its tile is still there. */
+  const restore = (step: { value: LayoutDoc; history: History<LayoutDoc> } | null) => {
+    if (!step) return;
+    const { selectedId } = get();
+    const stillThere = step.value.tiles.some((t) => t.id === selectedId);
+    set({ doc: step.value, history: step.history, drag: null, selectedId: stillThere ? selectedId : null });
+  };
 
   return {
     doc: emptyDoc,
+    history: emptyHistory(),
     selectedId: null,
     drag: null,
     view: DEFAULT_VIEW,
@@ -82,6 +108,12 @@ export const useEditor = create<EditorState>((set, get) => {
     select: (id) => set({ selectedId: id }),
 
     startDrag: (drag) => set({ drag: { ...drag, hex: null }, selectedId: drag.movingId ?? null }),
+
+    startTileDrag: (id, pointer, copy) => {
+      const tile = get().doc.tiles.find((t) => t.id === id);
+      if (!tile) return;
+      get().startDrag({ typeId: tile.typeId, rotation: tile.rotation, movingId: copy ? undefined : id, pointer });
+    },
 
     updateDrag: (pointer, hex) => {
       const { drag } = get();
@@ -153,13 +185,25 @@ export const useEditor = create<EditorState>((set, get) => {
       commit({ ...doc, bomPrefs: { ...doc.bomPrefs, [code]: optionId } });
     },
 
+    setName: (name) => {
+      const { doc } = get();
+      const cleaned = cleanName(name);
+      if (cleaned !== doc.name) commit({ ...doc, name: cleaned });
+    },
+
     loadDoc: (data) => {
       const { doc, dropped } = readDoc(data);
       commit(doc, { selectedId: null, drag: null });
       return dropped;
     },
 
-    newLayout: () => commit({ ...get().doc, tiles: [] }, { selectedId: null, drag: null }),
+    newLayout: () => commit({ ...get().doc, name: '', tiles: [] }, { selectedId: null, drag: null }),
+
+    undo: () => restore(undo(get().history, get().doc)),
+
+    redo: () => restore(redo(get().history, get().doc)),
+
+    clearHistory: () => set({ history: emptyHistory() }),
 
     showNotice: (notice) => set({ notice }),
 

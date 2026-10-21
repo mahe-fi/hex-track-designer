@@ -13,8 +13,9 @@ function useKeyboardShortcuts() {
     const onKey = (e: KeyboardEvent) => {
       const t = e.target;
       if (t instanceof HTMLInputElement || t instanceof HTMLTextAreaElement || t instanceof HTMLSelectElement) return;
-      if (e.ctrlKey || e.metaKey || e.altKey) return;
-      if (handleShortcut(e.key, e.shiftKey, useEditor.getState())) e.preventDefault();
+      if (e.altKey) return;
+      const modifiers = { shift: e.shiftKey, ctrl: e.ctrlKey || e.metaKey };
+      if (handleShortcut(e.key, modifiers, useEditor.getState())) e.preventDefault();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
