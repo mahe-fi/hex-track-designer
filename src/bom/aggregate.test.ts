@@ -63,12 +63,23 @@ describe('bill of materials', () => {
   });
 
   it('is empty for an empty layout', () => {
-    expect(billOfMaterials([])).toEqual({ hexes: 0, lines: [], recipes: [] });
+    expect(billOfMaterials([])).toEqual({ hexes: 0, lines: [], included: [], recipes: [] });
   });
 
   it('formats a plain-text list', () => {
     expect(bomText(billOfMaterials(tiles('straight', 's-track-L')))).toBe(
       ['HEX TRAK layout: 2 hexes', '', '1 × S248       KATO 20-000  Straight 248 mm', '2 × R481-15    KATO 20-160  Curve R481 15°'].join('\n'),
     );
+  });
+
+  it("lists the #4 turnout's own S60 and R481-15 as included, not to buy", () => {
+    const bom = billOfMaterials(tiles('turnout4-L', 'turnout4-R'));
+    expect(qty(bom)).toEqual({ S62: 2, 'EP481-15L': 1, 'EP481-15R': 1 });
+    expect(bom.included.map((l) => [l.code, l.qty])).toEqual([
+      ['R481-15-4', 2],
+      ['S60L', 1],
+      ['S60R', 1],
+    ]);
+    expect(bomText(bom)).toContain('Included in the packs above, no need to buy:');
   });
 });

@@ -1,3 +1,4 @@
+import { tileType } from '../catalog/tiles';
 import { hexToPixel } from '../geometry/hex';
 import { useEditor } from '../state/editorStore';
 import { fitView, zoomAt } from './view';
@@ -10,7 +11,11 @@ function canvasSize() {
 export function Toolbar() {
   const count = useEditor((s) => s.layout.tiles.length);
   const hasSelection = useEditor((s) => s.selectedId !== null);
-  const { rotate, deleteSelected, setView, toggleParts } = useEditor.getState();
+  const canMirror = useEditor((s) => {
+    const tile = s.layout.tiles.find((t) => t.id === s.selectedId);
+    return !!tile && !!tileType(tile.typeId).companionId;
+  });
+  const { rotate, mirror, deleteSelected, setView, toggleParts } = useEditor.getState();
 
   const zoom = (factor: number) => {
     const size = canvasSize();
@@ -27,6 +32,9 @@ export function Toolbar() {
         </button>
         <button onClick={() => rotate(1)} disabled={!hasSelection} title="Rotate clockwise (R)">
           ⟳
+        </button>
+        <button onClick={mirror} disabled={!canMirror} title="Mirror: swap left/right version (F)">
+          Mirror
         </button>
         <button onClick={deleteSelected} disabled={!hasSelection} title="Delete (Del)">
           Delete
@@ -49,7 +57,7 @@ export function Toolbar() {
       <span className="status">
         {count} {count === 1 ? 'hex' : 'hexes'}
       </span>
-      <span className="hint">Drag tiles onto the grid · R / Shift+R rotate · Del delete · drag empty space to pan · wheel zooms</span>
+      <span className="hint">Drag tiles onto the grid · R / Shift+R rotate · F mirror · Del delete · drag empty space to pan · wheel zooms</span>
     </header>
   );
 }

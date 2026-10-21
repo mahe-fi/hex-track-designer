@@ -68,6 +68,18 @@ export function BomPanel() {
               ))}
             </tbody>
           </table>
+          {bom.included.length > 0 && (
+            <div className="parts-included">
+              <h3>Included in turnout packs</h3>
+              <ul>
+                {bom.included.map((l) => (
+                  <li key={l.code}>
+                    {l.qty} × {l.code}: comes with {l.includedWith}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
           <button className="copy" onClick={copy}>
             {copied === 'ok' ? 'Copied' : copied === 'failed' ? 'Copy failed' : 'Copy as text'}
           </button>

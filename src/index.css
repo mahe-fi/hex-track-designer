@@ -257,6 +257,22 @@ body {
   font: inherit;
 }
 
+.parts-included {
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.parts-included h3 {
+  font-size: 0.75rem;
+  margin: 0 0 2px;
+}
+
+.parts-included ul {
+  margin: 0;
+  padding-left: 16px;
+}
+
 .copy {
   margin-top: 10px;
   padding: 5px 10px;

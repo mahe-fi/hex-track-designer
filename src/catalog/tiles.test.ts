@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { canonicalRotation, distinctRotations, nextRotation, TILE_TYPES, tilePorts, tileType } from './tiles';
 import { portKey } from '../geometry/ports';
+import { edge } from '../geometry/hex';
 import { distance, deg } from '../geometry/pose';
 import { primitiveAssembly } from '../geometry/primitives';
 import { rotateAssembly, samplePoints } from '../geometry/track';
@@ -36,6 +37,15 @@ describe('tile catalog', () => {
       expect(tileType(t.companionId!).companionId).toBe(t.id);
     }
   });
+
+  it.each(TILE_TYPES.filter((t) => t.companionId).map((t) => [t.id, t]))(
+    '%s: its companion is its mirror image across the tile axis (edges 0-3)',
+    (_id, t) => {
+      // Mirroring across the east-west axis swaps edges 1<->5 and 2<->4 and reverses the offset direction.
+      const mirrored = tilePorts(t).map((p) => portKey({ edge: edge(6 - p.edge), offset: -p.offset + 0 }));
+      expect(tilePorts(tileType(t.companionId!)).map(portKey).sort()).toEqual(mirrored.sort());
+    },
+  );
 
   it('rotating a tile rotates its ports', () => {
     expect(tilePorts(tileType('curve-r216'), 2)).toEqual([

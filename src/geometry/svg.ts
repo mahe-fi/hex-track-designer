@@ -10,10 +10,9 @@ export function routePath(start: Pose, segs: Segment[]): string {
   let p = start;
   for (const s of segs) {
     const next = advance(p, s);
-    d +=
-      s.kind === 'line'
-        ? ` L${n(next.x)} ${n(next.y)}`
-        : ` A${s.radius} ${s.radius} 0 0 ${s.angle > 0 ? 1 : 0} ${n(next.x)} ${n(next.y)}`;
+    if (s.kind === 'shift') d += ` M${n(next.x)} ${n(next.y)}`;
+    else if (s.kind === 'line') d += ` L${n(next.x)} ${n(next.y)}`;
+    else d += ` A${s.radius} ${s.radius} 0 0 ${s.angle > 0 ? 1 : 0} ${n(next.x)} ${n(next.y)}`;
     p = next;
   }
   return d;

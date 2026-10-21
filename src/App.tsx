@@ -18,6 +18,10 @@ function useKeyboardShortcuts() {
         case 'R':
           s.rotate(e.shiftKey ? -1 : 1);
           break;
+        case 'f':
+        case 'F':
+          s.mirror();
+          break;
         case 'Delete':
         case 'Backspace':
           s.deleteSelected();
