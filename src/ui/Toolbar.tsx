@@ -14,7 +14,9 @@ export function Toolbar() {
     const tile = s.doc.tiles.find((t) => t.id === s.selectedId);
     return !!tile && !!tileType(tile.typeId).companionId;
   });
-  const { rotate, mirror, deleteSelected, zoomBy, fitToLayout, toggleParts, newLayout } = useEditor.getState();
+  const canUndo = useEditor((s) => s.history.past.length > 0);
+  const canRedo = useEditor((s) => s.history.future.length > 0);
+  const { rotate, mirror, deleteSelected, zoomBy, fitToLayout, toggleParts, newLayout, undo, redo } = useEditor.getState();
   const fileInput = useRef<HTMLInputElement>(null);
   const [printing, setPrinting] = useState(false);
 
@@ -64,6 +66,14 @@ export function Toolbar() {
         </button>
         <input ref={fileInput} type="file" accept=".json,application/json" onChange={importFile} hidden />
       </div>
+      <div className="toolbar-group" role="group" aria-label="History">
+        <button onClick={undo} disabled={!canUndo} title="Undo (Ctrl+Z)" aria-label="Undo">
+          ↶
+        </button>
+        <button onClick={redo} disabled={!canRedo} title="Redo (Ctrl+Shift+Z or Ctrl+Y)" aria-label="Redo">
+          ↷
+        </button>
+      </div>
       <div className="toolbar-group" role="group" aria-label="Selected tile">
         <button onClick={() => rotate(-1)} disabled={!hasSelection} title="Rotate anticlockwise (Shift+R)" aria-label="Rotate anticlockwise">
           ⟲
@@ -107,7 +117,7 @@ export function Toolbar() {
           </span>
         )}
       </span>
-      <span className="hint">Drag tiles onto the grid · R / Shift+R rotate · F mirror · Del delete · drag empty space to pan · wheel zooms</span>
+      <span className="hint">Drag tiles onto the grid · R / Shift+R rotate · F mirror · Del delete · Ctrl+Z undo · drag empty space to pan · wheel zooms</span>
     </header>
   );
 }

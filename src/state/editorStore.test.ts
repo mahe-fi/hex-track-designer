@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useEditor } from './editorStore';
 import { emptyDoc } from './document';
+import { emptyHistory } from './history';
 import { DEFAULT_VIEW, screenToWorld } from './view';
 
 const s = () => useEditor.getState();
@@ -15,7 +16,7 @@ function dropNew(typeId: string, q: number, r: number, rotateSteps = 0) {
 }
 
 describe('editor store', () => {
-  beforeEach(() => useEditor.setState({ doc: emptyDoc, selectedId: null, drag: null, view: DEFAULT_VIEW, canvasSize: { width: 800, height: 600 } }));
+  beforeEach(() => useEditor.setState({ doc: emptyDoc, selectedId: null, drag: null, view: DEFAULT_VIEW, canvasSize: { width: 800, height: 600 }, history: emptyHistory() }));
 
   it('places a dropped palette tile and selects it', () => {
     dropNew('curve-r216', 1, 2, 2);
@@ -125,6 +126,99 @@ describe('editor store', () => {
     expect(dropped).toEqual(['tile 2: unknown tile type "nope"']);
     expect(s().doc).toEqual({ tiles: [{ id: 'x', typeId: 'curve-r216', q: 2, r: 0, rotation: 1 }], bomPrefs: { S248: '4xS62' } });
     expect(s().selectedId).toBeNull();
+  });
+
+  describe('undo and redo', () => {
+    it('steps back through placing, rotating, mirroring, moving and deleting, then forward again', () => {
+      dropNew('turnout4-L', 0, 0);
+      const id = s().doc.tiles[0].id;
+      s().rotate(1);
+      s().mirror();
+      s().startDrag({ typeId: 'turnout4-R', rotation: 1, movingId: id, pointer });
+      s().updateDrag(pointer, { q: 2, r: 0 });
+      s().endDrag();
+      s().deleteSelected();
+      const states = [s().doc.tiles];
+      for (let i = 0; i < 5; i++) {
+        s().undo();
+        states.push(s().doc.tiles);
+      }
+      expect(states).toEqual([
+        [],
+        [{ id, typeId: 'turnout4-R', q: 2, r: 0, rotation: 1 }],
+        [{ id, typeId: 'turnout4-R', q: 0, r: 0, rotation: 1 }],
+        [{ id, typeId: 'turnout4-L', q: 0, r: 0, rotation: 1 }],
+        [{ id, typeId: 'turnout4-L', q: 0, r: 0, rotation: 0 }],
+        [],
+      ]);
+      for (let i = 0; i < 5; i++) s().redo();
+      expect(s().doc.tiles).toEqual([]);
+      s().undo();
+      expect(s().doc.tiles).toEqual(states[1]);
+    });
+
+    it('does nothing with nothing to undo or redo', () => {
+      const before = s().doc;
+      s().undo();
+      s().redo();
+      expect(s().doc).toBe(before);
+    });
+
+    it('makes no undo step for actions that change nothing', () => {
+      dropNew('straight', 0, 0);
+      dropNew('straight', 0, 0); // occupied, refused
+      s().select(null);
+      s().rotate(1); // nothing selected
+      s().undo();
+      expect(s().doc.tiles).toEqual([]);
+    });
+
+    it('undoes build option changes, loading and starting a new layout', () => {
+      s().setBomPref('S248', '4xS62');
+      s().undo();
+      expect(s().doc.bomPrefs).toEqual({});
+      dropNew('straight', 0, 0);
+      s().newLayout();
+      s().undo();
+      expect(s().doc.tiles).toHaveLength(1);
+      s().loadDoc({ tiles: [], bomPrefs: {} });
+      s().undo();
+      expect(s().doc.tiles).toHaveLength(1);
+    });
+
+    it('drops the undone steps after a new change', () => {
+      dropNew('straight', 0, 0);
+      dropNew('straight', 1, 0);
+      s().undo();
+      dropNew('curve-r216', 2, 0);
+      s().redo();
+      expect(s().doc.tiles.map((t) => t.typeId)).toEqual(['straight', 'curve-r216']);
+    });
+
+    it('keeps the selection when its tile is still there, and clears it when not', () => {
+      dropNew('straight', 0, 0);
+      const id = s().selectedId;
+      s().rotate(1);
+      s().undo();
+      expect(s().selectedId).toBe(id);
+      s().undo(); // removes the tile
+      expect(s().selectedId).toBeNull();
+    });
+
+    it('cancels a drag in progress', () => {
+      dropNew('straight', 0, 0);
+      s().startDrag({ typeId: 'straight', rotation: 0, pointer });
+      s().undo();
+      expect(s().drag).toBeNull();
+      expect(s().doc.tiles).toHaveLength(0);
+    });
+
+    it('forgets everything on clearHistory', () => {
+      dropNew('straight', 0, 0);
+      s().clearHistory();
+      s().undo();
+      expect(s().doc.tiles).toHaveLength(1);
+    });
   });
 
   it('zooms around the canvas centre by default, or around a given point', () => {
