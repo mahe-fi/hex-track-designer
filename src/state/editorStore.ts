@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import type { BomPrefs } from '../bom/recipes';
 import { canonicalRotation, nextRotation, tileType } from '../catalog/tiles';
 import type { Axial } from '../geometry/hex';
 import type { Point } from '../geometry/pose';
@@ -21,6 +22,10 @@ interface EditorState {
   selectedId: string | null;
   drag: DragState | null;
   view: View;
+  /** Chosen recipe option per piece code (see bom/recipes). */
+  bomPrefs: BomPrefs;
+  /** Whether the parts list is shown on narrow screens (always shown on wide ones). */
+  partsOpen: boolean;
 
   select(id: string | null): void;
   startDrag(drag: Omit<DragState, 'hex'>): void;
@@ -34,6 +39,8 @@ interface EditorState {
   mirror(): void;
   deleteSelected(): void;
   setView(view: View): void;
+  setBomPref(code: string, optionId: string): void;
+  toggleParts(): void;
 }
 
 export function canDrop(layout: Layout, drag: DragState | null): drag is DragState & { hex: Axial } {
@@ -45,6 +52,8 @@ export const useEditor = create<EditorState>((set, get) => ({
   selectedId: null,
   drag: null,
   view: DEFAULT_VIEW,
+  bomPrefs: {},
+  partsOpen: false,
 
   select: (id) => set({ selectedId: id }),
 
@@ -106,4 +115,8 @@ export const useEditor = create<EditorState>((set, get) => ({
   },
 
   setView: (view) => set({ view }),
+
+  setBomPref: (code, optionId) => set({ bomPrefs: { ...get().bomPrefs, [code]: optionId } }),
+
+  toggleParts: () => set({ partsOpen: !get().partsOpen }),
 }));
