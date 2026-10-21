@@ -7,6 +7,7 @@ import { checkConnections } from '../state/connections';
 import { canDrop, useEditor } from '../state/editorStore';
 import { HexTile } from './HexTile';
 import { pan, screenToWorld, viewBox } from '../state/view';
+import { rotationFromWheel, wheelAction, wheelPixels } from '../state/wheel';
 
 /** Pointer travel (px) before a press on a tile turns into a drag. */
 const DRAG_THRESHOLD = 4;
@@ -75,14 +76,23 @@ export function Canvas() {
     // clientToHex reads fresh state, so only (re)subscribe when a drag starts or ends.
   }, [dragging]);
 
-  // Wheel zoom needs a non-passive listener to stop the page from scrolling.
+  // The wheel rotates (see wheelAction) or zooms. It needs a non-passive listener to stop the page from scrolling.
   useEffect(() => {
     const svg = svgRef.current;
     if (!svg) return;
+    let collected = 0;
     const wheel = (e: WheelEvent) => {
       e.preventDefault();
+      const s = useEditor.getState();
+      if (wheelAction(s.doc, s.drag, s.selectedId, clientToHex(e.clientX, e.clientY)) === 'rotate') {
+        const result = rotationFromWheel(collected, wheelPixels(e.deltaY, e.deltaMode));
+        collected = result.collected;
+        if (result.step) s.rotate(result.step);
+        return;
+      }
+      collected = 0;
       const rect = svg.getBoundingClientRect();
-      useEditor.getState().zoomBy(Math.exp(-e.deltaY * 0.0015), { x: e.clientX - rect.left, y: e.clientY - rect.top });
+      s.zoomBy(Math.exp(-e.deltaY * 0.0015), { x: e.clientX - rect.left, y: e.clientY - rect.top });
     };
     svg.addEventListener('wheel', wheel, { passive: false });
     return () => svg.removeEventListener('wheel', wheel);
