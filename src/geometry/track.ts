@@ -124,26 +124,31 @@ export function mergeAssemblies(parts: Assembly[]): Assembly {
   };
 }
 
-/** Points along every track centreline in an assembly, about `step` mm apart. */
-export function samplePoints(a: Assembly, step = 5): Point[] {
-  const points: Point[] = [];
-  for (const p of a.pieces) {
-    for (const segs of pieceRoutes(p)) {
-      let pose = p.pose;
-      for (const s of segs) {
-        if (s.kind === 'shift') {
-          pose = advance(pose, s);
-          continue;
-        }
-        const length = s.kind === 'line' ? s.length : (s.radius * Math.abs(s.angle) * Math.PI) / 180;
-        const n = Math.max(1, Math.ceil(length / step));
-        for (let i = 0; i <= n; i++) {
-          const part: Segment = s.kind === 'line' ? { ...s, length: (s.length * i) / n } : { ...s, angle: (s.angle * i) / n };
-          points.push(advance(pose, part));
-        }
-        pose = advance(pose, s);
-      }
+/**
+ * Points along one route's centreline from `start`, about `step` mm apart, including both ends.
+ * A `shift` jumps sideways to a second track without laying any.
+ */
+export function sampleRoute(start: Pose, segs: Segment[], step = 5): Point[] {
+  const points: Point[] = [{ x: start.x, y: start.y }];
+  let pose = start;
+  for (const s of segs) {
+    if (s.kind === 'shift') {
+      pose = advance(pose, s);
+      points.push({ x: pose.x, y: pose.y });
+      continue;
     }
+    const length = s.kind === 'line' ? s.length : (s.radius * Math.abs(s.angle) * Math.PI) / 180;
+    const n = Math.max(1, Math.ceil(length / step));
+    for (let i = 1; i <= n; i++) {
+      const part: Segment = s.kind === 'line' ? { ...s, length: (s.length * i) / n } : { ...s, angle: (s.angle * i) / n };
+      points.push(advance(pose, part));
+    }
+    pose = advance(pose, s);
   }
   return points;
+}
+
+/** Points along every track centreline in an assembly, about `step` mm apart. */
+export function samplePoints(a: Assembly, step = 5): Point[] {
+  return a.pieces.flatMap((p) => pieceRoutes(p).map((segs) => sampleRoute(p.pose, segs, step))).flat();
 }

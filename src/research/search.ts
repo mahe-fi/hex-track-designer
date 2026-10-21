@@ -9,7 +9,11 @@
 import { APOTHEM } from '../geometry/hex';
 import { advance, deg, type Point, type Pose, type Segment } from '../geometry/pose';
 import { MAX_OFFSET, portPose, SNAP_TOLERANCE, type Port } from '../geometry/ports';
+import { sampleRoute } from '../geometry/track';
 import { CURVES, EXPANSION, STRAIGHTS, type StraightDef } from './lineup';
+
+/** Spacing (mm) of the points used to check clearance and the hex edge. */
+export const SAMPLE_STEP = 4;
 
 export interface Rules {
   /** Pieces left out, e.g. R183-45 in phase 1. */
@@ -232,25 +236,6 @@ export function insideDistance(p: Point): number {
   return APOTHEM - max;
 }
 
-export function sampleSegs(start: Pose, segs: Segment[], step = 4): Point[] {
-  const pts: Point[] = [{ x: start.x, y: start.y }];
-  let pose = start;
-  for (const s of segs) {
-    if (s.kind === 'shift') {
-      // Moves to a double-track piece's second track without laying any.
-      pose = advance(pose, s);
-      continue;
-    }
-    const len = s.kind === 'line' ? s.length : (s.radius * Math.abs(s.angle) * Math.PI) / 180;
-    const n = Math.max(1, Math.ceil(len / step));
-    for (let i = 1; i <= n; i++) {
-      const part: Segment = s.kind === 'line' ? { ...s, length: (s.length * i) / n } : { ...s, angle: (s.angle * i) / n };
-      pts.push(advance(pose, part));
-    }
-    pose = advance(pose, s);
-  }
-  return pts;
-}
 
 /** Track stays inside the hex, and clear of its edges except near the ports at either end. */
 function fitsInHex(points: Point[], ends: Point[], rules: Rules): boolean {
@@ -363,7 +348,7 @@ export function routesFrom(ctx: SearchContext, start: Pose, headingDeg: number, 
           for (const s of segs) end = advance(end, s);
           const error = Math.hypot(end.x - target.x, end.y - target.y);
           if (error > rules.tolerance) continue;
-          const pts = sampleSegs(start, segs);
+          const pts = sampleRoute(start, segs, SAMPLE_STEP);
           const ends = startOnEdge ? [start, target] : [target];
           if (!fitsInHex(pts, ends, rules)) continue;
           const exp = EXPANSION.code in pieces;

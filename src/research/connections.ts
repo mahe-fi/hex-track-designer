@@ -5,13 +5,14 @@
  */
 import { advance, deg, type Point, type Pose, type Segment } from '../geometry/pose';
 import { MAX_OFFSET, portKey, portPose, type Port } from '../geometry/ports';
+import { sampleRoute } from '../geometry/track';
 import { CROSSINGS, CROSSOVER, TURNOUTS, WYE } from './lineup';
 import {
   addPieces,
   makeContext,
   pieceCount,
   routesFrom,
-  sampleSegs,
+  SAMPLE_STEP,
   type Pieces,
   type Route,
   type Rules,
@@ -55,7 +56,7 @@ function startPose(offset: number): Pose {
 }
 
 export function trackPoints(tracks: Track[]): Point[] {
-  return tracks.flatMap((t) => sampleSegs(t.start, t.segs));
+  return tracks.flatMap((t) => sampleRoute(t.start, t.segs, SAMPLE_STEP));
 }
 
 function minDistance(a: Point[], b: Point[]): number {
@@ -140,8 +141,8 @@ function combineBranches(
       const ports = [startPort, ...picked.map((r) => r.port)];
       if (new Set(ports.map(portKey)).size !== ports.length) return;
       const tracks: Track[] = branches.map((b, j) => ({ start: b.start, segs: [...b.segs, ...picked[j].segs] }));
-      const contPoints = picked.map((r) => sampleSegs(r.start, r.segs));
-      const leadPoints = sampleSegs(lead.start, lead.segs);
+      const contPoints = picked.map((r) => sampleRoute(r.start, r.segs, SAMPLE_STEP));
+      const leadPoints = sampleRoute(lead.start, lead.segs, SAMPLE_STEP);
       const limit = Math.min(ctx.rules.clearance, separation) - 2;
       // The junction piece itself is KATO's; check what we add: continuations against each other and the lead-in.
       for (let a = 0; a < picked.length; a++) {
