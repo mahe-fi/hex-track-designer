@@ -15,8 +15,10 @@
     "test:all": "vitest run"
   },
   "dependencies": {
+    "jspdf": "^4.2.1",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
+    "svg2pdf.js": "^2.8.1",
     "zustand": "^5.0.15"
   },
   "devDependencies": {
@@ -39,6 +41,9 @@
   "pnpm": {
     "onlyBuiltDependencies": [
       "esbuild"
+    ],
+    "ignoredBuiltDependencies": [
+      "core-js"
     ]
   }
 }

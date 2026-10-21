@@ -190,9 +190,10 @@ Phase 2 adds rounding up to pack sizes and prices.
   plus a status line such as "3 open track ends". This is advice only, because open ends are normal for stub sidings.
 - **Info:** layout footprint (bounding box in metres), tile count, minimum radius used.
 - **Persistence (local only):** autosave to localStorage, plus JSON file import and export.
-- **PDF export:** a page showing the layout drawing (vector, scaled to fit, with layout name and footprint),
-  followed by the track-piece list (part no., description, qty) and the number of hexes.
-  Generated in the browser with jsPDF + svg2pdf.js, so the drawing stays vector and nothing is sent to a server.
+- **PDF export:** a page showing the layout drawing (vector, at the largest standard scale from 1:5 to 1:200 that fits A4,
+  with date, hex count, footprint and a scale bar), followed by the track-piece list (part no., KATO number, description,
+  qty, pieces included in packs, build options in use). Generated in the browser with jsPDF + svg2pdf.js, so the drawing
+  stays vector and nothing is sent to a server. Layouts have no name yet, so the PDF is titled "HEX TRAK layout" and dated.
 
 ---
 
@@ -215,7 +216,7 @@ src/
   catalog/    tiles.json, parts.json, loader.ts (generate companions/rotations)
   bom/        recipes.ts, aggregate.ts, packs.ts
   state/      layoutStore.ts, history.ts, persistence.ts
-  export/     pdf.ts
+  export/     drawing.ts (print SVG), pages.ts (scale, page plan), pdf.ts (jsPDF glue, browser only)
   ui/         Canvas, HexTile, Palette, BomPanel, Toolbar, TileEditor (later)
 ```
 
@@ -267,13 +268,15 @@ primitives lay, so new tiles need no BOM changes.
    the next tile's track is missing or in another lane), with counts in the toolbar. The layout autosaves to the browser and
    comes back on reload; New, Import and Export (versioned JSON, `hex-trak-layout-YYYY-MM-DD.json`). Damaged or foreign files
    load what they can or are refused, with a notice saying what happened.
-7. **PDF export.** Layout drawing + piece list + hex count.
+7. **PDF export.** ✔ Done. The PDF button saves `hex-trak-layout-YYYY-MM-DD.pdf`: the drawing at a standard scale on A4
+   (landscape for wide layouts) with footprint, hex count and scale bar, then the parts list on A4 portrait pages.
+   The PDF libraries load on first use.
 
 **Phase 2+**
 8. Pack sizes, prices and shop links.
 9. Tile editor (compose custom tiles from primitives and save them to a user catalog).
 10. R183 curves, which enable triple-track curves.
-11. Multi-select, share links, PNG/SVG export.
+11. Multi-select, share links, PNG/SVG export, layout names (shown in the PDF title).
 
 ---
 

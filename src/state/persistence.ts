@@ -37,10 +37,15 @@ export function parseDocText(text: string): { data: unknown } | { error: string 
   return { data };
 }
 
-/** File name for an exported layout, dated with the local date, e.g. hex-trak-layout-2026-10-21.json. */
-export function layoutFileName(date: Date): string {
+/** The local calendar date as YYYY-MM-DD. */
+export function localDate(date: Date): string {
   const pad = (n: number) => String(n).padStart(2, '0');
-  return `hex-trak-layout-${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}.json`;
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
+
+/** File name for an exported layout or PDF, dated with the local date, e.g. hex-trak-layout-2026-10-21.json. */
+export function layoutFileName(date: Date, extension: 'json' | 'pdf' = 'json'): string {
+  return `hex-trak-layout-${localDate(date)}.${extension}`;
 }
 
 /** The browser's localStorage, or null where it's unavailable (blocked by the user, some private modes, tests). */

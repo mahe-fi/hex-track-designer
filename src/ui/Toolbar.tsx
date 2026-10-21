@@ -1,9 +1,9 @@
 import { tileType } from '../catalog/tiles';
-import { useMemo, useRef } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { checkConnections, countEnds } from '../state/connections';
 import { useEditor } from '../state/editorStore';
 import { importLayout, layoutFileName, serializeDoc } from '../state/persistence';
-import { downloadText } from './download';
+import { downloadBlob, downloadText } from './download';
 
 export function Toolbar() {
   const tiles = useEditor((s) => s.doc.tiles);
@@ -16,12 +16,26 @@ export function Toolbar() {
   });
   const { rotate, mirror, deleteSelected, zoomBy, fitToLayout, toggleParts, newLayout } = useEditor.getState();
   const fileInput = useRef<HTMLInputElement>(null);
+  const [printing, setPrinting] = useState(false);
 
   const startNew = () => {
     if (count > 0 && !window.confirm('Start a new layout? The current tiles will be removed.')) return;
     newLayout();
   };
   const exportFile = () => downloadText(layoutFileName(new Date()), serializeDoc(useEditor.getState().doc));
+  const exportPdf = async () => {
+    setPrinting(true);
+    try {
+      // Loaded on first use: the PDF libraries are larger than the rest of the app.
+      const { layoutPdf } = await import('../export/pdf');
+      const date = new Date();
+      downloadBlob(layoutFileName(date, 'pdf'), await layoutPdf(useEditor.getState().doc, date));
+    } catch (err) {
+      useEditor.getState().showNotice({ title: "The PDF couldn't be made", lines: [String(err)] });
+    } finally {
+      setPrinting(false);
+    }
+  };
   const importFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     e.target.value = ''; // so choosing the same file again still triggers a change
@@ -44,6 +58,9 @@ export function Toolbar() {
         </button>
         <button onClick={exportFile} disabled={count === 0} title="Save the layout as a file (.json)">
           Export
+        </button>
+        <button onClick={exportPdf} disabled={count === 0 || printing} title="Save the drawing and parts list as a PDF">
+          {printing ? 'PDF…' : 'PDF'}
         </button>
         <input ref={fileInput} type="file" accept=".json,application/json" onChange={importFile} hidden />
       </div>

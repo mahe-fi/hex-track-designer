@@ -57,6 +57,7 @@ describe('layout files', () => {
 
   it('names exported files by local date', () => {
     expect(layoutFileName(new Date(2026, 0, 5, 23, 59))).toBe('hex-trak-layout-2026-01-05.json');
+    expect(layoutFileName(new Date(2026, 11, 31, 0, 0), 'pdf')).toBe('hex-trak-layout-2026-12-31.pdf');
   });
 
   it('labels the file with its format and version', () => {

@@ -1,6 +1,7 @@
 import { memo, useMemo } from 'react';
-import { tileAssembly, type TileType } from '../catalog/tiles';
-import { assemblyPaths, hexOutlinePath, jointPoses, jointTick } from '../geometry/svg';
+import type { TileType } from '../catalog/tiles';
+import { tileDrawing } from '../export/drawing';
+import { hexOutlinePath } from '../geometry/svg';
 
 interface Props {
   tile: TileType;
@@ -12,10 +13,7 @@ const OUTLINE = hexOutlinePath();
 
 /** One HEX TRAK module, drawn in mm around the origin. Place it with a parent <g transform>. */
 export const HexTile = memo(function HexTile({ tile, rotation = 0, className }: Props) {
-  const { paths, joints } = useMemo(() => {
-    const asm = tileAssembly(tile, rotation);
-    return { paths: assemblyPaths(asm), joints: jointPoses(asm).map((p) => jointTick(p)) };
-  }, [tile, rotation]);
+  const { tracks: paths, joints } = useMemo(() => tileDrawing(tile, rotation), [tile, rotation]);
   return (
     <g className={className ? `hex-tile ${className}` : 'hex-tile'}>
       <path className="hex-base" d={OUTLINE} />

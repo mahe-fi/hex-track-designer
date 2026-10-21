@@ -1,0 +1,68 @@
+import { describe, expect, it } from 'vitest';
+import { layoutBounds, layoutSvg } from './drawing';
+
+const tile = (id: string, typeId: string, q: number, r: number, rotation = 0) => ({ id, typeId, q, r, rotation });
+
+describe('layout bounds', () => {
+  it('covers one hex: 248 mm across the flats, 2 × 143.18 = 286.37 mm corner to corner', () => {
+    const b = layoutBounds([{ q: 0, r: 0 }])!;
+    expect(b.minX).toBeCloseTo(-124, 6);
+    expect(b.maxX).toBeCloseTo(124, 6);
+    expect(b.minY).toBeCloseTo(-143.18, 2);
+    expect(b.maxY).toBeCloseTo(143.18, 2);
+  });
+
+  it('grows one S248 per hex along a row', () => {
+    const b = layoutBounds([{ q: 0, r: 0 }, { q: 1, r: 0 }, { q: 2, r: 0 }])!;
+    expect(b.maxX - b.minX).toBeCloseTo(3 * 248, 6);
+    expect(b.maxY - b.minY).toBeCloseTo(286.37, 2);
+  });
+
+  it('grows 1.5 edges per row, shifted half a hex', () => {
+    // (0,1) sits SE of (0,0): centre at x = 124, y = 1.5 × 143.18 = 214.77, so the height is 286.37 + 214.77.
+    const b = layoutBounds([{ q: 0, r: 0 }, { q: 0, r: 1 }])!;
+    expect(b.minX).toBeCloseTo(-124, 6);
+    expect(b.maxX).toBeCloseTo(248, 6);
+    expect(b.maxY - b.minY).toBeCloseTo(501.13, 1);
+  });
+
+  it('has no bounds without hexes', () => {
+    expect(layoutBounds([])).toBeNull();
+  });
+});
+
+describe('layout drawing', () => {
+  it('sizes the drawing to the tiles plus a 2 mm margin, in mm', () => {
+    const drawing = layoutSvg([tile('a', 'straight', 0, 0), tile('b', 'straight', 1, 0)])!;
+    expect(drawing.width).toBeCloseTo(496 + 4, 6);
+    expect(drawing.height).toBeCloseTo(286.37 + 4, 2);
+    expect(drawing.svg).toMatch(/^<svg xmlns="http:\/\/www.w3.org\/2000\/svg" viewBox="-126 -145.18 500 290.37" width="500mm" height="290.37mm">/);
+  });
+
+  it('draws each tile at its hex, with its track as bed and rail', () => {
+    const { svg } = layoutSvg([tile('a', 'straight', 0, 0), tile('b', 'straight', 1, 0)])!;
+    // A straight runs from the W edge midpoint to the E one, 124 mm either side of the centre.
+    expect(svg.match(/<g transform/g)).toHaveLength(2);
+    expect(svg).toContain('<g transform="translate(0 0)">');
+    expect(svg).toContain('<g transform="translate(248 0)">');
+    expect(svg.match(/<path d="M-124 0 L124 0"/g)).toHaveLength(4);
+  });
+
+  it('follows the tile rotation', () => {
+    // Turned twice (120°), a straight runs from the NE edge midpoint to the SW one.
+    const { svg } = layoutSvg([tile('a', 'straight', 0, 0, 2)])!;
+    expect(svg).toContain('d="M62 -107.39 L-62 107.39"');
+  });
+
+  it('marks the joints between pieces, but not at the hex edges', () => {
+    // The compact turnout's straight route is S29 + EP150-45 + S62 + S33 from the W edge (x = -124),
+    // so pieces meet at x = -95, 29 and 91; a tick is 8 mm either side of the track.
+    const { svg } = layoutSvg([tile('a', 'turnout-compact-L', 0, 0)])!;
+    for (const x of [-95, 29, 91]) expect(svg).toContain(`<path d="M${x} -8 L${x} 8"`);
+    expect(svg).not.toContain('<path d="M-124 -8 L-124 8"');
+  });
+
+  it('draws nothing for an empty layout', () => {
+    expect(layoutSvg([])).toBeNull();
+  });
+});
