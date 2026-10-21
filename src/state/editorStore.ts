@@ -1,10 +1,10 @@
 import { create } from 'zustand';
-import type { BomPrefs } from '../bom/recipes';
 import { canonicalRotation, nextRotation, tileType } from '../catalog/tiles';
 import type { Axial } from '../geometry/hex';
 import type { Point } from '../geometry/pose';
 import { DEFAULT_VIEW, type View } from '../ui/view';
-import { addTile, emptyLayout, isFree, moveTile, newTileId, removeTile, replaceType, setRotation, type Layout } from './layout';
+import { emptyDoc, readDoc, type LayoutDoc } from './document';
+import { addTile, isFree, moveTile, newTileId, removeTile, replaceType, setRotation, type Layout } from './layout';
 
 /** A tile being dragged, from the palette or (with `movingId`) from the layout. */
 export interface DragState {
@@ -18,12 +18,11 @@ export interface DragState {
 }
 
 interface EditorState {
-  layout: Layout;
+  /** The user's work: tiles and build options. Everything else here is screen state. */
+  doc: LayoutDoc;
   selectedId: string | null;
   drag: DragState | null;
   view: View;
-  /** Chosen recipe option per piece code (see bom/recipes). */
-  bomPrefs: BomPrefs;
   /** Whether the parts list is shown on narrow screens (always shown on wide ones). */
   partsOpen: boolean;
 
@@ -40,6 +39,8 @@ interface EditorState {
   deleteSelected(): void;
   setView(view: View): void;
   setBomPref(code: string, optionId: string): void;
+  /** Replace the document with saved or imported data; returns what had to be dropped (see readDoc). */
+  loadDoc(data: unknown): string[];
   toggleParts(): void;
 }
 
@@ -47,76 +48,85 @@ export function canDrop(layout: Layout, drag: DragState | null): drag is DragSta
   return !!drag?.hex && isFree(layout, drag.hex, drag.movingId);
 }
 
-export const useEditor = create<EditorState>((set, get) => ({
-  layout: emptyLayout,
-  selectedId: null,
-  drag: null,
-  view: DEFAULT_VIEW,
-  bomPrefs: {},
-  partsOpen: false,
+export const useEditor = create<EditorState>((set, get) => {
+  /** Every change to the document goes through here (autosave and undo will hook in). */
+  const commit = (doc: LayoutDoc, rest: Partial<EditorState> = {}) => set({ ...rest, doc });
 
-  select: (id) => set({ selectedId: id }),
+  return {
+    doc: emptyDoc,
+    selectedId: null,
+    drag: null,
+    view: DEFAULT_VIEW,
+    partsOpen: false,
 
-  startDrag: (drag) => set({ drag: { ...drag, hex: null }, selectedId: drag.movingId ?? null }),
+    select: (id) => set({ selectedId: id }),
 
-  updateDrag: (pointer, hex) => {
-    const { drag } = get();
-    if (drag) set({ drag: { ...drag, pointer, hex } });
-  },
+    startDrag: (drag) => set({ drag: { ...drag, hex: null }, selectedId: drag.movingId ?? null }),
 
-  endDrag: () => {
-    const { layout, drag } = get();
-    if (!canDrop(layout, drag)) {
-      set({ drag: null });
-      return;
-    }
-    const rotation = canonicalRotation(tileType(drag.typeId), drag.rotation);
-    if (drag.movingId) {
-      set({ layout: moveTile(layout, drag.movingId, drag.hex, rotation), drag: null });
-    } else {
-      const id = newTileId();
-      set({
-        layout: addTile(layout, { id, typeId: drag.typeId, ...drag.hex, rotation }),
-        drag: null,
-        selectedId: id,
-      });
-    }
-  },
+    updateDrag: (pointer, hex) => {
+      const { drag } = get();
+      if (drag) set({ drag: { ...drag, pointer, hex } });
+    },
 
-  cancelDrag: () => set({ drag: null }),
+    endDrag: () => {
+      const { doc, drag } = get();
+      if (!canDrop(doc, drag)) {
+        set({ drag: null });
+        return;
+      }
+      const rotation = canonicalRotation(tileType(drag.typeId), drag.rotation);
+      if (drag.movingId) {
+        commit(moveTile(doc, drag.movingId, drag.hex, rotation), { drag: null });
+      } else {
+        const id = newTileId();
+        commit(addTile(doc, { id, typeId: drag.typeId, ...drag.hex, rotation }), { drag: null, selectedId: id });
+      }
+    },
 
-  rotate: (step) => {
-    const { drag, selectedId, layout } = get();
-    if (drag) {
-      set({ drag: { ...drag, rotation: nextRotation(tileType(drag.typeId), drag.rotation, step) } });
-      return;
-    }
-    const tile = layout.tiles.find((t) => t.id === selectedId);
-    if (tile) set({ layout: setRotation(layout, tile.id, nextRotation(tileType(tile.typeId), tile.rotation, step)) });
-  },
+    cancelDrag: () => set({ drag: null }),
 
-  mirror: () => {
-    const { drag, selectedId, layout } = get();
-    if (drag) {
-      const companion = tileType(drag.typeId).companionId;
-      if (companion) set({ drag: { ...drag, typeId: companion, rotation: canonicalRotation(tileType(companion), drag.rotation) } });
-      return;
-    }
-    const tile = layout.tiles.find((t) => t.id === selectedId);
-    const companion = tile && tileType(tile.typeId).companionId;
-    if (tile && companion) {
-      set({ layout: replaceType(layout, tile.id, companion, canonicalRotation(tileType(companion), tile.rotation)) });
-    }
-  },
+    rotate: (step) => {
+      const { drag, selectedId, doc } = get();
+      if (drag) {
+        set({ drag: { ...drag, rotation: nextRotation(tileType(drag.typeId), drag.rotation, step) } });
+        return;
+      }
+      const tile = doc.tiles.find((t) => t.id === selectedId);
+      if (tile) commit(setRotation(doc, tile.id, nextRotation(tileType(tile.typeId), tile.rotation, step)));
+    },
 
-  deleteSelected: () => {
-    const { selectedId, layout } = get();
-    if (selectedId) set({ layout: removeTile(layout, selectedId), selectedId: null });
-  },
+    mirror: () => {
+      const { drag, selectedId, doc } = get();
+      if (drag) {
+        const companion = tileType(drag.typeId).companionId;
+        if (companion) set({ drag: { ...drag, typeId: companion, rotation: canonicalRotation(tileType(companion), drag.rotation) } });
+        return;
+      }
+      const tile = doc.tiles.find((t) => t.id === selectedId);
+      const companion = tile && tileType(tile.typeId).companionId;
+      if (tile && companion) {
+        commit(replaceType(doc, tile.id, companion, canonicalRotation(tileType(companion), tile.rotation)));
+      }
+    },
 
-  setView: (view) => set({ view }),
+    deleteSelected: () => {
+      const { selectedId, doc } = get();
+      if (selectedId) commit(removeTile(doc, selectedId), { selectedId: null });
+    },
 
-  setBomPref: (code, optionId) => set({ bomPrefs: { ...get().bomPrefs, [code]: optionId } }),
+    setView: (view) => set({ view }),
 
-  toggleParts: () => set({ partsOpen: !get().partsOpen }),
-}));
+    setBomPref: (code, optionId) => {
+      const { doc } = get();
+      commit({ ...doc, bomPrefs: { ...doc.bomPrefs, [code]: optionId } });
+    },
+
+    loadDoc: (data) => {
+      const { doc, dropped } = readDoc(data);
+      commit(doc, { selectedId: null, drag: null });
+      return dropped;
+    },
+
+    toggleParts: () => set({ partsOpen: !get().partsOpen }),
+  };
+});

@@ -83,6 +83,11 @@ export const TILE_TYPES: readonly TileType[] = checkCatalog(tileData);
 
 const byId = new Map(TILE_TYPES.map((t) => [t.id, t]));
 
+/** The tile type with this id, or undefined (for checking data from outside the app). */
+export function findTileType(id: string): TileType | undefined {
+  return byId.get(id);
+}
+
 /** The tile type with this id; throws if there is none. */
 export function tileType(id: string): TileType {
   const t = byId.get(id);

@@ -4,8 +4,8 @@ import { useEditor } from '../state/editorStore';
 
 /** Live list of KATO pieces to buy for the current layout. */
 export function BomPanel() {
-  const tiles = useEditor((s) => s.layout.tiles);
-  const prefs = useEditor((s) => s.bomPrefs);
+  const tiles = useEditor((s) => s.doc.tiles);
+  const prefs = useEditor((s) => s.doc.bomPrefs);
   const open = useEditor((s) => s.partsOpen);
   const { setBomPref, toggleParts } = useEditor.getState();
   const bom = useMemo(() => billOfMaterials(tiles, prefs), [tiles, prefs]);

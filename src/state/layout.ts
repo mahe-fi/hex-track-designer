@@ -28,6 +28,7 @@ export function newTileId(): string {
 
 const sameHex = (t: PlacedTile, h: Axial) => t.q === h.q && t.r === h.r;
 
+/** The tile on a hex, if any. */
 export function tileAt(layout: Layout, hex: Axial): PlacedTile | undefined {
   return layout.tiles.find((t) => sameHex(t, hex));
 }
@@ -38,26 +39,28 @@ export function isFree(layout: Layout, hex: Axial, ignoreId?: string): boolean {
 }
 
 /** Add a tile; returns the layout unchanged if the hex is taken. */
-export function addTile(layout: Layout, tile: PlacedTile): Layout {
+export function addTile<L extends Layout>(layout: L, tile: PlacedTile): L {
   if (!isFree(layout, tile)) return layout;
-  return { tiles: [...layout.tiles, tile] };
+  return { ...layout, tiles: [...layout.tiles, tile] };
 }
 
 /** Move a tile to another hex (and rotation); unchanged if the target is taken by another tile. */
-export function moveTile(layout: Layout, id: string, hex: Axial, rotation: number): Layout {
+export function moveTile<L extends Layout>(layout: L, id: string, hex: Axial, rotation: number): L {
   if (!isFree(layout, hex, id)) return layout;
-  return { tiles: layout.tiles.map((t) => (t.id === id ? { ...t, q: hex.q, r: hex.r, rotation } : t)) };
+  return { ...layout, tiles: layout.tiles.map((t) => (t.id === id ? { ...t, q: hex.q, r: hex.r, rotation } : t)) };
 }
 
-export function setRotation(layout: Layout, id: string, rotation: number): Layout {
-  return { tiles: layout.tiles.map((t) => (t.id === id ? { ...t, rotation } : t)) };
+/** Set one tile's rotation (0..5). */
+export function setRotation<L extends Layout>(layout: L, id: string, rotation: number): L {
+  return { ...layout, tiles: layout.tiles.map((t) => (t.id === id ? { ...t, rotation } : t)) };
 }
 
 /** Swap a tile for another type in place, e.g. its mirror-image companion. */
-export function replaceType(layout: Layout, id: string, typeId: string, rotation: number): Layout {
-  return { tiles: layout.tiles.map((t) => (t.id === id ? { ...t, typeId, rotation } : t)) };
+export function replaceType<L extends Layout>(layout: L, id: string, typeId: string, rotation: number): L {
+  return { ...layout, tiles: layout.tiles.map((t) => (t.id === id ? { ...t, typeId, rotation } : t)) };
 }
 
-export function removeTile(layout: Layout, id: string): Layout {
-  return { tiles: layout.tiles.filter((t) => t.id !== id) };
+/** Remove one tile by id. */
+export function removeTile<L extends Layout>(layout: L, id: string): L {
+  return { ...layout, tiles: layout.tiles.filter((t) => t.id !== id) };
 }

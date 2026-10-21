@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useEditor } from './editorStore';
-import { emptyLayout } from './layout';
+import { emptyDoc } from './document';
 import { DEFAULT_VIEW } from '../ui/view';
 
 const s = () => useEditor.getState();
@@ -15,11 +15,11 @@ function dropNew(typeId: string, q: number, r: number, rotateSteps = 0) {
 }
 
 describe('editor store', () => {
-  beforeEach(() => useEditor.setState({ layout: emptyLayout, selectedId: null, drag: null, view: DEFAULT_VIEW, bomPrefs: {} }));
+  beforeEach(() => useEditor.setState({ doc: emptyDoc, selectedId: null, drag: null, view: DEFAULT_VIEW }));
 
   it('places a dropped palette tile and selects it', () => {
     dropNew('curve-r216', 1, 2, 2);
-    const [t] = s().layout.tiles;
+    const [t] = s().doc.tiles;
     expect(t).toMatchObject({ typeId: 'curve-r216', q: 1, r: 2, rotation: 2 });
     expect(s().selectedId).toBe(t.id);
     expect(s().drag).toBeNull();
@@ -32,7 +32,7 @@ describe('editor store', () => {
       vi.stubGlobal('crypto', {});
       dropNew('straight', 0, 0);
       dropNew('straight', 1, 0);
-      const ids = s().layout.tiles.map((t) => t.id);
+      const ids = s().doc.tiles.map((t) => t.id);
       expect(ids).toHaveLength(2);
       expect(ids[0]).not.toBe(ids[1]);
     });
@@ -41,7 +41,7 @@ describe('editor store', () => {
   it('refuses to drop onto an occupied hex', () => {
     dropNew('straight', 0, 0);
     dropNew('curve-r216', 0, 0);
-    expect(s().layout.tiles.map((t) => t.typeId)).toEqual(['straight']);
+    expect(s().doc.tiles.map((t) => t.typeId)).toEqual(['straight']);
     expect(s().drag).toBeNull();
   });
 
@@ -49,61 +49,81 @@ describe('editor store', () => {
     s().startDrag({ typeId: 'straight', rotation: 0, pointer });
     s().updateDrag(pointer, null);
     s().endDrag();
-    expect(s().layout.tiles).toHaveLength(0);
+    expect(s().doc.tiles).toHaveLength(0);
   });
 
   it('moves a placed tile, keeping its id', () => {
     dropNew('straight', 0, 0);
-    const id = s().layout.tiles[0].id;
+    const id = s().doc.tiles[0].id;
     s().startDrag({ typeId: 'straight', rotation: 0, movingId: id, pointer });
     s().updateDrag(pointer, { q: 3, r: -1 });
     s().endDrag();
-    expect(s().layout.tiles).toEqual([{ id, typeId: 'straight', q: 3, r: -1, rotation: 0 }]);
+    expect(s().doc.tiles).toEqual([{ id, typeId: 'straight', q: 3, r: -1, rotation: 0 }]);
   });
 
   it('rotates through distinct rotations only', () => {
     dropNew('straight', 0, 0);
     const rotations = [1, 2, 3, 4].map(() => {
       s().rotate(1);
-      return s().layout.tiles[0].rotation;
+      return s().doc.tiles[0].rotation;
     });
     expect(rotations).toEqual([1, 2, 0, 1]);
     s().rotate(-1);
-    expect(s().layout.tiles[0].rotation).toBe(0);
+    expect(s().doc.tiles[0].rotation).toBe(0);
   });
 
   it('deletes the selected tile', () => {
     dropNew('straight', 0, 0);
     s().deleteSelected();
-    expect(s().layout.tiles).toHaveLength(0);
+    expect(s().doc.tiles).toHaveLength(0);
     expect(s().selectedId).toBeNull();
   });
 
   it('mirrors the selected tile to its companion, keeping its place and rotation', () => {
     dropNew('turnout4-L', 2, 1, 3);
-    const id = s().layout.tiles[0].id;
+    const id = s().doc.tiles[0].id;
     s().mirror();
-    expect(s().layout.tiles).toEqual([{ id, typeId: 'turnout4-R', q: 2, r: 1, rotation: 3 }]);
+    expect(s().doc.tiles).toEqual([{ id, typeId: 'turnout4-R', q: 2, r: 1, rotation: 3 }]);
     s().mirror();
-    expect(s().layout.tiles[0].typeId).toBe('turnout4-L');
+    expect(s().doc.tiles[0].typeId).toBe('turnout4-L');
   });
 
   it('leaves tiles without a companion alone, and mirrors a tile while dragging', () => {
     dropNew('wye', 0, 0);
-    const before = s().layout;
+    const before = s().doc;
     s().mirror();
-    expect(s().layout).toBe(before);
+    expect(s().doc).toBe(before);
     s().startDrag({ typeId: 'crossover-L', rotation: 0, pointer });
     s().mirror();
     s().updateDrag(pointer, { q: 1, r: 0 });
     s().endDrag();
-    expect(s().layout.tiles[1].typeId).toBe('crossover-R');
+    expect(s().doc.tiles[1].typeId).toBe('crossover-R');
   });
 
   it('remembers a build option per piece without touching the others', () => {
     s().setBomPref('S248', '2xS124');
     s().setBomPref('R216-45', '3xR216-15');
     s().setBomPref('S248', '4xS62');
-    expect(s().bomPrefs).toEqual({ S248: '4xS62', 'R216-45': '3xR216-15' });
+    expect(s().doc.bomPrefs).toEqual({ S248: '4xS62', 'R216-45': '3xR216-15' });
+  });
+
+  it('keeps build options when tiles change, and tiles when build options change', () => {
+    dropNew('straight', 0, 0);
+    s().setBomPref('S248', '2xS124');
+    dropNew('curve-r216', 1, 0);
+    s().deleteSelected();
+    expect(s().doc.bomPrefs).toEqual({ S248: '2xS124' });
+    expect(s().doc.tiles.map((t) => t.typeId)).toEqual(['straight']);
+  });
+
+  it('loads a document, clearing the selection and reporting what it dropped', () => {
+    dropNew('straight', 0, 0);
+    const dropped = s().loadDoc({
+      tiles: [{ id: 'x', typeId: 'curve-r216', q: 2, r: 0, rotation: 1 }, { id: 'y', typeId: 'nope', q: 0, r: 0, rotation: 0 }],
+      bomPrefs: { S248: '4xS62' },
+    });
+    expect(dropped).toEqual(['tile 2: unknown tile type "nope"']);
+    expect(s().doc).toEqual({ tiles: [{ id: 'x', typeId: 'curve-r216', q: 2, r: 0, rotation: 1 }], bomPrefs: { S248: '4xS62' } });
+    expect(s().selectedId).toBeNull();
   });
 });

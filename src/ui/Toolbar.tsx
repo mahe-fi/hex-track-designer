@@ -9,10 +9,10 @@ function canvasSize() {
 }
 
 export function Toolbar() {
-  const count = useEditor((s) => s.layout.tiles.length);
+  const count = useEditor((s) => s.doc.tiles.length);
   const hasSelection = useEditor((s) => s.selectedId !== null);
   const canMirror = useEditor((s) => {
-    const tile = s.layout.tiles.find((t) => t.id === s.selectedId);
+    const tile = s.doc.tiles.find((t) => t.id === s.selectedId);
     return !!tile && !!tileType(tile.typeId).companionId;
   });
   const { rotate, mirror, deleteSelected, setView, toggleParts } = useEditor.getState();
@@ -21,7 +21,7 @@ export function Toolbar() {
     const size = canvasSize();
     setView(zoomAt(useEditor.getState().view, size, { x: size.width / 2, y: size.height / 2 }, factor));
   };
-  const fit = () => setView(fitView(useEditor.getState().layout.tiles.map(hexToPixel), canvasSize()));
+  const fit = () => setView(fitView(useEditor.getState().doc.tiles.map(hexToPixel), canvasSize()));
 
   return (
     <header className="toolbar">

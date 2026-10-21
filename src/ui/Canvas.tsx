@@ -52,7 +52,7 @@ export function Canvas() {
   const containerRef = useRef<HTMLDivElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
   const size = useElementSize(containerRef);
-  const layout = useEditor((s) => s.layout);
+  const layout = useEditor((s) => s.doc);
   const view = useEditor((s) => s.view);
   const drag = useEditor((s) => s.drag);
   const selectedId = useEditor((s) => s.selectedId);
@@ -118,7 +118,7 @@ export function Canvas() {
     const press = pressRef.current;
     if (press && Math.hypot(e.clientX - press.x, e.clientY - press.y) > DRAG_THRESHOLD) {
       pressRef.current = null;
-      const tile = useEditor.getState().layout.tiles.find((t) => t.id === press.id);
+      const tile = useEditor.getState().doc.tiles.find((t) => t.id === press.id);
       if (tile) {
         useEditor.getState().startDrag({
           typeId: tile.typeId,
