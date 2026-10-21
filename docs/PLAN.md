@@ -7,20 +7,22 @@ Source: [`background/HEX TRAK_240903_095724.pdf`](background/HEX%20TRAK_240903_0
 
 ## 0. Scope decisions
 
-| Topic | Phase 1 (MVP) | Phase 2+ |
-|---|---|---|
-| BOM | Quantities of individual KATO pieces | Rounding up to packs, prices, shop links |
-| Storage | Local only: browser autosave + JSON import/export | Share links, server-side layouts |
-| Export | **PDF**: layout image, list of track pieces, hex count | PNG/SVG export |
-| Parallel tracks | **At most 3 per hex** (port offsets −1, 0, +1) | — |
-| R183 | **Not included** | R183 curves (cut-track tiles and/or the uncut 3-module 180° set) |
-| Part data | Part numbers in §1, checked against KATO lineup | Pack contents in §1 |
+| Topic | Phase 1 (MVP, done) | Phase 2 | Phase 3 |
+|---|---|---|---|
+| Editing | Place, move, rotate, mirror, delete | Undo/redo, copy, multi-select, layout names | Tile editor |
+| Levels | One level | Two levels with ramp tiles (draft first, then build) | — |
+| BOM | Quantities of individual KATO pieces | — | Rounding up to packs, prices, shop links |
+| Storage | Local only: browser autosave + JSON import/export | — | Share links, server-side layouts |
+| Export | **PDF**: layout image, list of track pieces, hex count | — | PNG/SVG export |
+| Parallel tracks | **At most 3 per hex** (port offsets −1, 0, +1) | — | — |
+| R183 | **Not included** | — | R183 curves (cut-track tiles and/or the uncut 3-module 180° set) |
+| Part data | Part numbers in §1, checked against KATO lineup | — | Pack contents in §1 |
 
 **What the R183 exclusion means:** with offsets limited to −1…+1, the only curve radii are R183, R216 and R249.
 Dropping R183 leaves single curves (R216, or R249 at an offset) and the double curve R249 + R216.
 There are no triple-track curves, and that is fine: an S-track tile can move the outer track of a
 three-track section onto an inner position before a curve, so three-track sections can still turn.
-Supporting triple curves (R183) is phase 2.
+Supporting triple curves (R183) is phase 3.
 
 ---
 
@@ -33,7 +35,7 @@ either at the edge's midpoint or offset from it in **33 mm steps** (KATO double-
 
 **Parts used in phase 1.** Part numbers come from the HEX TRAK PDF and were checked against KATO's lineup
 (https://www.unitrack-kato.com/lineup-en, retrieved 2026-10-20). The full lineup, with geometry codes, pack contents and sources, is in
-[`background/kato-unitrack-lineup.md`](background/kato-unitrack-lineup.md). Pack contents are recorded now for phase 2.
+[`background/kato-unitrack-lineup.md`](background/kato-unitrack-lineup.md). Pack contents are recorded now for phase 3.
 
 | Part | Geometry code | Description | Pack contents | Used for |
 |---|---|---|---|---|
@@ -55,9 +57,9 @@ either at the edge's midpoint or offset from it in **33 mm steps** (KATO double-
 | 20-220 / 20-221 | EP481-15L/R | #4 turnout L / R | turnout + S64 ×2, R481-15 ×1, S60L ×1, S60R ×1 | #4 turnout assembly (+ 20-040) |
 | 20-222 | EP481-15Y | #2 wye turnout | turnout only | wye module (+ 2× 20-160, not included) |
 | 20-230 / 20-231 | SX248L/R | Double-track **single** crossover L / R, 248 mm | 1 | crossover modules (not 20-210 WX310, which is 310 mm) |
-| *(phase 2)* 20-172 | R183-45 | Curve R183 45° | 4 | R183 curves |
+| *(phase 3)* 20-172 | R183-45 | Curve R183 45° | 4 | R183 curves |
 
-The phase 1 parts list counts **individual pieces** (for example "S29 × 3"). Pack numbers like 20-091 belong to phase 2,
+The phase 1 parts list counts **individual pieces** (for example "S29 × 3"). Pack numbers like 20-091 belong to phase 3,
 where pieces are rounded up to packs.
 
 **Rules stated in the document.**
@@ -163,7 +165,7 @@ The catalog is stored as JSON (`catalog/tiles.json`), so adding a tile means add
 ## 4. BOM
 
 **Phase 1 pipeline:** layout tiles → primitives → part lines → add up by part number → **quantities of individual pieces**.
-Phase 2 adds rounding up to pack sizes and prices.
+Phase 3 adds rounding up to pack sizes and prices.
 
 - **Recipes with alternatives.** The document gives several ways to build some primitives. A
   `BomPrefs` setting picks the default for each, and the user can change it in the BOM panel:
@@ -172,7 +174,7 @@ Phase 2 adds rounding up to pack sizes and prices.
   - Feeder: `20-010 + 20-041` | `2× 20-020 + 24-818`
 - **Output:** a live side panel showing part no., description and quantity, grouped by category,
   with a total hex count. It can be copied as text and is included in the PDF export.
-- **Phase 2:** `packQty`, price and supplier fields in `catalog/parts.json`; the panel shows *packs to buy*,
+- **Phase 3:** `packQty`, price and supplier fields on the pieces in `catalog/pieces.ts`; the panel shows *packs to buy*,
   spares and cost. The data model leaves room for these fields from the start.
 - **Per-tile breakdown:** hover a BOM line to highlight the tiles that use it.
 
@@ -253,13 +255,13 @@ primitives lay, so new tiles need no BOM changes.
      every end within the snap tolerance (3 mm) of a port; separate tracks at least 30 mm apart; track centres at least 12 mm inside
      the hex edge away from the ports.
    - *Restrictions (user decisions):* **no variable-length track** (S78S expansion track); **no compact curves as plain track** (R150-45,
-     R117-45; the compact turnouts keep their own R150 curve); **no R183** (phase 2).
+     R117-45; the compact turnouts keep their own R150 curve); **no R183** (phase 3).
    - *Method:* step 1 finds every piece sequence joining two ports (up to 3 arcs), plus routes through one turnout, wye, crossing or
      crossover; step 2 combines non-conflicting connections into tiles, merges rotations and pairs mirror images. Chained junctions
      (a turnout on another turnout's branch) are not searched.
    - *Result:* 76 tiles (12 symmetric + 32 L/R pairs). All 19 catalog tiles and all 11 tiles on the `m5-full-catalog` branch are among
      them; 46 are new, in four groups (A plain track, B #4 variants, C #6 turnout, D compact turnout variants). No crossing fits.
-   - The search is code (`src/research/`), so it can be rerun when the rules change, for example when R183 arrives in phase 2.
+   - The search is code (`src/research/`), so it can be rerun when the rules change, for example when R183 arrives in phase 3.
 5. **Full catalog.** ✔ Done in two passes on branch `m5-full-catalog`:
    - *First pass:* 11 tiles (#4 turnouts plain / with a parallel straight / with an outer straight, wye, crossovers plain / with a
      parallel straight) plus in-place mirroring (F key / Mirror button), all confirmed by milestone 4.
@@ -280,7 +282,7 @@ primitives lay, so new tiles need no BOM changes.
    (landscape for wide layouts) with footprint, hex count and scale bar, then the parts list on A4 portrait pages.
    The PDF libraries load on first use.
 
-**Phase 2+** (reordered 2026-10-21)
+**Phase 2** (reordered 2026-10-21): editing and multiple levels
 8. **Editing basics.** Undo and redo; Alt-drag copies a tile; the mouse wheel over a tile rotates it; layout names
    (saved in the file and shown in the PDF title). Add Playwright to the project with browser smoke tests
    (place, move, rotate, delete, undo, parts list, autosave, import/export, PDF) run by a `pnpm test:e2e` script, so
@@ -291,7 +293,9 @@ primitives lay, so new tiles need no BOM changes.
     grades are collected in [`background/clearances.md`](background/clearances.md). Decided so far: 60 mm between levels,
     10 mm thick tiles (≈ 44 mm clearance), ramps rise 10 mm per hex (6 tiles per level, 4% on straights); ramp tiles are
     any straight, S-tracks and single R249 curves only (no R216, no turnouts), so double-track ramps are straight.
-    Implementation milestones follow from the draft.
+    Implementation milestones follow from the draft and are added here, after 10.
+
+**Phase 3**
 11. Pack sizes, prices and shop links.
 12. Tile editor (compose custom tiles from primitives and save them to a user catalog).
 13. Share links, PNG/SVG export.
@@ -311,5 +315,5 @@ primitives lay, so new tiles need no BOM changes.
   Should the planner show the tightest radius in a layout, or warn about it? (Deferred to milestone 14.)
 - **Module base size:** is the physical base exactly 248 mm across flats, or larger? This only affects the footprint figure.
 
-Decided: individual pieces only (packs, prices and links in phase 2), local storage only, PDF export in phase 1,
+Decided: individual pieces only (packs, prices and links in phase 3), local storage only, PDF export in phase 1,
 at most 3 parallel tracks, no R183 in phase 1. Triple-track sections turn by using S-tracks to merge onto the inner positions.
