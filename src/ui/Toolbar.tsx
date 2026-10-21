@@ -48,10 +48,10 @@ export function Toolbar() {
         <input ref={fileInput} type="file" accept=".json,application/json" onChange={importFile} hidden />
       </div>
       <div className="toolbar-group" role="group" aria-label="Selected tile">
-        <button onClick={() => rotate(-1)} disabled={!hasSelection} title="Rotate anticlockwise (Shift+R)">
+        <button onClick={() => rotate(-1)} disabled={!hasSelection} title="Rotate anticlockwise (Shift+R)" aria-label="Rotate anticlockwise">
           ⟲
         </button>
-        <button onClick={() => rotate(1)} disabled={!hasSelection} title="Rotate clockwise (R)">
+        <button onClick={() => rotate(1)} disabled={!hasSelection} title="Rotate clockwise (R)" aria-label="Rotate clockwise">
           ⟳
         </button>
         <button onClick={mirror} disabled={!canMirror} title="Mirror: swap left/right version (F)">
@@ -62,10 +62,10 @@ export function Toolbar() {
         </button>
       </div>
       <div className="toolbar-group" role="group" aria-label="View">
-        <button onClick={() => zoomBy(1 / 1.25)} title="Zoom out">
+        <button onClick={() => zoomBy(1 / 1.25)} title="Zoom out" aria-label="Zoom out">
           −
         </button>
-        <button onClick={() => zoomBy(1.25)} title="Zoom in">
+        <button onClick={() => zoomBy(1.25)} title="Zoom in" aria-label="Zoom in">
           +
         </button>
         <button onClick={fitToLayout} title="Fit layout to window">
