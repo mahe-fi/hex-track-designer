@@ -34,7 +34,7 @@
 
 - The user often has their own dev server on port 5173. Start a separate one for checks
   (`pnpm dev --port 5174 --strictPort`) and stop it afterwards.
-- Until milestone 8 adds Playwright to the project, write Playwright scripts outside the repo (a scratch folder with its
+- Until milestone 2.1 adds Playwright to the project, write Playwright scripts outside the repo (a scratch folder with its
   own `playwright` dependency). On this machine (WSL) use **Firefox**: Chromium lacks system libraries that need sudo.
 - A layout can be set up quickly by writing the autosave key `hex-trak-planner/layout` in localStorage (the export file
   format) and reloading.

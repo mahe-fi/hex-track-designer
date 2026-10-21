@@ -1,5 +1,5 @@
 /**
- * Milestone 4, step 1: find every way KATO pieces can join two ports of a hex.
+ * Milestone 1.4, step 1: find every way KATO pieces can join two ports of a hex.
  *
  * A route is: straight run, then up to `maxArcs` arcs (consecutive pieces of one radius and direction merged into one
  * arc) with straight gaps between them, then a closing straight run. For a given start pose and middle part, the two
@@ -34,7 +34,7 @@ export interface Rules {
 }
 
 export const PHASE1_RULES: Rules = {
-  // R183 waits for phase 2; the other compact curves (R150, R117) are left out as plain pieces.
+  // R183 waits for phase 4; the other compact curves (R150, R117) are left out as plain pieces.
   // The compact turnouts' own R150 diverging curves are still used.
   excluded: ['R183-45', 'R150-45', 'R117-45'],
   tolerance: SNAP_TOLERANCE,
