@@ -30,7 +30,7 @@ Connections in step 1 are normalised to start on W.
 | Wye tiles | 1 |
 | Turnouts tiles | 44 |
 | Crossovers tiles | 4 |
-| Already in the catalog | 19 |
+| Already in the catalog | 66 |
 
 ## Step 1: connections
 
@@ -91,19 +91,19 @@ Best variant per junction and port pattern (up to 3 variants kept per pattern fo
 | ID | Tracks | Pieces | Fit error | Tightest curve | Mirror | In catalog |
 |---|---|---|---|---|---|---|
 | T001 | 60° curve W−1–NE+1 | 1× R249-45, 1× R249-15 | 1.2 mm | R249 | symmetric | `curve-r249` |
-| T002 | S-curve, 2 lanes W−1–E−1 | 4× R249-15 | 1.2 mm | R249 | T003 |  |
-| T003 | S-curve, 2 lanes W+1–E+1 | 4× R249-15 | 1.2 mm | R249 | T002 |  |
+| T002 | S-curve, 2 lanes W−1–E−1 | 4× R249-15 | 1.2 mm | R249 | T003 | `s-track-wide-L` |
+| T003 | S-curve, 2 lanes W+1–E+1 | 4× R249-15 | 1.2 mm | R249 | T002 | `s-track-wide-R` |
 | T004 | S-curve, 1 lane W−1–E0 | 2× R481-15 | 1.0 mm | R481 | T005 | `s-track-L` |
 | T005 | S-curve, 1 lane W0–E+1 | 2× R481-15 | 1.0 mm | R481 | T004 | `s-track-R` |
 | T006 | straight W−1–E+1 | 1× S248 | 0.0 mm | — | symmetric | `straight-offset` |
 | T007 | 60° curve W0–SE0 | 1× R216-45, 1× R216-15 | 1.2 mm | R216 | symmetric | `curve-r216` |
 | T008 | straight W0–E0 | 1× S248 | 0.0 mm | — | symmetric | `straight` |
 | T009 | 60° curve W−1–NE+1<br>60° curve NE0–W0 | 1× R249-45, 1× R249-15, 1× R216-45, 1× R216-15 | 1.2 mm | R216 | symmetric | `curve-double` |
-| T010 | 60° curve W−1–NE+1<br>60° curve SW0–E0 | 1× R249-45, 1× R249-15, 1× R216-45, 1× R216-15 | 1.2 mm | R216 | symmetric |  |
-| T011 | S-curve, 2 lanes W−1–E−1<br>60° curve NE0–W0 | 4× R249-15, 1× R216-45, 1× R216-15 | 1.2 mm | R216 | T012 |  |
-| T012 | 60° curve W0–SE0<br>S-curve, 2 lanes W+1–E+1 | 4× R249-15, 1× R216-45, 1× R216-15 | 1.2 mm | R216 | T011 |  |
-| T013 | S-curve, 1 lane W−1–E0<br>60° curve NE0–W0 | 2× R481-15, 1× R216-45, 1× R216-15 | 1.2 mm | R216 | T014 |  |
-| T014 | S-curve, 1 lane W0–E+1<br>60° curve E0–NW0 | 2× R481-15, 1× R216-45, 1× R216-15 | 1.2 mm | R216 | T013 |  |
+| T010 | 60° curve W−1–NE+1<br>60° curve SW0–E0 | 1× R249-45, 1× R249-15, 1× R216-45, 1× R216-15 | 1.2 mm | R216 | symmetric | `curve-opposite-r249` |
+| T011 | S-curve, 2 lanes W−1–E−1<br>60° curve NE0–W0 | 4× R249-15, 1× R216-45, 1× R216-15 | 1.2 mm | R216 | T012 | `s-track-wide-curve-L` |
+| T012 | 60° curve W0–SE0<br>S-curve, 2 lanes W+1–E+1 | 4× R249-15, 1× R216-45, 1× R216-15 | 1.2 mm | R216 | T011 | `s-track-wide-curve-R` |
+| T013 | S-curve, 1 lane W−1–E0<br>60° curve NE0–W0 | 2× R481-15, 1× R216-45, 1× R216-15 | 1.2 mm | R216 | T014 | `s-track-curve-L` |
+| T014 | S-curve, 1 lane W0–E+1<br>60° curve E0–NW0 | 2× R481-15, 1× R216-45, 1× R216-15 | 1.2 mm | R216 | T013 | `s-track-curve-R` |
 | T015 | S-curve, 1 lane W−1–E0<br>S-curve, 1 lane E−1–W0 | 4× R481-15 | 1.0 mm | R481 | T016 | `s-track-double-L` |
 | T016 | S-curve, 1 lane W0–E+1<br>S-curve, 1 lane E0–W+1 | 4× R481-15 | 1.0 mm | R481 | T015 | `s-track-double-R` |
 | T017 | straight W−1–E+1<br>S-curve, 1 lane E−1–W0 | 1× S248, 2× R481-15 | 1.0 mm | R481 | T018 | `s-track-straight-L` |
@@ -111,31 +111,31 @@ Best variant per junction and port pattern (up to 3 variants kept per pattern fo
 | T019 | straight W−1–E+1<br>60° curve NE0–W0 | 1× S248, 1× R216-45, 1× R216-15 | 1.2 mm | R216 | T020 | `curve-r216-outer-straight-L` |
 | T020 | straight W−1–E+1<br>60° curve E0–NW0 | 1× S248, 1× R216-45, 1× R216-15 | 1.2 mm | R216 | T019 | `curve-r216-outer-straight-R` |
 | T021 | straight W−1–E+1<br>straight W0–E0 | 2× S248 | 0.0 mm | — | symmetric | `straight-double` |
-| T022 | straight W−1–E+1<br>straight E−1–W+1 | 2× S248 | 0.0 mm | — | symmetric |  |
-| T023 | 60° curve W0–SE0<br>60° curve E0–NW0 | 2× R216-45, 2× R216-15 | 1.2 mm | R216 | symmetric |  |
-| T024 | 60° curve W−1–NE+1<br>60° curve NE0–W0<br>60° curve SW0–E0 | 1× R249-45, 1× R249-15, 2× R216-45, 2× R216-15 | 1.2 mm | R216 | symmetric |  |
-| T025 | S-curve, 2 lanes W−1–E−1<br>60° curve NE0–W0<br>60° curve SW0–E0 | 4× R249-15, 2× R216-45, 2× R216-15 | 1.2 mm | R216 | T026 |  |
-| T026 | 60° curve W0–SE0<br>60° curve E0–NW0<br>S-curve, 2 lanes W+1–E+1 | 4× R249-15, 2× R216-45, 2× R216-15 | 1.2 mm | R216 | T025 |  |
+| T022 | straight W−1–E+1<br>straight E−1–W+1 | 2× S248 | 0.0 mm | — | symmetric | `straight-outer-lanes` |
+| T023 | 60° curve W0–SE0<br>60° curve E0–NW0 | 2× R216-45, 2× R216-15 | 1.2 mm | R216 | symmetric | `curve-opposite-r216` |
+| T024 | 60° curve W−1–NE+1<br>60° curve NE0–W0<br>60° curve SW0–E0 | 1× R249-45, 1× R249-15, 2× R216-45, 2× R216-15 | 1.2 mm | R216 | symmetric | `curve-double-opposite` |
+| T025 | S-curve, 2 lanes W−1–E−1<br>60° curve NE0–W0<br>60° curve SW0–E0 | 4× R249-15, 2× R216-45, 2× R216-15 | 1.2 mm | R216 | T026 | `s-track-wide-two-curves-L` |
+| T026 | 60° curve W0–SE0<br>60° curve E0–NW0<br>S-curve, 2 lanes W+1–E+1 | 4× R249-15, 2× R216-45, 2× R216-15 | 1.2 mm | R216 | T025 | `s-track-wide-two-curves-R` |
 | T027 | straight W−1–E+1<br>straight E−1–W+1<br>straight W0–E0 | 3× S248 | 0.0 mm | — | symmetric | `straight-triple` |
 
 ### Wye (1)
 
 | ID | Tracks | Pieces | Fit error | Tightest curve | Mirror | In catalog |
 |---|---|---|---|---|---|---|
-| T028 | wye W0 → E−1 / E+1 | 1× EP481-15Y, 2× R481-15 | 1.0 mm | R481 | symmetric |  |
+| T028 | wye W0 → E−1 / E+1 | 1× EP481-15Y, 2× R481-15 | 1.0 mm | R481 | symmetric | `wye` |
 
 ### Turnouts (44)
 
 | ID | Tracks | Pieces | Fit error | Tightest curve | Mirror | In catalog |
 |---|---|---|---|---|---|---|
-| T029 | #4 turnout L W0 → E0 / E−1 | 1× EP481-15L, 1× S62, 1× S60, 1× R481-15 | 1.0 mm | R481 | T030 |  |
-| T030 | #4 turnout R W0 → E0 / E+1 | 1× EP481-15R, 1× S62, 1× S60, 1× R481-15 | 1.0 mm | R481 | T029 |  |
-| T031 | #4 turnout L W−1 → E+1 / E0 | 1× EP481-15L, 1× S62, 1× S60, 1× R481-15 | 1.0 mm | R481 | T032 |  |
-| T032 | #4 turnout R W+1 → E−1 / E0 | 1× EP481-15R, 1× S62, 1× S60, 1× R481-15 | 1.0 mm | R481 | T031 |  |
-| T033 | #6 turnout L W0 → E0 / E−1 | 1× EP718-15L, 1× S62, 1× R249-15 | 2.3 mm | R249 | T034 |  |
-| T034 | #6 turnout R W0 → E0 / E+1 | 1× EP718-15R, 1× S62, 1× R249-15 | 2.3 mm | R249 | T033 |  |
-| T035 | #6 turnout L W−1 → E+1 / E0 | 1× EP718-15L, 1× S62, 1× R249-15 | 2.3 mm | R249 | T036 |  |
-| T036 | #6 turnout R W+1 → E−1 / E0 | 1× EP718-15R, 1× S62, 1× R249-15 | 2.3 mm | R249 | T035 |  |
+| T029 | #4 turnout L W0 → E0 / E−1 | 1× EP481-15L, 1× S62, 1× S60, 1× R481-15 | 1.0 mm | R481 | T030 | `turnout4-L` |
+| T030 | #4 turnout R W0 → E0 / E+1 | 1× EP481-15R, 1× S62, 1× S60, 1× R481-15 | 1.0 mm | R481 | T029 | `turnout4-R` |
+| T031 | #4 turnout L W−1 → E+1 / E0 | 1× EP481-15L, 1× S62, 1× S60, 1× R481-15 | 1.0 mm | R481 | T032 | `turnout4-outer-lane-L` |
+| T032 | #4 turnout R W+1 → E−1 / E0 | 1× EP481-15R, 1× S62, 1× S60, 1× R481-15 | 1.0 mm | R481 | T031 | `turnout4-outer-lane-R` |
+| T033 | #6 turnout L W0 → E0 / E−1 | 1× EP718-15L, 1× S62, 1× R249-15 | 2.3 mm | R249 | T034 | `turnout6-L` |
+| T034 | #6 turnout R W0 → E0 / E+1 | 1× EP718-15R, 1× S62, 1× R249-15 | 2.3 mm | R249 | T033 | `turnout6-R` |
+| T035 | #6 turnout L W−1 → E+1 / E0 | 1× EP718-15L, 1× S62, 1× R249-15 | 2.3 mm | R249 | T036 | `turnout6-outer-lane-L` |
+| T036 | #6 turnout R W+1 → E−1 / E0 | 1× EP718-15R, 1× S62, 1× R249-15 | 2.3 mm | R249 | T035 | `turnout6-outer-lane-R` |
 | T037 | compact turnout L W−1 → E+1 / NE0 | 1× EP150-45L, 1× S124, 1× S45.5, 1× R315-15 | 2.5 mm | R150 | T038 |  |
 | T038 | compact turnout R W+1 → E−1 / SE0 | 1× EP150-45R, 1× S124, 1× S45.5, 1× R315-15 | 2.5 mm | R150 | T037 |  |
 | T039 | compact turnout L W−1 → E+1 / NE+1 | 1× EP150-45L, 2× S45.5, 1× S33, 1× S29, 1× R282-15 | 2.5 mm | R150 | T040 |  |
@@ -144,28 +144,28 @@ Best variant per junction and port pattern (up to 3 variants kept per pattern fo
 | T042 | compact turnout R W0 → E0 / SE0 | 1× EP150-45R, 1× S62, 1× S33, 1× S29, 1× R315-15 | 2.0 mm | R150 | T041 | `turnout-compact-R` |
 | T043 | compact turnout L W0 → E0 / NE+1 | 1× EP150-45L, 1× S45.5, 2× S38, 1× R216-15 | 2.9 mm | R150 | T044 |  |
 | T044 | compact turnout R W0 → E0 / SE−1 | 1× EP150-45R, 1× S45.5, 2× S38, 1× R216-15 | 2.9 mm | R150 | T043 |  |
-| T045 | straight W−1–E+1<br>#4 turnout L W0 → E0 / E−1 | 1× EP481-15L, 1× S248, 1× S62, 1× S60, 1× R481-15 | 1.0 mm | R481 | T046 |  |
-| T046 | straight W−1–E+1<br>#4 turnout R E0 → W0 / W+1 | 1× EP481-15R, 1× S248, 1× S62, 1× S60, 1× R481-15 | 1.0 mm | R481 | T045 |  |
-| T047 | #4 turnout L W−1 → E+1 / E0<br>#4 turnout L E−1 → W+1 / W0 | 2× EP481-15L, 2× S62, 2× S60, 2× R481-15 | 1.0 mm | R481 | T048 |  |
-| T048 | #4 turnout R W+1 → E−1 / E0<br>#4 turnout R E+1 → W−1 / W0 | 2× EP481-15R, 2× S62, 2× S60, 2× R481-15 | 1.0 mm | R481 | T047 |  |
-| T049 | #4 turnout L W−1 → E+1 / E0<br>#6 turnout L E−1 → W+1 / W0 | 1× EP481-15L, 1× EP718-15L, 2× S62, 1× S60, 1× R481-15, 1× R249-15 | 2.3 mm | R249 | T050 |  |
-| T050 | #4 turnout R W+1 → E−1 / E0<br>#6 turnout R E+1 → W−1 / W0 | 1× EP481-15R, 1× EP718-15R, 2× S62, 1× S60, 1× R481-15, 1× R249-15 | 2.3 mm | R249 | T049 |  |
-| T051 | 60° curve W0–SE0<br>#4 turnout L SE−1 → NW+1 / NW0 | 1× EP481-15L, 1× S62, 1× S60, 1× R481-15, 1× R216-45, 1× R216-15 | 1.2 mm | R216 | T052 |  |
-| T052 | 60° curve W0–SE0<br>#4 turnout R W+1 → E−1 / E0 | 1× EP481-15R, 1× S62, 1× S60, 1× R481-15, 1× R216-45, 1× R216-15 | 1.2 mm | R216 | T051 |  |
-| T053 | S-curve, 1 lane W−1–E0<br>#4 turnout L E−1 → W+1 / W0 | 1× EP481-15L, 1× S62, 1× S60, 3× R481-15 | 1.0 mm | R481 | T054 |  |
-| T054 | S-curve, 1 lane W0–E+1<br>#4 turnout R W+1 → E−1 / E0 | 1× EP481-15R, 1× S62, 1× S60, 3× R481-15 | 1.0 mm | R481 | T053 |  |
-| T055 | straight W−1–E+1<br>#4 turnout L E−1 → W+1 / W0 | 1× EP481-15L, 1× S248, 1× S62, 1× S60, 1× R481-15 | 1.0 mm | R481 | T056 |  |
-| T056 | straight W−1–E+1<br>#4 turnout R W+1 → E−1 / E0 | 1× EP481-15R, 1× S248, 1× S62, 1× S60, 1× R481-15 | 1.0 mm | R481 | T055 |  |
-| T057 | straight W−1–E+1<br>#6 turnout L W0 → E0 / E−1 | 1× EP718-15L, 1× S248, 1× S62, 1× R249-15 | 2.3 mm | R249 | T058 |  |
-| T058 | straight W−1–E+1<br>#6 turnout R E0 → W0 / W+1 | 1× EP718-15R, 1× S248, 1× S62, 1× R249-15 | 2.3 mm | R249 | T057 |  |
-| T059 | #6 turnout L W−1 → E+1 / E0<br>#6 turnout L E−1 → W+1 / W0 | 2× EP718-15L, 2× S62, 2× R249-15 | 2.3 mm | R249 | T060 |  |
-| T060 | #6 turnout R W+1 → E−1 / E0<br>#6 turnout R E+1 → W−1 / W0 | 2× EP718-15R, 2× S62, 2× R249-15 | 2.3 mm | R249 | T059 |  |
-| T061 | 60° curve W0–SE0<br>#6 turnout L SE−1 → NW+1 / NW0 | 1× EP718-15L, 1× S62, 1× R249-15, 1× R216-45, 1× R216-15 | 2.3 mm | R216 | T062 |  |
-| T062 | 60° curve W0–SE0<br>#6 turnout R W+1 → E−1 / E0 | 1× EP718-15R, 1× S62, 1× R249-15, 1× R216-45, 1× R216-15 | 2.3 mm | R216 | T061 |  |
-| T063 | S-curve, 1 lane W−1–E0<br>#6 turnout L E−1 → W+1 / W0 | 1× EP718-15L, 1× S62, 2× R481-15, 1× R249-15 | 2.3 mm | R249 | T064 |  |
-| T064 | S-curve, 1 lane W0–E+1<br>#6 turnout R W+1 → E−1 / E0 | 1× EP718-15R, 1× S62, 2× R481-15, 1× R249-15 | 2.3 mm | R249 | T063 |  |
-| T065 | straight W−1–E+1<br>#6 turnout L E−1 → W+1 / W0 | 1× EP718-15L, 1× S248, 1× S62, 1× R249-15 | 2.3 mm | R249 | T066 |  |
-| T066 | straight W−1–E+1<br>#6 turnout R W+1 → E−1 / E0 | 1× EP718-15R, 1× S248, 1× S62, 1× R249-15 | 2.3 mm | R249 | T065 |  |
+| T045 | straight W−1–E+1<br>#4 turnout L W0 → E0 / E−1 | 1× EP481-15L, 1× S248, 1× S62, 1× S60, 1× R481-15 | 1.0 mm | R481 | T046 | `turnout4-parallel-L` |
+| T046 | straight W−1–E+1<br>#4 turnout R E0 → W0 / W+1 | 1× EP481-15R, 1× S248, 1× S62, 1× S60, 1× R481-15 | 1.0 mm | R481 | T045 | `turnout4-parallel-R` |
+| T047 | #4 turnout L W−1 → E+1 / E0<br>#4 turnout L E−1 → W+1 / W0 | 2× EP481-15L, 2× S62, 2× S60, 2× R481-15 | 1.0 mm | R481 | T048 | `turnout4-facing-L` |
+| T048 | #4 turnout R W+1 → E−1 / E0<br>#4 turnout R E+1 → W−1 / W0 | 2× EP481-15R, 2× S62, 2× S60, 2× R481-15 | 1.0 mm | R481 | T047 | `turnout4-facing-R` |
+| T049 | #4 turnout L W−1 → E+1 / E0<br>#6 turnout L E−1 → W+1 / W0 | 1× EP481-15L, 1× EP718-15L, 2× S62, 1× S60, 1× R481-15, 1× R249-15 | 2.3 mm | R249 | T050 | `turnout6-facing-4-L` |
+| T050 | #4 turnout R W+1 → E−1 / E0<br>#6 turnout R E+1 → W−1 / W0 | 1× EP481-15R, 1× EP718-15R, 2× S62, 1× S60, 1× R481-15, 1× R249-15 | 2.3 mm | R249 | T049 | `turnout6-facing-4-R` |
+| T051 | 60° curve W0–SE0<br>#4 turnout L SE−1 → NW+1 / NW0 | 1× EP481-15L, 1× S62, 1× S60, 1× R481-15, 1× R216-45, 1× R216-15 | 1.2 mm | R216 | T052 | `turnout4-curve-L` |
+| T052 | 60° curve W0–SE0<br>#4 turnout R W+1 → E−1 / E0 | 1× EP481-15R, 1× S62, 1× S60, 1× R481-15, 1× R216-45, 1× R216-15 | 1.2 mm | R216 | T051 | `turnout4-curve-R` |
+| T053 | S-curve, 1 lane W−1–E0<br>#4 turnout L E−1 → W+1 / W0 | 1× EP481-15L, 1× S62, 1× S60, 3× R481-15 | 1.0 mm | R481 | T054 | `turnout4-s-track-L` |
+| T054 | S-curve, 1 lane W0–E+1<br>#4 turnout R W+1 → E−1 / E0 | 1× EP481-15R, 1× S62, 1× S60, 3× R481-15 | 1.0 mm | R481 | T053 | `turnout4-s-track-R` |
+| T055 | straight W−1–E+1<br>#4 turnout L E−1 → W+1 / W0 | 1× EP481-15L, 1× S248, 1× S62, 1× S60, 1× R481-15 | 1.0 mm | R481 | T056 | `turnout4-outer-L` |
+| T056 | straight W−1–E+1<br>#4 turnout R W+1 → E−1 / E0 | 1× EP481-15R, 1× S248, 1× S62, 1× S60, 1× R481-15 | 1.0 mm | R481 | T055 | `turnout4-outer-R` |
+| T057 | straight W−1–E+1<br>#6 turnout L W0 → E0 / E−1 | 1× EP718-15L, 1× S248, 1× S62, 1× R249-15 | 2.3 mm | R249 | T058 | `turnout6-parallel-L` |
+| T058 | straight W−1–E+1<br>#6 turnout R E0 → W0 / W+1 | 1× EP718-15R, 1× S248, 1× S62, 1× R249-15 | 2.3 mm | R249 | T057 | `turnout6-parallel-R` |
+| T059 | #6 turnout L W−1 → E+1 / E0<br>#6 turnout L E−1 → W+1 / W0 | 2× EP718-15L, 2× S62, 2× R249-15 | 2.3 mm | R249 | T060 | `turnout6-facing-L` |
+| T060 | #6 turnout R W+1 → E−1 / E0<br>#6 turnout R E+1 → W−1 / W0 | 2× EP718-15R, 2× S62, 2× R249-15 | 2.3 mm | R249 | T059 | `turnout6-facing-R` |
+| T061 | 60° curve W0–SE0<br>#6 turnout L SE−1 → NW+1 / NW0 | 1× EP718-15L, 1× S62, 1× R249-15, 1× R216-45, 1× R216-15 | 2.3 mm | R216 | T062 | `turnout6-curve-L` |
+| T062 | 60° curve W0–SE0<br>#6 turnout R W+1 → E−1 / E0 | 1× EP718-15R, 1× S62, 1× R249-15, 1× R216-45, 1× R216-15 | 2.3 mm | R216 | T061 | `turnout6-curve-R` |
+| T063 | S-curve, 1 lane W−1–E0<br>#6 turnout L E−1 → W+1 / W0 | 1× EP718-15L, 1× S62, 2× R481-15, 1× R249-15 | 2.3 mm | R249 | T064 | `turnout6-s-track-L` |
+| T064 | S-curve, 1 lane W0–E+1<br>#6 turnout R W+1 → E−1 / E0 | 1× EP718-15R, 1× S62, 2× R481-15, 1× R249-15 | 2.3 mm | R249 | T063 | `turnout6-s-track-R` |
+| T065 | straight W−1–E+1<br>#6 turnout L E−1 → W+1 / W0 | 1× EP718-15L, 1× S248, 1× S62, 1× R249-15 | 2.3 mm | R249 | T066 | `turnout6-outer-L` |
+| T066 | straight W−1–E+1<br>#6 turnout R W+1 → E−1 / E0 | 1× EP718-15R, 1× S248, 1× S62, 1× R249-15 | 2.3 mm | R249 | T065 | `turnout6-outer-R` |
 | T067 | 60° curve W0–SE0<br>compact turnout L SE−1 → NW+1 / W+1 | 1× EP150-45L, 2× S45.5, 1× S33, 1× S29, 1× R282-15, 1× R216-45, 1× R216-15 | 2.5 mm | R150 | T068 |  |
 | T068 | 60° curve W0–SE0<br>compact turnout R W+1 → E−1 / SE−1 | 1× EP150-45R, 2× S45.5, 1× S33, 1× S29, 1× R282-15, 1× R216-45, 1× R216-15 | 2.5 mm | R150 | T067 |  |
 | T069 | straight W−1–E+1<br>compact turnout L W0 → E0 / NE0 | 1× EP150-45L, 1× S248, 1× S62, 1× S33, 1× S29, 1× R315-15 | 2.0 mm | R150 | T070 | `turnout-compact-L-parallel` |
@@ -177,10 +177,10 @@ Best variant per junction and port pattern (up to 3 variants kept per pattern fo
 
 | ID | Tracks | Pieces | Fit error | Tightest curve | Mirror | In catalog |
 |---|---|---|---|---|---|---|
-| T073 | crossover L W−1 → E+1 / W0 / E0 | 1× SX248L | 0.0 mm | — | T074 |  |
-| T074 | crossover R W−1 → E+1 / W0 / E0 | 1× SX248R | 0.0 mm | — | T073 |  |
-| T075 | straight W−1–E+1<br>crossover L E−1 → W+1 / E0 / W0 | 1× SX248L, 1× S248 | 0.0 mm | — | T076 |  |
-| T076 | straight W−1–E+1<br>crossover R E−1 → W+1 / E0 / W0 | 1× SX248R, 1× S248 | 0.0 mm | — | T075 |  |
+| T073 | crossover L W−1 → E+1 / W0 / E0 | 1× SX248L | 0.0 mm | — | T074 | `crossover-L` |
+| T074 | crossover R W−1 → E+1 / W0 / E0 | 1× SX248R | 0.0 mm | — | T073 | `crossover-R` |
+| T075 | straight W−1–E+1<br>crossover L E−1 → W+1 / E0 / W0 | 1× SX248L, 1× S248 | 0.0 mm | — | T076 | `crossover-parallel-L` |
+| T076 | straight W−1–E+1<br>crossover R E−1 → W+1 / E0 / W0 | 1× SX248R, 1× S248 | 0.0 mm | — | T075 | `crossover-parallel-R` |
 
 ## Pieces
 

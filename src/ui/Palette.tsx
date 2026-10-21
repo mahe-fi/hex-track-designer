@@ -4,12 +4,16 @@ import { useEditor } from '../state/editorStore';
 import { TileThumbnail } from './HexTile';
 
 const CATEGORY_NAMES: Record<TileType['category'], string> = {
-  straight: 'Straights',
+  straight: 'Straight',
   curve: 'Curves',
-  's-track': 'S-tracks',
-  turnout: 'Compact turnouts',
-  turnout4: '#4 / wye',
-  crossover: 'Crossovers',
+  turnout: 'Compact',
+  's-track': 'S-track',
+  'wide-s': 'Wide S',
+  turnout4: '#4',
+  'turnout4-combo': '#4 combos',
+  turnout6: '#6',
+  'turnout6-combo': '#6 combos',
+  crossover: 'Crossover',
 };
 
 /** Every tile in the catalog, grouped by category, in catalog order. */

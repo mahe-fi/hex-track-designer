@@ -40,6 +40,9 @@ describe('route search', () => {
   });
 });
 
+/** Catalog tiles the search can't produce: chained junctions (a turnout on another junction's branch) aren't searched. */
+const OUTSIDE_SEARCH = ['wye-ladder'];
+
 describe('full search', () => {
   let conns: ReturnType<typeof allConnections>;
   let tiles: Tile[];
@@ -53,9 +56,9 @@ describe('full search', () => {
     expect(t?.pieces).toEqual({ S29: 1, 'EP150-45L': 1, 'R315-15': 1, S62: 1, S33: 1 });
   });
 
-  it('finds every tile already in the catalog', () => {
+  it('finds every tile already in the catalog, except hand-made chained junctions', () => {
     const keys = new Set(tiles.map((t) => t.key));
-    for (const [key, id] of catalogKeys()) expect(keys.has(key), id).toBe(true);
+    for (const [key, id] of catalogKeys()) expect(keys.has(key), id).toBe(!OUTSIDE_SEARCH.includes(id));
   });
 
   it('finds no crossing that fits, and pairs every chiral tile with its mirror image', () => {

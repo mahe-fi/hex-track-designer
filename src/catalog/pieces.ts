@@ -69,6 +69,18 @@ const defs: PieceDef[] = [
     routes: [[line(126)], [arc(481, 15)]],
   },
   {
+    code: 'EP718-15L',
+    item: '20-202',
+    description: '#6 turnout left R718 15°',
+    routes: [[line(186)], [arc(718, -15)]],
+  },
+  {
+    code: 'EP718-15R',
+    item: '20-203',
+    description: '#6 turnout right R718 15°',
+    routes: [[line(186)], [arc(718, 15)]],
+  },
+  {
     code: 'EP481-15Y',
     item: '20-222',
     description: '#2 wye turnout R481 15°',

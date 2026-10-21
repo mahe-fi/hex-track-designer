@@ -251,7 +251,7 @@ primitives lay, so new tiles need no BOM changes.
    - *Result:* 76 tiles (12 symmetric + 32 L/R pairs). All 19 catalog tiles and all 11 tiles on the `m5-full-catalog` branch are among
      them; 46 are new, in four groups (A plain track, B #4 variants, C #6 turnout, D compact turnout variants). No crossing fits.
    - The search is code (`src/research/`), so it can be rerun when the rules change, for example when R183 arrives in phase 2.
-5. **Full catalog.** Done in two passes on branch `m5-full-catalog`:
+5. **Full catalog.** ✔ Done in two passes on branch `m5-full-catalog`:
    - *First pass:* 11 tiles (#4 turnouts plain / with a parallel straight / with an outer straight, wye, crossovers plain / with a
      parallel straight) plus in-place mirroring (F key / Mirror button), all confirmed by milestone 4.
    - *Second pass, the user's picks from milestone 4* (IDs from [`research/tile-variants.md`](research/tile-variants.md)):
@@ -259,6 +259,9 @@ primitives lay, so new tiles need no BOM changes.
      combinations under Curves, wide S and S + curve under S-tracks); **group B** #4 turnout variants (8); **group C** #6 turnout (16).
      Group D (compact turnout variants, 2.5–2.9 mm fit) is left out.
    - *Added by hand:* the deck's chained wye + 2× #4 turnout ladder (slide 12), which the search doesn't cover.
+   - Result: 67 tiles. 66 match a research tile exactly (checked by `pnpm research` and its test); the ladder is the one exception.
+   - The palette has ten tabs (Straight, Curves, Compact, S-track, Wide S, #4, #4 combos, #6, #6 combos, Crossover), none needing
+     scrolling at 1280 × 800.
    - Still limited to 3 tracks, no R183, no plain compact curves, no variable-length track.
 6. **Connection check and persistence.** Open-end markers, autosave, JSON import and export.
 7. **PDF export.** Layout drawing + piece list + hex count.

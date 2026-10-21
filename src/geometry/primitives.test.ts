@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { portPose } from './ports';
+import { portPose, snapToPort } from './ports';
 import { assemblyPorts, curveRadius, primitiveAssembly, type Primitive } from './primitives';
 import { distance } from './pose';
 
@@ -129,5 +129,36 @@ describe('primitives', () => {
     }
     expect(ports({ kind: 'crossover', hand: 'R', offset: 0 })[3]).toEqual({ edge: 3, offset: -1 });
   });
-});
 
+  it('shifts a wide S-track two track spacings with 4x R249-15', () => {
+    const a = primitiveAssembly({ kind: 'wideS', dir: 'L', offset: -1 });
+    expect(a.pieces.map((p) => p.code)).toEqual(['R249-15', 'R249-15', 'R249-15', 'R249-15']);
+    expect(assemblyPorts(a)).toEqual([
+      { edge: 3, offset: -1 },
+      { edge: 0, offset: -1 },
+    ]);
+    expect(distance(a.endpoints[1], portPose({ edge: 0, offset: -1 }))).toBeLessThan(1.3);
+  });
+
+  it('builds the #6 turnout from EP718-15 + S62, its diverging route brought parallel with R249-15', () => {
+    const a = primitiveAssembly({ kind: 'turnout6', hand: 'L', offset: 0 });
+    expect(a.pieces.map((p) => p.code)).toEqual(['EP718-15L', 'R249-15', 'S62']);
+    expect(assemblyPorts(a)).toEqual([
+      { edge: 3, offset: 0 },
+      { edge: 0, offset: 0 },
+      { edge: 0, offset: -1 },
+    ]);
+    // 186 + 62 mm straight route is exact; the diverging route ends 2.3 mm off (see docs/research).
+    expect(distance(a.endpoints[1], portPose({ edge: 0, offset: 0 }))).toBeLessThan(1e-9);
+    expect(distance(a.endpoints[2], portPose({ edge: 0, offset: -1 }))).toBeCloseTo(2.3, 1);
+  });
+
+  it('runs the wye legs into #4 turnouts on both outer tracks (deck slide 12)', () => {
+    const a = primitiveAssembly({ kind: 'wyeLadder' });
+    expect(a.pieces.map((p) => p.code).sort()).toEqual(
+      ['EP481-15L', 'EP481-15R', 'EP481-15Y', 'S60L', 'S60R', 'S62', 'S62'].sort(),
+    );
+    expect(assemblyPorts(a).map((p) => `${p.edge}:${p.offset}`).sort()).toEqual(['0:-1', '0:1', '3:-1', '3:0', '3:1']);
+    for (const e of a.endpoints) expect(distance(e, portPose(snapToPort(e)!))).toBeLessThan(1.1);
+  });
+});

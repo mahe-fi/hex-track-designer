@@ -49,6 +49,22 @@ export class TrackChain {
   }
 
   /**
+   * Run into a turnout from the far end of its route `via` (1 = diverging), as where a branch joins a through track.
+   * The chain continues out of the turnout's points end; `other` builds from the far end of its other route.
+   */
+  trailingTurnout(code: string, via: 0 | 1, other: (c: TrackChain) => void): this {
+    const { routes } = piece(code);
+    // Trace the route backwards: reverse the segment order and turn the other way.
+    const back = [...routes[via]].reverse().map((s) => (s.kind === 'arc' ? { ...s, angle: -s.angle } : s));
+    const out = advanceAll(this.pose, back);
+    const pose = { ...out, heading: out.heading + Math.PI };
+    this.assembly.pieces.push({ code, pose, mirrored: false });
+    other(this.assembly.chain(advanceAll(pose, routes[1 - via])));
+    this.pose = out;
+    return this;
+  }
+
+  /**
    * Lay a double-track piece whose route 1 is the second track (it starts with a sideways shift);
    * further routes are drawn only. The chain continues on route 0.
    */
