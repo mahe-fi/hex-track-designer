@@ -1,6 +1,7 @@
 # N scale clearances, for multi-level layouts
 
-Collected 2026-10-21 as input for the multi-level draft (two-level tiles and ramp tiles).
+Collected 2026-10-21 as input for the multi-level draft (two-level tiles and ramp tiles). The decisions taken from it
+are at the end.
 All heights are measured from the **top of the rail** of the lower track. N scale gauge G = 9 mm.
 
 ## European: MOROP NEM
@@ -45,32 +46,45 @@ H is the height above the rail top; A is half the width at the widest point.
 | Classic (1920–1969) | **42 mm** | 28 mm | 22 ft |
 | Modern (post-1983) | **44 mm** | 34 mm | 23 ft (double-stack containers) |
 
+## Grade advice for N scale
+
+No NMRA or NEM limit was found; these are rules of thumb from experienced N scalers
+([N scale grades](https://forum.trains.com/t/n-scale-grades/150407),
+[Maximum practical grade in N scale?](https://forum.trains.com/t/maximum-practical-grade-in-n-scale/49091),
+[Helixology for N scalers](https://www.trains.com/?p=30480)):
+
+- About **2%** is the comfortable maximum for main lines; above it, trains get shorter or need two locomotives.
+- Above **3%** performance drops sharply, unless locomotives have traction tires.
+- **4–5%** works for short trains; a 4% helix is called a challenge for most N locomotives.
+- **Curves add drag**, counted as extra grade of about 17.5 ÷ radius in inches
+  ([Grades and level clearance help](https://forum.trains.com/t/grades-and-level-clearance-help/315257)):
+  R249 (9.8 in) ≈ +1.8%, R216 (8.5 in) ≈ +2.1%.
+
 ## Decided (2026-10-21)
 
-- **Level height 50 mm** (tile top to tile top). **Tiles are 10 mm thick**, so the upper tile's underside is 40 mm above
-  the lower tile's top. Clearance above the lower rail top = 40 mm minus the Unitrack height (deck to rail top, still to verify).
-- **Ramps climb 10 mm per hex**, so 5 ramp tiles make one level. Ramp tiles are only single- and double-track straights and curves.
-- Grade per track (10 mm over the track length in one hex): straight 248 mm → **4.0%**; R249 60° (260.8 mm) → 3.8%;
-  R216 60° (226.2 mm) → **4.4%**, plus the extra drag of a tight curve.
+- **Levels are 60 mm apart** (tile top to tile top). **Tiles are 10 mm thick**, so the upper tile's underside is 50 mm above
+  the lower tile's top. With Unitrack about 6 mm tall (a retailer figure, still to verify) that leaves **≈ 44 mm above the
+  lower rail**: enough for NEM with overhead wire (41 mm), NMRA Classic (42 mm) and, just, NMRA Modern (44 mm).
+- **Ramps rise 10 mm per hex, so 6 ramp tiles climb one level** (1.49 m of straight ramp). Chosen over 7.5 mm per hex
+  (8 tiles, 2 m) to keep ramps short on hex modules; it suits short trains, which is what HEX TRAK layouts run.
+- **Ramp tiles** are limited to tiles whose grade stays manageable:
 
-## What this means for HEX TRAK
+  | Tile | Track length in the hex | Grade at 10 mm | With curve drag | On a ramp |
+  |---|---|---|---|---|
+  | Any straight: single, offset, double, triple | 248 mm | 4.0% | 4.0% | ✔ |
+  | S-tracks and wide S | a little over 248 mm | ≈ 4.0% | ≈ 4.0% | ✔ |
+  | Single R249 curve (outer lane) | 260.8 mm | 3.8% | ≈ 5.6% | ✔ |
+  | R216 curve (centre lane, or inside of the double curve) | 226.2 mm | 4.4% | ≈ 6.5% | ✗ |
+  | Turnouts, crossovers, wyes | | | | ✗ (uneven pickup, cars roll away) |
 
-- **Clearance to plan for:** 33 mm covers European and Japanese stock without overhead wire (NEM). 42–44 mm covers
-  North American stock, including double stacks, and European stock with overhead wire. A setting with a default of
-  about 45 mm under the upper deck is a safe start.
-- **Level difference** = clearance + thickness of the upper level (its baseboard or deck plus the track's own height
-  from deck to rail top). With a thin deck that is roughly 50–60 mm. (KATO's own viaduct piers are reported to
-  give about 50 mm under the viaduct, which would fit this; that is from a retailer and a hobby site, not verified.)
-- **Ramp length:** a 50 mm climb over straight 248 mm hexes takes:
+- **Consequences:** a single track turns on a ramp by moving to the outer lane with an S-track and taking the R249 curve.
+  Double track can't turn on a ramp (the only double curve has R216 inside), so double-track ramps are straight.
 
-  | Grade | Rise per hex | Hexes for 50 mm |
-  |---|---|---|
-  | 2% | 5.0 mm | 10 |
-  | 3% | 7.4 mm | 6.7 |
-  | 4% | 9.9 mm | 5 |
+## Open questions for the draft
 
-  So a ramp isn't one tile: it is a run of tiles, each climbing a fixed step, and it can include curves (which add
-  drag, so grades on curves should be gentler). KATO trains are commonly described as handling 4%; 2–3% is the
-  usual advice for mixed stock and longer trains.
-- **Still to verify:** NEM 103 curve widening for N at R216/R249; KATO Unitrack height (deck to rail top);
-  KATO incline pier heights and steps (23-015 is sold as 15–50 mm); Japanese (JNR/JR) loading gauge in N.
+- **Easing in and out:** going from level to 4% at one tile edge is a kink that long cars can catch on. Options: accept it
+  (hexes are short), or half-rise (5 mm) tiles at each end of a ramp: 5 + 10 × 5 + 5 = 60 mm over 7 tiles.
+- **Curved double-track ramps:** half-rise (5 mm) curved tiles would bring R216 to ≈ 4.2% effective, at the cost of ramps
+  mixing 10 mm and 5 mm steps. Left out of the first draft.
+- **Still to verify:** KATO Unitrack height (deck to rail top); NEM 103 curve widening for N at R216/R249 (tunnel portals
+  on curves); KATO incline pier heights and steps (23-015 is sold as 15–50 mm); Japanese (JNR/JR) loading gauge in N.

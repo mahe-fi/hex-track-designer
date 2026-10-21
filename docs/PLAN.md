@@ -278,9 +278,10 @@ primitives lay, so new tiles need no BOM changes.
 9. **Multi-select.** Box-select tiles, then move, rotate or delete them as a group.
 10. **Multi-level draft.** Design (on paper first) two-level tiles and ramp tiles that connect the levels: how heights are
     stored, how a ramp climbs over a run of hexes, how the canvas shows levels, and the clearance check. Clearances and
-    grades are collected in [`background/clearances.md`](background/clearances.md). Decided so far: 50 mm between levels,
-    10 mm thick tiles, ramps rise 10 mm per hex (5 tiles per level, 4% on straights), ramp tiles only as single- and
-    double-track straights and curves. Implementation milestones follow from the draft.
+    grades are collected in [`background/clearances.md`](background/clearances.md). Decided so far: 60 mm between levels,
+    10 mm thick tiles (≈ 44 mm clearance), ramps rise 10 mm per hex (6 tiles per level, 4% on straights); ramp tiles are
+    any straight, S-tracks and single R249 curves only (no R216, no turnouts), so double-track ramps are straight.
+    Implementation milestones follow from the draft.
 11. Pack sizes, prices and shop links.
 12. Tile editor (compose custom tiles from primitives and save them to a user catalog).
 13. Share links, PNG/SVG export.
