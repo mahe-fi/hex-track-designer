@@ -39,6 +39,19 @@ export function neighbor(h: Axial, e: Edge): Axial {
   return { q: h.q + d.q, r: h.r + d.r };
 }
 
+/**
+ * Turn a hex about a pivot hex by `steps` × 60° clockwise on screen (negative: anticlockwise), the same sense
+ * as tile rotation: the neighbour across edge e ends up across edge e + steps.
+ */
+export function rotateAround(h: Axial, pivot: Axial, steps: number): Axial {
+  let q = h.q - pivot.q;
+  let r = h.r - pivot.r;
+  const turns = ((steps % 6) + 6) % 6;
+  // One clockwise step in axial coordinates: (q, r) → (−r, q + r).
+  for (let i = 0; i < turns; i++) [q, r] = [-r, q + r];
+  return { q: q + pivot.q + 0, r: r + pivot.r + 0 };
+}
+
 export function hexKey(h: Axial): string {
   return `${h.q},${h.r}`;
 }
