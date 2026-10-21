@@ -1,8 +1,12 @@
 import { tileType } from '../catalog/tiles';
+import { useMemo } from 'react';
+import { checkConnections, countEnds } from '../state/connections';
 import { useEditor } from '../state/editorStore';
 
 export function Toolbar() {
-  const count = useEditor((s) => s.doc.tiles.length);
+  const tiles = useEditor((s) => s.doc.tiles);
+  const count = tiles.length;
+  const ends = useMemo(() => countEnds(checkConnections(tiles)), [tiles]);
   const hasSelection = useEditor((s) => s.selectedId !== null);
   const canMirror = useEditor((s) => {
     const tile = s.doc.tiles.find((t) => t.id === s.selectedId);
@@ -43,6 +47,18 @@ export function Toolbar() {
       </button>
       <span className="status">
         {count} {count === 1 ? 'hex' : 'hexes'}
+        {ends.open > 0 && (
+          <span className="status-open" title="Track ends with no tile beyond them (orange marks)">
+            {' · '}
+            {ends.open} open {ends.open === 1 ? 'end' : 'ends'}
+          </span>
+        )}
+        {ends.mismatch > 0 && (
+          <span className="status-mismatch" title="Track that doesn't line up with the next tile (red marks)">
+            {' · '}
+            {ends.mismatch} {ends.mismatch === 1 ? 'mismatch' : 'mismatches'}
+          </span>
+        )}
       </span>
       <span className="hint">Drag tiles onto the grid · R / Shift+R rotate · F mirror · Del delete · drag empty space to pan · wheel zooms</span>
     </header>

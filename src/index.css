@@ -10,6 +10,8 @@
   --joint: #222;
   --select: #1f5fbf;
   --blocked: #d33;
+  --end-open: #e8890c;
+  --end-mismatch: #d11;
   --text: #1a1a1a;
   --muted: #5b5650;
   font-family: system-ui, sans-serif;
@@ -346,6 +348,29 @@ body {
   stroke-width: 3;
   vector-effect: non-scaling-stroke;
   pointer-events: none;
+}
+
+.end-open,
+.end-mismatch {
+  stroke-width: 4;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.end-open {
+  stroke: var(--end-open);
+}
+
+.end-mismatch {
+  stroke: var(--end-mismatch);
+}
+
+.status-open {
+  color: var(--end-open);
+}
+
+.status-mismatch {
+  color: var(--end-mismatch);
 }
 
 .ghost {
