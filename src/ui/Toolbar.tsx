@@ -1,12 +1,5 @@
 import { tileType } from '../catalog/tiles';
-import { hexToPixel } from '../geometry/hex';
 import { useEditor } from '../state/editorStore';
-import { fitView, zoomAt } from '../state/view';
-
-function canvasSize() {
-  const el = document.querySelector('.canvas');
-  return el ? { width: el.clientWidth, height: el.clientHeight } : { width: 800, height: 600 };
-}
 
 export function Toolbar() {
   const count = useEditor((s) => s.doc.tiles.length);
@@ -15,13 +8,7 @@ export function Toolbar() {
     const tile = s.doc.tiles.find((t) => t.id === s.selectedId);
     return !!tile && !!tileType(tile.typeId).companionId;
   });
-  const { rotate, mirror, deleteSelected, setView, toggleParts } = useEditor.getState();
-
-  const zoom = (factor: number) => {
-    const size = canvasSize();
-    setView(zoomAt(useEditor.getState().view, size, { x: size.width / 2, y: size.height / 2 }, factor));
-  };
-  const fit = () => setView(fitView(useEditor.getState().doc.tiles.map(hexToPixel), canvasSize()));
+  const { rotate, mirror, deleteSelected, zoomBy, fitToLayout, toggleParts } = useEditor.getState();
 
   return (
     <header className="toolbar">
@@ -41,13 +28,13 @@ export function Toolbar() {
         </button>
       </div>
       <div className="toolbar-group" role="group" aria-label="View">
-        <button onClick={() => zoom(1 / 1.25)} title="Zoom out">
+        <button onClick={() => zoomBy(1 / 1.25)} title="Zoom out">
           −
         </button>
-        <button onClick={() => zoom(1.25)} title="Zoom in">
+        <button onClick={() => zoomBy(1.25)} title="Zoom in">
           +
         </button>
-        <button onClick={fit} title="Fit layout to window">
+        <button onClick={fitToLayout} title="Fit layout to window">
           Fit
         </button>
       </div>

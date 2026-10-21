@@ -1,10 +1,10 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { tileType } from '../catalog/tiles';
 import { HEX_SIZE, hexCorners, hexToPixel, pixelToHex, type Axial } from '../geometry/hex';
 import { hexOutlinePath } from '../geometry/svg';
 import { canDrop, useEditor } from '../state/editorStore';
 import { HexTile } from './HexTile';
-import { pan, screenToWorld, viewBox, zoomAt, type Size } from '../state/view';
+import { pan, screenToWorld, viewBox } from '../state/view';
 
 /** Pointer travel (px) before a press on a tile turns into a drag. */
 const DRAG_THRESHOLD = 4;
@@ -14,19 +14,18 @@ const MAX_GRID_HEXES = 6000;
 const OUTLINE = hexOutlinePath();
 const CORNERS = hexCorners();
 
-function useElementSize(ref: React.RefObject<Element | null>): Size {
-  const [size, setSize] = useState<Size>({ width: 1, height: 1 });
+/** Keep the store's canvasSize in step with an element's size on screen. */
+function useCanvasSize(ref: React.RefObject<Element | null>) {
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
     const ro = new ResizeObserver(([entry]) => {
       const { width, height } = entry.contentRect;
-      setSize({ width: Math.max(1, width), height: Math.max(1, height) });
+      useEditor.getState().setCanvasSize({ width: Math.max(1, width), height: Math.max(1, height) });
     });
     ro.observe(el);
     return () => ro.disconnect();
   }, [ref]);
-  return size;
 }
 
 /** One SVG path outlining every hex in the visible area. */
@@ -51,7 +50,8 @@ function gridPath(minX: number, minY: number, maxX: number, maxY: number): strin
 export function Canvas() {
   const containerRef = useRef<HTMLDivElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
-  const size = useElementSize(containerRef);
+  useCanvasSize(containerRef);
+  const size = useEditor((s) => s.canvasSize);
   const layout = useEditor((s) => s.doc);
   const view = useEditor((s) => s.view);
   const drag = useEditor((s) => s.drag);
@@ -68,7 +68,7 @@ export function Canvas() {
       return null;
     }
     const s = useEditor.getState();
-    return pixelToHex(screenToWorld(s.view, size, { x: clientX - rect.left, y: clientY - rect.top }));
+    return pixelToHex(screenToWorld(s.view, s.canvasSize, { x: clientX - rect.left, y: clientY - rect.top }));
   };
 
   // While dragging a tile, follow the pointer anywhere in the window.
@@ -89,9 +89,8 @@ export function Canvas() {
       window.removeEventListener('pointerup', up);
       window.removeEventListener('pointercancel', useEditor.getState().cancelDrag);
     };
-    // clientToHex reads fresh state; only (re)subscribe when a drag starts or ends, or the canvas resizes.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [dragging, size]);
+    // clientToHex reads fresh state, so only (re)subscribe when a drag starts or ends.
+  }, [dragging]);
 
   // Wheel zoom needs a non-passive listener to stop the page from scrolling.
   useEffect(() => {
@@ -100,12 +99,11 @@ export function Canvas() {
     const wheel = (e: WheelEvent) => {
       e.preventDefault();
       const rect = svg.getBoundingClientRect();
-      const s = useEditor.getState();
-      s.setView(zoomAt(s.view, size, { x: e.clientX - rect.left, y: e.clientY - rect.top }, Math.exp(-e.deltaY * 0.0015)));
+      useEditor.getState().zoomBy(Math.exp(-e.deltaY * 0.0015), { x: e.clientX - rect.left, y: e.clientY - rect.top });
     };
     svg.addEventListener('wheel', wheel, { passive: false });
     return () => svg.removeEventListener('wheel', wheel);
-  }, [size]);
+  }, []);
 
   const onPointerDown = (e: React.PointerEvent<SVGSVGElement>) => {
     if (e.button !== 0 && e.button !== 1) return;

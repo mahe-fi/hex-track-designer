@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useEditor } from './editorStore';
 import { emptyDoc } from './document';
-import { DEFAULT_VIEW } from './view';
+import { DEFAULT_VIEW, screenToWorld } from './view';
 
 const s = () => useEditor.getState();
 const pointer = { x: 0, y: 0 };
@@ -15,7 +15,7 @@ function dropNew(typeId: string, q: number, r: number, rotateSteps = 0) {
 }
 
 describe('editor store', () => {
-  beforeEach(() => useEditor.setState({ doc: emptyDoc, selectedId: null, drag: null, view: DEFAULT_VIEW }));
+  beforeEach(() => useEditor.setState({ doc: emptyDoc, selectedId: null, drag: null, view: DEFAULT_VIEW, canvasSize: { width: 800, height: 600 } }));
 
   it('places a dropped palette tile and selects it', () => {
     dropNew('curve-r216', 1, 2, 2);
@@ -125,5 +125,31 @@ describe('editor store', () => {
     expect(dropped).toEqual(['tile 2: unknown tile type "nope"']);
     expect(s().doc).toEqual({ tiles: [{ id: 'x', typeId: 'curve-r216', q: 2, r: 0, rotation: 1 }], bomPrefs: { S248: '4xS62' } });
     expect(s().selectedId).toBeNull();
+  });
+
+  it('zooms around the canvas centre by default, or around a given point', () => {
+    s().zoomBy(2);
+    expect(s().view).toEqual({ cx: 0, cy: 0, scale: 1 });
+    const at = { x: 700, y: 100 };
+    const under = screenToWorld(s().view, s().canvasSize, at);
+    s().zoomBy(0.5, at);
+    const after = screenToWorld(s().view, s().canvasSize, at);
+    expect(after.x).toBeCloseTo(under.x, 9);
+    expect(after.y).toBeCloseTo(under.y, 9);
+  });
+
+  it('fits the view to the layout, using the canvas size', () => {
+    s().fitToLayout();
+    expect(s().view).toEqual(DEFAULT_VIEW);
+    dropNew('straight', 0, 0);
+    dropNew('straight', 2, 0); // hex centres at x = 0 and x = 2 x 248 mm
+    s().setCanvasSize({ width: 400, height: 300 });
+    s().fitToLayout();
+    expect(s().view.cx).toBeCloseTo(248, 9);
+    expect(s().view.cy).toBeCloseTo(0, 9);
+    const narrow = s().view.scale;
+    s().setCanvasSize({ width: 1600, height: 1200 });
+    s().fitToLayout();
+    expect(s().view.scale).toBeGreaterThan(narrow);
   });
 });

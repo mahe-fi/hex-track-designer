@@ -1,8 +1,8 @@
 import { create } from 'zustand';
 import { canonicalRotation, nextRotation, tileType } from '../catalog/tiles';
-import type { Axial } from '../geometry/hex';
+import { hexToPixel, type Axial } from '../geometry/hex';
 import type { Point } from '../geometry/pose';
-import { DEFAULT_VIEW, type View } from './view';
+import { DEFAULT_VIEW, fitView, zoomAt, type Size, type View } from './view';
 import { emptyDoc, readDoc, type LayoutDoc } from './document';
 import { addTile, isFree, moveTile, newTileId, removeTile, replaceType, setRotation, type Layout } from './layout';
 
@@ -23,6 +23,8 @@ interface EditorState {
   selectedId: string | null;
   drag: DragState | null;
   view: View;
+  /** Size of the canvas on screen, in pixels (kept up to date by the canvas). */
+  canvasSize: Size;
   /** Whether the parts list is shown on narrow screens (always shown on wide ones). */
   partsOpen: boolean;
 
@@ -38,6 +40,11 @@ interface EditorState {
   mirror(): void;
   deleteSelected(): void;
   setView(view: View): void;
+  setCanvasSize(size: Size): void;
+  /** Zoom by `factor`, keeping the layout point under canvas pixel `at` in place (default: the canvas centre). */
+  zoomBy(factor: number, at?: Point): void;
+  /** Show the whole layout (or the default view when it's empty). */
+  fitToLayout(): void;
   setBomPref(code: string, optionId: string): void;
   /** Replace the document with saved or imported data; returns what had to be dropped (see readDoc). */
   loadDoc(data: unknown): string[];
@@ -57,6 +64,7 @@ export const useEditor = create<EditorState>((set, get) => {
     selectedId: null,
     drag: null,
     view: DEFAULT_VIEW,
+    canvasSize: { width: 800, height: 600 },
     partsOpen: false,
 
     select: (id) => set({ selectedId: id }),
@@ -115,6 +123,18 @@ export const useEditor = create<EditorState>((set, get) => {
     },
 
     setView: (view) => set({ view }),
+
+    setCanvasSize: (canvasSize) => set({ canvasSize }),
+
+    zoomBy: (factor, at) => {
+      const { view, canvasSize } = get();
+      set({ view: zoomAt(view, canvasSize, at ?? { x: canvasSize.width / 2, y: canvasSize.height / 2 }, factor) });
+    },
+
+    fitToLayout: () => {
+      const { doc, canvasSize } = get();
+      set({ view: fitView(doc.tiles.map(hexToPixel), canvasSize) });
+    },
 
     setBomPref: (code, optionId) => {
       const { doc } = get();
