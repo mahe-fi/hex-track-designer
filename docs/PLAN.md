@@ -188,9 +188,16 @@ Phase 4 adds rounding up to pack sizes and prices.
   hex under the cursor (pixel → axial, then rounded), with a ghost preview while dragging.
 - **Editing:** drag placed tiles to move them (Alt-drag copies); `R` / `Shift+R` rotates ±60°, and so does the mouse wheel
   over the selected tile or while dragging (elsewhere the wheel zooms, so it still zooms over a crowded layout);
-  `F` swaps to the mirrored companion; `Del` removes; marquee-select moves or rotates a group (milestone 2.2);
+  `F` swaps to the mirrored companion; `Del` removes;
   undo and redo (`Ctrl+Z`, `Ctrl+Shift+Z` / `Ctrl+Y`, toolbar buttons) cover every change to the document, including
   build options, renaming, import and New. Restoring the autosave at startup isn't an undo step.
+- **Selection and tools:** a toolbar switch picks what dragging on empty space does: the **select tool** (`V`) draws a
+  selection box (tiles whose centre is inside are selected; Shift adds to the selection), the **pan tool** (`H`, the
+  default, and the only way to pan on a touch screen) moves the view. The middle mouse button pans with either tool.
+  Shift-click adds or removes a tile, `Ctrl+A` selects all, `Escape` or a click on empty space clears. Dragging a selected
+  tile drags the whole selection (Alt copies it). Rotate, mirror and delete act on the whole selection: a group turns about
+  its middle tile (the one nearest its centre) and won't turn if a tile would land on another tile, which a notice explains;
+  mirroring swaps each tile for its companion in place. While dragging, a group turns about the tile under the pointer.
 - **Layout name:** edited in the toolbar, stored when the field loses focus or on Enter (Escape cancels). Saved in the file,
   used as the PDF title and for file names (`kitchen-loop-2026-10-21.json`; unnamed layouts are `hex-trak-layout-…`).
 - **Connection check:** after each change, mark mismatched or dangling ports (a red tick at the edge),
@@ -219,7 +226,7 @@ Client-only single-page app with no backend.
 
 ```
 src/
-  geometry/  hex.ts (axial coords, pixel <-> hex, bounds), pose.ts (poses, line/arc/shift segments),
+  geometry/  hex.ts (axial coords, pixel <-> hex, rotation about a hex, bounds), pose.ts (poses, line/arc/shift segments),
              ports.ts (edge + lane offset), track.ts (turtle builder, sampling), primitives.ts (track primitives,
              mirroring), svg.ts (path data)
   catalog/   pieces.ts (KATO pieces: code, item no., group, routes, pack membership),
@@ -227,7 +234,8 @@ src/
   bom/       recipes.ts (alternative ways to buy a piece), aggregate.ts (bill of materials, plain-text list)
   state/     layout.ts (placed tiles, generic ops), document.ts (LayoutDoc: name + tiles + build options, readDoc),
              editorStore.ts (Zustand store: doc via commit(), undo history, selection, drag, view, notices),
-             history.ts (undo/redo stacks), view.ts (pan/zoom maths), wheel.ts (wheel: rotate or zoom),
+             history.ts (undo/redo stacks), selection.ts (box select, group rotate/mirror/delete),
+             drag.ts (dragging one tile or a group, dropping), view.ts (pan/zoom maths), wheel.ts (wheel: rotate or zoom),
              shortcuts.ts (keyboard), connections.ts (open/mismatched track ends), persistence.ts (file format, autosave, import)
   export/    drawing.ts (print SVG, layout bounds), pages.ts (scale, page plan, parts rows), pdf.ts (jsPDF glue, browser only)
   research/  tile-variant search behind docs/research (run with `pnpm research`, tested by `pnpm test:research`)
@@ -297,7 +305,9 @@ primitives lay, so new tiles need no BOM changes.
   (only the selected one, so the wheel still zooms over a crowded layout); layout names in the toolbar, saved in the file
   and used for the PDF title and file names. Playwright is in the project: `pnpm test:e2e` runs browser smoke tests in
   Firefox (place, move, copy, rotate, mirror, delete, undo, parts list, autosave, name, import/export, PDF, phone width).
-- **2.2 Multi-select.** Box-select tiles, then move, rotate or delete them as a group.
+- **2.2 Multi-select.** ✔ Done. Select / pan tool switch (`V` / `H`, pan is the default); box select with the select tool;
+  Shift-click and Shift-box add to the selection, `Ctrl+A` selects all; the selection moves, copies (Alt), rotates (about
+  its middle tile, refused with a notice when blocked), mirrors and deletes as a group, each as one undo step.
 
 **Phase 3**: multiple levels
 
