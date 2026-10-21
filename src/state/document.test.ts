@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { emptyDoc, readDoc } from './document';
+import { cleanName, emptyDoc, NAME_MAX, readDoc } from './document';
 
 const tile = (over: Record<string, unknown> = {}) => ({ id: 'a', typeId: 'straight', q: 0, r: 0, rotation: 0, ...over });
 
 describe('reading a layout document', () => {
   it('keeps a valid document as it is', () => {
     const data = {
+      name: 'Kitchen loop',
       tiles: [tile(), tile({ id: 'b', typeId: 'curve-r216', q: 1, r: -1, rotation: 4 })],
       bomPrefs: { S248: '2xS124' },
     };
@@ -44,6 +45,12 @@ describe('reading a layout document', () => {
     ]);
   });
 
+  it('reads a missing or non-text name as no name, and tidies a text one', () => {
+    expect(readDoc({ tiles: [] }).doc.name).toBe('');
+    expect(readDoc({ tiles: [], name: 42 }).doc.name).toBe('');
+    expect(readDoc({ tiles: [], name: '  Kitchen\n loop ' }).doc.name).toBe('Kitchen loop');
+  });
+
   it('stores rotations in their canonical form (a straight turned 180° is the same straight)', () => {
     expect(readDoc({ tiles: [tile({ rotation: 4 })] }).doc.tiles[0].rotation).toBe(1);
   });
@@ -58,5 +65,18 @@ describe('reading a layout document', () => {
       'build option "R216-45: gold-plated" no longer exists',
       'build option "R999: x" no longer exists',
     ]);
+  });
+});
+
+describe('cleaning a layout name', () => {
+  it('trims and collapses white space', () => {
+    expect(cleanName('  Shelf\t layout \n')).toBe('Shelf layout');
+    expect(cleanName('   ')).toBe('');
+  });
+
+  it(`cuts names longer than ${NAME_MAX} characters, without leaving a space at the end`, () => {
+    const long = 'x'.repeat(NAME_MAX - 1) + ' tail';
+    expect(cleanName(long)).toBe('x'.repeat(NAME_MAX - 1));
+    expect(cleanName('y'.repeat(NAME_MAX + 10))).toHaveLength(NAME_MAX);
   });
 });

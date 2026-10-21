@@ -3,7 +3,7 @@ import { canonicalRotation, nextRotation, tileType } from '../catalog/tiles';
 import { hexToPixel, type Axial } from '../geometry/hex';
 import type { Point } from '../geometry/pose';
 import { DEFAULT_VIEW, fitView, zoomAt, type Size, type View } from './view';
-import { emptyDoc, readDoc, type LayoutDoc } from './document';
+import { cleanName, emptyDoc, readDoc, type LayoutDoc } from './document';
 import { emptyHistory, record, redo, undo, type History } from './history';
 import { addTile, isFree, moveTile, newTileId, removeTile, replaceType, setRotation, type Layout } from './layout';
 
@@ -58,9 +58,11 @@ export interface EditorState {
   /** Show the whole layout (or the default view when it's empty). */
   fitToLayout(): void;
   setBomPref(code: string, optionId: string): void;
+  /** Rename the layout (cleaned up as cleanName describes; empty for no name). */
+  setName(name: string): void;
   /** Replace the document with saved or imported data; returns what had to be dropped (see readDoc). */
   loadDoc(data: unknown): string[];
-  /** Start an empty layout, keeping the build options (they're preferences rather than part of a design). */
+  /** Start an empty, unnamed layout, keeping the build options (they're preferences rather than part of a design). */
   newLayout(): void;
   /** Go back to the document before the last change (cancels a drag in progress). */
   undo(): void;
@@ -183,13 +185,19 @@ export const useEditor = create<EditorState>((set, get) => {
       commit({ ...doc, bomPrefs: { ...doc.bomPrefs, [code]: optionId } });
     },
 
+    setName: (name) => {
+      const { doc } = get();
+      const cleaned = cleanName(name);
+      if (cleaned !== doc.name) commit({ ...doc, name: cleaned });
+    },
+
     loadDoc: (data) => {
       const { doc, dropped } = readDoc(data);
       commit(doc, { selectedId: null, drag: null });
       return dropped;
     },
 
-    newLayout: () => commit({ ...get().doc, tiles: [] }, { selectedId: null, drag: null }),
+    newLayout: () => commit({ ...get().doc, name: '', tiles: [] }, { selectedId: null, drag: null }),
 
     undo: () => restore(undo(get().history, get().doc)),
 

@@ -36,6 +36,7 @@ function memoryStorage(initial: Record<string, string> = {}) {
 const s = () => useEditor.getState();
 const pointer = { x: 0, y: 0 };
 const doc = {
+  name: 'Kitchen loop',
   tiles: [{ id: 'a', typeId: 'curve-r216', q: 1, r: -1, rotation: 2 }],
   bomPrefs: { S248: '2xS124' },
 };
@@ -58,6 +59,22 @@ describe('layout files', () => {
   it('names exported files by local date', () => {
     expect(layoutFileName(new Date(2026, 0, 5, 23, 59))).toBe('hex-trak-layout-2026-01-05.json');
     expect(layoutFileName(new Date(2026, 11, 31, 0, 0), 'pdf')).toBe('hex-trak-layout-2026-12-31.pdf');
+  });
+
+  it('names files after the layout name, keeping only letters and digits', () => {
+    const date = new Date(2026, 9, 21);
+    expect(layoutFileName(date, 'json', 'Kitchen Loop')).toBe('kitchen-loop-2026-10-21.json');
+    expect(layoutFileName(date, 'pdf', '  Shelf / Yard #2: v3. ')).toBe('shelf-yard-2-v3-2026-10-21.pdf');
+    expect(layoutFileName(date, 'json', 'Pääradan Länsi')).toBe('pääradan-länsi-2026-10-21.json');
+    expect(layoutFileName(date, 'json', '***')).toBe('hex-trak-layout-2026-10-21.json');
+  });
+
+  it('reads files saved before layouts had names as unnamed', () => {
+    const old = JSON.stringify({ format: FILE_FORMAT, version: 1, tiles: doc.tiles, bomPrefs: {} });
+    const parsed = parseDocText(old);
+    expect('data' in parsed && s().loadDoc(parsed.data)).toEqual([]);
+    expect(s().doc.name).toBe('');
+    expect(s().doc.tiles).toEqual(doc.tiles);
   });
 
   it('labels the file with its format and version', () => {
@@ -168,11 +185,12 @@ describe('importing a file', () => {
 });
 
 describe('new layout', () => {
-  it('clears the tiles but keeps the build options', () => {
+  it('clears the tiles and the name but keeps the build options', () => {
     dropNew('straight', 0, 0);
     s().setBomPref('S248', '2xS124');
+    s().setName('Kitchen loop');
     s().newLayout();
-    expect(s().doc).toEqual({ tiles: [], bomPrefs: { S248: '2xS124' } });
+    expect(s().doc).toEqual({ name: '', tiles: [], bomPrefs: { S248: '2xS124' } });
     expect(s().selectedId).toBeNull();
   });
 });

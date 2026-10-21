@@ -15,7 +15,8 @@ type Editor = Pick<EditorState, 'doc' | 'loadDoc' | 'showNotice'>;
 
 /** The layout as file text: pretty-printed JSON with a format name and version. */
 export function serializeDoc(doc: LayoutDoc): string {
-  return JSON.stringify({ format: FILE_FORMAT, version: FILE_VERSION, tiles: doc.tiles, bomPrefs: doc.bomPrefs }, null, 2);
+  const { name, tiles, bomPrefs } = doc;
+  return JSON.stringify({ format: FILE_FORMAT, version: FILE_VERSION, name, tiles, bomPrefs }, null, 2);
 }
 
 /**
@@ -43,9 +44,20 @@ export function localDate(date: Date): string {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
 
-/** File name for an exported layout or PDF, dated with the local date, e.g. hex-trak-layout-2026-10-21.json. */
-export function layoutFileName(date: Date, extension: 'json' | 'pdf' = 'json'): string {
-  return `hex-trak-layout-${localDate(date)}.${extension}`;
+/** The default file name stem, for layouts without a name. */
+const DEFAULT_STEM = 'hex-trak-layout';
+
+/**
+ * File name for an exported layout or PDF, dated with the local date. Named layouts use their name, lower-cased with
+ * anything but letters and digits turned into dashes ("Kitchen Loop" → kitchen-loop-2026-10-21.json); others are
+ * called hex-trak-layout-2026-10-21.json.
+ */
+export function layoutFileName(date: Date, extension: 'json' | 'pdf' = 'json', name = ''): string {
+  const stem = name
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, '-')
+    .replace(/^-+|-+$/g, '');
+  return `${stem || DEFAULT_STEM}-${localDate(date)}.${extension}`;
 }
 
 /** The browser's localStorage, or null where it's unavailable (blocked by the user, some private modes, tests). */

@@ -4,6 +4,7 @@ import { checkConnections, countEnds } from '../state/connections';
 import { useEditor } from '../state/editorStore';
 import { importLayout, layoutFileName, serializeDoc } from '../state/persistence';
 import { downloadBlob, downloadText } from './download';
+import { LayoutName } from './LayoutName';
 
 export function Toolbar() {
   const tiles = useEditor((s) => s.doc.tiles);
@@ -24,14 +25,18 @@ export function Toolbar() {
     if (count > 0 && !window.confirm('Start a new layout? The current tiles will be removed.')) return;
     newLayout();
   };
-  const exportFile = () => downloadText(layoutFileName(new Date()), serializeDoc(useEditor.getState().doc));
+  const exportFile = () => {
+    const { doc } = useEditor.getState();
+    downloadText(layoutFileName(new Date(), 'json', doc.name), serializeDoc(doc));
+  };
   const exportPdf = async () => {
     setPrinting(true);
     try {
       // Loaded on first use: the PDF libraries are larger than the rest of the app.
       const { layoutPdf } = await import('../export/pdf');
       const date = new Date();
-      downloadBlob(layoutFileName(date, 'pdf'), await layoutPdf(useEditor.getState().doc, date));
+      const { doc } = useEditor.getState();
+      downloadBlob(layoutFileName(date, 'pdf', doc.name), await layoutPdf(doc, date));
     } catch (err) {
       useEditor.getState().showNotice({ title: "The PDF couldn't be made", lines: [String(err)] });
     } finally {
@@ -51,6 +56,7 @@ export function Toolbar() {
   return (
     <header className="toolbar">
       <h1>HEX TRAK Planner</h1>
+      <LayoutName />
       <div className="toolbar-group" role="group" aria-label="Layout">
         <button onClick={startNew} title="Start a new, empty layout">
           New

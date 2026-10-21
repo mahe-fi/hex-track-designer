@@ -2,13 +2,23 @@ import { recipeFor, type BomPrefs } from '../bom/recipes';
 import { canonicalRotation, findTileType } from '../catalog/tiles';
 import { isFree, type PlacedTile } from './layout';
 
-/** Everything the user has made, and what gets saved: the tiles and the parts-list build options. */
+/** Everything the user has made, and what gets saved: the name, the tiles and the parts-list build options. */
 export interface LayoutDoc {
+  /** The user's name for the layout; empty when it has none. */
+  name: string;
   tiles: PlacedTile[];
   bomPrefs: BomPrefs;
 }
 
-export const emptyDoc: LayoutDoc = { tiles: [], bomPrefs: {} };
+export const emptyDoc: LayoutDoc = { name: '', tiles: [], bomPrefs: {} };
+
+/** Longest layout name kept, in characters. Long enough for any title, short enough to fit a PDF heading. */
+export const NAME_MAX = 60;
+
+/** A layout name as stored: no spaces at either end, runs of white space as one space, at most NAME_MAX characters. */
+export function cleanName(name: string): string {
+  return name.replace(/\s+/g, ' ').trim().slice(0, NAME_MAX).trim();
+}
 
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 
@@ -16,12 +26,13 @@ const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'obj
  * Read a saved or imported document, keeping everything usable.
  * Returns the document and a description of each thing it dropped: unknown tile types, bad positions or
  * rotations, duplicate ids, a second tile on the same hex, and build options that no longer exist.
+ * A missing name (files from before names existed) is an empty one.
  */
 export function readDoc(data: unknown): { doc: LayoutDoc; dropped: string[] } {
   const dropped: string[] = [];
   if (!isRecord(data)) return { doc: emptyDoc, dropped: ['not a layout document'] };
 
-  const doc: LayoutDoc = { tiles: [], bomPrefs: {} };
+  const doc: LayoutDoc = { name: typeof data.name === 'string' ? cleanName(data.name) : '', tiles: [], bomPrefs: {} };
   const tiles = Array.isArray(data.tiles) ? data.tiles : [];
   if (!Array.isArray(data.tiles)) dropped.push('no tile list');
   tiles.forEach((t, i) => {

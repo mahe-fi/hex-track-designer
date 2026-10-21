@@ -159,7 +159,7 @@ describe('editor store', () => {
       bomPrefs: { S248: '4xS62' },
     });
     expect(dropped).toEqual(['tile 2: unknown tile type "nope"']);
-    expect(s().doc).toEqual({ tiles: [{ id: 'x', typeId: 'curve-r216', q: 2, r: 0, rotation: 1 }], bomPrefs: { S248: '4xS62' } });
+    expect(s().doc).toEqual({ name: '', tiles: [{ id: 'x', typeId: 'curve-r216', q: 2, r: 0, rotation: 1 }], bomPrefs: { S248: '4xS62' } });
     expect(s().selectedId).toBeNull();
   });
 
@@ -219,6 +219,15 @@ describe('editor store', () => {
       s().loadDoc({ tiles: [], bomPrefs: {} });
       s().undo();
       expect(s().doc.tiles).toHaveLength(1);
+    });
+
+    it('undoes a rename as one step, and makes none when the cleaned name is unchanged', () => {
+      s().setName('Kitchen loop');
+      s().setName('  Kitchen   loop ');
+      expect(s().doc.name).toBe('Kitchen loop');
+      s().undo();
+      expect(s().doc.name).toBe('');
+      expect(s().history.past).toHaveLength(0);
     });
 
     it('drops the undone steps after a new change', () => {

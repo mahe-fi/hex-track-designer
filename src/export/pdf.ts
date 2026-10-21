@@ -20,15 +20,16 @@ import {
 
 // Browser-only: draws with jsPDF and svg2pdf.js (which needs the DOM). The layout decisions are in pages.ts.
 
-const TITLE = 'HEX TRAK layout';
+/** The title of a layout without a name. */
+const DEFAULT_TITLE = 'HEX TRAK layout';
 /** Height of one parts-list row, in mm. */
 const ROW = 7;
 /** Parts-list columns: right edge of the quantity, then the left edges of part, KATO number and description (mm). */
 const COLUMNS = { qty: MARGIN + 10, code: MARGIN + 15, item: MARGIN + 42, description: MARGIN + 68 };
 
 /**
- * The layout as a PDF: a page with the drawing at a standard scale (with footprint, hex count and
- * scale bar), then the parts list on A4 portrait pages. The layout must have at least one tile.
+ * The layout as a PDF, titled with the layout's name: a page with the drawing at a standard scale (with footprint,
+ * hex count and scale bar), then the parts list on A4 portrait pages. The layout must have at least one tile.
  */
 export async function layoutPdf(doc: LayoutDoc, date: Date): Promise<Blob> {
   const drawing = layoutSvg(doc.tiles);
@@ -38,14 +39,17 @@ export async function layoutPdf(doc: LayoutDoc, date: Date): Promise<Blob> {
   const bom = billOfMaterials(doc.tiles, doc.bomPrefs);
   const hexes = `${bom.hexes} ${bom.hexes === 1 ? 'hex' : 'hexes'}`;
   const dated = localDate(date);
+  const title = doc.name || DEFAULT_TITLE;
 
   // Page 1: the drawing.
   const { orientation, page, area } = drawingPage(drawing);
   const scale = chooseScale(drawing, area);
   const pdf = new jsPDF({ orientation, unit: 'mm', format: 'a4' });
-  pdf.setProperties({ title: `${TITLE} ${dated}`, creator: 'HEX TRAK Planner' });
+  pdf.setProperties({ title: `${title} ${dated}`, creator: 'HEX TRAK Planner' });
 
-  pdf.setFont('helvetica', 'bold').setFontSize(16).text(TITLE, MARGIN, MARGIN + 6);
+  // The title stops short of the scale bar.
+  const titleWidth = page.width - MARGIN - scaleBarLength(scale) / scale - 8 - MARGIN;
+  pdf.setFont('helvetica', 'bold').setFontSize(16).text(fitText(pdf, title, titleWidth), MARGIN, MARGIN + 6);
   pdf.setFont('helvetica', 'normal').setFontSize(10);
   pdf.text(`${dated} · ${hexes} · footprint ${footprint} · scale 1:${scale} on A4 at 100%`, MARGIN, MARGIN + 13);
   drawScaleBar(pdf, scale, page.width - MARGIN, MARGIN + 6);
@@ -67,12 +71,20 @@ export async function layoutPdf(doc: LayoutDoc, date: Date): Promise<Blob> {
     pdf.addPage('a4', 'portrait');
     pdf.setFont('helvetica', 'bold').setFontSize(16).text('Parts list', MARGIN, MARGIN + 6);
     pdf.setFont('helvetica', 'normal').setFontSize(10);
-    pdf.text(`${TITLE} · ${dated} · ${hexes}`, MARGIN, MARGIN + 13);
+    pdf.text(`${title} · ${dated} · ${hexes}`, MARGIN, MARGIN + 13);
     if (pages.length > 1) pdf.text(`${i + 1} / ${pages.length}`, A4.width - MARGIN, MARGIN + 6, { align: 'right' });
     rows.forEach((row, j) => drawRow(pdf, row, MARGIN + HEADER + (j + 1) * ROW - 2));
   });
 
   return pdf.output('blob');
+}
+
+/** The text, cut short with "..." if needed to fit `width` mm in the current font. */
+function fitText(pdf: jsPDF, text: string, width: number): string {
+  if (pdf.getTextWidth(text) <= width) return text;
+  let cut = text;
+  while (cut.length > 1 && pdf.getTextWidth(`${cut}...`) > width) cut = cut.slice(0, -1);
+  return `${cut.trimEnd()}...`;
 }
 
 /** A scale bar ending at (right, y): a line with end ticks, labelled with its real length. */
