@@ -1,5 +1,5 @@
 /**
- * Milestone 4, step 3: the review document and galleries.
+ * Milestone 1.4, step 3: the review document and galleries.
  */
 import { HEX_SIZE, hexCorners } from '../geometry/hex';
 import { deg, rotatePose } from '../geometry/pose';

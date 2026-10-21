@@ -190,7 +190,7 @@ Phase 4 adds rounding up to pack sizes and prices.
   `F` swaps to the mirrored companion; `Del` removes; marquee-select moves or rotates a group; undo and redo.
 - **Connection check:** after each change, mark mismatched or dangling ports (a red tick at the edge),
   plus a status line such as "3 open track ends". This is advice only, because open ends are normal for stub sidings.
-- **Info:** layout footprint (bounding box in metres), tile count, minimum radius used (milestone 14).
+- **Info:** layout footprint (bounding box in metres), tile count, minimum radius used (milestone 4.4).
 - **Persistence (local only):** autosave to localStorage, plus JSON file import and export.
 - **PDF export:** a page showing the layout drawing (vector, at the largest standard scale from 1:5 to 1:200 that fits A4,
   with date, hex count, footprint and a scale bar), followed by the track-piece list (part no., KATO number, description,
@@ -208,8 +208,8 @@ Client-only single-page app with no backend.
 | Build | Vite + TypeScript, **pnpm**, Node pinned in `.nvmrc` (nvm) | fast, no setup |
 | UI | React 19 | widely used |
 | Rendering | SVG | layouts have hundreds of tiles at most; SVG gives exact arcs, hit-testing, crisp zoom and easy export |
-| State | Zustand (no immer) | small; every document change goes through one `commit()`, which is where undo will hook in (milestone 8) |
-| Tests | Vitest; browser checks with Playwright (added in milestone 8) | the logic is pure functions; the UI is checked in a real browser |
+| State | Zustand (no immer) | small; every document change goes through one `commit()`, which is where undo will hook in (milestone 2.1) |
+| Tests | Vitest; browser checks with Playwright (added in milestone 2.1) | the logic is pure functions; the UI is checked in a real browser |
 | PDF | jsPDF + svg2pdf.js, loaded on first use | client-side vector PDF, nothing sent to a server |
 
 ```
@@ -237,72 +237,77 @@ next to it (`*.test.ts`), including the geometry checks in §1 as regression tes
 
 ## 7. Milestones
 
-**Phase 1**
+Milestones are numbered *phase.step*.
 
-Milestone 3 is independent of milestones 4 and 5, so they can proceed in parallel: the BOM reads whatever pieces each tile's
+**Phase 1** (done)
+
+Milestone 1.3 is independent of milestones 1.4 and 1.5, so they can proceed in parallel: the BOM reads whatever pieces each tile's
 primitives lay, so new tiles need no BOM changes.
 
-1. **Geometry core.** ✔ Done. Hex maths, primitives (straight, curve60, compact turnout, S-track), path generation, tests.
-   The starter catalog in `src/catalog/tiles.json` grew alongside it (straights, curves, compact turnouts, S-tracks and their combinations).
-2. **Canvas MVP.** ✔ Done. Grid, pan and zoom, palette, drag to place, move, rotate, delete. The palette shows **every tile in
-   `src/catalog/tiles.json`**, whatever that file contains at the time; no hard-coded count or list, so tiles added later appear automatically.
-3. **Live BOM.** ✔ Done. Recipes, adding up quantities of individual pieces, preferences, hex count, copy as text.
-4. **Tile variant research.** ✔ Done: [`research/README.md`](research/README.md) (findings) and
-   [`research/tile-variants.md`](research/tile-variants.md) (generated data, rerun with `pnpm research`).
-   Searched the KATO lineup ([`background/kato-unitrack-lineup.md`](background/kato-unitrack-lineup.md)) for every tile buildable within
-   the phase 1 rules, instead of relying on the deck's examples ("many (NOT all!!)").
-   - *Rules:* track enters and leaves at right angles through edge ports (offset −1, 0 or +1, 33 mm apart); at most 3 parallel tracks;
-     every end within the snap tolerance (3 mm) of a port; separate tracks at least 30 mm apart; track centres at least 12 mm inside
-     the hex edge away from the ports.
-   - *Restrictions (user decisions):* **no variable-length track** (S78S expansion track); **no compact curves as plain track** (R150-45,
-     R117-45; the compact turnouts keep their own R150 curve); **no R183** (phase 4).
-   - *Method:* step 1 finds every piece sequence joining two ports (up to 3 arcs), plus routes through one turnout, wye, crossing or
-     crossover; step 2 combines non-conflicting connections into tiles, merges rotations and pairs mirror images. Chained junctions
-     (a turnout on another turnout's branch) are not searched.
-   - *Result:* 76 tiles (12 symmetric + 32 L/R pairs). All 19 catalog tiles and all 11 tiles on the `m5-full-catalog` branch are among
-     them; 46 are new, in four groups (A plain track, B #4 variants, C #6 turnout, D compact turnout variants). No crossing fits.
-   - The search is code (`src/research/`), so it can be rerun when the rules change, for example when R183 arrives in phase 4.
-5. **Full catalog.** ✔ Done in two passes on branch `m5-full-catalog`:
-   - *First pass:* 11 tiles (#4 turnouts plain / with a parallel straight / with an outer straight, wye, crossovers plain / with a
-     parallel straight) plus in-place mirroring (F key / Mirror button), all confirmed by milestone 4.
-   - *Second pass, the user's picks from milestone 4* (IDs from [`research/tile-variants.md`](research/tile-variants.md)):
-     **group A** plain track (12 tiles), placed in the existing palette categories (outer-lane straights under Straights, curve
-     combinations under Curves, wide S and S + curve under S-tracks); **group B** #4 turnout variants (8); **group C** #6 turnout (16).
-     Group D (compact turnout variants, 2.5–2.9 mm fit) is left out.
-   - *Added by hand:* the deck's chained wye + 2× #4 turnout ladder (slide 12), which the search doesn't cover.
-   - Result: 67 tiles. 66 match a research tile exactly (checked by `pnpm research` and its test); the ladder is the one exception.
-   - The palette has ten tabs (Straight, Curves, Compact, S-track, Wide S, #4, #4 combos, #6, #6 combos, Crossover), none needing
-     scrolling at 1280 × 800.
-   - Still limited to 3 tracks, no R183, no plain compact curves, no variable-length track.
-6. **Connection check and persistence.** ✔ Done. Track ends are marked orange (open: no tile beyond) or red (mismatch:
-   the next tile's track is missing or in another lane), with counts in the toolbar. The layout autosaves to the browser and
-   comes back on reload; New, Import and Export (versioned JSON, `hex-trak-layout-YYYY-MM-DD.json`). Damaged or foreign files
-   load what they can or are refused, with a notice saying what happened.
-7. **PDF export.** ✔ Done. The PDF button saves `hex-trak-layout-YYYY-MM-DD.pdf`: the drawing at a standard scale on A4
-   (landscape for wide layouts) with footprint, hex count and scale bar, then the parts list on A4 portrait pages.
-   The PDF libraries load on first use.
+- **1.1 Geometry core.** ✔ Done. Hex maths, primitives (straight, curve60, compact turnout, S-track), path generation, tests.
+  The starter catalog in `src/catalog/tiles.json` grew alongside it (straights, curves, compact turnouts, S-tracks and their combinations).
+- **1.2 Canvas MVP.** ✔ Done. Grid, pan and zoom, palette, drag to place, move, rotate, delete. The palette shows **every tile in
+  `src/catalog/tiles.json`**, whatever that file contains at the time; no hard-coded count or list, so tiles added later appear automatically.
+- **1.3 Live BOM.** ✔ Done. Recipes, adding up quantities of individual pieces, preferences, hex count, copy as text.
+- **1.4 Tile variant research.** ✔ Done: [`research/README.md`](research/README.md) (findings) and
+  [`research/tile-variants.md`](research/tile-variants.md) (generated data, rerun with `pnpm research`).
+  Searched the KATO lineup ([`background/kato-unitrack-lineup.md`](background/kato-unitrack-lineup.md)) for every tile buildable within
+  the phase 1 rules, instead of relying on the deck's examples ("many (NOT all!!)").
+  - *Rules:* track enters and leaves at right angles through edge ports (offset −1, 0 or +1, 33 mm apart); at most 3 parallel tracks;
+    every end within the snap tolerance (3 mm) of a port; separate tracks at least 30 mm apart; track centres at least 12 mm inside
+    the hex edge away from the ports.
+  - *Restrictions (user decisions):* **no variable-length track** (S78S expansion track); **no compact curves as plain track** (R150-45,
+    R117-45; the compact turnouts keep their own R150 curve); **no R183** (phase 4).
+  - *Method:* step 1 finds every piece sequence joining two ports (up to 3 arcs), plus routes through one turnout, wye, crossing or
+    crossover; step 2 combines non-conflicting connections into tiles, merges rotations and pairs mirror images. Chained junctions
+    (a turnout on another turnout's branch) are not searched.
+  - *Result:* 76 tiles (12 symmetric + 32 L/R pairs). All 19 catalog tiles and all 11 tiles on the `m5-full-catalog` branch are among
+    them; 46 are new, in four groups (A plain track, B #4 variants, C #6 turnout, D compact turnout variants). No crossing fits.
+  - The search is code (`src/research/`), so it can be rerun when the rules change, for example when R183 arrives in phase 4.
+- **1.5 Full catalog.** ✔ Done in two passes on branch `m5-full-catalog`:
+  - *First pass:* 11 tiles (#4 turnouts plain / with a parallel straight / with an outer straight, wye, crossovers plain / with a
+    parallel straight) plus in-place mirroring (F key / Mirror button), all confirmed by milestone 1.4.
+  - *Second pass, the user's picks from milestone 1.4* (IDs from [`research/tile-variants.md`](research/tile-variants.md)):
+    **group A** plain track (12 tiles), placed in the existing palette categories (outer-lane straights under Straights, curve
+    combinations under Curves, wide S and S + curve under S-tracks); **group B** #4 turnout variants (8); **group C** #6 turnout (16).
+    Group D (compact turnout variants, 2.5–2.9 mm fit) is left out.
+  - *Added by hand:* the deck's chained wye + 2× #4 turnout ladder (slide 12), which the search doesn't cover.
+  - Result: 67 tiles. 66 match a research tile exactly (checked by `pnpm research` and its test); the ladder is the one exception.
+  - The palette has ten tabs (Straight, Curves, Compact, S-track, Wide S, #4, #4 combos, #6, #6 combos, Crossover), none needing
+    scrolling at 1280 × 800.
+  - Still limited to 3 tracks, no R183, no plain compact curves, no variable-length track.
+- **1.6 Connection check and persistence.** ✔ Done. Track ends are marked orange (open: no tile beyond) or red (mismatch:
+  the next tile's track is missing or in another lane), with counts in the toolbar. The layout autosaves to the browser and
+  comes back on reload; New, Import and Export (versioned JSON, `hex-trak-layout-YYYY-MM-DD.json`). Damaged or foreign files
+  load what they can or are refused, with a notice saying what happened.
+- **1.7 PDF export.** ✔ Done. The PDF button saves `hex-trak-layout-YYYY-MM-DD.pdf`: the drawing at a standard scale on A4
+  (landscape for wide layouts) with footprint, hex count and scale bar, then the parts list on A4 portrait pages.
+  The PDF libraries load on first use.
 
-**Phase 2** (reordered 2026-10-21): editing
-8. **Editing basics.** Undo and redo; Alt-drag copies a tile; the mouse wheel over a tile rotates it; layout names
-   (saved in the file and shown in the PDF title). Add Playwright to the project with browser smoke tests
-   (place, move, rotate, delete, undo, parts list, autosave, import/export, PDF) run by a `pnpm test:e2e` script, so
-   browser checks stop depending on one-off scripts.
-9. **Multi-select.** Box-select tiles, then move, rotate or delete them as a group.
+**Phase 2**: editing (reordered 2026-10-21)
+
+- **2.1 Editing basics.** Undo and redo; Alt-drag copies a tile; the mouse wheel over a tile rotates it; layout names
+  (saved in the file and shown in the PDF title). Add Playwright to the project with browser smoke tests
+  (place, move, rotate, delete, undo, parts list, autosave, import/export, PDF) run by a `pnpm test:e2e` script, so
+  browser checks stop depending on one-off scripts.
+- **2.2 Multi-select.** Box-select tiles, then move, rotate or delete them as a group.
 
 **Phase 3**: multiple levels
-10. **Multi-level draft.** Design (on paper first) two-level tiles and ramp tiles that connect the levels: how heights are
-    stored, how a ramp climbs over a run of hexes, how the canvas shows levels, and the clearance check. Clearances and
-    grades are collected in [`background/clearances.md`](background/clearances.md). Decided so far: 60 mm between levels,
-    10 mm thick tiles (≈ 44 mm clearance), ramps rise 10 mm per hex (6 tiles per level, 4% on straights); ramp tiles are
-    any straight, S-tracks and single R249 curves only (no R216, no turnouts), so double-track ramps are straight.
-    Implementation milestones follow from the draft and are added here, after 10.
+
+- **3.1 Multi-level draft.** Design (on paper first) two-level tiles and ramp tiles that connect the levels: how heights are
+  stored, how a ramp climbs over a run of hexes, how the canvas shows levels, and the clearance check. Clearances and
+  grades are collected in [`background/clearances.md`](background/clearances.md). Decided so far: 60 mm between levels,
+  10 mm thick tiles (≈ 44 mm clearance), ramps rise 10 mm per hex (6 tiles per level, 4% on straights); ramp tiles are
+  any straight, S-tracks and single R249 curves only (no R216, no turnouts), so double-track ramps are straight.
+  Implementation milestones follow from the draft and are added here as 3.2, 3.3 and so on.
 
 **Phase 4**
-11. Pack sizes, prices and shop links.
-12. Tile editor (compose custom tiles from primitives and save them to a user catalog).
-13. Share links, PNG/SVG export.
-14. Tight-radius info: show the tightest radius in a layout, and possibly warn below KATO's R249 (see §8).
-15. R183 curves, which enable triple-track curves.
+
+- **4.1** Pack sizes, prices and shop links.
+- **4.2** Tile editor (compose custom tiles from primitives and save them to a user catalog).
+- **4.3** Share links, PNG/SVG export.
+- **4.4** Tight-radius info: show the tightest radius in a layout, and possibly warn below KATO's R249 (see §8).
+- **4.5** R183 curves, which enable triple-track curves.
 
 ---
 
@@ -314,7 +319,7 @@ primitives lay, so new tiles need no BOM changes.
 - **Rolling stock on tight curves:** KATO's catalog says Unitrack Compact (R150 compact turnouts, R183 and tighter curves) isn't suitable for
   standard N-gauge vehicles, and that **R249 is the minimum radius for any vehicle that doesn't state its own**. HEX TRAK's standard R216 curve
   is tighter than that, and its compact turnouts use R150. The deck acknowledges this ("sharp curves will limit the locomotives and rolling stock").
-  Should the planner show the tightest radius in a layout, or warn about it? (Deferred to milestone 14.)
+  Should the planner show the tightest radius in a layout, or warn about it? (Deferred to milestone 4.4.)
 - **Module base size:** is the physical base exactly 248 mm across flats, or larger? This only affects the footprint figure.
 
 Decided: individual pieces only (packs, prices and links in phase 4), local storage only, PDF export in phase 1,
