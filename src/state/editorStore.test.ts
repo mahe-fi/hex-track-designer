@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useEditor } from './editorStore';
 import { emptyLayout } from './layout';
 import { DEFAULT_VIEW } from '../ui/view';
@@ -23,6 +23,19 @@ describe('editor store', () => {
     expect(t).toMatchObject({ typeId: 'curve-r216', q: 1, r: 2, rotation: 2 });
     expect(s().selectedId).toBe(t.id);
     expect(s().drag).toBeNull();
+  });
+
+  describe('on a plain-http page (no crypto.randomUUID)', () => {
+    afterEach(() => vi.unstubAllGlobals());
+
+    it('still places tiles', () => {
+      vi.stubGlobal('crypto', {});
+      dropNew('straight', 0, 0);
+      dropNew('straight', 1, 0);
+      const ids = s().layout.tiles.map((t) => t.id);
+      expect(ids).toHaveLength(2);
+      expect(ids[0]).not.toBe(ids[1]);
+    });
   });
 
   it('refuses to drop onto an occupied hex', () => {

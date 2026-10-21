@@ -15,6 +15,17 @@ export interface Layout {
 
 export const emptyLayout: Layout = { tiles: [] };
 
+let idCounter = 0;
+
+/**
+ * A new tile id, unique within the session and practically unique across sessions.
+ * Doesn't use crypto.randomUUID, which browsers only provide on https or localhost.
+ */
+export function newTileId(): string {
+  idCounter += 1;
+  return `t${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}${idCounter.toString(36)}`;
+}
+
 const sameHex = (t: PlacedTile, h: Axial) => t.q === h.q && t.r === h.r;
 
 export function tileAt(layout: Layout, hex: Axial): PlacedTile | undefined {

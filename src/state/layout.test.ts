@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addTile, emptyLayout, isFree, moveTile, removeTile, replaceType, setRotation, tileAt } from './layout';
+import { addTile, emptyLayout, isFree, moveTile, newTileId, removeTile, replaceType, setRotation, tileAt } from './layout';
 
 const tile = (id: string, q: number, r: number) => ({ id, typeId: 'straight', q, r, rotation: 0 });
 
@@ -29,5 +29,10 @@ describe('layout', () => {
     expect(setRotation(l, 'b', 3).tiles.map((t) => t.rotation)).toEqual([0, 3]);
     expect(removeTile(l, 'a').tiles.map((t) => t.id)).toEqual(['b']);
     expect(replaceType(l, 'a', 'curve-r216', 2).tiles[0]).toEqual({ id: 'a', typeId: 'curve-r216', q: 0, r: 0, rotation: 2 });
+  });
+
+  it('makes distinct tile ids, even many in the same millisecond', () => {
+    const ids = Array.from({ length: 1000 }, newTileId);
+    expect(new Set(ids).size).toBe(1000);
   });
 });

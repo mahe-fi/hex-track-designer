@@ -4,7 +4,7 @@ import { canonicalRotation, nextRotation, tileType } from '../catalog/tiles';
 import type { Axial } from '../geometry/hex';
 import type { Point } from '../geometry/pose';
 import { DEFAULT_VIEW, type View } from '../ui/view';
-import { addTile, emptyLayout, isFree, moveTile, removeTile, replaceType, setRotation, type Layout } from './layout';
+import { addTile, emptyLayout, isFree, moveTile, newTileId, removeTile, replaceType, setRotation, type Layout } from './layout';
 
 /** A tile being dragged, from the palette or (with `movingId`) from the layout. */
 export interface DragState {
@@ -74,7 +74,7 @@ export const useEditor = create<EditorState>((set, get) => ({
     if (drag.movingId) {
       set({ layout: moveTile(layout, drag.movingId, drag.hex, rotation), drag: null });
     } else {
-      const id = crypto.randomUUID();
+      const id = newTileId();
       set({
         layout: addTile(layout, { id, typeId: drag.typeId, ...drag.hex, rotation }),
         drag: null,
