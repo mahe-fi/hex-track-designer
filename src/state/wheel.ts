@@ -1,5 +1,5 @@
 import type { Axial } from '../geometry/hex';
-import type { DragState } from './editorStore';
+import type { DragState } from './drag';
 import type { Layout } from './layout';
 
 /** Wheel travel (px) for one 60° rotation step: about one notch of a mouse wheel, several touchpad events. */
@@ -18,18 +18,13 @@ export function wheelPixels(deltaY: number, deltaMode: number): number {
 }
 
 /**
- * What the wheel does: rotate the tile being dragged, or the selected tile when the pointer is over it;
- * otherwise zoom. Only the selected tile turns, so the wheel still zooms over a crowded layout.
+ * What the wheel does: rotate the tiles being dragged, or the selection when the pointer is over a selected tile;
+ * otherwise zoom. Only selected tiles turn, so the wheel still zooms over a crowded layout.
  */
-export function wheelAction(
-  layout: Layout,
-  drag: DragState | null,
-  selectedId: string | null,
-  hex: Axial | null,
-): 'rotate' | 'zoom' {
+export function wheelAction(layout: Layout, drag: DragState | null, selectedIds: string[], hex: Axial | null): 'rotate' | 'zoom' {
   if (drag) return 'rotate';
-  const selected = layout.tiles.find((t) => t.id === selectedId);
-  return selected && hex && selected.q === hex.q && selected.r === hex.r ? 'rotate' : 'zoom';
+  const under = hex && layout.tiles.find((t) => t.q === hex.q && t.r === hex.r);
+  return under && selectedIds.includes(under.id) ? 'rotate' : 'zoom';
 }
 
 /**

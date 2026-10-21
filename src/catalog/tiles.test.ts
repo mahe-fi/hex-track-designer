@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { canonicalRotation, checkCatalog, distinctRotations, MAX_TILES_PER_TAB, paletteTabs, TILE_CATEGORIES, nextRotation, TILE_TYPES, tilePorts, tileType } from './tiles';
+import { canonicalRotation, checkCatalog, distinctRotations, MAX_TILES_PER_TAB, paletteTabs, TILE_CATEGORIES, TILE_TYPES, tilePorts, tileType } from './tiles';
 import { portKey } from '../geometry/ports';
 import tileData from './tiles.json';
 import { edge } from '../geometry/hex';
@@ -65,12 +65,12 @@ describe('rotations', () => {
     expect(distinctRotations(tileType('turnout-compact-L'))).toEqual([0, 1, 2, 3, 4, 5]);
   });
 
-  it('maps equivalent rotations to the first one and steps between distinct ones', () => {
+  it('maps equivalent rotations to the first one', () => {
     const straight = tileType('straight');
     expect(canonicalRotation(straight, 4)).toBe(1);
-    expect(nextRotation(straight, 2)).toBe(0);
-    expect(nextRotation(straight, 0, -1)).toBe(2);
-    expect(nextRotation(straight, 5)).toBe(0); // 5 looks like 2
+    expect(canonicalRotation(straight, 3)).toBe(0);
+    expect(canonicalRotation(straight, -1)).toBe(2); // −60° looks like 120°
+    expect(canonicalRotation(tileType('turnout-compact-L'), 7)).toBe(1);
   });
 });
 

@@ -11,13 +11,13 @@ const ctrl = (key: string, shift = false) => handleShortcut(key, { shift, ctrl: 
 const pointer = { x: 0, y: 0 };
 
 function placeSelected(typeId: string) {
-  s().startDrag({ typeId, rotation: 0, pointer });
+  s().startPaletteDrag(typeId, pointer);
   s().updateDrag(pointer, { q: 0, r: 0 });
   s().endDrag();
 }
 
 describe('keyboard shortcuts', () => {
-  beforeEach(() => useEditor.setState({ doc: emptyDoc, selectedId: null, drag: null, view: DEFAULT_VIEW, history: emptyHistory() }));
+  beforeEach(() => useEditor.setState({ doc: emptyDoc, selectedIds: [], tool: 'pan', drag: null, view: DEFAULT_VIEW, history: emptyHistory() }));
 
   it('rotates the selected tile with R, backwards with Shift+R, in either case', () => {
     placeSelected('turnout-compact-L');
@@ -46,12 +46,12 @@ describe('keyboard shortcuts', () => {
   });
 
   it('cancels a drag with Escape, or else clears the selection', () => {
-    s().startDrag({ typeId: 'straight', rotation: 0, pointer });
+    s().startPaletteDrag('straight', pointer);
     press('Escape');
     expect(s().drag).toBeNull();
     placeSelected('straight');
     press('Escape');
-    expect(s().selectedId).toBeNull();
+    expect(s().selectedIds).toEqual([]);
     expect(s().doc.tiles).toHaveLength(1);
   });
 
@@ -66,6 +66,22 @@ describe('keyboard shortcuts', () => {
     expect(s().doc.tiles).toHaveLength(1);
     expect(ctrl('y')).toBe(true);
     expect(s().doc.tiles[0].rotation).toBe(1);
+  });
+
+  it('picks the select tool with V and the pan tool with H', () => {
+    expect(press('v')).toBe(true);
+    expect(s().tool).toBe('select');
+    expect(press('H')).toBe(true);
+    expect(s().tool).toBe('pan');
+  });
+
+  it('selects every tile with Ctrl+A', () => {
+    placeSelected('straight');
+    s().startPaletteDrag('straight', pointer);
+    s().updateDrag(pointer, { q: 1, r: 0 });
+    s().endDrag();
+    expect(ctrl('a')).toBe(true);
+    expect(s().selectedIds).toEqual(s().doc.tiles.map((t) => t.id));
   });
 
   it('leaves other keys, and Ctrl with the editing keys, to the browser', () => {

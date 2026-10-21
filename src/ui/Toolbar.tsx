@@ -10,14 +10,15 @@ export function Toolbar() {
   const tiles = useEditor((s) => s.doc.tiles);
   const count = tiles.length;
   const ends = useMemo(() => countEnds(checkConnections(tiles)), [tiles]);
-  const hasSelection = useEditor((s) => s.selectedId !== null);
-  const canMirror = useEditor((s) => {
-    const tile = s.doc.tiles.find((t) => t.id === s.selectedId);
-    return !!tile && !!tileType(tile.typeId).companionId;
-  });
+  const selectedCount = useEditor((s) => s.selectedIds.length);
+  const hasSelection = selectedCount > 0;
+  const canMirror = useEditor((s) =>
+    s.doc.tiles.some((t) => s.selectedIds.includes(t.id) && !!tileType(t.typeId).companionId),
+  );
+  const tool = useEditor((s) => s.tool);
   const canUndo = useEditor((s) => s.history.past.length > 0);
   const canRedo = useEditor((s) => s.history.future.length > 0);
-  const { rotate, mirror, deleteSelected, zoomBy, fitToLayout, toggleParts, newLayout, undo, redo } = useEditor.getState();
+  const { rotate, mirror, deleteSelected, zoomBy, fitToLayout, toggleParts, newLayout, undo, redo, setTool } = useEditor.getState();
   const fileInput = useRef<HTMLInputElement>(null);
   const [printing, setPrinting] = useState(false);
 
@@ -80,7 +81,25 @@ export function Toolbar() {
           ↷
         </button>
       </div>
-      <div className="toolbar-group" role="group" aria-label="Selected tile">
+      <div className="toolbar-group" role="group" aria-label="Tool">
+        <button
+          onClick={() => setTool('select')}
+          aria-pressed={tool === 'select'}
+          aria-label="Select tool"
+          title="Select tool: drag on empty space to draw a selection box (V)"
+        >
+          ⬚
+        </button>
+        <button
+          onClick={() => setTool('pan')}
+          aria-pressed={tool === 'pan'}
+          aria-label="Pan tool"
+          title="Pan tool: drag on empty space to move the view (H)"
+        >
+          ✥
+        </button>
+      </div>
+      <div className="toolbar-group" role="group" aria-label="Selection">
         <button onClick={() => rotate(-1)} disabled={!hasSelection} title="Rotate anticlockwise (Shift+R)" aria-label="Rotate anticlockwise">
           ⟲
         </button>
@@ -110,6 +129,7 @@ export function Toolbar() {
       </button>
       <span className="status">
         {count} {count === 1 ? 'hex' : 'hexes'}
+        {selectedCount > 1 && ` · ${selectedCount} selected`}
         {ends.open > 0 && (
           <span className="status-open" title="Track ends with no tile beyond them (orange marks)">
             {' · '}
@@ -123,7 +143,7 @@ export function Toolbar() {
           </span>
         )}
       </span>
-      <span className="hint">Drag tiles onto the grid · R rotate · F mirror · Del delete · Alt-drag copies · Ctrl+Z undo · drag to pan · wheel zooms or turns the selected tile</span>
+      <span className="hint">Drag tiles onto the grid · R or wheel rotates · F mirror · Del delete · Alt-drag copies · Shift-click selects more · Ctrl+Z undo</span>
     </header>
   );
 }

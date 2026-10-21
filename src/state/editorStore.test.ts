@@ -9,20 +9,20 @@ const pointer = { x: 0, y: 0 };
 
 /** Drag a tile type from the palette and drop it on a hex. */
 function dropNew(typeId: string, q: number, r: number, rotateSteps = 0) {
-  s().startDrag({ typeId, rotation: 0, pointer });
+  s().startPaletteDrag(typeId, pointer);
   for (let i = 0; i < rotateSteps; i++) s().rotate(1);
   s().updateDrag(pointer, { q, r });
   s().endDrag();
 }
 
 describe('editor store', () => {
-  beforeEach(() => useEditor.setState({ doc: emptyDoc, selectedId: null, drag: null, view: DEFAULT_VIEW, canvasSize: { width: 800, height: 600 }, history: emptyHistory() }));
+  beforeEach(() => useEditor.setState({ doc: emptyDoc, selectedIds: [], tool: 'pan', drag: null, view: DEFAULT_VIEW, canvasSize: { width: 800, height: 600 }, history: emptyHistory() }));
 
   it('places a dropped palette tile and selects it', () => {
     dropNew('curve-r216', 1, 2, 2);
     const [t] = s().doc.tiles;
     expect(t).toMatchObject({ typeId: 'curve-r216', q: 1, r: 2, rotation: 2 });
-    expect(s().selectedId).toBe(t.id);
+    expect(s().selectedIds).toEqual([t.id]);
     expect(s().drag).toBeNull();
   });
 
@@ -47,7 +47,7 @@ describe('editor store', () => {
   });
 
   it('cancels a drop off the canvas', () => {
-    s().startDrag({ typeId: 'straight', rotation: 0, pointer });
+    s().startPaletteDrag('straight', pointer);
     s().updateDrag(pointer, null);
     s().endDrag();
     expect(s().doc.tiles).toHaveLength(0);
@@ -56,7 +56,7 @@ describe('editor store', () => {
   it('moves a placed tile, keeping its id', () => {
     dropNew('straight', 0, 0);
     const id = s().doc.tiles[0].id;
-    s().startDrag({ typeId: 'straight', rotation: 0, movingId: id, pointer });
+    s().startTileDrag(id, pointer, false);
     s().updateDrag(pointer, { q: 3, r: -1 });
     s().endDrag();
     expect(s().doc.tiles).toEqual([{ id, typeId: 'straight', q: 3, r: -1, rotation: 0 }]);
@@ -81,7 +81,7 @@ describe('editor store', () => {
     expect(first).toEqual(original);
     expect(copy).toMatchObject({ typeId: 'curve-r216', q: 1, r: 0, rotation: 2 });
     expect(copy.id).not.toBe(original.id);
-    expect(s().selectedId).toBe(copy.id);
+    expect(s().selectedIds).toEqual([copy.id]);
   });
 
   it('refuses to drop a copy onto its own original', () => {
@@ -112,7 +112,7 @@ describe('editor store', () => {
     dropNew('straight', 0, 0);
     s().deleteSelected();
     expect(s().doc.tiles).toHaveLength(0);
-    expect(s().selectedId).toBeNull();
+    expect(s().selectedIds).toEqual([]);
   });
 
   it('mirrors the selected tile to its companion, keeping its place and rotation', () => {
@@ -129,7 +129,7 @@ describe('editor store', () => {
     const before = s().doc;
     s().mirror();
     expect(s().doc).toBe(before);
-    s().startDrag({ typeId: 'crossover-L', rotation: 0, pointer });
+    s().startPaletteDrag('crossover-L', pointer);
     s().mirror();
     s().updateDrag(pointer, { q: 1, r: 0 });
     s().endDrag();
@@ -160,7 +160,134 @@ describe('editor store', () => {
     });
     expect(dropped).toEqual(['tile 2: unknown tile type "nope"']);
     expect(s().doc).toEqual({ name: '', tiles: [{ id: 'x', typeId: 'curve-r216', q: 2, r: 0, rotation: 1 }], bomPrefs: { S248: '4xS62' } });
-    expect(s().selectedId).toBeNull();
+    expect(s().selectedIds).toEqual([]);
+  });
+
+  describe('selecting several tiles', () => {
+    /** Three curves in a row at (0,0), (1,0), (2,0); returns their ids. */
+    function row(): string[] {
+      dropNew('curve-r216', 0, 0);
+      dropNew('curve-r216', 1, 0);
+      dropNew('curve-r216', 2, 0);
+      return s().doc.tiles.map((t) => t.id);
+    }
+    const positions = () => s().doc.tiles.map((t) => [t.q, t.r, t.rotation]);
+
+    it('selects, adds, toggles and selects all', () => {
+      const [a, b, c] = row();
+      s().select([a]);
+      s().addToSelection([b, a]);
+      expect(s().selectedIds).toEqual([a, b]);
+      s().toggleSelected(a);
+      expect(s().selectedIds).toEqual([b]);
+      s().toggleSelected(c);
+      expect(s().selectedIds).toEqual([b, c]);
+      s().selectAll();
+      expect(s().selectedIds).toEqual([a, b, c]);
+    });
+
+    it('drags the whole selection when a selected tile is dragged', () => {
+      const [a, b, c] = row();
+      s().select([a, b]);
+      s().startTileDrag(b, pointer, false);
+      s().updateDrag(pointer, { q: 2, r: 1 }); // b to (2,1), so a to (1,1)
+      s().endDrag();
+      expect(positions()).toEqual([
+        [1, 1, 0],
+        [2, 1, 0],
+        [2, 0, 0],
+      ]);
+      expect(s().selectedIds).toEqual([b, a]);
+      expect(s().doc.tiles[2].id).toBe(c);
+    });
+
+    it('drags only an unselected tile, selecting it instead', () => {
+      const [a, b, c] = row();
+      s().select([a, b]);
+      s().startTileDrag(c, pointer, false);
+      expect(s().selectedIds).toEqual([c]);
+      expect(s().drag?.tiles).toHaveLength(1);
+    });
+
+    it('copies the selection with Alt, selecting the copies', () => {
+      const [a, b] = row();
+      s().select([a, b]);
+      s().startTileDrag(a, pointer, true);
+      s().updateDrag(pointer, { q: 0, r: 1 });
+      s().endDrag();
+      expect(s().doc.tiles).toHaveLength(5);
+      expect(s().selectedIds).toEqual(s().doc.tiles.slice(3).map((t) => t.id));
+      s().undo();
+      expect(s().doc.tiles).toHaveLength(3);
+    });
+
+    it('rotates the selection about its middle tile as one undo step', () => {
+      row();
+      s().selectAll();
+      s().rotate(1);
+      expect(positions()).toEqual([
+        [1, -1, 1],
+        [1, 0, 1],
+        [1, 1, 1],
+      ]);
+      s().undo();
+      expect(positions()).toEqual([
+        [0, 0, 0],
+        [1, 0, 0],
+        [2, 0, 0],
+      ]);
+    });
+
+    it('explains, and changes nothing, when the selection has no room to turn', () => {
+      const [a, b] = row();
+      dropNew('straight', 0, 1); // b, east of a, turns to a's south-east neighbour (0, 1)
+      s().select([a, b]);
+      const before = s().doc;
+      s().rotate(1);
+      expect(s().doc).toBe(before);
+      expect(s().notice?.title).toBe("The selection can't turn here");
+    });
+
+    it('rotates a dragged group about the tile under the pointer', () => {
+      const [a, b] = row();
+      s().select([a, b]);
+      s().startTileDrag(a, pointer, false);
+      s().rotate(1);
+      s().updateDrag(pointer, { q: 0, r: -2 });
+      s().endDrag();
+      expect(positions()).toEqual([
+        [0, -2, 1],
+        [0, -1, 1], // was east of a, now south-east
+        [2, 0, 0],
+      ]);
+    });
+
+    it('mirrors and deletes the whole selection', () => {
+      dropNew('turnout4-L', 0, 0);
+      dropNew('turnout4-L', 1, 0);
+      dropNew('wye', 2, 0);
+      s().selectAll();
+      s().mirror();
+      expect(s().doc.tiles.map((t) => t.typeId)).toEqual(['turnout4-R', 'turnout4-R', 'wye']);
+      s().select(s().doc.tiles.slice(1).map((t) => t.id));
+      s().deleteSelected();
+      expect(s().doc.tiles.map((t) => t.typeId)).toEqual(['turnout4-R']);
+      expect(s().selectedIds).toEqual([]);
+    });
+
+    it('keeps the selected tiles that are still there after undo', () => {
+      const [a, b, c] = row();
+      s().select([a, c]);
+      s().undo(); // removes c
+      expect(s().selectedIds).toEqual([a]);
+      expect(b).toBeTruthy();
+    });
+
+    it('switches between the select and pan tools', () => {
+      expect(s().tool).toBe('pan');
+      s().setTool('select');
+      expect(s().tool).toBe('select');
+    });
   });
 
   describe('undo and redo', () => {
@@ -169,7 +296,7 @@ describe('editor store', () => {
       const id = s().doc.tiles[0].id;
       s().rotate(1);
       s().mirror();
-      s().startDrag({ typeId: 'turnout4-R', rotation: 1, movingId: id, pointer });
+      s().startTileDrag(id, pointer, false);
       s().updateDrag(pointer, { q: 2, r: 0 });
       s().endDrag();
       s().deleteSelected();
@@ -202,7 +329,7 @@ describe('editor store', () => {
     it('makes no undo step for actions that change nothing', () => {
       dropNew('straight', 0, 0);
       dropNew('straight', 0, 0); // occupied, refused
-      s().select(null);
+      s().select([]);
       s().rotate(1); // nothing selected
       s().undo();
       expect(s().doc.tiles).toEqual([]);
@@ -241,17 +368,17 @@ describe('editor store', () => {
 
     it('keeps the selection when its tile is still there, and clears it when not', () => {
       dropNew('straight', 0, 0);
-      const id = s().selectedId;
+      const id = s().selectedIds[0];
       s().rotate(1);
       s().undo();
-      expect(s().selectedId).toBe(id);
+      expect(s().selectedIds).toEqual([id]);
       s().undo(); // removes the tile
-      expect(s().selectedId).toBeNull();
+      expect(s().selectedIds).toEqual([]);
     });
 
     it('cancels a drag in progress', () => {
       dropNew('straight', 0, 0);
-      s().startDrag({ typeId: 'straight', rotation: 0, pointer });
+      s().startPaletteDrag('straight', pointer);
       s().undo();
       expect(s().drag).toBeNull();
       expect(s().doc.tiles).toHaveLength(0);

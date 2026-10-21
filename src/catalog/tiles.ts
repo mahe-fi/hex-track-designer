@@ -177,13 +177,6 @@ export function canonicalRotation(t: TileType, rotation: number): number {
   return distinctRotations(t).find((d) => rotationSignature(t, d) === target) ?? r;
 }
 
-/** Step to the next (`step` = 1) or previous (-1) distinct rotation. */
-export function nextRotation(t: TileType, rotation: number, step: 1 | -1 = 1): number {
-  const list = distinctRotations(t);
-  const i = list.indexOf(canonicalRotation(t, rotation));
-  return list[(i + step + list.length) % list.length];
-}
-
 export interface PaletteTab {
   category: TileCategory;
   label: string;

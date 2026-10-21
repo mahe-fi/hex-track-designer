@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { rotationFromWheel, wheelAction, wheelPixels } from './wheel';
 
 const layout = { tiles: [{ id: 'a', typeId: 'straight', q: 1, r: 0, rotation: 0 }] };
-const drag = { typeId: 'straight', rotation: 0, pointer: { x: 0, y: 0 }, hex: null };
+const drag = { tiles: [{ typeId: 'straight', rotation: 0, offset: { q: 0, r: 0 } }], pointer: { x: 0, y: 0 }, hex: null };
 
 /** Feed wheel deltas (px) one by one, collecting the rotation steps they produce. */
 function steps(deltas: number[]): number[] {
@@ -21,17 +21,18 @@ describe('mouse wheel', () => {
     expect(wheelPixels(-1, 2)).toBe(-800);
   });
 
-  it('rotates the selected tile when the pointer is over it, and zooms anywhere else', () => {
-    expect(wheelAction(layout, null, 'a', { q: 1, r: 0 })).toBe('rotate');
-    expect(wheelAction(layout, null, 'a', { q: 0, r: 0 })).toBe('zoom');
-    expect(wheelAction(layout, null, 'a', null)).toBe('zoom');
-    expect(wheelAction(layout, null, null, { q: 1, r: 0 })).toBe('zoom'); // over a tile that isn't selected
-    expect(wheelAction(layout, null, 'deleted', { q: 1, r: 0 })).toBe('zoom');
+  it('rotates the selection when the pointer is over a selected tile, and zooms anywhere else', () => {
+    expect(wheelAction(layout, null, ['a'], { q: 1, r: 0 })).toBe('rotate');
+    expect(wheelAction(layout, null, ['b', 'a'], { q: 1, r: 0 })).toBe('rotate');
+    expect(wheelAction(layout, null, ['a'], { q: 0, r: 0 })).toBe('zoom');
+    expect(wheelAction(layout, null, ['a'], null)).toBe('zoom');
+    expect(wheelAction(layout, null, [], { q: 1, r: 0 })).toBe('zoom'); // over a tile that isn't selected
+    expect(wheelAction(layout, null, ['deleted'], { q: 1, r: 0 })).toBe('zoom');
   });
 
-  it('rotates a tile being dragged, wherever the pointer is', () => {
-    expect(wheelAction(layout, drag, null, null)).toBe('rotate');
-    expect(wheelAction(layout, drag, null, { q: 5, r: 5 })).toBe('rotate');
+  it('rotates tiles being dragged, wherever the pointer is', () => {
+    expect(wheelAction(layout, drag, [], null)).toBe('rotate');
+    expect(wheelAction(layout, drag, [], { q: 5, r: 5 })).toBe('rotate');
   });
 
   it('turns one mouse notch into one step: down clockwise, up anticlockwise', () => {
