@@ -62,6 +62,41 @@ describe('editor store', () => {
     expect(s().doc.tiles).toEqual([{ id, typeId: 'straight', q: 3, r: -1, rotation: 0 }]);
   });
 
+  it('moves a placed tile dragged without copying', () => {
+    dropNew('curve-r216', 0, 0, 2);
+    const id = s().doc.tiles[0].id;
+    s().startTileDrag(id, pointer, false);
+    s().updateDrag(pointer, { q: 1, r: 1 });
+    s().endDrag();
+    expect(s().doc.tiles).toEqual([{ id, typeId: 'curve-r216', q: 1, r: 1, rotation: 2 }]);
+  });
+
+  it('copies a placed tile, with its rotation, leaving the original and selecting the copy', () => {
+    dropNew('curve-r216', 0, 0, 2);
+    const original = s().doc.tiles[0];
+    s().startTileDrag(original.id, pointer, true);
+    s().updateDrag(pointer, { q: 1, r: 0 });
+    s().endDrag();
+    const [first, copy] = s().doc.tiles;
+    expect(first).toEqual(original);
+    expect(copy).toMatchObject({ typeId: 'curve-r216', q: 1, r: 0, rotation: 2 });
+    expect(copy.id).not.toBe(original.id);
+    expect(s().selectedId).toBe(copy.id);
+  });
+
+  it('refuses to drop a copy onto its own original', () => {
+    dropNew('straight', 0, 0);
+    s().startTileDrag(s().doc.tiles[0].id, pointer, true);
+    s().updateDrag(pointer, { q: 0, r: 0 });
+    s().endDrag();
+    expect(s().doc.tiles).toHaveLength(1);
+  });
+
+  it('ignores a drag of a tile that no longer exists', () => {
+    s().startTileDrag('gone', pointer, false);
+    expect(s().drag).toBeNull();
+  });
+
   it('rotates through distinct rotations only', () => {
     dropNew('straight', 0, 0);
     const rotations = [1, 2, 3, 4].map(() => {

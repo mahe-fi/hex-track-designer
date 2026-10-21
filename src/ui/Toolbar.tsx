@@ -117,7 +117,7 @@ export function Toolbar() {
           </span>
         )}
       </span>
-      <span className="hint">Drag tiles onto the grid · R / Shift+R rotate · F mirror · Del delete · Ctrl+Z undo · drag empty space to pan · wheel zooms</span>
+      <span className="hint">Drag tiles onto the grid · R / Shift+R rotate · F mirror · Del delete · Alt-drag copies · Ctrl+Z undo · drag empty space to pan · wheel zooms</span>
     </header>
   );
 }

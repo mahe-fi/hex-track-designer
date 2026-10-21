@@ -40,6 +40,8 @@ export interface EditorState {
 
   select(id: string | null): void;
   startDrag(drag: Omit<DragState, 'hex'>): void;
+  /** Start dragging a placed tile: it moves, or with `copy` a copy is dragged and the original stays put. */
+  startTileDrag(id: string, pointer: Point, copy: boolean): void;
   updateDrag(pointer: Point, hex: Axial | null): void;
   /** Drop the dragged tile on its current hex, if that's allowed; otherwise just cancel. */
   endDrag(): void;
@@ -104,6 +106,12 @@ export const useEditor = create<EditorState>((set, get) => {
     select: (id) => set({ selectedId: id }),
 
     startDrag: (drag) => set({ drag: { ...drag, hex: null }, selectedId: drag.movingId ?? null }),
+
+    startTileDrag: (id, pointer, copy) => {
+      const tile = get().doc.tiles.find((t) => t.id === id);
+      if (!tile) return;
+      get().startDrag({ typeId: tile.typeId, rotation: tile.rotation, movingId: copy ? undefined : id, pointer });
+    },
 
     updateDrag: (pointer, hex) => {
       const { drag } = get();
