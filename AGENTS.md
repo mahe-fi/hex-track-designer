@@ -28,7 +28,17 @@
   independent source: the HEX TRAK deck, KATO specifications, or a hand calculation written down in the test.
 - Name tests after the behaviour they check, so a failure explains itself.
 - Check UI behaviour that matters (drag and drop, panels, layout at phone width) in a real browser before
-  calling the work done.
+  calling the work done. See "Browser checks" below.
+
+## Browser checks
+
+- The user often has their own dev server on port 5173. Start a separate one for checks
+  (`pnpm dev --port 5174 --strictPort`) and stop it afterwards.
+- Until milestone 8 adds Playwright to the project, write Playwright scripts outside the repo (a scratch folder with its
+  own `playwright` dependency). On this machine (WSL) use **Firefox**: Chromium lacks system libraries that need sudo.
+- A layout can be set up quickly by writing the autosave key `hex-trak-planner/layout` in localStorage (the export file
+  format) and reloading.
+- Check for console errors, and look at screenshots, not just DOM state.
 
 ## Project basics
 

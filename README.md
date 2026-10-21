@@ -11,8 +11,11 @@ Requires Node (version in `.nvmrc`, use `nvm use`) and pnpm (via corepack: `core
 
 ```sh
 pnpm install
-pnpm dev        # dev server
-pnpm test       # unit tests
-pnpm build      # typecheck + production build
+pnpm dev            # dev server
+pnpm test           # unit tests (about 1 s; skips the slow research search)
+pnpm test:all       # every test, including the research search (about 15 s)
+pnpm test:research  # only the research search
+pnpm research       # regenerate docs/research from the current catalog
+pnpm build          # typecheck + production build
 pnpm lint
 ```
