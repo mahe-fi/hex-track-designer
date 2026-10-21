@@ -78,7 +78,7 @@ All curves come 4 per pack; viaduct curves come 2 per pack.
 | 20-100 | 249mm radius 45° Curve Track | R249-45 | 4 | **HT** |
 | 20-171 | 216mm radius 15° Curve Track | R216-15 | 4 | **HT** |
 | 20-170 | 216mm radius 45° Curve Track | R216-45 | 4 | **HT** |
-| 20-172 | 183mm radius 45° Curve Track (Compact) | R183-45 | 4 | phase 2 |
+| 20-172 | 183mm radius 45° Curve Track (Compact) | R183-45 | 4 | phase 3 |
 | 20-174 | 150mm radius 45° Curve Track (Compact) | R150-45 | 4 | |
 | 20-176 | 117mm radius 45° Curve Track (Compact) | R117-45 | 4 | |
 | 20-505 | 249mm radius 45° Single Track Viaduct Curve Track | R249-45V | 2 | |
@@ -132,7 +132,7 @@ The compact series isn't on the English website as its own section. Its curves a
 |---|---|---|---|---|
 | 20-240 | Electric turnout R150mm 45° (left) | EP150-45L | 1 | **HT** |
 | 20-241 | Electric turnout R150mm 45° (right) | EP150-45R | 1 | **HT** |
-| 20-172 | Unitrack Compact curve R183mm 45°: fits outside R150-45; 2 packs (8 pcs) make a circle | R183-45 | 4 | phase 2 |
+| 20-172 | Unitrack Compact curve R183mm 45°: fits outside R150-45; 2 packs (8 pcs) make a circle | R183-45 | 4 | phase 3 |
 | 20-174 | Unitrack Compact curve R150mm 45°: same radius as the CV1 set; 2 packs make a circle | R150-45 | 4 | |
 | 20-176 | Unitrack Compact curve R117mm 45°: fits inside R150-45; 2 packs make a circle | R117-45 | 4 | |
 | 20-890 | CV1 Unitrack Compact endless basic set (plan 325 × 573 mm) | — | R150-45 ×8, S124 ×3, S62 ×1, S62F ×1, rerailer | |
