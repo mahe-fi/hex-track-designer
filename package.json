@@ -8,9 +8,11 @@
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "test": "vitest run",
-    "test:watch": "vitest",
-    "research": "tsx scripts/research.ts"
+    "test": "vitest run --exclude 'src/research/**'",
+    "test:watch": "vitest --exclude 'src/research/**'",
+    "research": "tsx scripts/research.ts",
+    "test:research": "vitest run src/research",
+    "test:all": "vitest run"
   },
   "dependencies": {
     "react": "^19.1.0",

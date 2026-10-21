@@ -33,6 +33,7 @@
 ## Project basics
 
 - Package manager: **pnpm** (not npm). Node version: `.nvmrc` (`nvm use`).
-- Before committing: `pnpm test`, `pnpm lint` and `pnpm build` must all pass.
+- Tests: `pnpm test` (about 1 s) while working; it skips the slow research search (`pnpm test:research`, about 15 s).
+- Before committing: `pnpm test:all`, `pnpm lint` and `pnpm build` must all pass.
 - `docs/PLAN.md` is the plan and milestone list; keep it up to date when work changes it.
   Background material is in `docs/background/`, research results in `docs/research/` (regenerate with `pnpm research`).
