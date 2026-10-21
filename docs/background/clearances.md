@@ -45,6 +45,14 @@ H is the height above the rail top; A is half the width at the widest point.
 | Classic (1920–1969) | **42 mm** | 28 mm | 22 ft |
 | Modern (post-1983) | **44 mm** | 34 mm | 23 ft (double-stack containers) |
 
+## Decided (2026-10-21)
+
+- **Level height 50 mm** (tile top to tile top). **Tiles are 10 mm thick**, so the upper tile's underside is 40 mm above
+  the lower tile's top. Clearance above the lower rail top = 40 mm minus the Unitrack height (deck to rail top, still to verify).
+- **Ramps climb 10 mm per hex**, so 5 ramp tiles make one level. Ramp tiles are only single- and double-track straights and curves.
+- Grade per track (10 mm over the track length in one hex): straight 248 mm → **4.0%**; R249 60° (260.8 mm) → 3.8%;
+  R216 60° (226.2 mm) → **4.4%**, plus the extra drag of a tight curve.
+
 ## What this means for HEX TRAK
 
 - **Clearance to plan for:** 33 mm covers European and Japanese stock without overhead wire (NEM). 42–44 mm covers
