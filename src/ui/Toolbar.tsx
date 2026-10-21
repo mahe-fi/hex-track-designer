@@ -1,23 +1,57 @@
 import { tileType } from '../catalog/tiles';
+import { useMemo, useRef } from 'react';
+import { checkConnections, countEnds } from '../state/connections';
 import { useEditor } from '../state/editorStore';
+import { importLayout, layoutFileName, serializeDoc } from '../state/persistence';
+import { downloadText } from './download';
 
 export function Toolbar() {
-  const count = useEditor((s) => s.doc.tiles.length);
+  const tiles = useEditor((s) => s.doc.tiles);
+  const count = tiles.length;
+  const ends = useMemo(() => countEnds(checkConnections(tiles)), [tiles]);
   const hasSelection = useEditor((s) => s.selectedId !== null);
   const canMirror = useEditor((s) => {
     const tile = s.doc.tiles.find((t) => t.id === s.selectedId);
     return !!tile && !!tileType(tile.typeId).companionId;
   });
-  const { rotate, mirror, deleteSelected, zoomBy, fitToLayout, toggleParts } = useEditor.getState();
+  const { rotate, mirror, deleteSelected, zoomBy, fitToLayout, toggleParts, newLayout } = useEditor.getState();
+  const fileInput = useRef<HTMLInputElement>(null);
+
+  const startNew = () => {
+    if (count > 0 && !window.confirm('Start a new layout? The current tiles will be removed.')) return;
+    newLayout();
+  };
+  const exportFile = () => downloadText(layoutFileName(new Date()), serializeDoc(useEditor.getState().doc));
+  const importFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = ''; // so choosing the same file again still triggers a change
+    if (!file) return;
+    const replaced = importLayout(await file.text(), useEditor.getState(), () =>
+      window.confirm('Replace the current layout with the imported one?'),
+    );
+    if (replaced) fitToLayout();
+  };
 
   return (
     <header className="toolbar">
       <h1>HEX TRAK Planner</h1>
+      <div className="toolbar-group" role="group" aria-label="Layout">
+        <button onClick={startNew} title="Start a new, empty layout">
+          New
+        </button>
+        <button onClick={() => fileInput.current?.click()} title="Open a layout file (.json)">
+          Import…
+        </button>
+        <button onClick={exportFile} disabled={count === 0} title="Save the layout as a file (.json)">
+          Export
+        </button>
+        <input ref={fileInput} type="file" accept=".json,application/json" onChange={importFile} hidden />
+      </div>
       <div className="toolbar-group" role="group" aria-label="Selected tile">
-        <button onClick={() => rotate(-1)} disabled={!hasSelection} title="Rotate anticlockwise (Shift+R)">
+        <button onClick={() => rotate(-1)} disabled={!hasSelection} title="Rotate anticlockwise (Shift+R)" aria-label="Rotate anticlockwise">
           ⟲
         </button>
-        <button onClick={() => rotate(1)} disabled={!hasSelection} title="Rotate clockwise (R)">
+        <button onClick={() => rotate(1)} disabled={!hasSelection} title="Rotate clockwise (R)" aria-label="Rotate clockwise">
           ⟳
         </button>
         <button onClick={mirror} disabled={!canMirror} title="Mirror: swap left/right version (F)">
@@ -28,10 +62,10 @@ export function Toolbar() {
         </button>
       </div>
       <div className="toolbar-group" role="group" aria-label="View">
-        <button onClick={() => zoomBy(1 / 1.25)} title="Zoom out">
+        <button onClick={() => zoomBy(1 / 1.25)} title="Zoom out" aria-label="Zoom out">
           −
         </button>
-        <button onClick={() => zoomBy(1.25)} title="Zoom in">
+        <button onClick={() => zoomBy(1.25)} title="Zoom in" aria-label="Zoom in">
           +
         </button>
         <button onClick={fitToLayout} title="Fit layout to window">
@@ -43,6 +77,18 @@ export function Toolbar() {
       </button>
       <span className="status">
         {count} {count === 1 ? 'hex' : 'hexes'}
+        {ends.open > 0 && (
+          <span className="status-open" title="Track ends with no tile beyond them (orange marks)">
+            {' · '}
+            {ends.open} open {ends.open === 1 ? 'end' : 'ends'}
+          </span>
+        )}
+        {ends.mismatch > 0 && (
+          <span className="status-mismatch" title="Track that doesn't line up with the next tile (red marks)">
+            {' · '}
+            {ends.mismatch} {ends.mismatch === 1 ? 'mismatch' : 'mismatches'}
+          </span>
+        )}
       </span>
       <span className="hint">Drag tiles onto the grid · R / Shift+R rotate · F mirror · Del delete · drag empty space to pan · wheel zooms</span>
     </header>

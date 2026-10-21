@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { tileType } from '../catalog/tiles';
 import { hexToPixel, pixelToHex, visibleHexes, type Axial } from '../geometry/hex';
-import { gridPath, hexOutlinePath } from '../geometry/svg';
+import { portPose } from '../geometry/ports';
+import { gridPath, hexOutlinePath, jointTick } from '../geometry/svg';
+import { checkConnections } from '../state/connections';
 import { canDrop, useEditor } from '../state/editorStore';
 import { HexTile } from './HexTile';
 import { pan, screenToWorld, viewBox } from '../state/view';
@@ -141,6 +143,13 @@ export function Canvas() {
     return gridPath(visibleHexes(bounds, MAX_GRID_HEXES));
   }, [view, size]);
 
+  // Track ends that don't connect; the tile being moved is checked where it lands, not where it was.
+  const movingId = drag?.movingId;
+  const looseEnds = useMemo(
+    () => checkConnections(layout.tiles.filter((t) => t.id !== movingId)).filter((e) => e.status !== 'connected'),
+    [layout.tiles, movingId],
+  );
+
   const selected = layout.tiles.find((t) => t.id === selectedId);
   const ghostOk = canDrop(layout, drag);
 
@@ -169,6 +178,20 @@ export function Canvas() {
         {selected && !drag && (
           <path className="selection" transform={`translate(${hexToPixel(selected).x} ${hexToPixel(selected).y})`} d={OUTLINE} />
         )}
+        {/* Drawn over the selection outline so ends on a selected tile stay visible. */}
+        <g pointerEvents="none">
+          {looseEnds.map((e) => {
+            const c = hexToPixel(e.hex);
+            const p = portPose(e.port);
+            return (
+              <path
+                key={`${e.tileId}:${e.port.edge}:${e.port.offset}`}
+                className={`end-${e.status}`}
+                d={jointTick({ ...p, x: p.x + c.x, y: p.y + c.y }, 16)}
+              />
+            );
+          })}
+        </g>
         {drag?.hex && (
           <g transform={`translate(${hexToPixel(drag.hex).x} ${hexToPixel(drag.hex).y})`} pointerEvents="none">
             <HexTile tile={tileType(drag.typeId)} rotation={drag.rotation} className={ghostOk ? 'ghost' : 'ghost blocked'} />

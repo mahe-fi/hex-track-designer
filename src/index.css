@@ -10,6 +10,8 @@
   --joint: #222;
   --select: #1f5fbf;
   --blocked: #d33;
+  --end-open: #e8890c;
+  --end-mismatch: #d11;
   --text: #1a1a1a;
   --muted: #5b5650;
   font-family: system-ui, sans-serif;
@@ -348,6 +350,29 @@ body {
   pointer-events: none;
 }
 
+.end-open,
+.end-mismatch {
+  stroke-width: 4;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.end-open {
+  stroke: var(--end-open);
+}
+
+.end-mismatch {
+  stroke: var(--end-mismatch);
+}
+
+.status-open {
+  color: var(--end-open);
+}
+
+.status-mismatch {
+  color: var(--end-mismatch);
+}
+
 .ghost {
   opacity: 0.6;
 }
@@ -362,6 +387,39 @@ body {
   transform: translate(-50%, -50%);
   opacity: 0.75;
   z-index: 10;
+}
+
+/* Notice */
+
+.notice {
+  position: fixed;
+  top: 84px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 30;
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  max-width: min(560px, calc(100vw - 32px));
+  padding: 10px 12px 10px 14px;
+  background: #fff8e6;
+  border: 1px solid #e8b04a;
+  border-radius: 8px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
+  font-size: 0.85rem;
+}
+
+.notice ul {
+  margin: 4px 0 0;
+  padding-left: 18px;
+}
+
+.notice button {
+  font-size: 1.2rem;
+  line-height: 1;
+  border: none;
+  background: none;
+  cursor: pointer;
 }
 
 /* Tile drawing */

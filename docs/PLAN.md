@@ -263,7 +263,10 @@ primitives lay, so new tiles need no BOM changes.
    - The palette has ten tabs (Straight, Curves, Compact, S-track, Wide S, #4, #4 combos, #6, #6 combos, Crossover), none needing
      scrolling at 1280 × 800.
    - Still limited to 3 tracks, no R183, no plain compact curves, no variable-length track.
-6. **Connection check and persistence.** Open-end markers, autosave, JSON import and export.
+6. **Connection check and persistence.** ✔ Done. Track ends are marked orange (open: no tile beyond) or red (mismatch:
+   the next tile's track is missing or in another lane), with counts in the toolbar. The layout autosaves to the browser and
+   comes back on reload; New, Import and Export (versioned JSON, `hex-trak-layout-YYYY-MM-DD.json`). Damaged or foreign files
+   load what they can or are refused, with a notice saying what happened.
 7. **PDF export.** Layout drawing + piece list + hex count.
 
 **Phase 2+**
