@@ -79,3 +79,37 @@ export function hexCorners(): Point[] {
     return { x: HEX_SIZE * Math.cos(a), y: HEX_SIZE * Math.sin(a) };
   });
 }
+
+/** An axis-aligned rectangle in mm. */
+export interface Bounds {
+  minX: number;
+  minY: number;
+  maxX: number;
+  maxY: number;
+}
+
+/**
+ * Every hex that overlaps the rectangle (with a margin of one hex), row by row.
+ * Returns an empty list when that would be more than `max` hexes, e.g. when zoomed far out.
+ */
+export function visibleHexes(b: Bounds, max: number): Axial[] {
+  const rowH = HEX_SIZE * 1.5;
+  const colW = HEX_SIZE * Math.sqrt(3);
+  const r0 = Math.floor(b.minY / rowH) - 1;
+  const r1 = Math.ceil(b.maxY / rowH) + 1;
+  const qRange = (r: number) => [Math.floor(b.minX / colW - r / 2) - 1, Math.ceil(b.maxX / colW - r / 2) + 1];
+  // Count first, stopping as soon as the limit is passed, so a far-out zoom costs little.
+  let count = 0;
+  for (let r = r0; r <= r1; r++) {
+    const [q0, q1] = qRange(r);
+    count += q1 - q0 + 1;
+    if (count > max) return [];
+  }
+  const hexes: Axial[] = [];
+  for (let r = r0; r <= r1; r++) {
+    const [q0, q1] = qRange(r);
+    for (let q = q0; q <= q1; q++) hexes.push({ q, r });
+  }
+  return hexes;
+}
+

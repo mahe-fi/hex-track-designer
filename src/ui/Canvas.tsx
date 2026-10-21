@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { tileType } from '../catalog/tiles';
-import { HEX_SIZE, hexCorners, hexToPixel, pixelToHex, type Axial } from '../geometry/hex';
-import { hexOutlinePath } from '../geometry/svg';
+import { hexToPixel, pixelToHex, visibleHexes, type Axial } from '../geometry/hex';
+import { gridPath, hexOutlinePath } from '../geometry/svg';
 import { canDrop, useEditor } from '../state/editorStore';
 import { HexTile } from './HexTile';
 import { pan, screenToWorld, viewBox } from '../state/view';
@@ -12,7 +12,6 @@ const DRAG_THRESHOLD = 4;
 const MAX_GRID_HEXES = 6000;
 
 const OUTLINE = hexOutlinePath();
-const CORNERS = hexCorners();
 
 /** Keep the store's canvasSize in step with an element's size on screen. */
 function useCanvasSize(ref: React.RefObject<Element | null>) {
@@ -28,24 +27,6 @@ function useCanvasSize(ref: React.RefObject<Element | null>) {
   }, [ref]);
 }
 
-/** One SVG path outlining every hex in the visible area. */
-function gridPath(minX: number, minY: number, maxX: number, maxY: number): string {
-  const rowH = HEX_SIZE * 1.5;
-  const colW = HEX_SIZE * Math.sqrt(3);
-  const r0 = Math.floor(minY / rowH) - 1;
-  const r1 = Math.ceil(maxY / rowH) + 1;
-  if ((r1 - r0) * ((maxX - minX) / colW + 2) > MAX_GRID_HEXES) return '';
-  const parts: string[] = [];
-  for (let r = r0; r <= r1; r++) {
-    const q0 = Math.floor(minX / colW - r / 2) - 1;
-    const q1 = Math.ceil(maxX / colW - r / 2) + 1;
-    for (let q = q0; q <= q1; q++) {
-      const c = hexToPixel({ q, r });
-      parts.push(`M${CORNERS.map((p) => `${(p.x + c.x).toFixed(1)} ${(p.y + c.y).toFixed(1)}`).join('L')}Z`);
-    }
-  }
-  return parts.join('');
-}
 
 export function Canvas() {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -156,7 +137,8 @@ export function Canvas() {
   const grid = useMemo(() => {
     const w = size.width / view.scale;
     const h = size.height / view.scale;
-    return gridPath(view.cx - w / 2, view.cy - h / 2, view.cx + w / 2, view.cy + h / 2);
+    const bounds = { minX: view.cx - w / 2, minY: view.cy - h / 2, maxX: view.cx + w / 2, maxY: view.cy + h / 2 };
+    return gridPath(visibleHexes(bounds, MAX_GRID_HEXES));
   }, [view, size]);
 
   const selected = layout.tiles.find((t) => t.id === selectedId);

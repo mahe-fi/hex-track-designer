@@ -1,6 +1,6 @@
 import { deg, type Pose, type Segment, advance } from './pose';
 import { pieceRoutes, type Assembly, type PlacedPiece } from './track';
-import { hexCorners } from './hex';
+import { hexCorners, hexToPixel, type Axial } from './hex';
 
 const n = (v: number) => +v.toFixed(2);
 
@@ -44,3 +44,15 @@ export function jointTick(p: Pose, half = 8): string {
   const dy = half * Math.sin(a);
   return `M${n(p.x - dx)} ${n(p.y - dy)} L${n(p.x + dx)} ${n(p.y + dy)}`;
 }
+
+/** One SVG path outlining all the given hexes (shared edges are drawn twice, which doesn't show). */
+export function gridPath(hexes: Axial[]): string {
+  const corners = hexCorners();
+  return hexes
+    .map((h) => {
+      const c = hexToPixel(h);
+      return `M${corners.map((p) => `${(p.x + c.x).toFixed(1)} ${(p.y + c.y).toFixed(1)}`).join('L')}Z`;
+    })
+    .join('');
+}
+
