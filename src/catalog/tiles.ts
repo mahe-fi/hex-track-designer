@@ -1,30 +1,85 @@
 import { deg } from '../geometry/pose';
-import { portKey, rotatePort, type Port } from '../geometry/ports';
-import { assemblyPorts, primitiveAssembly, type Primitive } from '../geometry/primitives';
+import { MAX_OFFSET, portKey, rotatePort, type Port } from '../geometry/ports';
+import { assemblyPorts, PRIMITIVE_KINDS, primitiveAssembly, type Primitive } from '../geometry/primitives';
 import { mergeAssemblies, rotateAssembly, type Assembly } from '../geometry/track';
 import tileData from './tiles.json';
+
+/** Palette categories, in no particular order (tabs follow the catalog order). */
+export const TILE_CATEGORIES = [
+  'straight',
+  'curve',
+  'turnout',
+  's-track',
+  'wide-s',
+  'turnout4',
+  'turnout4-combo',
+  'turnout6',
+  'turnout6-combo',
+  'crossover',
+] as const;
+
+export type TileCategory = (typeof TILE_CATEGORIES)[number];
 
 export interface TileType {
   id: string;
   name: string;
-  category:
-    | 'straight'
-    | 'curve'
-    | 'turnout'
-    | 's-track'
-    | 'wide-s'
-    | 'turnout4'
-    | 'turnout4-combo'
-    | 'turnout6'
-    | 'turnout6-combo'
-    | 'crossover';
+  category: TileCategory;
   /** Primitives with their rotation inside the tile (0..5, in 60° steps clockwise). */
   primitives: { prim: Primitive; rotation: number }[];
   companionId?: string;
   label?: string;
 }
 
-export const TILE_TYPES: readonly TileType[] = tileData as TileType[];
+const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
+const isStep = (v: unknown, min: number, max: number) => Number.isInteger(v) && (v as number) >= min && (v as number) <= max;
+
+/** Problems with one primitive placement, described for an error message. */
+function primitiveProblems(placement: unknown): string[] {
+  if (!isRecord(placement) || !isRecord(placement.prim)) return ['a primitive entry is not { prim, rotation }'];
+  const { prim, rotation } = placement;
+  const problems: string[] = [];
+  if (!PRIMITIVE_KINDS.includes(prim.kind as Primitive['kind'])) problems.push(`unknown primitive kind "${String(prim.kind)}"`);
+  if (!isStep(rotation, 0, 5)) problems.push(`rotation ${String(rotation)} is not 0..5`);
+  if ('offset' in prim && !isStep(prim.offset, -MAX_OFFSET, MAX_OFFSET)) problems.push(`offset ${String(prim.offset)} is out of range`);
+  for (const side of ['dir', 'hand'] as const) {
+    if (side in prim && prim[side] !== 'L' && prim[side] !== 'R') problems.push(`${side} must be "L" or "R"`);
+  }
+  return problems;
+}
+
+/**
+ * Check tile catalog data (the parsed tiles.json) and return it typed.
+ * Throws one error listing every problem, so a broken catalog fails at startup with a clear message.
+ * Track geometry (ports, clearance, mirroring) is checked by the catalog tests instead.
+ */
+export function checkCatalog(data: unknown): TileType[] {
+  if (!Array.isArray(data)) throw new Error('Tile catalog must be an array');
+  const problems: string[] = [];
+  const ids = new Map<string, Record<string, unknown>>();
+  data.forEach((t, i) => {
+    if (!isRecord(t) || typeof t.id !== 'string' || !t.id) {
+      problems.push(`entry ${i}: missing id`);
+      return;
+    }
+    const at = (msg: string) => problems.push(`${t.id}: ${msg}`);
+    if (ids.has(t.id)) at('duplicate id');
+    ids.set(t.id, t);
+    if (typeof t.name !== 'string' || !t.name) at('missing name');
+    if (!TILE_CATEGORIES.includes(t.category as TileCategory)) at(`unknown category "${String(t.category)}"`);
+    if (!Array.isArray(t.primitives) || t.primitives.length === 0) at('no primitives');
+    else t.primitives.flatMap(primitiveProblems).forEach(at);
+  });
+  for (const [id, t] of ids) {
+    if (t.companionId === undefined) continue;
+    const other = ids.get(String(t.companionId));
+    if (!other) problems.push(`${id}: companion "${String(t.companionId)}" doesn't exist`);
+    else if (other.companionId !== id) problems.push(`${id}: companion "${String(t.companionId)}" doesn't point back`);
+  }
+  if (problems.length) throw new Error(`Tile catalog has problems:\n${problems.join('\n')}`);
+  return data as TileType[];
+}
+
+export const TILE_TYPES: readonly TileType[] = checkCatalog(tileData);
 
 const byId = new Map(TILE_TYPES.map((t) => [t.id, t]));
 

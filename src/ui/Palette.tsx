@@ -1,9 +1,9 @@
 import { useState } from 'react';
-import { TILE_TYPES, type TileType } from '../catalog/tiles';
+import { TILE_TYPES, type TileCategory, type TileType } from '../catalog/tiles';
 import { useEditor } from '../state/editorStore';
 import { TileThumbnail } from './HexTile';
 
-const CATEGORY_NAMES: Record<TileType['category'], string> = {
+const CATEGORY_NAMES: Record<TileCategory, string> = {
   straight: 'Straight',
   curve: 'Curves',
   turnout: 'Compact',
@@ -17,8 +17,8 @@ const CATEGORY_NAMES: Record<TileType['category'], string> = {
 };
 
 /** Every tile in the catalog, grouped by category, in catalog order. */
-function groups(): [TileType['category'], TileType[]][] {
-  const byCategory = new Map<TileType['category'], TileType[]>();
+function groups(): [TileCategory, TileType[]][] {
+  const byCategory = new Map<TileCategory, TileType[]>();
   for (const t of TILE_TYPES) byCategory.set(t.category, [...(byCategory.get(t.category) ?? []), t]);
   return [...byCategory];
 }

@@ -82,6 +82,9 @@ const builders: { [K in Primitive['kind']]: (p: Extract<Primitive, { kind: K }>,
   },
 };
 
+/** Every primitive kind a tile may use. */
+export const PRIMITIVE_KINDS = Object.keys(builders) as Primitive['kind'][];
+
 function startOffset(p: Primitive): number {
   return 'offset' in p ? p.offset : 0;
 }

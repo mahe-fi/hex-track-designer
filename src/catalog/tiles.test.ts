@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { canonicalRotation, distinctRotations, nextRotation, TILE_TYPES, tilePorts, tileType } from './tiles';
+import { canonicalRotation, checkCatalog, distinctRotations, nextRotation, TILE_TYPES, tilePorts, tileType } from './tiles';
 import { portKey } from '../geometry/ports';
 import { edge } from '../geometry/hex';
 import { distance, deg } from '../geometry/pose';
@@ -72,3 +72,59 @@ describe('rotations', () => {
     expect(nextRotation(straight, 5)).toBe(0); // 5 looks like 2
   });
 });
+
+describe('catalog check', () => {
+  const ok = (over: Record<string, unknown> = {}) => ({
+    id: 'a',
+    name: 'A',
+    category: 'straight',
+    primitives: [{ prim: { kind: 'straight', offset: 0 }, rotation: 0 }],
+    ...over,
+  });
+  const problemsOf = (data: unknown) => {
+    try {
+      checkCatalog(data);
+      return '';
+    } catch (e) {
+      return (e as Error).message;
+    }
+  };
+
+  it('accepts the real catalog and minimal valid data', () => {
+    expect(checkCatalog(TILE_TYPES)).toHaveLength(TILE_TYPES.length);
+    expect(problemsOf([ok()])).toBe('');
+  });
+
+  it('rejects data that is not a list of tiles', () => {
+    expect(problemsOf({})).toMatch(/must be an array/);
+    expect(problemsOf([{ name: 'no id' }])).toMatch(/entry 0: missing id/);
+  });
+
+  it('names the tile and the problem', () => {
+    expect(problemsOf([ok(), ok()])).toMatch(/a: duplicate id/);
+    expect(problemsOf([ok({ category: 'curvy' })])).toMatch(/a: unknown category "curvy"/);
+    expect(problemsOf([ok({ name: '' })])).toMatch(/a: missing name/);
+    expect(problemsOf([ok({ primitives: [] })])).toMatch(/a: no primitives/);
+  });
+
+  it('checks each primitive placement', () => {
+    const prim = (p: Record<string, unknown>, rotation: unknown = 0) => ok({ primitives: [{ prim: p, rotation }] });
+    expect(problemsOf([prim({ kind: 'spiral' })])).toMatch(/unknown primitive kind "spiral"/);
+    expect(problemsOf([prim({ kind: 'straight', offset: 0 }, 6)])).toMatch(/rotation 6 is not 0..5/);
+    expect(problemsOf([prim({ kind: 'straight', offset: 2 })])).toMatch(/offset 2 is out of range/);
+    expect(problemsOf([prim({ kind: 'curve60', dir: 'left', offset: 0 })])).toMatch(/dir must be "L" or "R"/);
+  });
+
+  it('checks that companions exist and point back', () => {
+    expect(problemsOf([ok({ companionId: 'b' })])).toMatch(/a: companion "b" doesn't exist/);
+    expect(problemsOf([ok({ companionId: 'b' }), ok({ id: 'b' })])).toMatch(/a: companion "b" doesn't point back/);
+    expect(problemsOf([ok({ companionId: 'b' }), ok({ id: 'b', companionId: 'a' })])).toBe('');
+  });
+
+  it('reports every problem at once', () => {
+    const message = problemsOf([ok({ category: 'x' }), ok({ id: 'b', name: '' })]);
+    expect(message).toMatch(/a: unknown category/);
+    expect(message).toMatch(/b: missing name/);
+  });
+});
+
