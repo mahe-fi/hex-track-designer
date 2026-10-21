@@ -4,6 +4,7 @@ import { handleShortcut } from './state/shortcuts';
 import { BomPanel } from './ui/BomPanel';
 import { Canvas } from './ui/Canvas';
 import { DragPreview } from './ui/DragPreview';
+import { Notice } from './ui/Notice';
 import { Palette } from './ui/Palette';
 import { Toolbar } from './ui/Toolbar';
 
@@ -29,6 +30,7 @@ export default function App() {
       <Palette />
       <Canvas />
       <BomPanel />
+      <Notice />
       <DragPreview />
     </div>
   );

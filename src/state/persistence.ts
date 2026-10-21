@@ -1,0 +1,118 @@
+import type { LayoutDoc } from './document';
+import type { EditorState } from './editorStore';
+
+/** What a layout file says it is. Files from other apps, or from newer versions of this one, are refused. */
+export const FILE_FORMAT = 'hex-trak-layout';
+export const FILE_VERSION = 1;
+/** Where autosave keeps the current layout in the browser. */
+export const STORAGE_KEY = 'hex-trak-planner/layout';
+
+/** The parts of the Web Storage API persistence uses; tests pass an in-memory version. */
+export type KeyValueStore = Pick<Storage, 'getItem' | 'setItem'>;
+
+/** The editor actions persistence uses. */
+type Editor = Pick<EditorState, 'doc' | 'loadDoc' | 'showNotice'>;
+
+/** The layout as file text: pretty-printed JSON with a format name and version. */
+export function serializeDoc(doc: LayoutDoc): string {
+  return JSON.stringify({ format: FILE_FORMAT, version: FILE_VERSION, tiles: doc.tiles, bomPrefs: doc.bomPrefs }, null, 2);
+}
+
+/**
+ * Read layout file text. Returns the parsed data for the editor's loadDoc (which keeps what's usable),
+ * or an error when the text isn't a HEX TRAK layout this version can read.
+ */
+export function parseDocText(text: string): { data: unknown } | { error: string } {
+  let data: unknown;
+  try {
+    data = JSON.parse(text);
+  } catch {
+    return { error: "This file isn't a layout file (it isn't valid JSON)." };
+  }
+  const meta = (typeof data === 'object' && data !== null ? data : {}) as { format?: unknown; version?: unknown };
+  if (meta.format !== FILE_FORMAT) return { error: "This file isn't a HEX TRAK layout." };
+  if (typeof meta.version !== 'number' || meta.version > FILE_VERSION) {
+    return { error: 'This layout was saved by a newer version of the planner.' };
+  }
+  return { data };
+}
+
+/** The browser's localStorage, or null where it's unavailable (blocked by the user, some private modes, tests). */
+export function browserStorage(): KeyValueStore | null {
+  try {
+    const storage = window.localStorage;
+    storage.getItem(STORAGE_KEY);
+    return storage;
+  } catch {
+    return null;
+  }
+}
+
+/** Save the layout; returns false if the storage refused (e.g. it's full). */
+export function saveDoc(storage: KeyValueStore, doc: LayoutDoc): boolean {
+  try {
+    storage.setItem(STORAGE_KEY, serializeDoc(doc));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Load the autosaved layout into the editor, if there is one.
+ * Problems are reported as a notice: an unreadable save, or parts of it that had to be dropped.
+ */
+export function restoreSaved(storage: KeyValueStore, editor: Editor): void {
+  let text: string | null;
+  try {
+    text = storage.getItem(STORAGE_KEY);
+  } catch {
+    return;
+  }
+  if (text === null) return;
+  const parsed = parseDocText(text);
+  if ('error' in parsed) {
+    editor.showNotice({ title: "The saved layout couldn't be loaded", lines: [parsed.error] });
+    return;
+  }
+  const dropped = editor.loadDoc(parsed.data);
+  if (dropped.length) editor.showNotice({ title: 'Parts of the saved layout were dropped', lines: dropped });
+}
+
+/** Something whose state can be watched, like the editor store. */
+interface Watchable {
+  getState(): Editor;
+  subscribe(listener: (state: Editor, previous: Editor) => void): () => void;
+}
+
+/**
+ * Save the layout to storage whenever it changes. Warns once, as a notice, if saving fails.
+ * Returns a function that stops autosaving.
+ */
+export function startAutosave(editor: Watchable, storage: KeyValueStore): () => void {
+  let warned = false;
+  return editor.subscribe((state, previous) => {
+    if (state.doc === previous.doc || saveDoc(storage, state.doc) || warned) return;
+    warned = true;
+    state.showNotice({
+      title: "Autosave isn't working",
+      lines: ["The browser refused to store the layout. Use Export to keep a copy of your work."],
+    });
+  });
+}
+
+/**
+ * Replace the layout with an imported file. `confirmReplace` is asked first, but only when the current layout
+ * has tiles. Problems are reported as a notice. Returns whether the layout was replaced.
+ */
+export function importLayout(text: string, editor: Editor, confirmReplace: () => boolean): boolean {
+  const parsed = parseDocText(text);
+  if ('error' in parsed) {
+    editor.showNotice({ title: "This file couldn't be imported", lines: [parsed.error] });
+    return false;
+  }
+  if (editor.doc.tiles.length > 0 && !confirmReplace()) return false;
+  const dropped = editor.loadDoc(parsed.data);
+  if (dropped.length) editor.showNotice({ title: 'Imported, but some parts were dropped', lines: dropped });
+  return true;
+}

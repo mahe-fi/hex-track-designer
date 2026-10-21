@@ -17,6 +17,12 @@ export interface DragState {
   hex: Axial | null;
 }
 
+/** A message for the user, shown until dismissed. */
+export interface Notice {
+  title: string;
+  lines: string[];
+}
+
 export interface EditorState {
   /** The user's work: tiles and build options. Everything else here is screen state. */
   doc: LayoutDoc;
@@ -27,6 +33,7 @@ export interface EditorState {
   canvasSize: Size;
   /** Whether the parts list is shown on narrow screens (always shown on wide ones). */
   partsOpen: boolean;
+  notice: Notice | null;
 
   select(id: string | null): void;
   startDrag(drag: Omit<DragState, 'hex'>): void;
@@ -48,6 +55,10 @@ export interface EditorState {
   setBomPref(code: string, optionId: string): void;
   /** Replace the document with saved or imported data; returns what had to be dropped (see readDoc). */
   loadDoc(data: unknown): string[];
+  /** Start an empty layout, keeping the build options (they're preferences rather than part of a design). */
+  newLayout(): void;
+  showNotice(notice: Notice): void;
+  dismissNotice(): void;
   toggleParts(): void;
 }
 
@@ -56,7 +67,7 @@ export function canDrop(layout: Layout, drag: DragState | null): drag is DragSta
 }
 
 export const useEditor = create<EditorState>((set, get) => {
-  /** Every change to the document goes through here (autosave and undo will hook in). */
+  /** Every change to the document goes through here, so watchers (autosave, later undo) see each change. */
   const commit = (doc: LayoutDoc, rest: Partial<EditorState> = {}) => set({ ...rest, doc });
 
   return {
@@ -66,6 +77,7 @@ export const useEditor = create<EditorState>((set, get) => {
     view: DEFAULT_VIEW,
     canvasSize: { width: 800, height: 600 },
     partsOpen: false,
+    notice: null,
 
     select: (id) => set({ selectedId: id }),
 
@@ -146,6 +158,12 @@ export const useEditor = create<EditorState>((set, get) => {
       commit(doc, { selectedId: null, drag: null });
       return dropped;
     },
+
+    newLayout: () => commit({ ...get().doc, tiles: [] }, { selectedId: null, drag: null }),
+
+    showNotice: (notice) => set({ notice }),
+
+    dismissNotice: () => set({ notice: null }),
 
     toggleParts: () => set({ partsOpen: !get().partsOpen }),
   };

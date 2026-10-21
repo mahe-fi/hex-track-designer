@@ -389,6 +389,39 @@ body {
   z-index: 10;
 }
 
+/* Notice */
+
+.notice {
+  position: fixed;
+  top: 84px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 30;
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  max-width: min(560px, calc(100vw - 32px));
+  padding: 10px 12px 10px 14px;
+  background: #fff8e6;
+  border: 1px solid #e8b04a;
+  border-radius: 8px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
+  font-size: 0.85rem;
+}
+
+.notice ul {
+  margin: 4px 0 0;
+  padding-left: 18px;
+}
+
+.notice button {
+  font-size: 1.2rem;
+  line-height: 1;
+  border: none;
+  background: none;
+  cursor: pointer;
+}
+
 /* Tile drawing */
 
 .hex-base {

@@ -1,0 +1,172 @@
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { emptyDoc } from './document';
+import { useEditor } from './editorStore';
+import {
+  FILE_FORMAT,
+  importLayout,
+  parseDocText,
+  restoreSaved,
+  saveDoc,
+  serializeDoc,
+  startAutosave,
+  STORAGE_KEY,
+  type KeyValueStore,
+} from './persistence';
+import { DEFAULT_VIEW } from './view';
+
+/** In-memory storage that can be told to refuse writes (as a full or blocked localStorage does). */
+function memoryStorage(initial: Record<string, string> = {}) {
+  const data = new Map(Object.entries(initial));
+  let refuse = false;
+  const storage: KeyValueStore & { refuseWrites(): void; data: Map<string, string> } = {
+    data,
+    getItem: (k) => data.get(k) ?? null,
+    setItem: (k, v) => {
+      if (refuse) throw new Error('QuotaExceededError');
+      data.set(k, v);
+    },
+    refuseWrites: () => {
+      refuse = true;
+    },
+  };
+  return storage;
+}
+
+const s = () => useEditor.getState();
+const pointer = { x: 0, y: 0 };
+const doc = {
+  tiles: [{ id: 'a', typeId: 'curve-r216', q: 1, r: -1, rotation: 2 }],
+  bomPrefs: { S248: '2xS124' },
+};
+
+function dropNew(typeId: string, q: number, r: number) {
+  s().startDrag({ typeId, rotation: 0, pointer });
+  s().updateDrag(pointer, { q, r });
+  s().endDrag();
+}
+
+beforeEach(() => useEditor.setState({ doc: emptyDoc, selectedId: null, drag: null, view: DEFAULT_VIEW, notice: null }));
+
+describe('layout files', () => {
+  it('round-trips a layout through file text', () => {
+    const parsed = parseDocText(serializeDoc(doc));
+    expect('data' in parsed && s().loadDoc(parsed.data)).toEqual([]);
+    expect(s().doc).toEqual(doc);
+  });
+
+  it('labels the file with its format and version', () => {
+    expect(JSON.parse(serializeDoc(doc))).toMatchObject({ format: FILE_FORMAT, version: 1 });
+  });
+
+  it('refuses text that is not a layout this version can read', () => {
+    expect(parseDocText('{ tiles: [')).toEqual({ error: "This file isn't a layout file (it isn't valid JSON)." });
+    expect(parseDocText('{"tiles": []}')).toEqual({ error: "This file isn't a HEX TRAK layout." });
+    expect(parseDocText('null')).toEqual({ error: "This file isn't a HEX TRAK layout." });
+    expect(parseDocText(JSON.stringify({ format: FILE_FORMAT, version: 2, tiles: [] }))).toEqual({
+      error: 'This layout was saved by a newer version of the planner.',
+    });
+  });
+});
+
+describe('autosave', () => {
+  let stop = () => {};
+  afterEach(() => stop());
+
+  it('saves every change to the layout, and nothing else', () => {
+    const storage = memoryStorage();
+    stop = startAutosave(useEditor, storage);
+    s().select(null);
+    expect(storage.data.has(STORAGE_KEY)).toBe(false);
+    dropNew('straight', 0, 0);
+    s().setBomPref('S248', '4xS62');
+    const saved = JSON.parse(storage.data.get(STORAGE_KEY)!);
+    expect(saved.tiles).toHaveLength(1);
+    expect(saved.bomPrefs).toEqual({ S248: '4xS62' });
+  });
+
+  it('warns once when the browser refuses to store the layout', () => {
+    const storage = memoryStorage();
+    storage.refuseWrites();
+    stop = startAutosave(useEditor, storage);
+    dropNew('straight', 0, 0);
+    expect(s().notice?.title).toBe("Autosave isn't working");
+    s().dismissNotice();
+    dropNew('straight', 1, 0);
+    expect(s().notice).toBeNull();
+    expect(s().doc.tiles).toHaveLength(2);
+  });
+
+  it('reports a failed save without throwing', () => {
+    const storage = memoryStorage();
+    storage.refuseWrites();
+    expect(saveDoc(storage, doc)).toBe(false);
+  });
+});
+
+describe('restoring the saved layout', () => {
+  it('loads what was saved', () => {
+    restoreSaved(memoryStorage({ [STORAGE_KEY]: serializeDoc(doc) }), s());
+    expect(s().doc).toEqual(doc);
+    expect(s().notice).toBeNull();
+  });
+
+  it('does nothing when nothing was saved, or the storage is unreadable', () => {
+    restoreSaved(memoryStorage(), s());
+    const broken: KeyValueStore = {
+      getItem: () => {
+        throw new Error('SecurityError');
+      },
+      setItem: () => {},
+    };
+    restoreSaved(broken, s());
+    expect(s().doc).toEqual(emptyDoc);
+    expect(s().notice).toBeNull();
+  });
+
+  it('says so when the save is unreadable, or parts of it were dropped', () => {
+    restoreSaved(memoryStorage({ [STORAGE_KEY]: 'garbage' }), s());
+    expect(s().notice?.title).toBe("The saved layout couldn't be loaded");
+    const partly = { ...JSON.parse(serializeDoc(doc)), tiles: [...doc.tiles, { id: 'x', typeId: 'gone', q: 0, r: 0, rotation: 0 }] };
+    restoreSaved(memoryStorage({ [STORAGE_KEY]: JSON.stringify(partly) }), s());
+    expect(s().notice).toEqual({ title: 'Parts of the saved layout were dropped', lines: ['tile 2: unknown tile type "gone"'] });
+    expect(s().doc.tiles).toEqual(doc.tiles);
+  });
+});
+
+describe('importing a file', () => {
+  const file = serializeDoc(doc);
+
+  it('loads into an empty layout without asking', () => {
+    let asked = false;
+    expect(importLayout(file, s(), () => (asked = true))).toBe(true);
+    expect(asked).toBe(false);
+    expect(s().doc).toEqual(doc);
+  });
+
+  it('asks before replacing tiles, and keeps them if the answer is no', () => {
+    dropNew('straight', 5, 5);
+    const before = s().doc;
+    expect(importLayout(file, s(), () => false)).toBe(false);
+    expect(s().doc).toBe(before);
+    expect(importLayout(file, s(), () => true)).toBe(true);
+    expect(s().doc).toEqual(doc);
+  });
+
+  it('reports a file it cannot read, leaving the layout alone', () => {
+    dropNew('straight', 0, 0);
+    const before = s().doc;
+    expect(importLayout('{"format": "something-else"}', s(), () => true)).toBe(false);
+    expect(s().doc).toBe(before);
+    expect(s().notice).toEqual({ title: "This file couldn't be imported", lines: ["This file isn't a HEX TRAK layout."] });
+  });
+});
+
+describe('new layout', () => {
+  it('clears the tiles but keeps the build options', () => {
+    dropNew('straight', 0, 0);
+    s().setBomPref('S248', '2xS124');
+    s().newLayout();
+    expect(s().doc).toEqual({ tiles: [], bomPrefs: { S248: '2xS124' } });
+    expect(s().selectedId).toBeNull();
+  });
+});
