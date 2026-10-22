@@ -8,9 +8,8 @@
 - **Merge into `main` only after the user explicitly says to.** Finished work, passing tests, or permission
   given for an earlier merge do not count. Ask, then wait.
 - Commit in meaningful, self-contained steps. Each commit should typecheck and pass the tests on its own.
-- **Push only when the user asks.** That covers branches and `main` alike, and never force-push. Agent sessions here may
-  have no GitHub credentials (an HTTPS push asks for a username, and the `gh` CLI isn't installed); if a push fails, say so
-  and leave it to the user rather than working around it.
+- **Pushing:** feature branches may be pushed to `origin` freely. Push `main` only when the user asks. Never force-push.
+  GitHub is reached over SSH (the user's git config rewrites `https://github.com/` to `git@github.com:`).
 
 ## Code
 
