@@ -3,6 +3,7 @@ import { useEditor } from './state/editorStore';
 import { handleShortcut } from './state/shortcuts';
 import { BomPanel } from './ui/BomPanel';
 import { Canvas } from './ui/Canvas';
+import { ContextMenu } from './ui/ContextMenu';
 import { DragPreview } from './ui/DragPreview';
 import { Notice } from './ui/Notice';
 import { Palette } from './ui/Palette';
@@ -32,6 +33,7 @@ export default function App() {
       <Canvas />
       <BomPanel />
       <Notice />
+      <ContextMenu />
       <DragPreview />
     </div>
   );

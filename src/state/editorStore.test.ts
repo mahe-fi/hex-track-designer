@@ -16,7 +16,7 @@ function dropNew(typeId: string, q: number, r: number, rotateSteps = 0) {
 }
 
 describe('editor store', () => {
-  beforeEach(() => useEditor.setState({ doc: emptyDoc, selectedIds: [], tool: 'pan', drag: null, view: DEFAULT_VIEW, canvasSize: { width: 800, height: 600 }, history: emptyHistory() }));
+  beforeEach(() => useEditor.setState({ doc: emptyDoc, selectedIds: [], clipboard: null, menu: null, drag: null, view: DEFAULT_VIEW, canvasSize: { width: 800, height: 600 }, history: emptyHistory() }));
 
   it('places a dropped palette tile and selects it', () => {
     dropNew('curve-r216', 1, 2, 2);
@@ -173,17 +173,26 @@ describe('editor store', () => {
     }
     const positions = () => s().doc.tiles.map((t) => [t.q, t.r, t.rotation]);
 
-    it('selects, adds, toggles and selects all', () => {
+    it('adds and removes tiles with toggles, keeping the selection connected', () => {
       const [a, b, c] = row();
       s().select([a]);
-      s().addToSelection([b, a]);
-      expect(s().selectedIds).toEqual([a, b]);
-      s().toggleSelected(a);
-      expect(s().selectedIds).toEqual([b]);
+      s().toggleSelected(c); // doesn't border a: ignored
+      expect(s().selectedIds).toEqual([a]);
+      s().toggleSelected(b);
       s().toggleSelected(c);
-      expect(s().selectedIds).toEqual([b, c]);
-      s().selectAll();
       expect(s().selectedIds).toEqual([a, b, c]);
+      s().toggleSelected(b); // would split a from c: ignored
+      expect(s().selectedIds).toEqual([a, b, c]);
+      s().toggleSelected(a);
+      expect(s().selectedIds).toEqual([b, c]);
+    });
+
+    it('selects every tile connected to the selection', () => {
+      const [a, b, c] = row();
+      dropNew('straight', 5, 5);
+      s().select([b]);
+      s().selectConnected();
+      expect([...s().selectedIds].sort()).toEqual([a, b, c].sort());
     });
 
     it('drags the whole selection when a selected tile is dragged', () => {
@@ -223,7 +232,7 @@ describe('editor store', () => {
 
     it('rotates the selection about its middle tile as one undo step', () => {
       row();
-      s().selectAll();
+      s().select(s().doc.tiles.map((t) => t.id));
       s().rotate(1);
       expect(positions()).toEqual([
         [1, -1, 1],
@@ -266,7 +275,7 @@ describe('editor store', () => {
       dropNew('turnout4-L', 0, 0);
       dropNew('turnout4-L', 1, 0);
       dropNew('wye', 2, 0);
-      s().selectAll();
+      s().select(s().doc.tiles.map((t) => t.id));
       s().mirror();
       expect(s().doc.tiles.map((t) => t.typeId)).toEqual(['turnout4-R', 'turnout4-R', 'wye']);
       s().select(s().doc.tiles.slice(1).map((t) => t.id));
@@ -276,17 +285,121 @@ describe('editor store', () => {
     });
 
     it('keeps the selected tiles that are still there after undo', () => {
-      const [a, b, c] = row();
-      s().select([a, c]);
+      const [, b, c] = row();
+      s().select([b, c]);
       s().undo(); // removes c
-      expect(s().selectedIds).toEqual([a]);
-      expect(b).toBeTruthy();
+      expect(s().selectedIds).toEqual([b]);
     });
 
-    it('switches between the select and pan tools', () => {
-      expect(s().tool).toBe('pan');
-      s().setTool('select');
-      expect(s().tool).toBe('select');
+    it('clears the selection when undo would leave it in pieces', () => {
+      dropNew('curve-r216', 0, 0);
+      dropNew('curve-r216', 2, 0);
+      dropNew('curve-r216', 1, 0); // the middle one, placed last
+      s().select(s().doc.tiles.map((t) => t.id));
+      s().undo();
+      expect(s().selectedIds).toEqual([]);
+    });
+
+    it('mirrors a group as one piece, so the track still joins up, and back again', () => {
+      // A straight, a #4 turnout east of it, and a curve south-east of the turnout.
+      dropNew('straight', 0, 0);
+      dropNew('turnout4-L', 1, 0);
+      dropNew('curve-r216', 1, 1);
+      const before = s().doc.tiles;
+      s().select(before.map((t) => t.id));
+      s().mirror();
+      // Pivot: the turnout (nearest the middle), at rotation 0, so the east-west line through (1, 0).
+      // The curve south-east of it, offset (0, 1), goes north-east, offset (1, −1): (2, −1).
+      expect(s().doc.tiles.map((t) => [t.typeId, t.q, t.r])).toEqual([
+        ['straight', 0, 0],
+        ['turnout4-R', 1, 0],
+        ['curve-r216', 2, -1],
+      ]);
+      s().mirror();
+      expect(s().doc.tiles).toEqual(before);
+    });
+
+    it('explains, and changes nothing, when the mirrored selection has no room', () => {
+      dropNew('turnout4-L', 0, 0);
+      dropNew('straight', 0, 1); // south-east of the turnout
+      dropNew('straight', 1, -1); // north-east: where (0, 1) mirrors to
+      const [t, s1] = s().doc.tiles;
+      s().select([t.id, s1.id]);
+      const before = s().doc;
+      s().mirror();
+      expect(s().doc).toBe(before);
+      expect(s().notice?.title).toBe("The selection can't be mirrored here");
+    });
+  });
+
+  describe('copy and paste', () => {
+    it('copies the selection and pastes it where the pointer is, keeping its shape', () => {
+      dropNew('curve-r216', 0, 0, 1);
+      dropNew('straight', 1, 0);
+      const original = s().doc.tiles;
+      s().select(original.map((t) => t.id));
+      s().copy();
+      s().setHover({ pointer: { x: 10, y: 20 }, hex: { q: 0, r: 2 } });
+      s().paste();
+      expect(s().drag?.hex).toEqual({ q: 0, r: 2 });
+      s().endDrag(); // the click that drops it
+      // The anchor is the first of the two (equally near the middle), the curve, placed where the pointer is.
+      expect(s().doc.tiles.slice(2).map((t) => [t.typeId, t.q, t.r, t.rotation])).toEqual([
+        ['curve-r216', 0, 2, 1],
+        ['straight', 1, 2, 0],
+      ]);
+      expect(s().doc.tiles.slice(0, 2)).toEqual(original);
+      expect(s().selectedIds).toEqual(s().doc.tiles.slice(2).map((t) => t.id));
+    });
+
+    it('pastes as often as wanted, each with new tile ids', () => {
+      dropNew('straight', 0, 0);
+      s().copy();
+      for (const q of [2, 4]) {
+        s().paste();
+        s().updateDrag(pointer, { q, r: 0 });
+        s().endDrag();
+      }
+      expect(new Set(s().doc.tiles.map((t) => t.id)).size).toBe(3);
+    });
+
+    it('cuts as one undo step', () => {
+      dropNew('straight', 0, 0);
+      s().cut();
+      expect(s().doc.tiles).toHaveLength(0);
+      expect(s().clipboard).toHaveLength(1);
+      s().undo();
+      expect(s().doc.tiles).toHaveLength(1);
+    });
+
+    it('has nothing to paste before anything is copied, and copies nothing without a selection', () => {
+      s().paste();
+      expect(s().drag).toBeNull();
+      s().copy();
+      expect(s().clipboard).toBeNull();
+    });
+  });
+
+  describe('context menu', () => {
+    it('selects the tile it opens on, unless it is part of the selection', () => {
+      dropNew('straight', 0, 0);
+      dropNew('straight', 1, 0);
+      const [a, b] = s().doc.tiles.map((t) => t.id);
+      s().select([a, b]);
+      s().openMenu(5, 6, b);
+      expect(s().selectedIds).toEqual([a, b]);
+      expect(s().menu).toEqual({ x: 5, y: 6, tileId: b });
+      s().select([a]);
+      s().openMenu(5, 6, b);
+      expect(s().selectedIds).toEqual([b]);
+    });
+
+    it('clears the selection when opened on empty space, and closes', () => {
+      dropNew('straight', 0, 0);
+      s().openMenu(1, 2, null);
+      expect(s().selectedIds).toEqual([]);
+      s().closeMenu();
+      expect(s().menu).toBeNull();
     });
   });
 

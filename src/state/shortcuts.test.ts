@@ -17,7 +17,7 @@ function placeSelected(typeId: string) {
 }
 
 describe('keyboard shortcuts', () => {
-  beforeEach(() => useEditor.setState({ doc: emptyDoc, selectedIds: [], tool: 'pan', drag: null, view: DEFAULT_VIEW, history: emptyHistory() }));
+  beforeEach(() => useEditor.setState({ doc: emptyDoc, selectedIds: [], clipboard: null, menu: null, drag: null, view: DEFAULT_VIEW, history: emptyHistory() }));
 
   it('rotates the selected tile with R, backwards with Shift+R, in either case', () => {
     placeSelected('turnout-compact-L');
@@ -68,26 +68,36 @@ describe('keyboard shortcuts', () => {
     expect(s().doc.tiles[0].rotation).toBe(1);
   });
 
-  it('picks the select tool with V and the pan tool with H', () => {
-    expect(press('v')).toBe(true);
-    expect(s().tool).toBe('select');
-    expect(press('H')).toBe(true);
-    expect(s().tool).toBe('pan');
-  });
-
-  it('selects every tile with Ctrl+A', () => {
+  it('selects the connected tiles with Ctrl+A', () => {
     placeSelected('straight');
     s().startPaletteDrag('straight', pointer);
     s().updateDrag(pointer, { q: 1, r: 0 });
     s().endDrag();
     expect(ctrl('a')).toBe(true);
-    expect(s().selectedIds).toEqual(s().doc.tiles.map((t) => t.id));
+    expect([...s().selectedIds].sort()).toEqual(s().doc.tiles.map((t) => t.id).sort());
+  });
+
+  it('copies with Ctrl+C and pastes with Ctrl+V, and cuts with Ctrl+X', () => {
+    placeSelected('straight');
+    expect(ctrl('c')).toBe(true);
+    expect(ctrl('v')).toBe(true);
+    expect(s().drag?.tiles).toHaveLength(1);
+    press('Escape');
+    s().select([s().doc.tiles[0].id]);
+    expect(ctrl('x')).toBe(true);
+    expect(s().doc.tiles).toHaveLength(0);
+  });
+
+  it('leaves Ctrl+C, X and A to the browser with nothing selected, and Ctrl+V with nothing copied', () => {
+    s().select([]);
+    useEditor.setState({ clipboard: null });
+    for (const key of ['c', 'x', 'a', 'v']) expect(ctrl(key)).toBe(false);
   });
 
   it('leaves other keys, and Ctrl with the editing keys, to the browser', () => {
     placeSelected('straight');
     for (const key of ['a', 'Enter', ' ', 'ArrowLeft']) expect(press(key)).toBe(false);
-    for (const key of ['r', 'f', 'c', 'v', 'Delete']) expect(ctrl(key)).toBe(false);
+    for (const key of ['r', 'f', 'Delete']) expect(ctrl(key)).toBe(false);
     expect(s().doc.tiles).toEqual([expect.objectContaining({ rotation: 0, typeId: 'straight' })]);
   });
 });

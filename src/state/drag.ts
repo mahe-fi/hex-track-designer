@@ -1,5 +1,5 @@
-import { canonicalRotation, tileType } from '../catalog/tiles';
-import { hexKey, rotateAround, type Axial } from '../geometry/hex';
+import { canonicalRotation, mirrorAxis, mirroredTile, tileType } from '../catalog/tiles';
+import { hexKey, mirrorAcross, rotateAround, type Axial } from '../geometry/hex';
 import type { Point } from '../geometry/pose';
 import { isFree, newTileId, type Layout, type PlacedTile } from './layout';
 import { turnedRotation } from './selection';
@@ -71,12 +71,18 @@ export function rotateDrag(tiles: DraggedTile[], step: 1 | -1): DraggedTile[] {
   }));
 }
 
-/** Swap each dragged tile that has a mirror-image companion for it, in place. */
+/**
+ * Mirror dragged tiles as one piece across the mirror axis of the anchor tile (the one under the pointer):
+ * offsets are mirrored and each tile becomes its mirror image, as mirrorGroup does on the layout.
+ */
 export function mirrorDrag(tiles: DraggedTile[]): DraggedTile[] {
-  return tiles.map((t) => {
-    const companion = tileType(t.typeId).companionId;
-    return companion ? { ...t, typeId: companion, rotation: canonicalRotation(tileType(companion), t.rotation) } : t;
-  });
+  if (tiles.length === 0) return tiles;
+  const axis = mirrorAxis(tiles[0].typeId, tiles[0].rotation);
+  return tiles.map((t) => ({
+    ...t,
+    offset: mirrorAcross(t.offset, ORIGIN, axis),
+    ...mirroredTile(t.typeId, t.rotation, axis),
+  }));
 }
 
 /**

@@ -3,7 +3,20 @@ import type { EditorState } from './editorStore';
 /** The editor actions keyboard shortcuts use. */
 type ShortcutTarget = Pick<
   EditorState,
-  'drag' | 'rotate' | 'mirror' | 'deleteSelected' | 'cancelDrag' | 'select' | 'selectAll' | 'setTool' | 'undo' | 'redo'
+  | 'drag'
+  | 'selectedIds'
+  | 'clipboard'
+  | 'rotate'
+  | 'mirror'
+  | 'deleteSelected'
+  | 'cancelDrag'
+  | 'select'
+  | 'selectConnected'
+  | 'copy'
+  | 'cut'
+  | 'paste'
+  | 'undo'
+  | 'redo'
 >;
 
 /** Modifier keys held during a key press. `ctrl` means Ctrl, or Cmd on a Mac. */
@@ -16,7 +29,8 @@ export interface Modifiers {
  * Run the editor action for a key press (`key` as in KeyboardEvent.key).
  * Returns false when the key isn't a shortcut, so the browser can handle it.
  * R / Shift+R rotate, F mirrors, Delete or Backspace deletes, Escape cancels a drag or clears the selection,
- * V picks the select tool and H the pan (hand) tool, Ctrl+A selects all, Ctrl+Z undoes, Ctrl+Shift+Z or Ctrl+Y redoes.
+ * Ctrl+A selects every tile connected to the selection, Ctrl+C / Ctrl+X / Ctrl+V copy, cut and paste,
+ * Ctrl+Z undoes, Ctrl+Shift+Z or Ctrl+Y redoes.
  */
 export function handleShortcut(key: string, { shift, ctrl }: Modifiers, editor: ShortcutTarget): boolean {
   if (ctrl) return handleCtrlShortcut(key, shift, editor);
@@ -35,18 +49,15 @@ export function handleShortcut(key: string, { shift, ctrl }: Modifiers, editor: 
       if (editor.drag) editor.cancelDrag();
       else editor.select([]);
       return true;
-    case 'v':
-      editor.setTool('select');
-      return true;
-    case 'h':
-      editor.setTool('pan');
-      return true;
     default:
       return false;
   }
 }
 
-/** The Ctrl (or Cmd) shortcuts; everything else, like Ctrl+C, is left to the browser. */
+/**
+ * The Ctrl (or Cmd) shortcuts; everything else is left to the browser. So are Ctrl+C and Ctrl+X with no tiles
+ * selected, and Ctrl+V with nothing copied, so copying text from the parts list still works.
+ */
 function handleCtrlShortcut(key: string, shift: boolean, editor: ShortcutTarget): boolean {
   switch (key.toLowerCase()) {
     case 'z':
@@ -57,7 +68,20 @@ function handleCtrlShortcut(key: string, shift: boolean, editor: ShortcutTarget)
       editor.redo();
       return true;
     case 'a':
-      editor.selectAll();
+      if (editor.selectedIds.length === 0) return false;
+      editor.selectConnected();
+      return true;
+    case 'c':
+      if (editor.selectedIds.length === 0) return false;
+      editor.copy();
+      return true;
+    case 'x':
+      if (editor.selectedIds.length === 0) return false;
+      editor.cut();
+      return true;
+    case 'v':
+      if (!editor.clipboard) return false;
+      editor.paste();
       return true;
     default:
       return false;

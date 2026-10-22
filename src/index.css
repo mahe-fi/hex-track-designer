@@ -358,22 +358,6 @@ body {
   cursor: default;
 }
 
-.canvas svg.tool-pan {
-  cursor: grab;
-}
-
-.canvas svg.tool-select {
-  cursor: crosshair;
-}
-
-.select-box {
-  fill: rgba(31, 95, 191, 0.1);
-  stroke: var(--select);
-  stroke-width: 1.5;
-  stroke-dasharray: 6 4;
-  vector-effect: non-scaling-stroke;
-  pointer-events: none;
-}
 
 .grid {
   fill: none;
@@ -445,6 +429,56 @@ body {
   font-size: 0.8rem;
   font-weight: 700;
   text-align: center;
+}
+
+/* Context menu */
+
+.context-menu {
+  position: fixed;
+  z-index: 30;
+  min-width: 200px;
+  padding: 4px;
+  background: #fff;
+  border: 1px solid var(--panel-border);
+  border-radius: 8px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
+}
+
+.context-menu button {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  width: 100%;
+  padding: 6px 10px;
+  font: inherit;
+  text-align: left;
+  border: none;
+  border-radius: 4px;
+  background: none;
+  cursor: pointer;
+}
+
+.context-menu button.separated {
+  margin-top: 5px;
+  border-top: 1px solid var(--panel-border);
+  border-radius: 0 0 4px 4px;
+}
+
+.context-menu button:hover:not(:disabled),
+.context-menu button:focus-visible {
+  background: var(--panel);
+  outline: none;
+}
+
+.context-menu button:disabled {
+  color: var(--muted);
+  cursor: default;
+}
+
+.context-menu kbd {
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.85em;
 }
 
 /* Notice */

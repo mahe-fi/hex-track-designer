@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { tileType } from '../catalog/tiles';
 import { hexToPixel, pixelToHex, visibleHexes, type Axial } from '../geometry/hex';
 import type { Point } from '../geometry/pose';
@@ -7,7 +7,6 @@ import { gridPath, hexOutlinePath, jointTick } from '../geometry/svg';
 import { checkConnections } from '../state/connections';
 import { canDrop, landing, movingIds } from '../state/drag';
 import { useEditor } from '../state/editorStore';
-import { tilesInBox } from '../state/selection';
 import { HexTile } from './HexTile';
 import { pan, screenToWorld, viewBox } from '../state/view';
 import { rotationFromWheel, wheelAction, wheelPixels } from '../state/wheel';
@@ -35,16 +34,6 @@ function clientToHex(svg: SVGSVGElement | null, clientX: number, clientY: number
   return p && pixelToHex(p);
 }
 
-/** The rectangle between a selection box's corners. */
-function boxBounds(box: { start: Point; end: Point }) {
-  return {
-    minX: Math.min(box.start.x, box.end.x),
-    minY: Math.min(box.start.y, box.end.y),
-    maxX: Math.max(box.start.x, box.end.x),
-    maxY: Math.max(box.start.y, box.end.y),
-  };
-}
-
 /** Keep the store's canvasSize in step with an element's size on screen. */
 function useCanvasSize(ref: React.RefObject<Element | null>) {
   useEffect(() => {
@@ -69,18 +58,15 @@ export function Canvas() {
   const view = useEditor((s) => s.view);
   const drag = useEditor((s) => s.drag);
   const selectedIds = useEditor((s) => s.selectedIds);
-  const tool = useEditor((s) => s.tool);
 
-  // Panning the view (drag on empty space with the pan tool, or middle button anywhere).
-  const panRef = useRef<{ x: number; y: number; moved: boolean; add: boolean } | null>(null);
+  // Panning the view (drag on empty space, or middle button anywhere).
+  const panRef = useRef<{ x: number; y: number; moved: boolean } | null>(null);
   // A press on a tile that may become a drag (a copy when Alt was held). `wasSelected`: it was already
   // selected, so a click without dragging narrows the selection to it.
   const pressRef = useRef<{ id: string; x: number; y: number; copy: boolean; wasSelected: boolean } | null>(null);
-  // The selection box being drawn with the select tool, in layout mm; `add` keeps the current selection (Shift).
-  const [box, setBox] = useState<{ start: Point; end: Point; add: boolean } | null>(null);
 
-
-  // While dragging a tile, follow the pointer anywhere in the window.
+  // While dragging tiles, follow the pointer anywhere in the window. A paste starts a drag with no button held,
+  // so it drops on the next click.
   const dragging = drag !== null;
   useEffect(() => {
     if (!dragging) return;
@@ -125,22 +111,18 @@ export function Canvas() {
   const onPointerDown = (e: React.PointerEvent<SVGSVGElement>) => {
     if (e.button !== 0 && e.button !== 1) return;
     e.preventDefault();
+    if (useEditor.getState().drag) return; // the click that drops a paste
     e.currentTarget.setPointerCapture(e.pointerId);
-    const start = clientToWorld(svgRef.current, e.clientX, e.clientY);
-    if (e.button === 0 && tool === 'select' && start) setBox({ start, end: start, add: e.shiftKey });
-    else panRef.current = { x: e.clientX, y: e.clientY, moved: false, add: e.shiftKey };
+    panRef.current = { x: e.clientX, y: e.clientY, moved: false };
   };
 
   const onPointerMove = (e: React.PointerEvent<SVGSVGElement>) => {
+    const hex = clientToHex(svgRef.current, e.clientX, e.clientY);
+    useEditor.getState().setHover(hex && { pointer: { x: e.clientX, y: e.clientY }, hex });
     const press = pressRef.current;
     if (press && Math.hypot(e.clientX - press.x, e.clientY - press.y) > DRAG_THRESHOLD) {
       pressRef.current = null;
       useEditor.getState().startTileDrag(press.id, { x: e.clientX, y: e.clientY }, press.copy);
-      return;
-    }
-    if (box) {
-      const end = clientToWorld(svgRef.current, e.clientX, e.clientY);
-      if (end) setBox({ ...box, end });
       return;
     }
     const p = panRef.current;
@@ -157,17 +139,20 @@ export function Canvas() {
 
   const onPointerUp = () => {
     const editor = useEditor.getState();
-    if (box) {
-      const ids = tilesInBox(editor.doc.tiles, boxBounds(box));
-      if (box.add) editor.addToSelection(ids);
-      else editor.select(ids);
-      setBox(null);
-    }
-    // A click on empty space clears the selection (unless Shift is held).
-    if (panRef.current && !panRef.current.moved && !panRef.current.add) editor.select([]);
+    // A click on empty space clears the selection.
+    if (panRef.current && !panRef.current.moved) editor.select([]);
     if (pressRef.current?.wasSelected) editor.select([pressRef.current.id]);
     panRef.current = null;
     pressRef.current = null;
+  };
+
+  const onContextMenu = (e: React.MouseEvent<SVGSVGElement>) => {
+    e.preventDefault();
+    const editor = useEditor.getState();
+    if (editor.drag) return;
+    const hex = clientToHex(svgRef.current, e.clientX, e.clientY);
+    const tile = hex && editor.doc.tiles.find((t) => t.q === hex.q && t.r === hex.r);
+    editor.openMenu(e.clientX, e.clientY, tile ? tile.id : null);
   };
 
   const onTilePointerDown = (id: string) => (e: React.PointerEvent) => {
@@ -175,6 +160,7 @@ export function Canvas() {
     e.stopPropagation();
     e.preventDefault();
     const editor = useEditor.getState();
+    if (editor.drag) return; // the click that drops a paste
     if (e.shiftKey) {
       editor.toggleSelected(id); // Shift-click adds or removes the tile; no drag
       return;
@@ -200,7 +186,6 @@ export function Canvas() {
 
   const selected = layout.tiles.filter((t) => selectedIds.includes(t.id));
   const ghostOk = canDrop(layout, drag);
-  const boxRect = box && boxBounds(box);
 
   return (
     <div ref={containerRef} className="canvas">
@@ -210,10 +195,10 @@ export function Canvas() {
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
-        onContextMenu={(e) => e.preventDefault()}
+        onPointerLeave={() => useEditor.getState().setHover(null)}
+        onContextMenu={onContextMenu}
         role="application"
         aria-label="Layout canvas"
-        className={tool === 'select' ? 'tool-select' : 'tool-pan'}
       >
         <path className="grid" d={grid} />
         {layout.tiles.map((t) => {
@@ -253,15 +238,6 @@ export function Canvas() {
               </g>
             );
           })}
-        {boxRect && (
-          <rect
-            className="select-box"
-            x={boxRect.minX}
-            y={boxRect.minY}
-            width={boxRect.maxX - boxRect.minX}
-            height={boxRect.maxY - boxRect.minY}
-          />
-        )}
       </svg>
     </div>
   );

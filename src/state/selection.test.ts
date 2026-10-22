@@ -1,39 +1,58 @@
 import { describe, expect, it } from 'vitest';
-import { groupPivot, mirrorGroup, removeGroup, rotateGroup, tilesInBox } from './selection';
+import { connectedPiece, groupPivot, isConnected, mirrorGroup, removeGroup, rotateGroup, toggledSelection } from './selection';
 
 const tile = (id: string, q: number, r: number, typeId = 'curve-r216', rotation = 0) => ({ id, typeId, q, r, rotation });
 const at = (layout: { tiles: { id: string; q: number; r: number; rotation: number }[] }) =>
   Object.fromEntries(layout.tiles.map((t) => [t.id, [t.q, t.r, t.rotation]]));
 
-describe('selecting with a box', () => {
-  // Hex centres: (q, r) is at x = 248 (q + r/2), y ≈ 214.8 r mm.
-  const tiles = [tile('a', 0, 0), tile('b', 1, 0), tile('c', 0, 1), tile('d', -2, 0)];
+describe('connected selections', () => {
+  // a (0,0) and b (1,0) are neighbours (east); c (0,1) borders both (south-east of a, south-west of b);
+  // far (3,0) borders nothing here.
+  const layout = { tiles: [tile('a', 0, 0), tile('b', 1, 0), tile('c', 0, 1), tile('far', 3, 0)] };
 
-  it('picks the tiles whose centre is inside the box', () => {
-    // From just left of a's centre to just past b's (x 248) and c's (x 124, y 214.8).
-    expect(tilesInBox(tiles, { minX: -10, minY: -10, maxX: 250, maxY: 220 })).toEqual(['a', 'b', 'c']);
+  it('treats no tiles, one tile, and neighbours as connected, and separate tiles as not', () => {
+    expect(isConnected([])).toBe(true);
+    expect(isConnected([{ q: 5, r: 5 }])).toBe(true);
+    expect(isConnected([{ q: 0, r: 0 }, { q: 1, r: -1 }])).toBe(true); // north-east neighbour
+    expect(isConnected([{ q: 0, r: 0 }, { q: 2, r: 0 }])).toBe(false); // one hex between them
+    expect(isConnected([{ q: 0, r: 0 }, { q: 1, r: 0 }, { q: 2, r: 0 }])).toBe(true); // joined through the middle
   });
 
-  it("leaves out tiles the box only overlaps, short of their centre", () => {
-    expect(tilesInBox(tiles, { minX: 10, minY: -100, maxX: 240, maxY: 100 })).toEqual([]);
+  it('adds a tile that borders the selection, or starts a selection', () => {
+    expect(toggledSelection(layout, ['a'], 'b')).toEqual(['a', 'b']);
+    expect(toggledSelection(layout, [], 'far')).toEqual(['far']);
   });
 
-  it('includes a centre on the edge of the box', () => {
-    expect(tilesInBox(tiles, { minX: 0, minY: 0, maxX: 100, maxY: 100 })).toEqual(['a']); // a's centre is (0, 0)
+  it("refuses a tile that doesn't border the selection", () => {
+    expect(toggledSelection(layout, ['a', 'b'], 'far')).toBeNull();
+  });
+
+  it('takes a tile out, unless that splits the selection', () => {
+    const row = { tiles: [tile('a', 0, 0), tile('b', 1, 0), tile('c', 2, 0)] };
+    expect(toggledSelection(row, ['a', 'b', 'c'], 'c')).toEqual(['a', 'b']);
+    expect(toggledSelection(row, ['a', 'b', 'c'], 'b')).toBeNull(); // a and c would be apart
+    expect(toggledSelection(row, ['a'], 'a')).toEqual([]);
+  });
+
+  it('extends the selection to everything connected to it, and no further', () => {
+    expect(connectedPiece(layout, ['c'])).toEqual(['c', expect.any(String), expect.any(String)]); // selection first
+    expect(connectedPiece(layout, ['c']).sort()).toEqual(['a', 'b', 'c']);
+    expect(connectedPiece(layout, ['far'])).toEqual(['far']);
+    expect(connectedPiece(layout, [])).toEqual([]);
   });
 });
 
 describe('the pivot of a group', () => {
   it('is the tile itself for one tile', () => {
-    expect(groupPivot([tile('a', 3, -1)])).toEqual({ q: 3, r: -1 });
+    expect(groupPivot([tile('a', 3, -1)])?.id).toBe('a');
   });
 
   it('is the middle tile of a row', () => {
-    expect(groupPivot([tile('a', 0, 0), tile('b', 2, 0), tile('c', 1, 0)])).toEqual({ q: 1, r: 0 });
+    expect(groupPivot([tile('a', 0, 0), tile('b', 2, 0), tile('c', 1, 0)])?.id).toBe('c');
   });
 
   it('is the first of two tiles equally near the middle', () => {
-    expect(groupPivot([tile('a', 5, 0), tile('b', 4, 0)])).toEqual({ q: 5, r: 0 });
+    expect(groupPivot([tile('a', 5, 0), tile('b', 4, 0)])?.id).toBe('a');
   });
 
   it('is undefined for no tiles', () => {
@@ -77,19 +96,63 @@ describe('rotating a group', () => {
   });
 });
 
-describe('mirroring and removing a group', () => {
-  it('swaps the selected tiles that have a companion, in place', () => {
-    const layout = { tiles: [tile('l', 0, 0, 'turnout4-L', 3), tile('w', 1, 0, 'wye'), tile('o', 2, 0, 'turnout4-L')] };
-    const mirrored = mirrorGroup(layout, ['l', 'w']);
-    expect(mirrored.tiles.map((t) => t.typeId)).toEqual(['turnout4-R', 'wye', 'turnout4-L']);
-    expect(mirrored.tiles[0]).toMatchObject({ q: 0, r: 0, rotation: 3 });
+describe('mirroring a group', () => {
+  it('mirrors a single tile in place, as its own mirror image', () => {
+    const layout = { tiles: [tile('l', 2, 1, 'turnout4-L', 3)] };
+    expect(mirrorGroup(layout, ['l'])!.tiles).toEqual([tile('l', 2, 1, 'turnout4-R', 3)]);
   });
 
-  it('returns the same layout when nothing selected can be mirrored', () => {
-    const layout = { tiles: [tile('w', 0, 0, 'wye')] };
-    expect(mirrorGroup(layout, ['w'])).toBe(layout);
+  it('mirrors about a curve pivot across the line the curve is symmetric about', () => {
+    // The curve at rotation 0 runs from edge 3 to edge 5 and is symmetric about the line through edges 4 and 1
+    // (at 1 × 60°). Its east neighbour (edge 0) mirrors to edge 2·1 − 0 = 2, the south-west neighbour (−1, 1).
+    const layout = { tiles: [tile('c', 0, 0), tile('s', 1, 0, 'straight')] };
+    expect(at(mirrorGroup(layout, ['c', 's'])!)).toEqual({ c: [0, 0, 0], s: [-1, 1, 2] });
   });
 
+  it('mirrors positions across the pivot tile axis, so the group is its mirror image', () => {
+    // Pivot b (middle of three) at rotation 0: the axis runs east-west through (1, 0).
+    // a at (1, −1) is north-east of... no: offset (0, −1) from b is its north-west neighbour, which mirrors to
+    // the south-west neighbour, offset (−1, +1): (0, 1). c at (2, 0), due east, stays on the axis.
+    const layout = { tiles: [tile('a', 1, -1, 'turnout4-L', 1), tile('b', 1, 0, 'straight'), tile('c', 2, 0, 'curve-r216')] };
+    const mirrored = mirrorGroup(layout, ['a', 'b', 'c'])!;
+    expect(mirrored.tiles.map((t) => [t.id, t.q, t.r])).toEqual([
+      ['a', 0, 1],
+      ['b', 1, 0],
+      ['c', 2, 0],
+    ]);
+    // Across the axis at 0°, a tile at rotation t becomes its mirror image at rotation −t: turnout L at 1 → R at 5.
+    expect(mirrored.tiles[0]).toMatchObject({ typeId: 'turnout4-R', rotation: 5 });
+    // The curve (edges 3 and 5) mirrors to edges 3 and 1: the same curve turned 4 steps.
+    expect(mirrored.tiles[2]).toMatchObject({ typeId: 'curve-r216', rotation: 4 });
+  });
+
+  it('uses the pivot tile axis when the pivot is turned', () => {
+    // Pivot b at rotation 1: the axis runs from edge 4 (north-west) to edge 1 (south-east) through b.
+    // a, b's east neighbour (edge 0), mirrors to edge 2·1 − 0 = 2, the south-west neighbour: (0, 1) from (1, 0).
+    const layout = { tiles: [tile('b', 1, 0, 'straight', 1), tile('a', 2, 0, 'straight')] };
+    expect(at(mirrorGroup(layout, ['b', 'a'])!)).toEqual({ b: [1, 0, 1], a: [0, 1, 2] });
+  });
+
+  it('gives back the original when mirrored twice', () => {
+    const layout = { tiles: [tile('a', 0, 0, 'turnout4-L', 2), tile('b', 1, 0, 'curve-r249', 3), tile('c', 1, 1, 'wye', 5)] };
+    const twice = mirrorGroup(mirrorGroup(layout, ['a', 'b', 'c'])!, ['a', 'b', 'c'])!;
+    expect(twice.tiles).toEqual(layout.tiles);
+  });
+
+  it('refuses when a tile would land on an unselected tile', () => {
+    const layout = { tiles: [tile('a', 0, 0, 'straight'), tile('b', 1, -1), tile('x', 0, 1)] };
+    // Pivot a, a straight at rotation 0, so the east-west axis; b, north-east of a, mirrors to the south-east,
+    // (0, 1), where x is.
+    expect(mirrorGroup(layout, ['a', 'b'])).toBeNull();
+  });
+
+  it('returns the same layout when the mirror image is identical, so no undo step is made', () => {
+    const layout = { tiles: [tile('s', 0, 0, 'straight', 1)] };
+    expect(mirrorGroup(layout, ['s'])).toBe(layout);
+  });
+});
+
+describe('removing a group', () => {
   it('removes the selected tiles only', () => {
     const layout = { tiles: [tile('a', 0, 0), tile('b', 1, 0), tile('c', 2, 0)] };
     expect(removeGroup(layout, ['a', 'c']).tiles.map((t) => t.id)).toEqual(['b']);

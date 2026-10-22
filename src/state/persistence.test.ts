@@ -47,7 +47,7 @@ function dropNew(typeId: string, q: number, r: number) {
   s().endDrag();
 }
 
-beforeEach(() => useEditor.setState({ doc: emptyDoc, selectedIds: [], tool: 'pan', drag: null, view: DEFAULT_VIEW, notice: null }));
+beforeEach(() => useEditor.setState({ doc: emptyDoc, selectedIds: [], clipboard: null, menu: null, drag: null, view: DEFAULT_VIEW, notice: null }));
 
 describe('layout files', () => {
   it('round-trips a layout through file text', () => {
