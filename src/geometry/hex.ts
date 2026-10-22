@@ -52,6 +52,18 @@ export function rotateAround(h: Axial, pivot: Axial, steps: number): Axial {
   return { q: q + pivot.q + 0, r: r + pivot.r + 0 };
 }
 
+/**
+ * Mirror a hex across the line through a pivot hex's centre at `axis` × 60° clockwise from east
+ * (the east-west axis of a tile with rotation `axis`).
+ */
+export function mirrorAcross(h: Axial, pivot: Axial, axis: number): Axial {
+  const flat = rotateAround(h, pivot, -axis);
+  // Across the east-west line through the pivot: rows above and below swap, x stays, so (q, r) → (q + r, −r).
+  const q = flat.q - pivot.q;
+  const r = flat.r - pivot.r;
+  return rotateAround({ q: pivot.q + q + r, r: pivot.r - r + 0 }, pivot, axis);
+}
+
 export function hexKey(h: Axial): string {
   return `${h.q},${h.r}`;
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ACROSS_FLATS, DIRECTIONS, EDGES, HEX_SIZE, hexCorners, hexKey, hexToPixel, neighbor, oppositeEdge, pixelToHex, rotateAround, visibleHexes } from './hex';
+import { ACROSS_FLATS, DIRECTIONS, EDGES, HEX_SIZE, hexCorners, hexKey, hexToPixel, neighbor, oppositeEdge, pixelToHex, mirrorAcross, rotateAround, visibleHexes } from './hex';
 import { distance } from './pose';
 
 describe('hex grid', () => {
@@ -58,6 +58,32 @@ describe('rotating about a pivot', () => {
     expect(rotateAround(h, { q: 1, r: 1 }, 6)).toEqual(h);
     expect(rotateAround(h, { q: 1, r: 1 }, -12)).toEqual(h);
     expect(rotateAround({ q: 1, r: 1 }, { q: 1, r: 1 }, 2)).toEqual({ q: 1, r: 1 });
+  });
+});
+
+describe('mirroring about a pivot', () => {
+  const o = { q: 0, r: 0 };
+
+  it('swaps north and south neighbours across the east-west axis, keeping east and west', () => {
+    // Directions: 0 E, 1 SE, 2 SW, 3 W, 4 NW, 5 NE. Across the E-W line: SE ↔ NE, SW ↔ NW.
+    expect(EDGES.map((e) => EDGES.findIndex((f) => {
+      const m = mirrorAcross(DIRECTIONS[e], o, 0);
+      return DIRECTIONS[f].q === m.q && DIRECTIONS[f].r === m.r;
+    }))).toEqual([0, 5, 4, 3, 2, 1]);
+  });
+
+  it('sends the neighbour across edge e to edge 2k − e for the axis at k × 60°', () => {
+    for (const axis of [0, 1, 2, 3, 4, 5]) {
+      for (const e of EDGES) expect(mirrorAcross(DIRECTIONS[e], o, axis)).toEqual(DIRECTIONS[(((2 * axis - e) % 6) + 6) % 6]);
+    }
+  });
+
+  it('mirrors a far hex about another pivot, and back again', () => {
+    // From pivot (1,1), (3,0) is offset (2,−1): x = 248 · 1.5 mm east, one row up. Across the E-W line: one row
+    // down at the same x, offset (1, 1), so (2, 2).
+    expect(mirrorAcross({ q: 3, r: 0 }, { q: 1, r: 1 }, 0)).toEqual({ q: 2, r: 2 });
+    const h = { q: -2, r: 3 };
+    expect(mirrorAcross(mirrorAcross(h, { q: 1, r: 1 }, 2), { q: 1, r: 1 }, 2)).toEqual(h);
   });
 });
 

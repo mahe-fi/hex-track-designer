@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { canonicalRotation, checkCatalog, distinctRotations, MAX_TILES_PER_TAB, paletteTabs, TILE_CATEGORIES, TILE_TYPES, tilePorts, tileType } from './tiles';
+import { canonicalRotation, checkCatalog, distinctRotations, MAX_TILES_PER_TAB, mirrorAxis, mirroredTile, mirrorImage, paletteTabs, TILE_CATEGORIES, TILE_TYPES, tilePorts, tileType } from './tiles';
 import { portKey } from '../geometry/ports';
 import tileData from './tiles.json';
 import { edge } from '../geometry/hex';
@@ -32,6 +32,51 @@ describe('tile catalog', () => {
       }
     },
   );
+
+  it.each(TILE_TYPES.map((t) => [t.id, t]))(
+    '%s: mirrored across any axis, has the reflected track ends',
+    (_id, t) => {
+      // Reflecting across the line at k × 60° sends edge e to edge 2k − e and reverses the offset direction.
+      for (const rotation of [0, 1, 2, 3, 4, 5]) {
+        for (const axis of [0, 1, 2]) {
+          const reflected = tilePorts(t, rotation).map((p) => portKey({ edge: edge(2 * axis - p.edge), offset: -p.offset + 0 }));
+          const m = mirroredTile(t.id, rotation, axis);
+          expect(tilePorts(tileType(m.typeId), m.rotation).map(portKey).sort()).toEqual(reflected.sort());
+        }
+      }
+    },
+  );
+
+  it('mirrors a tile with a companion to the companion, and a curve to itself turned', () => {
+    expect(mirrorImage(tileType('turnout4-L'))).toEqual({ typeId: 'turnout4-R', turn: 0 });
+    // The R216 curve joins edge 3 to edge 5 (a 60° turn, one edge between). Its mirror image (edge e → 6 − e)
+    // joins 3 to 1, which is the same curve turned 4 × 60° clockwise (edge 3 → 1, edge 5 → 3).
+    expect(tilePorts(tileType('curve-r216')).map((p) => p.edge).sort()).toEqual([3, 5]);
+    expect(mirrorImage(tileType('curve-r216'))).toEqual({ typeId: 'curve-r216', turn: 4 });
+  });
+
+  it('keeps a tile in place when mirrored across its own axis, if it is its own mirror image', () => {
+    expect(mirroredTile('straight', 1, 1)).toEqual({ typeId: 'straight', rotation: 1 });
+    expect(mirroredTile('wye', 4, 4)).toEqual({ typeId: 'wye', rotation: 4 });
+    expect(mirroredTile('turnout4-L', 4, 4)).toEqual({ typeId: 'turnout4-R', rotation: 4 });
+  });
+
+  it.each(TILE_TYPES.map((t) => [t.id, t]))('%s: mirrored twice about its own mirror axis, is back as it was', (_id, t) => {
+    for (const rotation of distinctRotations(t)) {
+      const axis = mirrorAxis(t.id, rotation);
+      const once = mirroredTile(t.id, rotation, axis);
+      expect(mirrorAxis(once.typeId, once.rotation)).toBe(axis);
+      expect(mirroredTile(once.typeId, once.rotation, axis)).toEqual({ typeId: t.id, rotation });
+    }
+  });
+
+  it('mirrors a turnout across its own axis and leaves a curve as it is', () => {
+    expect(mirrorAxis('turnout4-L', 4)).toBe(1); // the line at 4 × 60° is the line at 1 × 60°
+    expect(mirroredTile('turnout4-L', 4, mirrorAxis('turnout4-L', 4))).toEqual({ typeId: 'turnout4-R', rotation: 4 });
+    // A curve from edge 3 to edge 5 is symmetric about the line through the middle of edge 4 (and edge 1), at 4 × 60°.
+    expect(mirrorAxis('curve-r216', 0)).toBe(1);
+    expect(mirroredTile('curve-r216', 0, 1)).toEqual({ typeId: 'curve-r216', rotation: 0 });
+  });
 
   it('names companions that point back to each other', () => {
     for (const t of TILE_TYPES.filter((x) => x.companionId)) {
