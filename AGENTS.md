@@ -2,10 +2,15 @@
 
 ## Git workflow
 
+- The repository is on GitHub: https://github.com/mahe-fi/hex-trak-planner (remote `origin`). The default branch is
+  **`main`** (renamed from `master` on 2026-10-22).
 - **Work on a branch, never directly on `main`.** Name it after the work, e.g. `m6-persistence`.
 - **Merge into `main` only after the user explicitly says to.** Finished work, passing tests, or permission
   given for an earlier merge do not count. Ask, then wait.
 - Commit in meaningful, self-contained steps. Each commit should typecheck and pass the tests on its own.
+- **Push only when the user asks.** That covers branches and `main` alike, and never force-push. Agent sessions here may
+  have no GitHub credentials (an HTTPS push asks for a username, and the `gh` CLI isn't installed); if a push fails, say so
+  and leave it to the user rather than working around it.
 
 ## Code
 

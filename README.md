@@ -5,6 +5,9 @@ rotate, mirror and copy them, singly or as a selected group (with undo), and get
 
 See [docs/PLAN.md](docs/PLAN.md) for the domain model, the scope of each phase and the milestones.
 
+Source: https://github.com/mahe-fi/hex-trak-planner. The default branch is `main`; work happens on topic branches
+that are merged into `main` when done.
+
 ## Development
 
 Requires Node (version in `.nvmrc`, use `nvm use`) and pnpm (via corepack: `corepack enable pnpm`).
