@@ -135,11 +135,11 @@ export function tilePorts(t: TileType, rotation = 0): Port[] {
 }
 
 /**
- * Identifies how a rotated tile looks: for each primitive, the ports it connects.
- * Two rotations with the same signature are indistinguishable on the layout.
+ * Identifies how a set of primitive placements looks when turned by `rotation`: for each primitive, the ports it connects.
+ * Two arrangements with the same signature are indistinguishable on the layout.
  */
-function rotationSignature(t: TileType, rotation: number): string {
-  return t.primitives
+function signature(primitives: Placement[], rotation: number): string {
+  return primitives
     .map(({ prim, rotation: r }) =>
       assemblyPorts(primitiveAssembly(prim))
         .map((p) => portKey(rotatePort(p, r + rotation)))
@@ -148,6 +148,10 @@ function rotationSignature(t: TileType, rotation: number): string {
     )
     .sort()
     .join(' | ');
+}
+
+function rotationSignature(t: TileType, rotation: number): string {
+  return signature(t.primitives, rotation);
 }
 
 const distinctCache = new Map<string, number[]>();
@@ -177,11 +181,49 @@ export function canonicalRotation(t: TileType, rotation: number): number {
   return distinctRotations(t).find((d) => rotationSignature(t, d) === target) ?? r;
 }
 
-/** Step to the next (`step` = 1) or previous (-1) distinct rotation. */
-export function nextRotation(t: TileType, rotation: number, step: 1 | -1 = 1): number {
-  const list = distinctRotations(t);
-  const i = list.indexOf(canonicalRotation(t, rotation));
-  return list[(i + step + list.length) % list.length];
+const mirrorCache = new Map<string, { typeId: string; turn: number }>();
+
+/**
+ * How a tile's mirror image (across its own east-west axis, edges 3-0) is made from the catalog: its companion
+ * if it has one, or else the tile itself, turned by `turn` 60° steps. A curve, for example, is its own mirror
+ * image turned. Throws if the catalog has neither, which the catalog tests rule out.
+ */
+export function mirrorImage(t: TileType): { typeId: string; turn: number } {
+  let result = mirrorCache.get(t.id);
+  if (!result) {
+    const target = signature(t.primitives.map(mirrorPlacement), 0);
+    const candidate = t.companionId ? tileType(t.companionId) : t;
+    const turn = [0, 1, 2, 3, 4, 5].find((r) => rotationSignature(candidate, r) === target);
+    if (turn === undefined) throw new Error(`${t.id} has no mirror image in the catalog`);
+    result = { typeId: candidate.id, turn };
+    mirrorCache.set(t.id, result);
+  }
+  return result;
+}
+
+/**
+ * A placed tile mirrored across a line through its centre at `axis` × 60° clockwise from east (the east-west axis
+ * of a tile with rotation `axis`): the type and canonical rotation that look like the mirror image.
+ * With `axis` equal to the tile's own rotation this is the tile's own mirror image, in place.
+ */
+export function mirroredTile(typeId: string, rotation: number, axis: number): { typeId: string; rotation: number } {
+  // Mirroring across axis k turns a tile at rotation t into its mirror image at rotation 2k − t.
+  const { typeId: mirrorId, turn } = mirrorImage(tileType(typeId));
+  return { typeId: mirrorId, rotation: canonicalRotation(tileType(mirrorId), 2 * axis - rotation + turn) };
+}
+
+/**
+ * The line a tile is mirrored across when it's the pivot of a mirror (see mirrorGroup in state/selection.ts), as k:
+ * the line through its centre at k × 60° clockwise from east (k and k + 3 are the same line).
+ *
+ * It's chosen so that the tile's mirror image picks the same line again, so mirroring twice gives back the original.
+ * A tile with a left/right companion (turn 0) uses its own east-west axis, so a turnout keeps its through route.
+ * A tile that's its own mirror image turned by `turn` steps lands at rotation 2k − t + turn; that names the same line
+ * when k ≡ t − 2·turn (mod 3). A curve (turn 4), for example, is mirrored across the line it's symmetric about.
+ */
+export function mirrorAxis(typeId: string, rotation: number): number {
+  const { turn } = mirrorImage(tileType(typeId));
+  return (((rotation - 2 * turn) % 3) + 3) % 3;
 }
 
 export interface PaletteTab {

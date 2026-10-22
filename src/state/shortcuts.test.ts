@@ -11,13 +11,13 @@ const ctrl = (key: string, shift = false) => handleShortcut(key, { shift, ctrl: 
 const pointer = { x: 0, y: 0 };
 
 function placeSelected(typeId: string) {
-  s().startDrag({ typeId, rotation: 0, pointer });
+  s().startPaletteDrag(typeId, pointer);
   s().updateDrag(pointer, { q: 0, r: 0 });
   s().endDrag();
 }
 
 describe('keyboard shortcuts', () => {
-  beforeEach(() => useEditor.setState({ doc: emptyDoc, selectedId: null, drag: null, view: DEFAULT_VIEW, history: emptyHistory() }));
+  beforeEach(() => useEditor.setState({ doc: emptyDoc, selectedIds: [], clipboard: null, menu: null, drag: null, view: DEFAULT_VIEW, history: emptyHistory() }));
 
   it('rotates the selected tile with R, backwards with Shift+R, in either case', () => {
     placeSelected('turnout-compact-L');
@@ -46,12 +46,12 @@ describe('keyboard shortcuts', () => {
   });
 
   it('cancels a drag with Escape, or else clears the selection', () => {
-    s().startDrag({ typeId: 'straight', rotation: 0, pointer });
+    s().startPaletteDrag('straight', pointer);
     press('Escape');
     expect(s().drag).toBeNull();
     placeSelected('straight');
     press('Escape');
-    expect(s().selectedId).toBeNull();
+    expect(s().selectedIds).toEqual([]);
     expect(s().doc.tiles).toHaveLength(1);
   });
 
@@ -68,10 +68,36 @@ describe('keyboard shortcuts', () => {
     expect(s().doc.tiles[0].rotation).toBe(1);
   });
 
+  it('selects the connected tiles with Ctrl+A', () => {
+    placeSelected('straight');
+    s().startPaletteDrag('straight', pointer);
+    s().updateDrag(pointer, { q: 1, r: 0 });
+    s().endDrag();
+    expect(ctrl('a')).toBe(true);
+    expect([...s().selectedIds].sort()).toEqual(s().doc.tiles.map((t) => t.id).sort());
+  });
+
+  it('copies with Ctrl+C and pastes with Ctrl+V, and cuts with Ctrl+X', () => {
+    placeSelected('straight');
+    expect(ctrl('c')).toBe(true);
+    expect(ctrl('v')).toBe(true);
+    expect(s().drag?.tiles).toHaveLength(1);
+    press('Escape');
+    s().select([s().doc.tiles[0].id]);
+    expect(ctrl('x')).toBe(true);
+    expect(s().doc.tiles).toHaveLength(0);
+  });
+
+  it('leaves Ctrl+C, X and A to the browser with nothing selected, and Ctrl+V with nothing copied', () => {
+    s().select([]);
+    useEditor.setState({ clipboard: null });
+    for (const key of ['c', 'x', 'a', 'v']) expect(ctrl(key)).toBe(false);
+  });
+
   it('leaves other keys, and Ctrl with the editing keys, to the browser', () => {
     placeSelected('straight');
     for (const key of ['a', 'Enter', ' ', 'ArrowLeft']) expect(press(key)).toBe(false);
-    for (const key of ['r', 'f', 'c', 'v', 'Delete']) expect(ctrl(key)).toBe(false);
+    for (const key of ['r', 'f', 'Delete']) expect(ctrl(key)).toBe(false);
     expect(s().doc.tiles).toEqual([expect.objectContaining({ rotation: 0, typeId: 'straight' })]);
   });
 });

@@ -1,0 +1,87 @@
+import { describe, expect, it } from 'vitest';
+import type { PlacedTile } from './layout';
+import { canDrop, drop, layoutDrag, mirrorDrag, movingIds, paletteDrag, rotateDrag, type DragState } from './drag';
+
+const tile = (id: string, q: number, r: number, typeId = 'curve-r216', rotation = 0) => ({ id, typeId, q, r, rotation });
+const pointer = { x: 0, y: 0 };
+const dragAt = (tiles: DragState['tiles'], q: number, r: number): DragState => ({ tiles, pointer, hex: { q, r } });
+
+describe('dragging tiles', () => {
+  it('drags a palette tile as one new tile at the pointer', () => {
+    expect(paletteDrag('straight')).toEqual([{ typeId: 'straight', rotation: 0, offset: { q: 0, r: 0 } }]);
+  });
+
+  it('keeps a group in shape around the tile under the pointer, which comes first', () => {
+    const a = tile('a', 2, 1);
+    const b = tile('b', 3, 1, 'straight', 1);
+    expect(layoutDrag([b, a], a, false)).toEqual([
+      { typeId: 'curve-r216', rotation: 0, offset: { q: 0, r: 0 }, id: 'a' },
+      { typeId: 'straight', rotation: 1, offset: { q: 1, r: 0 }, id: 'b' },
+    ]);
+  });
+
+  it('drags copies without ids, so nothing is marked as moving', () => {
+    const a = tile('a', 0, 0);
+    const copies = layoutDrag([a], a, true);
+    expect(copies[0].id).toBeUndefined();
+    expect(movingIds(dragAt(copies, 1, 0)).size).toBe(0);
+  });
+
+  it('turns a dragged group about the anchor, turning each tile', () => {
+    const a = tile('a', 0, 0);
+    const turned = rotateDrag(layoutDrag([a, tile('b', 1, 0)], a, false), 1);
+    expect(turned.map((t) => [t.offset, t.rotation])).toEqual([
+      [{ q: 0, r: 0 }, 1],
+      [{ q: 0, r: 1 }, 1], // east → south-east
+    ]);
+  });
+
+  it('mirrors dragged tiles that have a companion', () => {
+    expect(mirrorDrag([...paletteDrag('turnout4-L'), ...paletteDrag('wye')]).map((t) => t.typeId)).toEqual(['turnout4-R', 'wye']);
+  });
+});
+
+describe('dropping', () => {
+  const layout = { tiles: [tile('a', 0, 0), tile('b', 1, 0), tile('x', 3, 0)] };
+  const group = layoutDrag([layout.tiles[0], layout.tiles[1]], layout.tiles[0], false);
+
+  it('is refused off the canvas', () => {
+    expect(canDrop(layout, { tiles: group, pointer, hex: null })).toBe(false);
+    expect(drop(layout, null)).toBeNull();
+  });
+
+  it('moves a group one hex along, onto hexes it is leaving itself', () => {
+    const result = drop(layout, dragAt(group, 1, 0))!;
+    expect(result.layout.tiles.map((t) => [t.id, t.q, t.r])).toEqual([
+      ['a', 1, 0],
+      ['b', 2, 0],
+      ['x', 3, 0],
+    ]);
+    expect(result.ids).toEqual(['a', 'b']);
+  });
+
+  it('is refused when any tile would land on a tile outside the group', () => {
+    expect(canDrop(layout, dragAt(group, 2, 0))).toBe(false); // b would land on x
+    expect(drop(layout, dragAt(group, 2, 0))).toBeNull();
+  });
+
+  it('adds copies with new ids, leaving the originals', () => {
+    const copies = layoutDrag([layout.tiles[0], layout.tiles[1]], layout.tiles[0], true);
+    expect(canDrop(layout, dragAt(copies, 1, 0))).toBe(false); // the originals are still there
+    const result = drop(layout, dragAt(copies, 0, 1))!;
+    expect(result.layout.tiles.map((t) => [t.q, t.r])).toEqual([
+      [0, 0],
+      [1, 0],
+      [3, 0],
+      [0, 1],
+      [1, 1],
+    ]);
+    expect(result.ids).toEqual(result.layout.tiles.slice(3).map((t) => t.id));
+    expect(new Set(result.layout.tiles.map((t) => t.id)).size).toBe(5);
+  });
+
+  it('stores rotations in canonical form', () => {
+    const straight = rotateDrag(rotateDrag(rotateDrag(paletteDrag('straight'), 1), 1), 1); // 180°
+    expect(drop({ tiles: [] as PlacedTile[] }, dragAt(straight, 0, 0))!.layout.tiles[0].rotation).toBe(0);
+  });
+});

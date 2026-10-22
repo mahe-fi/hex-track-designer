@@ -1,9 +1,12 @@
 # HEX TRAK Planner
 
 A browser app for designing HEX TRAK layouts. You place hexagonal modules carrying KATO Unitrack (N scale) on a hex grid,
-rotate, mirror and copy them (with undo), and get a live list of the Unitrack pieces to buy.
+rotate, mirror and copy them, singly or as a selected group (with undo), and get a live list of the Unitrack pieces to buy.
 
 See [docs/PLAN.md](docs/PLAN.md) for the domain model, the scope of each phase and the milestones.
+
+Source: https://github.com/mahe-fi/hex-trak-planner. The default branch is `main`; work happens on topic branches
+that are merged into `main` when done.
 
 ## Development
 

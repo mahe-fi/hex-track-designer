@@ -6,7 +6,7 @@ import { TileThumbnail } from './HexTile';
 const TABS = paletteTabs();
 
 export function Palette() {
-  const startDrag = useEditor((s) => s.startDrag);
+  const startPaletteDrag = useEditor((s) => s.startPaletteDrag);
   const [active, setActive] = useState(TABS[0].category);
   const tiles = TABS.find((tab) => tab.category === active)?.tiles ?? [];
 
@@ -36,7 +36,7 @@ export function Palette() {
             onPointerDown={(e) => {
               if (e.button !== 0) return;
               e.preventDefault();
-              startDrag({ typeId: t.id, rotation: 0, pointer: { x: e.clientX, y: e.clientY } });
+              startPaletteDrag(t.id, { x: e.clientX, y: e.clientY });
             }}
           >
             <TileThumbnail tile={t} />

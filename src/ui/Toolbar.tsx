@@ -1,4 +1,3 @@
-import { tileType } from '../catalog/tiles';
 import { useMemo, useRef, useState } from 'react';
 import { checkConnections, countEnds } from '../state/connections';
 import { useEditor } from '../state/editorStore';
@@ -10,11 +9,9 @@ export function Toolbar() {
   const tiles = useEditor((s) => s.doc.tiles);
   const count = tiles.length;
   const ends = useMemo(() => countEnds(checkConnections(tiles)), [tiles]);
-  const hasSelection = useEditor((s) => s.selectedId !== null);
-  const canMirror = useEditor((s) => {
-    const tile = s.doc.tiles.find((t) => t.id === s.selectedId);
-    return !!tile && !!tileType(tile.typeId).companionId;
-  });
+  const selectedCount = useEditor((s) => s.selectedIds.length);
+  const hasSelection = selectedCount > 0;
+
   const canUndo = useEditor((s) => s.history.past.length > 0);
   const canRedo = useEditor((s) => s.history.future.length > 0);
   const { rotate, mirror, deleteSelected, zoomBy, fitToLayout, toggleParts, newLayout, undo, redo } = useEditor.getState();
@@ -80,14 +77,14 @@ export function Toolbar() {
           ↷
         </button>
       </div>
-      <div className="toolbar-group" role="group" aria-label="Selected tile">
+      <div className="toolbar-group" role="group" aria-label="Selection">
         <button onClick={() => rotate(-1)} disabled={!hasSelection} title="Rotate anticlockwise (Shift+R)" aria-label="Rotate anticlockwise">
           ⟲
         </button>
         <button onClick={() => rotate(1)} disabled={!hasSelection} title="Rotate clockwise (R)" aria-label="Rotate clockwise">
           ⟳
         </button>
-        <button onClick={mirror} disabled={!canMirror} title="Mirror: swap left/right version (F)">
+        <button onClick={mirror} disabled={!hasSelection} title="Mirror the selection (F)">
           Mirror
         </button>
         <button onClick={deleteSelected} disabled={!hasSelection} title="Delete (Del)">
@@ -110,6 +107,7 @@ export function Toolbar() {
       </button>
       <span className="status">
         {count} {count === 1 ? 'hex' : 'hexes'}
+        {selectedCount > 1 && ` · ${selectedCount} selected`}
         {ends.open > 0 && (
           <span className="status-open" title="Track ends with no tile beyond them (orange marks)">
             {' · '}
@@ -123,7 +121,7 @@ export function Toolbar() {
           </span>
         )}
       </span>
-      <span className="hint">Drag tiles onto the grid · R rotate · F mirror · Del delete · Alt-drag copies · Ctrl+Z undo · drag to pan · wheel zooms or turns the selected tile</span>
+      <span className="hint">Drag tiles onto the grid · Shift-click selects more · right-click for actions · R or wheel rotates · F mirror · Ctrl+C / Ctrl+V</span>
     </header>
   );
 }

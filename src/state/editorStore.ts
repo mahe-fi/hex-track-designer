@@ -1,22 +1,11 @@
 import { create } from 'zustand';
-import { canonicalRotation, nextRotation, tileType } from '../catalog/tiles';
 import { hexToPixel, type Axial } from '../geometry/hex';
 import type { Point } from '../geometry/pose';
 import { DEFAULT_VIEW, fitView, zoomAt, type Size, type View } from './view';
 import { cleanName, emptyDoc, readDoc, type LayoutDoc } from './document';
+import { drop, layoutDrag, mirrorDrag, paletteDrag, rotateDrag, type DraggedTile, type DragState } from './drag';
 import { emptyHistory, record, redo, undo, type History } from './history';
-import { addTile, isFree, moveTile, newTileId, removeTile, replaceType, setRotation, type Layout } from './layout';
-
-/** A tile being dragged, from the palette or (with `movingId`) from the layout. */
-export interface DragState {
-  typeId: string;
-  rotation: number;
-  movingId?: string;
-  /** Pointer position in client (window) pixels. */
-  pointer: Point;
-  /** Hex under the pointer, or null when the pointer is off the canvas. */
-  hex: Axial | null;
-}
+import { connectedPiece, groupPivot, isConnected, mirrorGroup, removeGroup, rotateGroup, toggledSelection } from './selection';
 
 /** A message for the user, shown until dismissed. */
 export interface Notice {
@@ -24,13 +13,34 @@ export interface Notice {
   lines: string[];
 }
 
+/** Where the pointer is over the canvas: client (window) pixels and the hex under it. */
+export interface Hover {
+  pointer: Point;
+  hex: Axial;
+}
+
+/** An open context menu: where (client pixels), and the tile it was opened on, if any. */
+export interface ContextMenu {
+  x: number;
+  y: number;
+  tileId: string | null;
+}
+
+const BLOCKED = 'Some of its tiles would land on hexes that already have tiles. Move it to open space first.';
+
 export interface EditorState {
-  /** The user's work: tiles and build options. Everything else here is screen state. */
+  /** The user's work: name, tiles and build options. Everything else here is screen state. */
   doc: LayoutDoc;
   /** Earlier and undone versions of `doc`. */
   history: History<LayoutDoc>;
-  selectedId: string | null;
+  /** Ids of the selected tiles, in the order they were selected. Always a connected group (see selection.ts). */
+  selectedIds: string[];
   drag: DragState | null;
+  /** Copied tiles, anchored on the group's pivot tile; null until something is copied. */
+  clipboard: DraggedTile[] | null;
+  /** The pointer over the canvas, or null when it's elsewhere (kept up to date by the canvas). */
+  hover: Hover | null;
+  menu: ContextMenu | null;
   view: View;
   /** Size of the canvas on screen, in pixels (kept up to date by the canvas). */
   canvasSize: Size;
@@ -38,17 +48,39 @@ export interface EditorState {
   partsOpen: boolean;
   notice: Notice | null;
 
-  select(id: string | null): void;
-  startDrag(drag: Omit<DragState, 'hex'>): void;
-  /** Start dragging a placed tile: it moves, or with `copy` a copy is dragged and the original stays put. */
+  /** Select exactly these tiles (none for an empty list). */
+  select(ids: string[]): void;
+  /**
+   * Add a tile to the selection, or take it out if it's already in (Shift-click). Ignored when the selection would
+   * stop being connected: a tile that doesn't border it, or one whose removal would split it.
+   */
+  toggleSelected(id: string): void;
+  /** Extend the selection to every tile connected to it. */
+  selectConnected(): void;
+  /** Copy the selection to the clipboard. */
+  copy(): void;
+  /** Copy the selection to the clipboard and delete it. */
+  cut(): void;
+  /** Start dragging a copy of the clipboard from the pointer; the next click drops it. */
+  paste(): void;
+  setHover(hover: Hover | null): void;
+  /** Open the context menu at client pixels (x, y), on a tile (selecting it, unless it's already selected) or on empty space. */
+  openMenu(x: number, y: number, tileId: string | null): void;
+  closeMenu(): void;
+  /** Start dragging a new tile from the palette. */
+  startPaletteDrag(typeId: string, pointer: Point): void;
+  /**
+   * Start dragging a placed tile. If it's selected, the whole selection comes along; otherwise it alone is
+   * selected and dragged. The tiles move, or with `copy` copies are dragged and the originals stay put.
+   */
   startTileDrag(id: string, pointer: Point, copy: boolean): void;
   updateDrag(pointer: Point, hex: Axial | null): void;
-  /** Drop the dragged tile on its current hex, if that's allowed; otherwise just cancel. */
+  /** Drop the dragged tiles where they are, if that's allowed (selecting them); otherwise just cancel. */
   endDrag(): void;
   cancelDrag(): void;
-  /** Rotate the dragged tile, or else the selected one. */
+  /** Rotate the dragged tiles about the one under the pointer, or else the selection about its middle tile. */
   rotate(step: 1 | -1): void;
-  /** Swap the dragged tile, or else the selected one, for its mirror-image companion (if it has one). */
+  /** Mirror the dragged tiles, or else the selection, as one piece (see mirrorGroup). */
   mirror(): void;
   deleteSelected(): void;
   setView(view: View): void;
@@ -75,10 +107,6 @@ export interface EditorState {
   toggleParts(): void;
 }
 
-export function canDrop(layout: Layout, drag: DragState | null): drag is DragState & { hex: Axial } {
-  return !!drag?.hex && isFree(layout, drag.hex, drag.movingId);
-}
-
 export const useEditor = create<EditorState>((set, get) => {
   /** Every change to the document goes through here, so each one becomes an undo step and autosave sees it. */
   const commit = (doc: LayoutDoc, rest: Partial<EditorState> = {}) => {
@@ -87,32 +115,78 @@ export const useEditor = create<EditorState>((set, get) => {
     else set({ ...rest, doc, history: record(previous.history, previous.doc) });
   };
 
-  /** Show a document from the history, keeping the selection if its tile is still there. */
+  /** Show a document from the history, keeping the selected tiles that are still there. */
   const restore = (step: { value: LayoutDoc; history: History<LayoutDoc> } | null) => {
     if (!step) return;
-    const { selectedId } = get();
-    const stillThere = step.value.tiles.some((t) => t.id === selectedId);
-    set({ doc: step.value, history: step.history, drag: null, selectedId: stillThere ? selectedId : null });
+    const ids = new Set(step.value.tiles.map((t) => t.id));
+    const kept = get().selectedIds.filter((id) => ids.has(id));
+    const selectedIds = isConnected(step.value.tiles.filter((t) => kept.includes(t.id))) ? kept : [];
+    set({ doc: step.value, history: step.history, drag: null, selectedIds });
   };
 
   return {
     doc: emptyDoc,
     history: emptyHistory(),
-    selectedId: null,
+    selectedIds: [],
     drag: null,
+    clipboard: null,
+    hover: null,
+    menu: null,
     view: DEFAULT_VIEW,
     canvasSize: { width: 800, height: 600 },
     partsOpen: false,
     notice: null,
 
-    select: (id) => set({ selectedId: id }),
+    select: (ids) => set({ selectedIds: ids }),
 
-    startDrag: (drag) => set({ drag: { ...drag, hex: null }, selectedId: drag.movingId ?? null }),
+    toggleSelected: (id) => {
+      const next = toggledSelection(get().doc, get().selectedIds, id);
+      if (next) set({ selectedIds: next });
+    },
+
+    selectConnected: () => set({ selectedIds: connectedPiece(get().doc, get().selectedIds) }),
+
+    copy: () => {
+      const { doc, selectedIds } = get();
+      const group = doc.tiles.filter((t) => selectedIds.includes(t.id));
+      const pivot = groupPivot(group);
+      if (pivot) set({ clipboard: layoutDrag(group, pivot, true) });
+    },
+
+    cut: () => {
+      get().copy();
+      get().deleteSelected();
+    },
+
+    paste: () => {
+      const { clipboard, hover } = get();
+      if (!clipboard) return;
+      set({
+        drag: { tiles: clipboard, pointer: hover?.pointer ?? { x: 0, y: 0 }, hex: hover?.hex ?? null },
+        selectedIds: [],
+        menu: null,
+      });
+    },
+
+    setHover: (hover) => set({ hover }),
+
+    openMenu: (x, y, tileId) => {
+      const { selectedIds } = get();
+      const ids = tileId === null ? [] : selectedIds.includes(tileId) ? selectedIds : [tileId];
+      set({ menu: { x, y, tileId }, selectedIds: ids });
+    },
+
+    closeMenu: () => set({ menu: null }),
+
+    startPaletteDrag: (typeId, pointer) => set({ drag: { tiles: paletteDrag(typeId), pointer, hex: null }, selectedIds: [] }),
 
     startTileDrag: (id, pointer, copy) => {
-      const tile = get().doc.tiles.find((t) => t.id === id);
-      if (!tile) return;
-      get().startDrag({ typeId: tile.typeId, rotation: tile.rotation, movingId: copy ? undefined : id, pointer });
+      const { doc, selectedIds } = get();
+      const anchor = doc.tiles.find((t) => t.id === id);
+      if (!anchor) return;
+      const ids = selectedIds.includes(id) ? selectedIds : [id];
+      const group = doc.tiles.filter((t) => ids.includes(t.id));
+      set({ drag: { tiles: layoutDrag(group, anchor, copy), pointer, hex: null }, selectedIds: ids });
     },
 
     updateDrag: (pointer, hex) => {
@@ -121,49 +195,38 @@ export const useEditor = create<EditorState>((set, get) => {
     },
 
     endDrag: () => {
-      const { doc, drag } = get();
-      if (!canDrop(doc, drag)) {
-        set({ drag: null });
-        return;
-      }
-      const rotation = canonicalRotation(tileType(drag.typeId), drag.rotation);
-      if (drag.movingId) {
-        commit(moveTile(doc, drag.movingId, drag.hex, rotation), { drag: null });
-      } else {
-        const id = newTileId();
-        commit(addTile(doc, { id, typeId: drag.typeId, ...drag.hex, rotation }), { drag: null, selectedId: id });
-      }
+      const dropped = drop(get().doc, get().drag);
+      if (dropped) commit(dropped.layout, { drag: null, selectedIds: dropped.ids });
+      else set({ drag: null });
     },
 
     cancelDrag: () => set({ drag: null }),
 
     rotate: (step) => {
-      const { drag, selectedId, doc } = get();
+      const { drag, selectedIds, doc } = get();
       if (drag) {
-        set({ drag: { ...drag, rotation: nextRotation(tileType(drag.typeId), drag.rotation, step) } });
+        set({ drag: { ...drag, tiles: rotateDrag(drag.tiles, step) } });
         return;
       }
-      const tile = doc.tiles.find((t) => t.id === selectedId);
-      if (tile) commit(setRotation(doc, tile.id, nextRotation(tileType(tile.typeId), tile.rotation, step)));
+      const turned = rotateGroup(doc, selectedIds, step);
+      if (turned) commit(turned);
+      else set({ notice: { title: "The selection can't turn here", lines: [BLOCKED] } });
     },
 
     mirror: () => {
-      const { drag, selectedId, doc } = get();
+      const { drag, selectedIds, doc } = get();
       if (drag) {
-        const companion = tileType(drag.typeId).companionId;
-        if (companion) set({ drag: { ...drag, typeId: companion, rotation: canonicalRotation(tileType(companion), drag.rotation) } });
+        set({ drag: { ...drag, tiles: mirrorDrag(drag.tiles) } });
         return;
       }
-      const tile = doc.tiles.find((t) => t.id === selectedId);
-      const companion = tile && tileType(tile.typeId).companionId;
-      if (tile && companion) {
-        commit(replaceType(doc, tile.id, companion, canonicalRotation(tileType(companion), tile.rotation)));
-      }
+      const mirrored = mirrorGroup(doc, selectedIds);
+      if (mirrored) commit(mirrored);
+      else set({ notice: { title: "The selection can't be mirrored here", lines: [BLOCKED] } });
     },
 
     deleteSelected: () => {
-      const { selectedId, doc } = get();
-      if (selectedId) commit(removeTile(doc, selectedId), { selectedId: null });
+      const { selectedIds, doc } = get();
+      commit(removeGroup(doc, selectedIds), { selectedIds: [] });
     },
 
     setView: (view) => set({ view }),
@@ -193,11 +256,11 @@ export const useEditor = create<EditorState>((set, get) => {
 
     loadDoc: (data) => {
       const { doc, dropped } = readDoc(data);
-      commit(doc, { selectedId: null, drag: null });
+      commit(doc, { selectedIds: [], drag: null });
       return dropped;
     },
 
-    newLayout: () => commit({ ...get().doc, name: '', tiles: [] }, { selectedId: null, drag: null }),
+    newLayout: () => commit({ ...get().doc, name: '', tiles: [] }, { selectedIds: [], drag: null }),
 
     undo: () => restore(undo(get().history, get().doc)),
 

@@ -53,7 +53,7 @@ body {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 16px;
+  gap: 8px 12px;
   padding: 8px 16px;
   background: var(--panel);
   border-bottom: 1px solid var(--panel-border);
@@ -99,6 +99,12 @@ body {
   border-radius: 6px;
   background: #fff;
   cursor: pointer;
+}
+
+.toolbar button[aria-pressed='true'] {
+  background: var(--select);
+  border-color: var(--select);
+  color: #fff;
 }
 
 .toolbar button:disabled {
@@ -352,6 +358,7 @@ body {
   cursor: default;
 }
 
+
 .grid {
   fill: none;
   stroke: var(--grid);
@@ -408,6 +415,70 @@ body {
   transform: translate(-50%, -50%);
   opacity: 0.75;
   z-index: 10;
+}
+
+.drag-count {
+  position: absolute;
+  top: 0;
+  right: 0;
+  min-width: 1.5em;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--select);
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+/* Context menu */
+
+.context-menu {
+  position: fixed;
+  z-index: 30;
+  min-width: 200px;
+  padding: 4px;
+  background: #fff;
+  border: 1px solid var(--panel-border);
+  border-radius: 8px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
+}
+
+.context-menu button {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  width: 100%;
+  padding: 6px 10px;
+  font: inherit;
+  text-align: left;
+  border: none;
+  border-radius: 4px;
+  background: none;
+  cursor: pointer;
+}
+
+.context-menu button.separated {
+  margin-top: 5px;
+  border-top: 1px solid var(--panel-border);
+  border-radius: 0 0 4px 4px;
+}
+
+.context-menu button:hover:not(:disabled),
+.context-menu button:focus-visible {
+  background: var(--panel);
+  outline: none;
+}
+
+.context-menu button:disabled {
+  color: var(--muted);
+  cursor: default;
+}
+
+.context-menu kbd {
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.85em;
 }
 
 /* Notice */

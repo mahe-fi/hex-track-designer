@@ -42,12 +42,12 @@ const doc = {
 };
 
 function dropNew(typeId: string, q: number, r: number) {
-  s().startDrag({ typeId, rotation: 0, pointer });
+  s().startPaletteDrag(typeId, pointer);
   s().updateDrag(pointer, { q, r });
   s().endDrag();
 }
 
-beforeEach(() => useEditor.setState({ doc: emptyDoc, selectedId: null, drag: null, view: DEFAULT_VIEW, notice: null }));
+beforeEach(() => useEditor.setState({ doc: emptyDoc, selectedIds: [], clipboard: null, menu: null, drag: null, view: DEFAULT_VIEW, notice: null }));
 
 describe('layout files', () => {
   it('round-trips a layout through file text', () => {
@@ -98,7 +98,7 @@ describe('autosave', () => {
   it('saves every change to the layout, and nothing else', () => {
     const storage = memoryStorage();
     stop = startAutosave(useEditor, storage);
-    s().select(null);
+    s().select([]);
     expect(storage.data.has(STORAGE_KEY)).toBe(false);
     dropNew('straight', 0, 0);
     s().setBomPref('S248', '4xS62');
@@ -191,6 +191,6 @@ describe('new layout', () => {
     s().setName('Kitchen loop');
     s().newLayout();
     expect(s().doc).toEqual({ name: '', tiles: [], bomPrefs: { S248: '2xS124' } });
-    expect(s().selectedId).toBeNull();
+    expect(s().selectedIds).toEqual([]);
   });
 });

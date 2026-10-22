@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { tileType } from '../catalog/tiles';
 import { hexToPixel, pixelToHex, visibleHexes, type Axial } from '../geometry/hex';
+import type { Point } from '../geometry/pose';
 import { portPose } from '../geometry/ports';
 import { gridPath, hexOutlinePath, jointTick } from '../geometry/svg';
 import { checkConnections } from '../state/connections';
-import { canDrop, useEditor } from '../state/editorStore';
+import { canDrop, landing, movingIds } from '../state/drag';
+import { useEditor } from '../state/editorStore';
 import { HexTile } from './HexTile';
 import { pan, screenToWorld, viewBox } from '../state/view';
 import { rotationFromWheel, wheelAction, wheelPixels } from '../state/wheel';
@@ -15,6 +17,22 @@ const DRAG_THRESHOLD = 4;
 const MAX_GRID_HEXES = 6000;
 
 const OUTLINE = hexOutlinePath();
+
+/** A point in client pixels as layout mm, or null when it's off the canvas. */
+function clientToWorld(svg: SVGSVGElement | null, clientX: number, clientY: number): Point | null {
+  const rect = svg?.getBoundingClientRect();
+  if (!rect || clientX < rect.left || clientX > rect.right || clientY < rect.top || clientY > rect.bottom) {
+    return null;
+  }
+  const s = useEditor.getState();
+  return screenToWorld(s.view, s.canvasSize, { x: clientX - rect.left, y: clientY - rect.top });
+}
+
+/** The hex under a point in client pixels, or null when it's off the canvas. */
+function clientToHex(svg: SVGSVGElement | null, clientX: number, clientY: number): Axial | null {
+  const p = clientToWorld(svg, clientX, clientY);
+  return p && pixelToHex(p);
+}
 
 /** Keep the store's canvasSize in step with an element's size on screen. */
 function useCanvasSize(ref: React.RefObject<Element | null>) {
@@ -39,28 +57,21 @@ export function Canvas() {
   const layout = useEditor((s) => s.doc);
   const view = useEditor((s) => s.view);
   const drag = useEditor((s) => s.drag);
-  const selectedId = useEditor((s) => s.selectedId);
+  const selectedIds = useEditor((s) => s.selectedIds);
 
   // Panning the view (drag on empty space, or middle button anywhere).
   const panRef = useRef<{ x: number; y: number; moved: boolean } | null>(null);
-  // A press on a tile that may become a drag (a copy when Alt was held).
-  const pressRef = useRef<{ id: string; x: number; y: number; copy: boolean } | null>(null);
+  // A press on a tile that may become a drag (a copy when Alt was held). `wasSelected`: it was already
+  // selected, so a click without dragging narrows the selection to it.
+  const pressRef = useRef<{ id: string; x: number; y: number; copy: boolean; wasSelected: boolean } | null>(null);
 
-  const clientToHex = (clientX: number, clientY: number): Axial | null => {
-    const rect = svgRef.current?.getBoundingClientRect();
-    if (!rect || clientX < rect.left || clientX > rect.right || clientY < rect.top || clientY > rect.bottom) {
-      return null;
-    }
-    const s = useEditor.getState();
-    return pixelToHex(screenToWorld(s.view, s.canvasSize, { x: clientX - rect.left, y: clientY - rect.top }));
-  };
-
-  // While dragging a tile, follow the pointer anywhere in the window.
+  // While dragging tiles, follow the pointer anywhere in the window. A paste starts a drag with no button held,
+  // so it drops on the next click.
   const dragging = drag !== null;
   useEffect(() => {
     if (!dragging) return;
     const move = (e: PointerEvent) =>
-      useEditor.getState().updateDrag({ x: e.clientX, y: e.clientY }, clientToHex(e.clientX, e.clientY));
+      useEditor.getState().updateDrag({ x: e.clientX, y: e.clientY }, clientToHex(svgRef.current, e.clientX, e.clientY));
     const up = (e: PointerEvent) => {
       move(e);
       useEditor.getState().endDrag();
@@ -73,7 +84,6 @@ export function Canvas() {
       window.removeEventListener('pointerup', up);
       window.removeEventListener('pointercancel', useEditor.getState().cancelDrag);
     };
-    // clientToHex reads fresh state, so only (re)subscribe when a drag starts or ends.
   }, [dragging]);
 
   // The wheel rotates (see wheelAction) or zooms. It needs a non-passive listener to stop the page from scrolling.
@@ -84,7 +94,7 @@ export function Canvas() {
     const wheel = (e: WheelEvent) => {
       e.preventDefault();
       const s = useEditor.getState();
-      if (wheelAction(s.doc, s.drag, s.selectedId, clientToHex(e.clientX, e.clientY)) === 'rotate') {
+      if (wheelAction(s.doc, s.drag, s.selectedIds, clientToHex(svgRef.current, e.clientX, e.clientY)) === 'rotate') {
         const result = rotationFromWheel(collected, wheelPixels(e.deltaY, e.deltaMode));
         collected = result.collected;
         if (result.step) s.rotate(result.step);
@@ -101,11 +111,14 @@ export function Canvas() {
   const onPointerDown = (e: React.PointerEvent<SVGSVGElement>) => {
     if (e.button !== 0 && e.button !== 1) return;
     e.preventDefault();
-    panRef.current = { x: e.clientX, y: e.clientY, moved: false };
+    if (useEditor.getState().drag) return; // the click that drops a paste
     e.currentTarget.setPointerCapture(e.pointerId);
+    panRef.current = { x: e.clientX, y: e.clientY, moved: false };
   };
 
   const onPointerMove = (e: React.PointerEvent<SVGSVGElement>) => {
+    const hex = clientToHex(svgRef.current, e.clientX, e.clientY);
+    useEditor.getState().setHover(hex && { pointer: { x: e.clientX, y: e.clientY }, hex });
     const press = pressRef.current;
     if (press && Math.hypot(e.clientX - press.x, e.clientY - press.y) > DRAG_THRESHOLD) {
       pressRef.current = null;
@@ -125,17 +138,36 @@ export function Canvas() {
   };
 
   const onPointerUp = () => {
-    if (panRef.current && !panRef.current.moved) useEditor.getState().select(null);
+    const editor = useEditor.getState();
+    // A click on empty space clears the selection.
+    if (panRef.current && !panRef.current.moved) editor.select([]);
+    if (pressRef.current?.wasSelected) editor.select([pressRef.current.id]);
     panRef.current = null;
     pressRef.current = null;
+  };
+
+  const onContextMenu = (e: React.MouseEvent<SVGSVGElement>) => {
+    e.preventDefault();
+    const editor = useEditor.getState();
+    if (editor.drag) return;
+    const hex = clientToHex(svgRef.current, e.clientX, e.clientY);
+    const tile = hex && editor.doc.tiles.find((t) => t.q === hex.q && t.r === hex.r);
+    editor.openMenu(e.clientX, e.clientY, tile ? tile.id : null);
   };
 
   const onTilePointerDown = (id: string) => (e: React.PointerEvent) => {
     if (e.button !== 0) return; // middle button falls through to panning
     e.stopPropagation();
     e.preventDefault();
-    useEditor.getState().select(id);
-    pressRef.current = { id, x: e.clientX, y: e.clientY, copy: e.altKey };
+    const editor = useEditor.getState();
+    if (editor.drag) return; // the click that drops a paste
+    if (e.shiftKey) {
+      editor.toggleSelected(id); // Shift-click adds or removes the tile; no drag
+      return;
+    }
+    const wasSelected = editor.selectedIds.includes(id);
+    if (!wasSelected) editor.select([id]);
+    pressRef.current = { id, x: e.clientX, y: e.clientY, copy: e.altKey, wasSelected };
   };
 
   const grid = useMemo(() => {
@@ -145,14 +177,14 @@ export function Canvas() {
     return gridPath(visibleHexes(bounds, MAX_GRID_HEXES));
   }, [view, size]);
 
-  // Track ends that don't connect; the tile being moved is checked where it lands, not where it was.
-  const movingId = drag?.movingId;
+  // Track ends that don't connect; tiles being moved are checked where they land, not where they were.
+  const moving = useMemo(() => movingIds(drag), [drag]);
   const looseEnds = useMemo(
-    () => checkConnections(layout.tiles.filter((t) => t.id !== movingId)).filter((e) => e.status !== 'connected'),
-    [layout.tiles, movingId],
+    () => checkConnections(layout.tiles.filter((t) => !moving.has(t.id))).filter((e) => e.status !== 'connected'),
+    [layout.tiles, moving],
   );
 
-  const selected = layout.tiles.find((t) => t.id === selectedId);
+  const selected = layout.tiles.filter((t) => selectedIds.includes(t.id));
   const ghostOk = canDrop(layout, drag);
 
   return (
@@ -163,13 +195,14 @@ export function Canvas() {
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
-        onContextMenu={(e) => e.preventDefault()}
+        onPointerLeave={() => useEditor.getState().setHover(null)}
+        onContextMenu={onContextMenu}
         role="application"
         aria-label="Layout canvas"
       >
         <path className="grid" d={grid} />
         {layout.tiles.map((t) => {
-          if (t.id === drag?.movingId) return null;
+          if (moving.has(t.id)) return null;
           const c = hexToPixel(t);
           return (
             <g key={t.id} transform={`translate(${c.x} ${c.y})`} onPointerDown={onTilePointerDown(t.id)} className="placed">
@@ -177,9 +210,11 @@ export function Canvas() {
             </g>
           );
         })}
-        {selected && !drag && (
-          <path className="selection" transform={`translate(${hexToPixel(selected).x} ${hexToPixel(selected).y})`} d={OUTLINE} />
-        )}
+        {!drag &&
+          selected.map((t) => {
+            const c = hexToPixel(t);
+            return <path key={t.id} className="selection" transform={`translate(${c.x} ${c.y})`} d={OUTLINE} />;
+          })}
         {/* Drawn over the selection outline so ends on a selected tile stay visible. */}
         <g pointerEvents="none">
           {looseEnds.map((e) => {
@@ -194,11 +229,15 @@ export function Canvas() {
             );
           })}
         </g>
-        {drag?.hex && (
-          <g transform={`translate(${hexToPixel(drag.hex).x} ${hexToPixel(drag.hex).y})`} pointerEvents="none">
-            <HexTile tile={tileType(drag.typeId)} rotation={drag.rotation} className={ghostOk ? 'ghost' : 'ghost blocked'} />
-          </g>
-        )}
+        {drag?.hex &&
+          drag.tiles.map((t, i) => {
+            const c = hexToPixel(landing(t, drag.hex!));
+            return (
+              <g key={i} transform={`translate(${c.x} ${c.y})`} pointerEvents="none">
+                <HexTile tile={tileType(t.typeId)} rotation={t.rotation} className={ghostOk ? 'ghost' : 'ghost blocked'} />
+              </g>
+            );
+          })}
       </svg>
     </div>
   );
