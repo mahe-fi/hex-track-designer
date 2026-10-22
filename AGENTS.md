@@ -2,8 +2,8 @@
 
 ## Git workflow
 
-- **Work on a branch, never directly on `master`.** Name it after the work, e.g. `m6-persistence`.
-- **Merge into `master` only after the user explicitly says to.** Finished work, passing tests, or permission
+- **Work on a branch, never directly on `main`.** Name it after the work, e.g. `m6-persistence`.
+- **Merge into `main` only after the user explicitly says to.** Finished work, passing tests, or permission
   given for an earlier merge do not count. Ask, then wait.
 - Commit in meaningful, self-contained steps. Each commit should typecheck and pass the tests on its own.
 
