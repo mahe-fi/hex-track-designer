@@ -202,7 +202,12 @@ Phase 4 adds rounding up to pack sizes and prices.
 - **Levels:** two levels, 60 mm apart, both always shown; level 1 is tinted and casts a shadow. The toolbar's level
   switch (`L`) sets the active level, where palette drops and pastes land and which a click prefers where both levels
   have a tile on a hex. Page Up / Page Down (or the context menu) move the selection up or down a level. A selection
-  stays on one level. Ramps between levels come in milestone 3.3 (see [`multi-level.md`](multi-level.md)).
+  stays on one level.
+- **Ramps** (see [`multi-level.md`](multi-level.md)): select a chain of tiles and choose Make ramp in the context menu.
+  It climbs one level in equal steps; each tile shows its effective grade (with curve drag), amber with ⚠ above the
+  grade limit (5% by default, set in the parts panel), and the ends show the ramp letter and height. Selecting a ramp
+  shows every edge height and each tile's spacer. Reverse ramp and Remove ramp are in the context menu. A change that
+  breaks a ramp (deleting a tile, turning one) leaves it broken, with a dashed red outline, until it's undone or removed.
 - **Overlapping tiles:** a drop, turn or mirror may put tiles on top of other tiles on the same level, so a piece can be parked over the
   layout while room is made for it. The tile list is the drawing order: moved tiles go to the end, on top. A tile on a
   hex that an earlier tile already holds is overlapping: drawn red (the tile under it shows through), counted in the
@@ -246,17 +251,20 @@ src/
              mirroring), svg.ts (path data)
   catalog/   pieces.ts (KATO pieces: code, item no., group, routes, pack membership),
              tiles.json (67 tiles; right-hand variants as mirrorOf), tiles.ts (loader, checks, palette tabs, rotations,
-             mirror images)
+             mirror images, tracks through a tile)
   bom/       recipes.ts (alternative ways to buy a piece), aggregate.ts (bill of materials, plain-text list)
-  state/     layout.ts (placed tiles, levels, overlap, drawing order), document.ts (LayoutDoc: name + tiles + build options, readDoc),
+  state/     layout.ts (placed tiles, levels, overlap, drawing order),
+             document.ts (LayoutDoc: name, tiles, ramps, build options, grade limit; readDoc),
              editorStore.ts (Zustand store: doc via commit(), undo history, selection, drag, view, notices),
              history.ts (undo/redo stacks), selection.ts (connected selection, group rotate/mirror/delete),
-             drag.ts (dragging one tile or a group, dropping), contextMenu.ts (menu items),
+             drag.ts (dragging one tile or a group, dropping), ramps.ts (ramp checks, heights, grades, conflicts),
+             contextMenu.ts (menu items),
              view.ts (pan/zoom maths), wheel.ts (wheel: rotate or zoom),
              shortcuts.ts (keyboard), connections.ts (open/mismatched track ends), persistence.ts (file format, autosave, import)
   export/    drawing.ts (print SVG, layout bounds), pages.ts (scale, page plan, parts rows), pdf.ts (jsPDF glue, browser only)
   research/  tile-variant search behind docs/research (run with `pnpm research`, tested by `pnpm test:research`)
-  ui/        Canvas, HexTile, Palette, BomPanel, Toolbar, LayoutName, ContextMenu, DragPreview, Notice, download.ts
+  ui/        Canvas, HexTile, RampMarks, Palette, BomPanel, Toolbar, LayoutName, ContextMenu, DragPreview, Notice,
+             download.ts
 scripts/     research.ts (regenerates docs/research)
 e2e/         Playwright smoke tests (*.e2e.ts) and helpers
 ```
@@ -346,8 +354,14 @@ primitives lay, so new tiles need no BOM changes.
   click picks the active one. Page Up / Page Down (or the context menu) move the selection up or down a level. Level 1 is
   tinted lavender and casts a shadow, on the canvas and in the PDF. Overlap, connections, selections and Ctrl+A count
   tiles on the same level only.
-- **3.3 Ramp tool.** Chain checks, Make / Reverse / Remove ramp, heights in equal steps, grade limit setting, tiles above
-  or below ramps marked as conflicts, broken ramps, canvas markers and status counts (draft §2, §3).
+- **3.3 Ramp tool.** ✔ Done. Select a chain and choose Make ramp (context menu): the planner checks it (one level below
+  the top, a simple path, no junctions or side exits, track lined up at every joint, at least 2 tiles), puts the low end
+  where the chain meets its level, and climbs 60 mm in equal steps. Ramp tiles are tinted by height and show chevrons,
+  their effective grade (amber ⚠ above the limit), the ramp letter and end heights; a selected ramp shows every edge
+  height and spacer. Reverse / Remove ramp in the context menu; the grade limit is set in the parts panel. Changes that
+  break a ramp leave it broken (dashed red, counted) rather than deleting it; copying a whole ramp copies it as a ramp.
+  Tiles on the other level above or below a ramp are red, like overlaps. Connections compare edge heights, so a ramp's
+  top end joins level 1.
 - **3.4 Ramps in the parts list and PDF.** Split hex count, Ramp parts (wedges, spacers by height, base tiles), both
   levels and ramp labels in the drawing (draft §4).
 

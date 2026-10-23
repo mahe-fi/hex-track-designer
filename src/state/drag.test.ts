@@ -95,6 +95,20 @@ describe('dropping', () => {
     expect(drop(upper, dragAt(onLevel(ground, 1), 6, 0))!.layout.tiles[1].level).toBe(1);
   });
 
+  it('copies a whole ramp as a new ramp, in its order, but not part of one', () => {
+    const tiles = [tile('a', 0, 0, 'straight'), tile('b', 1, 0, 'straight'), tile('c', 2, 0, 'straight')];
+    const ramps = [{ id: 'r', tileIds: ['b', 'a'] }];
+    const whole = drop({ tiles }, dragAt(layoutDrag(tiles.slice(0, 2), tiles[0], true, ramps), 0, 2))!;
+    expect(whole.ramps).toHaveLength(1);
+    expect(whole.ramps[0].id).not.toBe('r');
+    // b came second in the drag (a is the anchor), but is the ramp's low end, so it comes first.
+    expect(whole.ramps[0].tileIds).toEqual([whole.ids[1], whole.ids[0]]);
+    const part = drop({ tiles }, dragAt(layoutDrag(tiles.slice(1), tiles[1], true, ramps), 0, 2))!;
+    expect(part.ramps).toEqual([]);
+    const moved = drop({ tiles }, dragAt(layoutDrag(tiles.slice(0, 2), tiles[0], false, ramps), 0, 2))!;
+    expect(moved.ramps).toEqual([]); // a moved ramp keeps its own record
+  });
+
   it('stores rotations in canonical form', () => {
     const straight = rotateDrag(rotateDrag(rotateDrag(paletteDrag('straight', 0), 1), 1), 1); // 180°
     expect(drop({ tiles: [] as PlacedTile[] }, dragAt(straight, 0, 0))!.layout.tiles[0].rotation).toBe(0);

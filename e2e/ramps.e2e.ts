@@ -1,0 +1,66 @@
+import type { Page } from '@playwright/test';
+import { clickHex, expect, hexOnScreen, openWithLayout, saved, test } from './helpers';
+
+const straight = (id: string, q: number, level = 0) => ({ id, typeId: 'straight', q, r: 0, rotation: 0, level });
+/** Ground straight at (−1,0), four straights (0..3, 0) to become the ramp, and a level 1 straight at (4,0). */
+const tiles = [straight('ground', -1), straight('s0', 0), straight('s1', 1), straight('s2', 2), straight('s3', 3), straight('upper', 4, 1)];
+const status = (page: Page) => page.locator('.status');
+
+async function selectChain(page: Page) {
+  await clickHex(page, 0, 0);
+  await page.keyboard.down('Shift');
+  for (const q of [1, 2, 3]) await clickHex(page, q, 0);
+  await page.keyboard.up('Shift');
+}
+
+async function menu(page: Page, q: number, item: RegExp) {
+  const p = await hexOnScreen(page, q, 0);
+  await page.mouse.click(p.x, p.y, { button: 'right' });
+  await page.getByRole('menuitem', { name: item }).click();
+}
+
+test('makes a ramp from a chain, showing heights and steep grades, and joining the levels', async ({ page }) => {
+  await openWithLayout(page, { tiles });
+  // Before: s3 faces the level 1 tile, so both are open there, as are the far ends of ground and upper.
+  await expect(status(page)).toContainText('4 open ends');
+  await selectChain(page);
+  await menu(page, 1, /^Make ramp/);
+
+  expect((await saved(page)).ramps).toEqual([{ id: expect.any(String), tileIds: ['s0', 's1', 's2', 's3'] }]);
+  // Four tiles climb 15 mm each: 15 ÷ 248 = 6.0%, above the 5% limit.
+  await expect(status(page)).toContainText('4 steep ramp tiles');
+  await expect(status(page)).toContainText('2 open ends'); // only the far ends of ground and upper
+  await expect(page.getByText('A 0 mm')).toBeVisible();
+  await expect(page.getByText('A 60 mm')).toBeVisible();
+  await expect(page.getByText('⚠ 6.0%')).toHaveCount(4);
+  await expect(page.getByText('spacer 45 mm')).toBeVisible(); // the ramp is selected
+  await page.screenshot({ path: 'test-results/ramp.png' });
+
+  // A higher limit clears the warning.
+  const limit = page.getByRole('spinbutton', { name: /Warn above this grade/ });
+  await limit.fill('7');
+  await limit.press('Enter');
+  expect((await saved(page)).gradeLimit).toBe(7);
+  await expect(status(page)).not.toContainText('steep');
+  await expect(page.getByText('6.0%')).toHaveCount(4);
+});
+
+test('marks a ramp broken when a tile is deleted, and Remove ramp clears it', async ({ page }) => {
+  await openWithLayout(page, { tiles, ramps: [{ id: 'r', tileIds: ['s0', 's1', 's2', 's3'] }] });
+  await clickHex(page, 2, 0);
+  await page.keyboard.press('Delete');
+  await expect(status(page)).toContainText('1 broken ramp');
+  await expect(page.locator('path.ramp-broken')).toHaveCount(3);
+  await menu(page, 1, /^Remove ramp/);
+  expect((await saved(page)).ramps).toEqual([]);
+  await expect(status(page)).not.toContainText('broken');
+});
+
+test('marks a tile on the level above a ramp red', async ({ page }) => {
+  await openWithLayout(page, {
+    tiles: [...tiles, { id: 'over', typeId: 'straight', q: 1, r: 0, rotation: 0, level: 1 }],
+    ramps: [{ id: 'r', tileIds: ['s0', 's1', 's2', 's3'] }],
+  });
+  await expect(page.locator('g.placed.overlapping')).toHaveCount(1);
+  await expect(status(page)).toContainText('1 overlapping');
+});

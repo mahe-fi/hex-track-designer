@@ -2,6 +2,7 @@ import { canonicalRotation, mirrorAxis, mirroredTile, tileType } from '../catalo
 import { mirrorAcross, rotateAround, type Axial } from '../geometry/hex';
 import type { Point } from '../geometry/pose';
 import { newTileId, placeKey, type Layout, type PlacedTile } from './layout';
+import { newRampId, type Ramp } from './ramps';
 import { turnedRotation } from './selection';
 
 /** One tile in a drag, placed relative to the tile under the pointer (the anchor, offset 0,0). */
@@ -12,6 +13,8 @@ export interface DraggedTile {
   offset: Axial;
   /** The placed tile being moved; absent for new tiles (from the palette, or copies). */
   id?: string;
+  /** For a copy of a whole ramp: which ramp (the original's id), this tile's place in it, and its tile count. */
+  ramp?: { key: string; index: number; size: number };
 }
 
 /** Tiles being dragged: one from the palette, or a group from the layout (moved, or copied with Alt). */
@@ -37,17 +40,23 @@ export function onLevel(tiles: DraggedTile[], level: number): DraggedTile[] {
 
 /**
  * Placed tiles as a drag, anchored on `anchor` (one of them). They're moved when dropped, or copied with `copy`.
- * The anchor comes first.
+ * The anchor comes first. Copies of every tile of one of `ramps` are marked, so the copy becomes a ramp too.
  */
-export function layoutDrag(tiles: PlacedTile[], anchor: PlacedTile, copy: boolean): DraggedTile[] {
+export function layoutDrag(tiles: PlacedTile[], anchor: PlacedTile, copy: boolean, ramps: Ramp[] = []): DraggedTile[] {
   const ordered = [anchor, ...tiles.filter((t) => t.id !== anchor.id)];
-  return ordered.map((t) => ({
-    typeId: t.typeId,
-    rotation: t.rotation,
-    level: t.level,
-    offset: { q: t.q - anchor.q, r: t.r - anchor.r },
-    ...(copy ? {} : { id: t.id }),
-  }));
+  const ids = new Set(tiles.map((t) => t.id));
+  const whole = ramps.filter((r) => r.tileIds.every((id) => ids.has(id)));
+  return ordered.map((t) => {
+    const ramp = whole.find((r) => r.tileIds.includes(t.id));
+    return {
+      typeId: t.typeId,
+      rotation: t.rotation,
+      level: t.level,
+      offset: { q: t.q - anchor.q, r: t.r - anchor.r },
+      ...(copy ? {} : { id: t.id }),
+      ...(copy && ramp ? { ramp: { key: ramp.id, index: ramp.tileIds.indexOf(t.id), size: ramp.tileIds.length } } : {}),
+    };
+  });
 }
 
 /** Where a dragged tile lands when the anchor is on `hex`. */
@@ -99,9 +108,10 @@ export function mirrorDrag(tiles: DraggedTile[]): DraggedTile[] {
 /**
  * Drop the drag onto the layout: moved tiles go to their new hexes, new tiles are added with fresh ids. The dropped
  * tiles go to the end of the list, so they're drawn on top of any tiles they land on.
- * Returns the new layout and the ids of the dropped tiles, or null when the drag is off the canvas.
+ * Returns the new layout, the ids of the dropped tiles and new ramps for copied whole ramps (moved ramps keep theirs),
+ * or null when the drag is off the canvas.
  */
-export function drop<L extends Layout>(layout: L, drag: DragState | null): { layout: L; ids: string[] } | null {
+export function drop<L extends Layout>(layout: L, drag: DragState | null): { layout: L; ids: string[]; ramps: Ramp[] } | null {
   if (!canDrop(drag)) return null;
   const placed = drag.tiles.map((t) => ({
     id: t.id ?? newTileId(),
@@ -112,5 +122,13 @@ export function drop<L extends Layout>(layout: L, drag: DragState | null): { lay
   }));
   const moving = movingIds(drag);
   const tiles = [...layout.tiles.filter((t) => !moving.has(t.id)), ...placed];
-  return { layout: { ...layout, tiles }, ids: placed.map((t) => t.id) };
+  const copiedRamps = new Map<string, string[]>();
+  drag.tiles.forEach((t, i) => {
+    if (!t.ramp) return;
+    const ids = copiedRamps.get(t.ramp.key) ?? Array.from({ length: t.ramp.size }, () => '');
+    ids[t.ramp.index] = placed[i].id;
+    copiedRamps.set(t.ramp.key, ids);
+  });
+  const ramps = [...copiedRamps.values()].filter((ids) => ids.every(Boolean)).map((tileIds) => ({ id: newRampId(), tileIds }));
+  return { layout: { ...layout, tiles }, ids: placed.map((t) => t.id), ramps };
 }

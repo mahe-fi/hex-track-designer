@@ -46,5 +46,5 @@ test('warns when exporting a layout with overlapping tiles, and saves it as it i
   const text = await readFile(await (await download).path(), 'utf8');
   expect(JSON.parse(text).tiles).toEqual(tiles);
   await expect(page.getByText('Saved with overlapping tiles')).toBeVisible();
-  await expect(page.getByText('1 tile lies on top of other tiles (drawn red).')).toBeVisible();
+  await expect(page.getByText('1 tile lies on top of other tiles, or above or below a ramp (drawn red).')).toBeVisible();
 });

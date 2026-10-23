@@ -39,7 +39,9 @@ const pointer = { x: 0, y: 0 };
 const doc = {
   name: 'Kitchen loop',
   tiles: [{ id: 'a', typeId: 'curve-r216', q: 1, r: -1, rotation: 2, level: 1 }],
+  ramps: [{ id: 'r1', tileIds: ['a'] }],
   bomPrefs: { S248: '2xS124' },
+  gradeLimit: 4.5,
 };
 
 function dropNew(typeId: string, q: number, r: number) {
@@ -104,13 +106,13 @@ describe('warning about overlapping tiles when saving', () => {
     const tiles = [straight('a', 0), straight('b', 0), straight('c', 0), straight('d', 1)];
     const warning = overlapWarning({ ...emptyDoc, tiles }, 'file');
     expect(warning?.title).toBe('Saved with overlapping tiles');
-    expect(warning?.lines[0]).toBe('2 tiles lie on top of other tiles (drawn red).');
+    expect(warning?.lines[0]).toBe('2 tiles lie on top of other tiles, or above or below a ramp (drawn red).');
   });
 
   it('words a single tile, and a PDF, to match', () => {
     const warning = overlapWarning({ ...emptyDoc, tiles: [straight('a', 0), straight('b', 0)] }, 'pdf');
     expect(warning?.title).toBe('PDF made with overlapping tiles');
-    expect(warning?.lines[0]).toBe('1 tile lies on top of other tiles (drawn red).');
+    expect(warning?.lines[0]).toBe('1 tile lies on top of other tiles, or above or below a ramp (drawn red).');
   });
 });
 
@@ -208,12 +210,16 @@ describe('importing a file', () => {
 });
 
 describe('new layout', () => {
-  it('clears the tiles and the name but keeps the build options', () => {
+  it('clears the tiles, ramps and name but keeps the build options and grade limit', () => {
     dropNew('straight', 0, 0);
+    dropNew('straight', 1, 0);
+    s().select(s().doc.tiles.map((t) => t.id));
+    s().makeRamp();
     s().setBomPref('S248', '2xS124');
+    s().setGradeLimit(4);
     s().setName('Kitchen loop');
     s().newLayout();
-    expect(s().doc).toEqual({ name: '', tiles: [], bomPrefs: { S248: '2xS124' } });
+    expect(s().doc).toEqual({ name: '', tiles: [], ramps: [], bomPrefs: { S248: '2xS124' }, gradeLimit: 4 });
     expect(s().selectedIds).toEqual([]);
   });
 });

@@ -163,7 +163,13 @@ describe('editor store', () => {
       bomPrefs: { S248: '4xS62' },
     });
     expect(dropped).toEqual(['tile 2: unknown tile type "nope"']);
-    expect(s().doc).toEqual({ name: '', tiles: [{ id: 'x', typeId: 'curve-r216', q: 2, r: 0, rotation: 1, level: 0 }], bomPrefs: { S248: '4xS62' } });
+    expect(s().doc).toEqual({
+      name: '',
+      tiles: [{ id: 'x', typeId: 'curve-r216', q: 2, r: 0, rotation: 1, level: 0 }],
+      ramps: [],
+      bomPrefs: { S248: '4xS62' },
+      gradeLimit: 5, // a file without one gets the default
+    });
     expect(s().selectedIds).toEqual([]);
   });
 
@@ -386,6 +392,65 @@ describe('editor store', () => {
         [0, 0, 0],
         [0, 0, 1],
       ]);
+    });
+  });
+
+  describe('ramps', () => {
+    const chain = (n: number) => {
+      for (let q = 0; q < n; q++) dropNew('straight', q, 0);
+      s().select(s().doc.tiles.map((t) => t.id));
+    };
+
+    it('makes the selected chain a ramp as one undo step, and reverses and removes it', () => {
+      chain(3);
+      const ids = s().doc.tiles.map((t) => t.id);
+      s().makeRamp();
+      expect(s().doc.ramps.map((r) => r.tileIds)).toEqual([ids]); // the first selected end is the low end
+      s().reverseRamp();
+      expect(s().doc.ramps[0].tileIds).toEqual([...ids].reverse());
+      s().removeRamp();
+      expect(s().doc.ramps).toEqual([]);
+      s().undo();
+      s().undo();
+      s().undo();
+      expect(s().doc.ramps).toEqual([]);
+      expect(s().doc.tiles).toHaveLength(3);
+    });
+
+    it('explains why a selection cannot be a ramp, changing nothing', () => {
+      chain(1);
+      const before = s().doc;
+      s().makeRamp();
+      expect(s().doc).toBe(before);
+      expect(s().notice).toEqual({ title: "The selection can't be a ramp", lines: ['A ramp needs at least 2 tiles.'] });
+    });
+
+    it('copies a whole ramp as a ramp when pasted', () => {
+      chain(2);
+      s().makeRamp();
+      s().copy();
+      s().setHover({ pointer, hex: { q: 0, r: 3 } });
+      s().paste();
+      s().endDrag();
+      expect(s().doc.ramps).toHaveLength(2);
+      expect(s().doc.ramps[1].tileIds).toEqual(s().selectedIds);
+    });
+
+    it('keeps a ramp whose tile was deleted, so undo or Remove ramp can fix it', () => {
+      chain(2);
+      s().makeRamp();
+      s().select([s().doc.tiles[1].id]);
+      s().deleteSelected();
+      expect(s().doc.ramps).toHaveLength(1);
+    });
+
+    it('sets the grade limit as an undo step, only when it changes', () => {
+      s().setGradeLimit(5);
+      expect(s().history.past).toHaveLength(0);
+      s().setGradeLimit(4);
+      expect(s().doc.gradeLimit).toBe(4);
+      s().undo();
+      expect(s().doc.gradeLimit).toBe(5);
     });
   });
 

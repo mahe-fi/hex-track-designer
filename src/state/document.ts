@@ -1,16 +1,27 @@
 import { recipeFor, type BomPrefs } from '../bom/recipes';
 import { canonicalRotation, findTileType } from '../catalog/tiles';
 import { LEVELS, type PlacedTile } from './layout';
+import { DEFAULT_GRADE_LIMIT, type Ramp } from './ramps';
 
-/** Everything the user has made, and what gets saved: the name, the tiles and the parts-list build options. */
+/**
+ * Everything the user has made, and what gets saved: the name, the tiles, the ramps, the parts-list build options and
+ * the ramp grade limit.
+ */
 export interface LayoutDoc {
   /** The user's name for the layout; empty when it has none. */
   name: string;
   tiles: PlacedTile[];
+  /** Ramps between levels, in the order they were made (see ramps.ts). */
+  ramps: Ramp[];
   bomPrefs: BomPrefs;
+  /** Steepest effective ramp grade before a tile is marked steep, in percent. */
+  gradeLimit: number;
 }
 
-export const emptyDoc: LayoutDoc = { name: '', tiles: [], bomPrefs: {} };
+export const emptyDoc: LayoutDoc = { name: '', tiles: [], ramps: [], bomPrefs: {}, gradeLimit: DEFAULT_GRADE_LIMIT };
+
+/** Largest grade limit accepted, in percent: well beyond anything a train climbs. */
+export const MAX_GRADE_LIMIT = 20;
 
 /** Longest layout name kept, in characters. Long enough for any title, short enough to fit a PDF heading. */
 export const NAME_MAX = 60;
@@ -25,15 +36,16 @@ const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'obj
 /**
  * Read a saved or imported document, keeping everything usable.
  * Returns the document and a description of each thing it dropped: unknown tile types, bad positions, rotations or
- * levels, duplicate ids, and build options that no longer exist. Tiles on the same hex are kept, in file order
- * (see overlappingIds). A missing name (files from before names existed) is an empty one, and a missing level (files
- * from before levels) is level 0.
+ * levels, duplicate ids, malformed ramps or ramps sharing tiles, build options that no longer exist, and an unusable
+ * grade limit. Tiles on the same hex are kept, in file order (see overlappingIds), and so are ramps whose tiles are
+ * missing or no longer form a ramp: they show as broken. A missing name (files from before names existed) is an empty
+ * one, a missing level (files from before levels) is level 0, and missing ramps or grade limit are none and the default.
  */
 export function readDoc(data: unknown): { doc: LayoutDoc; dropped: string[] } {
   const dropped: string[] = [];
   if (!isRecord(data)) return { doc: emptyDoc, dropped: ['not a layout document'] };
 
-  const doc: LayoutDoc = { name: typeof data.name === 'string' ? cleanName(data.name) : '', tiles: [], bomPrefs: {} };
+  const doc: LayoutDoc = { ...emptyDoc, name: typeof data.name === 'string' ? cleanName(data.name) : '', tiles: [], ramps: [], bomPrefs: {} };
   const tiles = Array.isArray(data.tiles) ? data.tiles : [];
   if (!Array.isArray(data.tiles)) dropped.push('no tile list');
   tiles.forEach((t, i) => {
@@ -57,6 +69,23 @@ export function readDoc(data: unknown): { doc: LayoutDoc; dropped: string[] } {
       level: level as number,
     });
   });
+
+  const ramps = Array.isArray(data.ramps) ? data.ramps : [];
+  ramps.forEach((r, i) => {
+    const drop = (why: string) => dropped.push(`ramp ${i + 1}: ${why}`);
+    if (!isRecord(r) || typeof r.id !== 'string' || !r.id) return drop('missing id');
+    const { id, tileIds } = r;
+    if (!Array.isArray(tileIds) || tileIds.length === 0 || !tileIds.every((t) => typeof t === 'string')) return drop('bad tile list');
+    if (doc.ramps.some((other) => other.id === id)) return drop(`duplicate id "${id}"`);
+    if (doc.ramps.some((other) => other.tileIds.some((t) => tileIds.includes(t)))) return drop('shares tiles with another ramp');
+    doc.ramps.push({ id, tileIds: [...tileIds] });
+  });
+
+  if ('gradeLimit' in data) {
+    const limit = data.gradeLimit;
+    if (typeof limit === 'number' && limit > 0 && limit <= MAX_GRADE_LIMIT) doc.gradeLimit = limit;
+    else dropped.push(`grade limit "${String(limit)}" isn't a usable percentage; using ${DEFAULT_GRADE_LIMIT}%`);
+  }
 
   if (isRecord(data.bomPrefs)) {
     for (const [code, optionId] of Object.entries(data.bomPrefs)) {

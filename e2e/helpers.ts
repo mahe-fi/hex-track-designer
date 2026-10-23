@@ -36,7 +36,9 @@ export interface SavedLayout {
   version: number;
   name: string;
   tiles: SavedTile[];
+  ramps?: { id: string; tileIds: string[] }[];
   bomPrefs: Record<string, string>;
+  gradeLimit?: number;
 }
 
 /** Open the app with nothing saved. */

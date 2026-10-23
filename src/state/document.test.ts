@@ -8,7 +8,9 @@ describe('reading a layout document', () => {
     const data = {
       name: 'Kitchen loop',
       tiles: [tile(), tile({ id: 'b', typeId: 'curve-r216', q: 1, r: -1, rotation: 4, level: 1 })],
+      ramps: [{ id: 'r', tileIds: ['a', 'b'] }],
       bomPrefs: { S248: '2xS124' },
+      gradeLimit: 4.5,
     };
     expect(readDoc(data)).toEqual({ doc: data, dropped: [] });
   });
@@ -57,6 +59,40 @@ describe('reading a layout document', () => {
     const { doc, dropped } = readDoc({ tiles: [noLevel, tile({ id: 'b', level: 2 }), tile({ id: 'c', level: -1 }), tile({ id: 'd', level: 0.5 })] });
     expect(doc.tiles.map((t) => [t.id, t.level])).toEqual([['a', 0]]);
     expect(dropped).toEqual(['tile 2: bad level', 'tile 3: bad level', 'tile 4: bad level']);
+  });
+
+  it('keeps ramps, even ones whose tiles are gone, but drops malformed ones and ones sharing tiles', () => {
+    const { doc, dropped } = readDoc({
+      tiles: [tile(), tile({ id: 'b', q: 1 })],
+      ramps: [
+        { id: 'r1', tileIds: ['a', 'b'] },
+        { id: 'r2', tileIds: ['gone', 'also-gone'] },
+        { id: 'r3', tileIds: ['b', 'x'] },
+        { id: 'r1', tileIds: ['y'] },
+        { id: 'r4', tileIds: [] },
+        { tileIds: ['z'] },
+      ],
+    });
+    expect(doc.ramps).toEqual([
+      { id: 'r1', tileIds: ['a', 'b'] },
+      { id: 'r2', tileIds: ['gone', 'also-gone'] },
+    ]);
+    expect(dropped).toEqual([
+      'ramp 3: shares tiles with another ramp',
+      'ramp 4: duplicate id "r1"',
+      'ramp 5: bad tile list',
+      'ramp 6: missing id',
+    ]);
+  });
+
+  it('uses the default grade limit when a file has none, or one that is no use', () => {
+    expect(readDoc({ tiles: [] }).doc.gradeLimit).toBe(5);
+    expect(readDoc({ tiles: [], gradeLimit: 3.5 }).doc.gradeLimit).toBe(3.5);
+    for (const bad of [0, -2, 25, '4']) {
+      const { doc, dropped } = readDoc({ tiles: [], gradeLimit: bad });
+      expect(doc.gradeLimit).toBe(5);
+      expect(dropped).toEqual([`grade limit "${bad}" isn't a usable percentage; using 5%`]);
+    }
   });
 
   it('reads a missing or non-text name as no name, and tidies a text one', () => {

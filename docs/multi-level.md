@@ -30,7 +30,7 @@ Still as decided: **levels are 60 mm apart** (tile top to tile top) and **tiles 
 ### 2.1 Making a ramp
 
 1. Select a chain of tiles on the active level (Shift-click, as for any group).
-2. Choose **Make ramp** (toolbar button or context menu).
+2. Choose **Make ramp** in the context menu.
 3. The planner checks the chain (§2.2), puts the low end at the active level and the high end one level up, and shows
    the grades. **Reverse ramp** swaps the ends; **Remove ramp** puts the tiles back on the level of the low end.
 
@@ -48,7 +48,8 @@ selected, and Reverse fixes it if that's wrong.
 - **No junctions:** no turnouts, crossovers or wyes (uneven pickup, and cars roll away). That leaves straights, curves
   and S-tracks of any kind. **R216 curves are allowed now**; the grade check (§2.3) warns when they make a ramp too steep.
 - **Ignores parked tiles:** tiles overlapping the chain (red, §2.4) don't count in these checks.
-- Any length from one tile up. A short ramp is allowed, but its grade will warn.
+- **At least two tiles** (changed in milestone 3.3 from "any length from one tile up"): one tile would climb a whole
+  level at 24%, and its direction couldn't be told from the chain. A short ramp is allowed, but its grade will warn.
 
 When a check fails, Make ramp does nothing and a notice says which check failed and on which tile.
 
@@ -165,7 +166,8 @@ over level 0 track need supports with 44 mm of clearance rather than stacks.
 ## 5. File format
 
 Version 2: tiles get `level` (missing means 0, so version 1 files load unchanged); the document gets `ramps`
-(`{ id, tileIds }`, low end first) and `gradeLimit` (percent). A ramp that fails its checks when loaded is kept, and shows
+(`{ id, tileIds }`, low end first) and `gradeLimit` (percent). Both are optional when reading (missing means no ramps and
+5%), so version 2 files saved before milestone 3.3 load unchanged. A ramp that fails its checks when loaded is kept, and shows
 as broken.
 
 ## 6. Milestones

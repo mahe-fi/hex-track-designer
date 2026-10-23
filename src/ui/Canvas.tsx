@@ -7,7 +7,9 @@ import { gridPath, hexOutlinePath, jointTick } from '../geometry/svg';
 import { checkConnections } from '../state/connections';
 import { dropOverlaps, landing, movingIds } from '../state/drag';
 import { useEditor } from '../state/editorStore';
-import { drawingOrder, overlappingIds, tileAt } from '../state/layout';
+import { drawingOrder, LEVEL_SPACING, tileAt } from '../state/layout';
+import { conflictIds, rampStates, rampTilesById } from '../state/ramps';
+import { RampMarks } from './RampMarks';
 import { HexTile } from './HexTile';
 import { pan, screenToWorld, viewBox } from '../state/view';
 import { rotationFromWheel, wheelAction, wheelPixels } from '../state/wheel';
@@ -179,15 +181,20 @@ export function Canvas() {
     return gridPath(visibleHexes(bounds, MAX_GRID_HEXES));
   }, [view, size]);
 
+  const ramps = useMemo(() => rampStates(layout), [layout]);
+  const rampTiles = useMemo(() => rampTilesById(ramps), [ramps]);
   // Track ends that don't connect; tiles being moved are checked where they land, not where they were.
   const moving = useMemo(() => movingIds(drag), [drag]);
   const looseEnds = useMemo(
-    () => checkConnections(layout.tiles.filter((t) => !moving.has(t.id))).filter((e) => e.status !== 'connected'),
-    [layout.tiles, moving],
+    () => checkConnections(layout.tiles.filter((t) => !moving.has(t.id)), rampTiles).filter((e) => e.status !== 'connected'),
+    [layout.tiles, moving, rampTiles],
   );
 
-  // Tiles lying on other tiles are drawn red, judged without the tiles being dragged away.
-  const overlapping = useMemo(() => overlappingIds(layout.tiles.filter((t) => !moving.has(t.id))), [layout.tiles, moving]);
+  // Tiles lying on other tiles, or above or below a ramp, are drawn red, judged without the tiles being dragged away.
+  const overlapping = useMemo(
+    () => conflictIds({ ...layout, tiles: layout.tiles.filter((t) => !moving.has(t.id)) }),
+    [layout, moving],
+  );
   const selected = layout.tiles.filter((t) => selectedIds.includes(t.id));
   const shown = useMemo(() => drawingOrder(layout.tiles.filter((t) => !moving.has(t.id))), [layout.tiles, moving]);
   // Where both levels have a tile on a hex, clicks go to the one on the active level (see tileAt), so a tile on
@@ -215,6 +222,9 @@ export function Canvas() {
         {shown.map((t, i) => {
           const c = hexToPixel(t);
           const passThrough = t.level !== activeLevel && activeHexes.has(`${t.q},${t.r}`);
+          // Ramp tiles shade from one level's tint to the next by the height of their middle.
+          const ramp = rampTiles.get(t.id);
+          const mix = ramp && ((ramp.entryHeight + ramp.exitHeight) / 2 / LEVEL_SPACING - t.level) * 100;
           // Upper-level tiles cast a shadow on what's below; drawn with the first tile of each level above the ground.
           const shadows = t.level > 0 && shown[i - 1]?.level !== t.level ? shown.filter((u) => u.level === t.level) : [];
           return (
@@ -227,13 +237,16 @@ export function Canvas() {
                 transform={`translate(${c.x} ${c.y})`}
                 onPointerDown={onTilePointerDown(t.id)}
                 pointerEvents={passThrough ? 'none' : undefined}
-                className={`placed level-${t.level}${overlapping.has(t.id) ? ' overlapping' : ''}`}
+                className={`placed level-${t.level}${ramp ? ' ramp' : ''}${overlapping.has(t.id) ? ' overlapping' : ''}`}
+                style={ramp ? ({ '--ramp-mix': `${mix!.toFixed(1)}%` } as React.CSSProperties) : undefined}
               >
                 <HexTile tile={tileType(t.typeId)} rotation={t.rotation} />
               </g>
             </Fragment>
           );
         })}
+        {/* Under the selection outline, so a selected steep tile still shows as selected. */}
+        <RampMarks ramps={ramps} tiles={layout.tiles} selectedIds={drag ? [] : selectedIds} moving={moving} />
         {!drag &&
           selected.map((t) => {
             const c = hexToPixel(t);
