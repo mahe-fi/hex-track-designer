@@ -405,8 +405,18 @@ body {
   opacity: 0.6;
 }
 
-.ghost.blocked .hex-base {
+.ghost.blocked .hex-base,
+.overlapping .hex-base {
   fill: var(--blocked);
+}
+
+/* Lets the tile underneath show through. */
+.overlapping {
+  opacity: 0.8;
+}
+
+.status-overlap {
+  color: var(--blocked);
 }
 
 .drag-preview {

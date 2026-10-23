@@ -37,16 +37,19 @@ export function toggledSelection(layout: Layout, ids: string[], id: string): str
 
 /** The ids of every tile connected to the selection through neighbouring tiles, the selection first. */
 export function connectedPiece(layout: Layout, ids: string[]): string[] {
-  const byHex = new Map(layout.tiles.map((t) => [hexKey(t), t]));
+  const byHex = new Map<string, PlacedTile[]>();
+  for (const t of layout.tiles) byHex.set(hexKey(t), [...(byHex.get(hexKey(t)) ?? []), t]);
   const result = selected(layout, ids).map((t) => t.id);
   const queue = selected(layout, ids);
   while (queue.length) {
     const h = queue.pop()!;
-    for (const d of DIRECTIONS) {
-      const next = byHex.get(hexKey({ q: h.q + d.q, r: h.r + d.r }));
-      if (next && !result.includes(next.id)) {
-        result.push(next.id);
-        queue.push(next);
+    // The hex itself as well as its neighbours, so tiles stacked on one hex come along together.
+    for (const d of [{ q: 0, r: 0 }, ...DIRECTIONS]) {
+      for (const next of byHex.get(hexKey({ q: h.q + d.q, r: h.r + d.r })) ?? []) {
+        if (!result.includes(next.id)) {
+          result.push(next.id);
+          queue.push(next);
+        }
       }
     }
   }
@@ -76,24 +79,22 @@ export function turnedRotation(typeId: string, rotation: number, step: number): 
 }
 
 /**
- * Replace the selected tiles with `change(tile)`, unless one would land on a hex held by a tile outside the group:
- * then return null. Returns the layout itself when nothing changes, so no empty undo step is made.
+ * Replace the selected tiles with `change(tile)` and move them to the end of the list, so they're drawn on top of
+ * any tiles they now overlap. Returns the layout itself when nothing changes, so no empty undo step is made.
  */
-function moveGroup<L extends Layout>(layout: L, ids: string[], change: (t: PlacedTile) => PlacedTile): L | null {
-  const tiles = layout.tiles.map((t) => (ids.includes(t.id) ? change(t) : t));
+function moveGroup<L extends Layout>(layout: L, ids: string[], change: (t: PlacedTile) => PlacedTile): L {
+  const group = selected(layout, ids);
+  const changed = group.map(change);
   const same = (a: PlacedTile, b: PlacedTile) => a.typeId === b.typeId && a.q === b.q && a.r === b.r && a.rotation === b.rotation;
-  if (tiles.every((t, i) => same(t, layout.tiles[i]))) return layout; // e.g. a straight mirrored in place
-  const others = new Set(tiles.filter((t) => !ids.includes(t.id)).map(hexKey));
-  if (tiles.some((t) => ids.includes(t.id) && others.has(hexKey(t)))) return null;
-  return { ...layout, tiles };
+  if (changed.every((t, i) => same(t, group[i]))) return layout; // e.g. a straight mirrored in place
+  return { ...layout, tiles: [...layout.tiles.filter((t) => !ids.includes(t.id)), ...changed] };
 }
 
 /**
  * Turn the selected tiles together by one 60° step (1 clockwise, −1 anticlockwise) about the group's pivot:
- * each moves to its turned hex and turns with it. Returns null, leaving the layout alone, when a tile would
- * land on a hex held by a tile outside the group.
+ * each moves to its turned hex and turns with it. Tiles may end up on top of other tiles (see overlappingIds).
  */
-export function rotateGroup<L extends Layout>(layout: L, ids: string[], step: 1 | -1): L | null {
+export function rotateGroup<L extends Layout>(layout: L, ids: string[], step: 1 | -1): L {
   const pivot = groupPivot(selected(layout, ids));
   if (!pivot) return layout;
   return moveGroup(layout, ids, (t) => ({
@@ -107,9 +108,9 @@ export function rotateGroup<L extends Layout>(layout: L, ids: string[], step: 1 
  * Mirror the selected tiles as one piece, across the pivot tile's mirror axis (see mirrorAxis): positions are
  * mirrored and each tile becomes its mirror image, so mirroring twice gives back the original. For a single tile
  * that's its own mirror image, in place: a turnout swaps hands, a curve stays as it is.
- * Returns null, leaving the layout alone, when a tile would land on a hex held by a tile outside the group.
+ * Tiles may end up on top of other tiles (see overlappingIds).
  */
-export function mirrorGroup<L extends Layout>(layout: L, ids: string[]): L | null {
+export function mirrorGroup<L extends Layout>(layout: L, ids: string[]): L {
   const pivot = groupPivot(selected(layout, ids));
   if (!pivot) return layout;
   const axis = mirrorAxis(pivot.typeId, pivot.rotation);

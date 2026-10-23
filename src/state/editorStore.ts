@@ -26,8 +26,6 @@ export interface ContextMenu {
   tileId: string | null;
 }
 
-const BLOCKED = 'Some of its tiles would land on hexes that already have tiles. Move it to open space first.';
-
 export interface EditorState {
   /** The user's work: name, tiles and build options. Everything else here is screen state. */
   doc: LayoutDoc;
@@ -75,7 +73,10 @@ export interface EditorState {
    */
   startTileDrag(id: string, pointer: Point, copy: boolean): void;
   updateDrag(pointer: Point, hex: Axial | null): void;
-  /** Drop the dragged tiles where they are, if that's allowed (selecting them); otherwise just cancel. */
+  /**
+   * Drop the dragged tiles where they are, selecting them, even onto other tiles (they're drawn on top, in red);
+   * off the canvas, just cancel.
+   */
   endDrag(): void;
   cancelDrag(): void;
   /** Rotate the dragged tiles about the one under the pointer, or else the selection about its middle tile. */
@@ -208,9 +209,7 @@ export const useEditor = create<EditorState>((set, get) => {
         set({ drag: { ...drag, tiles: rotateDrag(drag.tiles, step) } });
         return;
       }
-      const turned = rotateGroup(doc, selectedIds, step);
-      if (turned) commit(turned);
-      else set({ notice: { title: "The selection can't turn here", lines: [BLOCKED] } });
+      commit(rotateGroup(doc, selectedIds, step));
     },
 
     mirror: () => {
@@ -219,9 +218,7 @@ export const useEditor = create<EditorState>((set, get) => {
         set({ drag: { ...drag, tiles: mirrorDrag(drag.tiles) } });
         return;
       }
-      const mirrored = mirrorGroup(doc, selectedIds);
-      if (mirrored) commit(mirrored);
-      else set({ notice: { title: "The selection can't be mirrored here", lines: [BLOCKED] } });
+      commit(mirrorGroup(doc, selectedIds));
     },
 
     deleteSelected: () => {

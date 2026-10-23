@@ -1,6 +1,6 @@
 import { recipeFor, type BomPrefs } from '../bom/recipes';
 import { canonicalRotation, findTileType } from '../catalog/tiles';
-import { isFree, type PlacedTile } from './layout';
+import type { PlacedTile } from './layout';
 
 /** Everything the user has made, and what gets saved: the name, the tiles and the parts-list build options. */
 export interface LayoutDoc {
@@ -25,8 +25,8 @@ const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'obj
 /**
  * Read a saved or imported document, keeping everything usable.
  * Returns the document and a description of each thing it dropped: unknown tile types, bad positions or
- * rotations, duplicate ids, a second tile on the same hex, and build options that no longer exist.
- * A missing name (files from before names existed) is an empty one.
+ * rotations, duplicate ids, and build options that no longer exist. Tiles on the same hex are kept, in file order
+ * (see overlappingIds). A missing name (files from before names existed) is an empty one.
  */
 export function readDoc(data: unknown): { doc: LayoutDoc; dropped: string[] } {
   const dropped: string[] = [];
@@ -45,9 +45,7 @@ export function readDoc(data: unknown): { doc: LayoutDoc; dropped: string[] } {
     if (!Number.isInteger(q) || !Number.isInteger(r)) return drop('bad position');
     if (!Number.isInteger(rotation) || (rotation as number) < 0 || (rotation as number) > 5) return drop('bad rotation');
     if (doc.tiles.some((other) => other.id === id)) return drop(`duplicate id "${id}"`);
-    const hex = { q: q as number, r: r as number };
-    if (!isFree(doc, hex)) return drop(`hex ${hex.q},${hex.r} already has a tile`);
-    doc.tiles.push({ id, typeId: type.id, ...hex, rotation: canonicalRotation(type, rotation as number) });
+    doc.tiles.push({ id, typeId: type.id, q: q as number, r: r as number, rotation: canonicalRotation(type, rotation as number) });
   });
 
   if (isRecord(data.bomPrefs)) {

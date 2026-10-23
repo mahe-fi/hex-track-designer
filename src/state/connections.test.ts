@@ -49,6 +49,12 @@ describe('connection check', () => {
     expect(countEnds(checkConnections([tile('a', 'turnout-compact-L', 0, 0)]))).toEqual({ open: 3, mismatch: 0 });
   });
 
+  it('checks the tile underneath where tiles overlap, leaving out the one on top', () => {
+    // b lies on a; c, east of them, meets a's straight. b's curve (W to NE) would leave its NE end open.
+    const ends = checkConnections([tile('a', 'straight', 0, 0), tile('b', 'curve-r216', 0, 0), tile('c', 'straight', 1, 0)]);
+    expect(summary(ends)).toEqual(['a 0:0 connected', 'a 3:0 open', 'c 0:0 open', 'c 3:0 connected']);
+  });
+
   it('has nothing to report for an empty layout', () => {
     expect(checkConnections([])).toEqual([]);
     expect(countEnds([])).toEqual({ open: 0, mismatch: 0 });

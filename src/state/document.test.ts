@@ -29,7 +29,6 @@ describe('reading a layout document', () => {
         tile({ id: 'd', q: 2, rotation: 6 }),
         tile({ id: '' }),
         tile({ q: 3 }),
-        tile({ id: 'e' }),
         'tile',
       ],
     });
@@ -40,9 +39,17 @@ describe('reading a layout document', () => {
       'tile 4: bad rotation',
       'tile 5: missing id',
       'tile 6: duplicate id "a"',
-      'tile 7: hex 0,0 already has a tile',
-      'tile 8: not a tile',
+      'tile 7: not a tile',
     ]);
+  });
+
+  it('keeps tiles on the same hex, in file order, so overlapping work in progress survives saving', () => {
+    const { doc, dropped } = readDoc({ tiles: [tile(), tile({ id: 'e', typeId: 'curve-r216' })] });
+    expect(doc.tiles.map((t) => [t.id, t.q, t.r])).toEqual([
+      ['a', 0, 0],
+      ['e', 0, 0],
+    ]);
+    expect(dropped).toEqual([]);
   });
 
   it('reads a missing or non-text name as no name, and tidies a text one', () => {

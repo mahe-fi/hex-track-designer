@@ -198,8 +198,13 @@ Phase 4 adds rounding up to pack sizes and prices.
   Rotate, mirror and delete act on the whole selection. A group turns about its middle tile (the one nearest its
   centre). Mirroring makes the group's mirror image, positions included, across the middle tile's mirror axis, chosen
   so that mirroring twice gives back the original (a turnout's own axis, so a single turnout just swaps hands; a curve's
-  symmetry line, so a single curve stays as it is). A turn or mirror that would put a tile on another tile is refused,
-  with a notice.
+  symmetry line, so a single curve stays as it is).
+- **Overlapping tiles:** a drop, turn or mirror may put tiles on top of other tiles, so a piece can be parked over the
+  layout while room is made for it. The tile list is the drawing order: moved tiles go to the end, on top. A tile on a
+  hex that an earlier tile already holds is overlapping: drawn red (the tile under it shows through), counted in the
+  status line, left out of the connection check, and picked up first by a click. Nothing extra is stored, so a tile
+  stops being red as soon as it, or the tile under it, moves away. Autosave and files keep overlaps; Export and PDF
+  save anyway but warn. The parts list still counts overlapping tiles.
 - **Copy and paste:** `Ctrl+C`, `Ctrl+X`, `Ctrl+V` (an in-app clipboard). A paste follows the pointer like a dragged
   tile and drops on the next click; `Escape` cancels.
 - **Context menu:** right-click (long press on touch) on a tile: cut, copy, paste, rotate both ways, mirror, select
@@ -318,6 +323,10 @@ primitives lay, so new tiles need no BOM changes.
   (a true mirror image: positions too, and mirroring twice restores it) and delete act on the group; copy, cut and paste
   with `Ctrl+C` / `Ctrl+X` / `Ctrl+V` and a right-click context menu. Box select and a select/pan tool switch were tried
   and dropped (2026-10-22): they didn't fit how layouts are edited.
+- **2.3 Overlapping drops.** ✔ Done. Tiles and groups can be dropped, turned and mirrored onto other tiles; they lie on
+  top in red until moved to free hexes, and saving a file or PDF with overlaps shows a warning (see §5). Overlap is
+  within one level; the levels of phase 3 will be stored explicitly, and the overlap check will then compare tiles on
+  the same level only.
 
 **Phase 3**: multiple levels
 

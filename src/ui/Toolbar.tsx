@@ -1,7 +1,8 @@
 import { useMemo, useRef, useState } from 'react';
 import { checkConnections, countEnds } from '../state/connections';
 import { useEditor } from '../state/editorStore';
-import { importLayout, layoutFileName, serializeDoc } from '../state/persistence';
+import { overlappingIds } from '../state/layout';
+import { importLayout, layoutFileName, overlapWarning, serializeDoc } from '../state/persistence';
 import { downloadBlob, downloadText } from './download';
 import { LayoutName } from './LayoutName';
 
@@ -9,6 +10,7 @@ export function Toolbar() {
   const tiles = useEditor((s) => s.doc.tiles);
   const count = tiles.length;
   const ends = useMemo(() => countEnds(checkConnections(tiles)), [tiles]);
+  const overlapping = useMemo(() => overlappingIds(tiles).size, [tiles]);
   const selectedCount = useEditor((s) => s.selectedIds.length);
   const hasSelection = selectedCount > 0;
 
@@ -25,6 +27,8 @@ export function Toolbar() {
   const exportFile = () => {
     const { doc } = useEditor.getState();
     downloadText(layoutFileName(new Date(), 'json', doc.name), serializeDoc(doc));
+    const warning = overlapWarning(doc, 'file');
+    if (warning) useEditor.getState().showNotice(warning);
   };
   const exportPdf = async () => {
     setPrinting(true);
@@ -34,6 +38,8 @@ export function Toolbar() {
       const date = new Date();
       const { doc } = useEditor.getState();
       downloadBlob(layoutFileName(date, 'pdf', doc.name), await layoutPdf(doc, date));
+      const warning = overlapWarning(doc, 'pdf');
+      if (warning) useEditor.getState().showNotice(warning);
     } catch (err) {
       useEditor.getState().showNotice({ title: "The PDF couldn't be made", lines: [String(err)] });
     } finally {
@@ -112,6 +118,12 @@ export function Toolbar() {
           <span className="status-open" title="Track ends with no tile beyond them (orange marks)">
             {' · '}
             {ends.open} open {ends.open === 1 ? 'end' : 'ends'}
+          </span>
+        )}
+        {overlapping > 0 && (
+          <span className="status-overlap" title="Tiles lying on top of other tiles (drawn red). Move them to free hexes.">
+            {' · '}
+            {overlapping} overlapping
           </span>
         )}
         {ends.mismatch > 0 && (

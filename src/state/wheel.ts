@@ -1,6 +1,6 @@
 import type { Axial } from '../geometry/hex';
 import type { DragState } from './drag';
-import type { Layout } from './layout';
+import { tileAt, type Layout } from './layout';
 
 /** Wheel travel (px) for one 60° rotation step: about one notch of a mouse wheel, several touchpad events. */
 export const ROTATE_THRESHOLD = 40;
@@ -19,11 +19,11 @@ export function wheelPixels(deltaY: number, deltaMode: number): number {
 
 /**
  * What the wheel does: rotate the tiles being dragged, or the selection when the pointer is over a selected tile;
- * otherwise zoom. Only selected tiles turn, so the wheel still zooms over a crowded layout.
+ * otherwise zoom. Where tiles overlap, the one on top counts. Only selected tiles turn, so the wheel still zooms over a crowded layout.
  */
 export function wheelAction(layout: Layout, drag: DragState | null, selectedIds: string[], hex: Axial | null): 'rotate' | 'zoom' {
   if (drag) return 'rotate';
-  const under = hex && layout.tiles.find((t) => t.q === hex.q && t.r === hex.r);
+  const under = hex && tileAt(layout, hex);
   return under && selectedIds.includes(under.id) ? 'rotate' : 'zoom';
 }
 

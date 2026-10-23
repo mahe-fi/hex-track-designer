@@ -40,6 +40,12 @@ describe('connected selections', () => {
     expect(connectedPiece(layout, ['far'])).toEqual(['far']);
     expect(connectedPiece(layout, [])).toEqual([]);
   });
+
+  it('extends the selection to tiles stacked on its hexes and their neighbours', () => {
+    // b lies on a; d lies on c, east of them.
+    const stacked = { tiles: [tile('a', 0, 0), tile('b', 0, 0), tile('c', 1, 0), tile('d', 1, 0)] };
+    expect(connectedPiece(stacked, ['a']).sort()).toEqual(['a', 'b', 'c', 'd']);
+  });
 });
 
 describe('the pivot of a group', () => {
@@ -79,15 +85,20 @@ describe('rotating a group', () => {
     expect(at(rotateGroup(layout, ['a', 'b'], 1)!).x).toEqual([5, 5, 0]);
   });
 
-  it('refuses when a tile would land on an unselected tile', () => {
+  it('turns onto an unselected tile, putting the group on top of it', () => {
     // Pivot a (first of the two equally near the middle); b east of it goes to the south-east, (0, 1), where x is.
     const layout = { tiles: [tile('a', 0, 0), tile('b', 1, 0), tile('x', 0, 1)] };
-    expect(rotateGroup(layout, ['a', 'b'], 1)).toBeNull();
+    expect(rotateGroup(layout, ['a', 'b'], 1).tiles.map((t) => [t.id, t.q, t.r])).toEqual([
+      ['x', 0, 1],
+      ['a', 0, 0],
+      ['b', 0, 1],
+    ]);
   });
 
   it('lets group tiles move onto hexes other group tiles are leaving', () => {
     const ring = { tiles: [tile('m', 0, 0), tile('e', 1, 0), tile('se', 0, 1), tile('sw', -1, 1)] };
-    expect(rotateGroup(ring, ['m', 'e', 'se', 'sw'], 1)).not.toBeNull();
+    const turned = rotateGroup(ring, ['m', 'e', 'se', 'sw'], 1);
+    expect(new Set(turned.tiles.map((t) => `${t.q},${t.r}`)).size).toBe(4);
   });
 
   it('returns the layout unchanged for an empty selection', () => {
@@ -139,11 +150,15 @@ describe('mirroring a group', () => {
     expect(twice.tiles).toEqual(layout.tiles);
   });
 
-  it('refuses when a tile would land on an unselected tile', () => {
+  it('mirrors onto an unselected tile, putting the group on top of it', () => {
     const layout = { tiles: [tile('a', 0, 0, 'straight'), tile('b', 1, -1), tile('x', 0, 1)] };
     // Pivot a, a straight at rotation 0, so the east-west axis; b, north-east of a, mirrors to the south-east,
     // (0, 1), where x is.
-    expect(mirrorGroup(layout, ['a', 'b'])).toBeNull();
+    expect(mirrorGroup(layout, ['a', 'b']).tiles.map((t) => [t.id, t.q, t.r])).toEqual([
+      ['x', 0, 1],
+      ['a', 0, 0],
+      ['b', 0, 1],
+    ]);
   });
 
   it('returns the same layout when the mirror image is identical, so no undo step is made', () => {

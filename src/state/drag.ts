@@ -1,7 +1,7 @@
 import { canonicalRotation, mirrorAxis, mirroredTile, tileType } from '../catalog/tiles';
 import { hexKey, mirrorAcross, rotateAround, type Axial } from '../geometry/hex';
 import type { Point } from '../geometry/pose';
-import { isFree, newTileId, type Layout, type PlacedTile } from './layout';
+import { newTileId, type Layout, type PlacedTile } from './layout';
 import { turnedRotation } from './selection';
 
 /** One tile in a drag, placed relative to the tile under the pointer (the anchor, offset 0,0). */
@@ -53,13 +53,17 @@ export function movingIds(drag: DragState | null): Set<string> {
   return new Set(drag?.tiles.flatMap((t) => (t.id ? [t.id] : [])));
 }
 
-/** True when the drag is over the canvas and every tile would land on a hex that's free (or being vacated). */
-export function canDrop(layout: Layout, drag: DragState | null): drag is DragState & { hex: Axial } {
-  if (!drag?.hex) return false;
+/** True when the drag is over the canvas, so it can be dropped. Tiles may land on other tiles (see overlappingIds). */
+export function canDrop(drag: DragState | null): drag is DragState & { hex: Axial } {
+  return drag?.hex != null;
+}
+
+/** True when dropping now would put a dragged tile on a tile that stays where it is. */
+export function dropOverlaps(layout: Layout, drag: DragState | null): boolean {
+  if (!canDrop(drag)) return false;
   const moving = movingIds(drag);
-  const staying: Layout = { tiles: layout.tiles.filter((t) => !moving.has(t.id)) };
-  const targets = drag.tiles.map((t) => landing(t, drag.hex!));
-  return targets.every((h) => isFree(staying, h)) && new Set(targets.map(hexKey)).size === targets.length;
+  const staying = new Set(layout.tiles.filter((t) => !moving.has(t.id)).map(hexKey));
+  return drag.tiles.some((t) => staying.has(hexKey(landing(t, drag.hex))));
 }
 
 /** Turn dragged tiles one 60° step about the anchor (1 clockwise, −1 anticlockwise). */
@@ -86,19 +90,19 @@ export function mirrorDrag(tiles: DraggedTile[]): DraggedTile[] {
 }
 
 /**
- * Drop the drag onto the layout: moved tiles go to their new hexes, new tiles are added with fresh ids.
- * Returns the new layout and the ids of the dropped tiles, or null when the drop isn't allowed (see canDrop).
+ * Drop the drag onto the layout: moved tiles go to their new hexes, new tiles are added with fresh ids. The dropped
+ * tiles go to the end of the list, so they're drawn on top of any tiles they land on.
+ * Returns the new layout and the ids of the dropped tiles, or null when the drag is off the canvas.
  */
 export function drop<L extends Layout>(layout: L, drag: DragState | null): { layout: L; ids: string[] } | null {
-  if (!canDrop(layout, drag)) return null;
+  if (!canDrop(drag)) return null;
   const placed = drag.tiles.map((t) => ({
     id: t.id ?? newTileId(),
     typeId: t.typeId,
     ...landing(t, drag.hex),
     rotation: canonicalRotation(tileType(t.typeId), t.rotation),
   }));
-  const moved = new Map(placed.filter((_, i) => drag.tiles[i].id).map((t) => [t.id, t]));
-  const added = placed.filter((_, i) => !drag.tiles[i].id);
-  const tiles = [...layout.tiles.map((t) => moved.get(t.id) ?? t), ...added];
+  const moving = movingIds(drag);
+  const tiles = [...layout.tiles.filter((t) => !moving.has(t.id)), ...placed];
   return { layout: { ...layout, tiles }, ids: placed.map((t) => t.id) };
 }

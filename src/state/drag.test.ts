@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { PlacedTile } from './layout';
-import { canDrop, drop, layoutDrag, mirrorDrag, movingIds, paletteDrag, rotateDrag, type DragState } from './drag';
+import { canDrop, drop, dropOverlaps, layoutDrag, mirrorDrag, movingIds, paletteDrag, rotateDrag, type DragState } from './drag';
 
 const tile = (id: string, q: number, r: number, typeId = 'curve-r216', rotation = 0) => ({ id, typeId, q, r, rotation });
 const pointer = { x: 0, y: 0 };
@@ -46,28 +46,35 @@ describe('dropping', () => {
   const group = layoutDrag([layout.tiles[0], layout.tiles[1]], layout.tiles[0], false);
 
   it('is refused off the canvas', () => {
-    expect(canDrop(layout, { tiles: group, pointer, hex: null })).toBe(false);
+    expect(canDrop({ tiles: group, pointer, hex: null })).toBe(false);
     expect(drop(layout, null)).toBeNull();
   });
 
   it('moves a group one hex along, onto hexes it is leaving itself', () => {
     const result = drop(layout, dragAt(group, 1, 0))!;
+    expect(dropOverlaps(layout, dragAt(group, 1, 0))).toBe(false);
+    // The dropped tiles go to the end of the list, so they're drawn on top.
     expect(result.layout.tiles.map((t) => [t.id, t.q, t.r])).toEqual([
+      ['x', 3, 0],
       ['a', 1, 0],
       ['b', 2, 0],
-      ['x', 3, 0],
     ]);
     expect(result.ids).toEqual(['a', 'b']);
   });
 
-  it('is refused when any tile would land on a tile outside the group', () => {
-    expect(canDrop(layout, dragAt(group, 2, 0))).toBe(false); // b would land on x
-    expect(drop(layout, dragAt(group, 2, 0))).toBeNull();
+  it('drops onto a tile outside the group, on top of it', () => {
+    expect(dropOverlaps(layout, dragAt(group, 2, 0))).toBe(true); // b would land on x
+    const result = drop(layout, dragAt(group, 2, 0))!;
+    expect(result.layout.tiles.map((t) => [t.id, t.q, t.r])).toEqual([
+      ['x', 3, 0],
+      ['a', 2, 0],
+      ['b', 3, 0],
+    ]);
   });
 
   it('adds copies with new ids, leaving the originals', () => {
     const copies = layoutDrag([layout.tiles[0], layout.tiles[1]], layout.tiles[0], true);
-    expect(canDrop(layout, dragAt(copies, 1, 0))).toBe(false); // the originals are still there
+    expect(dropOverlaps(layout, dragAt(copies, 1, 0))).toBe(true); // the originals are still there
     const result = drop(layout, dragAt(copies, 0, 1))!;
     expect(result.layout.tiles.map((t) => [t.q, t.r])).toEqual([
       [0, 0],
