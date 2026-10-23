@@ -1,6 +1,6 @@
 # Multi-level layouts: draft (milestone 3.1)
 
-Draft of 2026-10-23, for review. It replaces the fixed ramp rule decided on 2026-10-21 (10 mm per hex, 6 tiles per level,
+Draft of 2026-10-23, reviewed and agreed the same day. It replaces the fixed ramp rule decided on 2026-10-21 (10 mm per hex, 6 tiles per level,
 a fixed list of ramp tiles) with a **ramp tool**: select a chain of tiles, make it a ramp, and the planner works out each
 tile's heights and grade, and warns when a grade is too steep. Background figures are in
 [`background/clearances.md`](background/clearances.md).
