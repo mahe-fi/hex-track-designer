@@ -125,14 +125,9 @@ they follow any change. After every change the chain is checked again (§2.2):
 
 ## 4. Parts list and PDF
 
-- **Ramp tiles are a separate item.** Hex counts are split: "14 hexes · 6 ramp tiles". A **Ramp tiles** section lists every
-  ramp tile, because each one is built to its own heights:
-
-  | Ramp | # | Tile | In | Out | Grade (effective) |
-  |---|---|---|---|---|---|
-  | A | 1 | Straight | 0 mm | 10 mm | 4.0% |
-  | A | 2 | Curve R249 | 10 mm | 20 mm | 4.0% (5.7% ⚠) |
-
+- **Ramp tiles are a separate item** (decided 2026-10-23: a count by type). Hex counts are split: "14 hexes · 6 ramp
+  tiles". A **Ramp tiles** section counts ramp tiles by tile type, for example "4× Straight, 2× Curve R249". Heights per
+  tile are shown on the canvas when a ramp is selected (§3), not in the parts list.
   Ramps are lettered A, B, C… in the order they were made, and the letters appear on the canvas and in the PDF.
 - **Track pieces** for ramp tiles are still counted in the normal list, because they are bought the same way.
 - **PDF:** the drawing shows both levels with the same height tints, and the ramp letters and grades; the Ramp tiles
@@ -159,8 +154,8 @@ as broken.
    fine (§2.4).
 2. ~~Effective or plain grade~~ Decided 2026-10-23: effective (with curve drag).
 3. ~~Compensated or even rise~~ Decided 2026-10-23: even rise.
-4. **Easing** (a gentler first and last tile, to soften the kink at each end): leave out for now?
-5. **Ramp tiles in the parts list:** is one row per ramp tile with its heights (§4) what you had in mind, or a count of
-   ramp tiles by type?
+4. ~~Easing~~ Decided 2026-10-23: not now. It could become an optional per-ramp feature later (a gentler first and last
+   tile); heights aren't stored, so the file format wouldn't change.
+5. ~~Ramp tiles in the parts list~~ Decided 2026-10-23: a count by type (§4).
 6. **How ramp tiles are built:** track on piers above a flat tile, or a tilted tile? The planner only needs the edge
    heights either way, but this decides whether supports could be added to the parts list later.
