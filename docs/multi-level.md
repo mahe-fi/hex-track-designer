@@ -70,14 +70,14 @@ wedge is the same all along the ramp.
 Effective grade by ramp length (hand calculation: straight 248 mm, R249 60° arc 249·π/3 = 260.8 mm, R216 arc
 216·π/3 = 226.2 mm; e.g. 8 tiles: 7.5 mm ÷ 260.8 mm = 2.9%, + 1.8% = 4.7% on R249):
 
-| Tiles | Step | Straight / S | R249 curve | R216 curve | Spacers (§2.6) |
-|---|---|---|---|---|---|
-| 5 | 12 mm | 4.8% | 6.4% ⚠ | 7.4% ⚠ | 10 |
-| 6 | 10 mm | 4.0% | 5.6% ⚠ | 6.5% ⚠ | 15 |
-| 7 | 8.6 mm | 3.5% | 5.1% ⚠ | 5.9% ⚠ | 21 |
-| 8 | 7.5 mm | 3.0% | 4.7% | 5.4% ⚠ | 28 |
-| 10 | 6 mm | 2.4% | 4.1% | 4.7% | 45 |
-| 12 | 5 mm | 2.0% | 3.7% | 4.3% | 66 |
+| Tiles | Step | Straight / S | R249 curve | R216 curve |
+|---|---|---|---|---|
+| 5 | 12 mm | 4.8% | 6.4% ⚠ | 7.4% ⚠ |
+| 6 | 10 mm | 4.0% | 5.6% ⚠ | 6.5% ⚠ |
+| 7 | 8.6 mm | 3.5% | 5.1% ⚠ | 5.9% ⚠ |
+| 8 | 7.5 mm | 3.0% | 4.7% | 5.4% ⚠ |
+| 10 | 6 mm | 2.4% | 4.1% | 4.7% |
+| 12 | 5 mm | 2.0% | 3.7% | 4.3% |
 
 So at 5%, a straight ramp needs 5 tiles, one with R249 curves 8, and one with R216 curves 10.
 
@@ -111,13 +111,14 @@ they follow any change. After every change the chain is checked again (§2.2):
 
 Ramp tiles are 3D-printed and **stacked** on a flat base:
 
-- **Ramp tile k** of a ramp with step s = one flat base tile + (k − 1) **ramp spacers**, each exactly s high + a
-  **wedge** that rises s along the track.
+- **Ramp tile k** of a ramp with step s = one flat base tile + one **spacer** (k − 1) × s high + a **wedge** that rises
+  s along the track. The first tile has no spacer.
+- Spacers and wedges come from **parameterised CAD designs**: a spacer by its height, a wedge by its tile type and
+  rise. So any step works, and nothing needs printing in advance.
 - The **wedge** is nearly zero thick at the edge where the track enters and s thick at the exit edge, with a track bed
   that is flat across the track and climbs evenly along it. Away from the track it fades smoothly towards the other
   edges. On curve tiles the track bed follows the arc, so its surface is twisted rather than a plane.
-- A ramp of n tiles uses n base tiles, n wedges and n (n − 1) ÷ 2 spacers, all of the ramp's step. Ramps of different
-  lengths need their own spacers and wedges.
+- A ramp of n tiles uses n base tiles, n wedges (all rising s) and n − 1 spacers, of heights s, 2s, … (n − 1) s.
 
 The planner only needs the edge heights for this, so the construction doesn't change the data model. It decides the
 parts list (§4). Design details for the CAD side, outside the planner: the wedge can't be truly zero thick at the entry,
@@ -127,7 +128,8 @@ over level 0 track need supports with 44 mm of clearance rather than stacks.
 ## 3. On the canvas
 
 - **Ramp tiles:** chevrons along the track pointing uphill, and the tile's effective grade at its centre ("4.6%").
-  Entry and exit heights appear at the ramp's two ends ("0 mm", "60 mm"), and at every tile edge when the ramp is selected.
+  Entry and exit heights appear at the ramp's two ends ("0 mm", "60 mm"), and at every tile edge when the ramp is selected,
+  together with each tile's spacer height ("spacer 22.5 mm").
 - **Steep tiles** (effective grade above the limit): amber hex outline with "⚠ 6.2%". The status line counts them
   ("2 steep ramp tiles", amber), and hovering it shows the steepest grade. This is advice only, like open track ends; it
   doesn't block saving.
@@ -142,17 +144,19 @@ over level 0 track need supports with 44 mm of clearance rather than stacks.
 ## 4. Parts list and PDF
 
 - **Ramp tiles are a separate item** (decided 2026-10-23: a count by type). Hex counts are split: "14 hexes · 8 ramp
-  tiles". A **Ramp parts** section counts what to print for the stacks (§2.6), grouped by step, for example for one
-  8-tile ramp:
+  tiles". A **Ramp parts** section counts what to print for the stacks (§2.6): wedges by tile type and rise, spacers by
+  height, and flat base tiles. Equal parts from different ramps are added together (heights compared at 0.1 mm). For
+  one 8-tile ramp with two R249 curves:
 
-  | Step | Part | Qty |
+  | Part | Size | Qty |
   |---|---|---|
-  | 7.5 mm | Wedge, straight | 6 |
-  | 7.5 mm | Wedge, curve R249 | 2 |
-  | 7.5 mm | Ramp spacer | 28 |
-  | — | Flat base tile | 8 |
+  | Wedge, straight | rises 7.5 mm | 6 |
+  | Wedge, curve R249 | rises 7.5 mm | 2 |
+  | Spacer | 7.5, 15, 22.5, 30, 37.5, 45, 52.5 mm | 1 each |
+  | Flat base tile | | 8 |
 
-  Heights per tile are shown on the canvas when a ramp is selected (§3), not in the parts list.
+  In the app each spacer height is its own row. Heights per tile, and which spacer goes where, are shown on the canvas
+  when a ramp is selected (§3).
   Ramps are lettered A, B, C… in the order they were made, and the letters appear on the canvas and in the PDF.
 - **Track pieces** for ramp tiles are still counted in the normal list, because they are bought the same way.
 - **PDF:** the drawing shows both levels with the same height tints, and the ramp letters and grades; the Ramp parts
