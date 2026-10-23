@@ -330,12 +330,19 @@ primitives lay, so new tiles need no BOM changes.
 
 **Phase 3**: multiple levels
 
-- **3.1 Multi-level draft.** Design (on paper first) two-level tiles and ramp tiles that connect the levels: how heights are
-  stored, how a ramp climbs over a run of hexes, how the canvas shows levels, and the clearance check. Clearances and
-  grades are collected in [`background/clearances.md`](background/clearances.md). Decided so far: 60 mm between levels,
-  10 mm thick tiles (≈ 44 mm clearance), ramps rise 10 mm per hex (6 tiles per level, 4% on straights); ramp tiles are
-  any straight, S-tracks and single R249 curves only (no R216, no turnouts), so double-track ramps are straight.
-  Implementation milestones follow from the draft and are added here as 3.2, 3.3 and so on.
+- **3.1 Multi-level draft.** ✔ Done 2026-10-23: [`multi-level.md`](multi-level.md). Levels 60 mm apart, 10 mm thick tiles
+  (≈ 44 mm clearance, see [`background/clearances.md`](background/clearances.md)). All levels stay visible, tinted by
+  height. A **ramp tool** turns a selected chain of tiles into a ramp: heights rise in equal steps per tile, effective
+  grades (with curve drag) are checked against a limit (5% by default) and steep tiles marked on the canvas. Levels only
+  cross where fully separated: a tile above or below a ramp is a conflict (red), parked tiles are fine. Ramp tiles are
+  3D-printed stacks (flat base, a spacer of the height needed, a wedge, from parameterised designs), and the parts list
+  counts those parts, spacers by height.
+- **3.2 Levels.** `level` on tiles, file version 2, active level switch, height tinting, overlap and connections per
+  level and height (draft §1, §3, §5).
+- **3.3 Ramp tool.** Chain checks, Make / Reverse / Remove ramp, heights in equal steps, grade limit setting, tiles above
+  or below ramps marked as conflicts, broken ramps, canvas markers and status counts (draft §2, §3).
+- **3.4 Ramps in the parts list and PDF.** Split hex count, Ramp parts (wedges, spacers by height, base tiles), both
+  levels and ramp labels in the drawing (draft §4).
 
 **Phase 4**
 

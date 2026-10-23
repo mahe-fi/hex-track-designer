@@ -62,6 +62,11 @@ No NMRA or NEM limit was found; these are rules of thumb from experienced N scal
 
 ## Decided (2026-10-21)
 
+*The ramp decisions below (10 mm per hex, the fixed list of ramp tiles) were replaced on 2026-10-23 by the ramp tool in
+[`../multi-level.md`](../multi-level.md): ramp length is free, and the grade figures are checked instead. The level spacing
+and tile thickness still stand.*
+
+
 - **Levels are 60 mm apart** (tile top to tile top). **Tiles are 10 mm thick**, so the upper tile's underside is 50 mm above
   the lower tile's top. With Unitrack about 6 mm tall (a retailer figure, still to verify) that leaves **≈ 44 mm above the
   lower rail**: enough for NEM with overhead wire (41 mm), NMRA Classic (42 mm) and, just, NMRA Modern (44 mm).
