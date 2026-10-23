@@ -62,23 +62,26 @@ by track length, not by hex count, so a longer curve tile climbs more than a str
   because it is the steepest.
 - **Curve drag:** a curve pulls like extra grade, about 17.5 ÷ radius in inches (clearances.md): +1.8% on R249,
   +2.1% on R216. The **effective grade** on a tile is its grade plus its curve drag.
-- **Compensated rise (proposed default):** the rise is shared out so that the effective grade is the same on every tile.
-  Curve tiles therefore climb less than straights, as prototype railways do. With track lengths Lᵢ and drag dᵢ, the common
-  effective grade is G = (60 mm + Σ Lᵢ dᵢ) ÷ Σ Lᵢ, and tile i rises Lᵢ (G − dᵢ).
-- **The grade limit** is a setting, **5% by default**, compared against the effective grade. It is saved with the layout,
-  like the build options.
+- **Even rise (decided 2026-10-23):** the grade is the same on every tile, 60 mm ÷ the ramp's total track length, so each
+  tile rises its track length × that grade. Curve tiles therefore have the highest effective grade, and they are the ones
+  the limit catches. (Compensated rise, with curves climbing less so the effective grade is equal everywhere, was
+  considered and not chosen.)
+- **The grade limit** is a setting, **5% by default**, compared against the **effective grade** (decided 2026-10-23). It
+  is saved with the layout, like the build options.
 
 Worked examples (hand calculation: straight 248 mm, R249 60° arc 249·π/3 = 260.8 mm, R216 arc 216·π/3 = 226.2 mm):
 
-| Ramp | Even grade (effective on curves) | Compensated, effective everywhere | Against 5% |
+| Ramp | Grade | Effective on the curves | Against 5% |
 |---|---|---|---|
-| 4 straights (992 mm) | 6.0% | 6.0% | ⚠ |
-| 5 straights (1240 mm) | 4.8% | 4.8% | ✔ |
-| 6 straights (1488 mm) | 4.0% | 4.0% | ✔ |
-| 4 straights + 2 R249 curves (1513.5 mm) | 4.0% (5.7% on the curves) | 4.6% | ✔ compensated, ⚠ even |
-| 4 straights + 2 R216 curves (1444.4 mm) | 4.2% (6.2% on the curves) | 4.8% | ✔ compensated, ⚠ even |
+| 4 straights (992 mm) | 6.0% | — | ⚠ |
+| 5 straights (1240 mm) | 4.8% | — | ✔ |
+| 6 straights (1488 mm) | 4.0% | — | ✔ |
+| 4 straights + 2 R249 curves (1513.5 mm) | 4.0% | 5.7% | ⚠ |
+| 6 straights + 2 R249 curves (2009.5 mm) | 3.0% | 4.8% | ✔ |
+| 6 straights + 2 R216 curves (1940.4 mm) | 3.1% | 5.2% | ⚠ |
+| 7 straights + 2 R216 curves (2188.4 mm) | 2.7% | 4.8% | ✔ |
 
-Compensation keeps 6-tile ramps with two curves under 5%. With an even grade they would need 7 or 8 tiles.
+So a straight ramp needs 5 tiles; with two R249 curves it needs 8, with two R216 curves 9.
 
 Heights are shown and listed **rounded to 0.5 mm**. Exact values are used for the grades.
 
@@ -127,8 +130,8 @@ they follow any change. After every change the chain is checked again (§2.2):
 
   | Ramp | # | Tile | In | Out | Grade (effective) |
   |---|---|---|---|---|---|
-  | A | 1 | Straight | 0 mm | 9.8 mm | 4.0% |
-  | A | 2 | Curve R249 | 9.8 mm | 17.1 mm | 2.8% (4.6%) |
+  | A | 1 | Straight | 0 mm | 10 mm | 4.0% |
+  | A | 2 | Curve R249 | 10 mm | 20 mm | 4.0% (5.7% ⚠) |
 
   Ramps are lettered A, B, C… in the order they were made, and the letters appear on the canvas and in the PDF.
 - **Track pieces** for ramp tiles are still counted in the normal list, because they are bought the same way.
@@ -146,7 +149,7 @@ as broken.
 
 - **3.2 Levels.** `level` on tiles, file version 2, active level switch, height tinting, overlap and connections per
   level/height.
-- **3.3 Ramp tool.** Chain checks, Make / Reverse / Remove ramp, interpolated compensated heights, grade limit setting,
+- **3.3 Ramp tool.** Chain checks, Make / Reverse / Remove ramp, interpolated heights (even rise), grade limit setting,
   tiles above or below ramps marked as conflicts, broken ramps, canvas markers and status counts.
 - **3.4 Ramps in the parts list and PDF.** Split hex count, Ramp tiles table, both levels and ramp labels in the drawing.
 
@@ -154,8 +157,8 @@ as broken.
 
 1. ~~"No overlapping on ramps"~~ Decided 2026-10-23: nothing on another level above or below a ramp; parked tiles are
    fine (§2.4).
-2. **Effective or plain grade** against the limit? Proposed: effective (with curve drag).
-3. **Compensated or even rise?** Proposed: compensated, with even grade as a later option if wanted.
+2. ~~Effective or plain grade~~ Decided 2026-10-23: effective (with curve drag).
+3. ~~Compensated or even rise~~ Decided 2026-10-23: even rise.
 4. **Easing** (a gentler first and last tile, to soften the kink at each end): leave out for now?
 5. **Ramp tiles in the parts list:** is one row per ramp tile with its heights (§4) what you had in mind, or a count of
    ramp tiles by type?
