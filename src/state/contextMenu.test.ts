@@ -18,7 +18,7 @@ function place(...hexes: [number, number][]) {
 }
 
 describe('context menu items', () => {
-  beforeEach(() => useEditor.setState({ doc: emptyDoc, history: emptyHistory(), selectedIds: [], clipboard: null, drag: null }));
+  beforeEach(() => useEditor.setState({ doc: emptyDoc, history: emptyHistory(), selectedIds: [], clipboard: null, drag: null, activeLevel: 0 }));
 
   it('offers only paste on empty space, enabled once something is copied', () => {
     expect(labels(false)).toEqual(['Paste']);
@@ -30,7 +30,18 @@ describe('context menu items', () => {
 
   it('offers the editing actions on a tile, naming the selection when there are several', () => {
     place([0, 0]);
-    expect(labels(true)).toEqual(['Cut', 'Copy', 'Paste', 'Rotate clockwise', 'Rotate anticlockwise', 'Mirror', 'Select connected', 'Delete']);
+    expect(labels(true)).toEqual([
+      'Cut',
+      'Copy',
+      'Paste',
+      'Rotate clockwise',
+      'Rotate anticlockwise',
+      'Mirror',
+      'Up a level',
+      'Down a level',
+      'Select connected',
+      'Delete',
+    ]);
     place([1, 0]);
     expect(labels(true)).toContain('Mirror selection');
     expect(labels(true)).toContain('Delete selection');
@@ -44,6 +55,10 @@ describe('context menu items', () => {
       [0, 0], // pivot: the first of two equally near the middle
       [0, 1], // east → south-east
     ]);
+    item('Up a level').run();
+    expect(s().doc.tiles.map((t) => t.level)).toEqual([1, 1]);
+    expect(item('Up a level').enabled).toBe(false); // already on the top level
+    expect(item('Down a level').enabled).toBe(true);
     item('Copy').run();
     expect(s().clipboard).toHaveLength(2);
     item('Delete selection').run();

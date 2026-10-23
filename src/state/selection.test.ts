@@ -1,7 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { connectedPiece, groupPivot, isConnected, mirrorGroup, removeGroup, rotateGroup, toggledSelection } from './selection';
+import {
+  connectedPiece,
+  groupPivot,
+  isConnected,
+  mirrorGroup,
+  moveGroupToLevel,
+  removeGroup,
+  rotateGroup,
+  toggledSelection,
+} from './selection';
 
-const tile = (id: string, q: number, r: number, typeId = 'curve-r216', rotation = 0) => ({ id, typeId, q, r, rotation });
+const tile = (id: string, q: number, r: number, typeId = 'curve-r216', rotation = 0, level = 0) => ({ id, typeId, q, r, rotation, level });
 const at = (layout: { tiles: { id: string; q: number; r: number; rotation: number }[] }) =>
   Object.fromEntries(layout.tiles.map((t) => [t.id, [t.q, t.r, t.rotation]]));
 
@@ -11,11 +20,23 @@ describe('connected selections', () => {
   const layout = { tiles: [tile('a', 0, 0), tile('b', 1, 0), tile('c', 0, 1), tile('far', 3, 0)] };
 
   it('treats no tiles, one tile, and neighbours as connected, and separate tiles as not', () => {
+    const at = (q: number, r: number, level = 0) => ({ q, r, level });
     expect(isConnected([])).toBe(true);
-    expect(isConnected([{ q: 5, r: 5 }])).toBe(true);
-    expect(isConnected([{ q: 0, r: 0 }, { q: 1, r: -1 }])).toBe(true); // north-east neighbour
-    expect(isConnected([{ q: 0, r: 0 }, { q: 2, r: 0 }])).toBe(false); // one hex between them
-    expect(isConnected([{ q: 0, r: 0 }, { q: 1, r: 0 }, { q: 2, r: 0 }])).toBe(true); // joined through the middle
+    expect(isConnected([at(5, 5)])).toBe(true);
+    expect(isConnected([at(0, 0), at(1, -1)])).toBe(true); // north-east neighbour
+    expect(isConnected([at(0, 0), at(2, 0)])).toBe(false); // one hex between them
+    expect(isConnected([at(0, 0), at(1, 0), at(2, 0)])).toBe(true); // joined through the middle
+  });
+
+  it('never connects tiles on different levels, even on neighbouring or the same hexes', () => {
+    const at = (q: number, r: number, level: number) => ({ q, r, level });
+    expect(isConnected([at(0, 0, 0), at(1, 0, 1)])).toBe(false);
+    expect(isConnected([at(0, 0, 0), at(0, 0, 1)])).toBe(false);
+    expect(isConnected([at(0, 0, 1), at(1, 0, 1)])).toBe(true);
+    const layout = { tiles: [tile('a', 0, 0), tile('b', 1, 0, 'straight', 0, 1), tile('c', 1, 0), tile('d', 2, 0, 'straight', 0, 1)] };
+    expect(toggledSelection(layout, ['a'], 'b')).toBeNull(); // b is above c, east of a, but on level 1
+    expect(connectedPiece(layout, ['a']).sort()).toEqual(['a', 'c']);
+    expect(connectedPiece(layout, ['b']).sort()).toEqual(['b', 'd']);
   });
 
   it('adds a tile that borders the selection, or starts a selection', () => {
@@ -164,6 +185,22 @@ describe('mirroring a group', () => {
   it('returns the same layout when the mirror image is identical, so no undo step is made', () => {
     const layout = { tiles: [tile('s', 0, 0, 'straight', 1)] };
     expect(mirrorGroup(layout, ['s'])).toBe(layout);
+  });
+});
+
+describe('moving a group to another level', () => {
+  it('keeps the hexes and puts the group on top of the tiles on that level', () => {
+    const layout = { tiles: [tile('a', 0, 0), tile('b', 1, 0), tile('x', 0, 0, 'straight', 0, 1)] };
+    expect(moveGroupToLevel(layout, ['a', 'b'], 1).tiles.map((t) => [t.id, t.q, t.r, t.level])).toEqual([
+      ['x', 0, 0, 1],
+      ['a', 0, 0, 1],
+      ['b', 1, 0, 1],
+    ]);
+  });
+
+  it('returns the same layout when the group is already there, so no undo step is made', () => {
+    const layout = { tiles: [tile('a', 0, 0, 'straight', 0, 1)] };
+    expect(moveGroupToLevel(layout, ['a'], 1)).toBe(layout);
   });
 });
 

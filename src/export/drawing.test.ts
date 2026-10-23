@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { layoutBounds, layoutSvg } from './drawing';
 
-const tile = (id: string, typeId: string, q: number, r: number, rotation = 0) => ({ id, typeId, q, r, rotation });
+const tile = (id: string, typeId: string, q: number, r: number, rotation = 0, level = 0) => ({ id, typeId, q, r, rotation, level });
 
 describe('layout bounds', () => {
   it('covers one hex: 248 mm across the flats, 2 × 143.18 = 286.37 mm corner to corner', () => {
@@ -46,6 +46,14 @@ describe('layout drawing', () => {
     expect(svg).toContain('<g transform="translate(0 0)">');
     expect(svg).toContain('<g transform="translate(248 0)">');
     expect(svg.match(/<path d="M-124 0 L124 0"/g)).toHaveLength(4);
+  });
+
+  it('draws level 1 over level 0, tinted, whatever the list order', () => {
+    const { svg } = layoutSvg([tile('up', 'straight', 0, 0, 0, 1), tile('down', 'straight', 0, 0)])!;
+    const ground = svg.indexOf('fill="#fdc690"');
+    const upper = svg.indexOf('fill="#c9c3ef"');
+    expect(ground).toBeGreaterThan(-1);
+    expect(upper).toBeGreaterThan(ground);
   });
 
   it('follows the tile rotation', () => {

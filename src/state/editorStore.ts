@@ -3,9 +3,19 @@ import { hexToPixel, type Axial } from '../geometry/hex';
 import type { Point } from '../geometry/pose';
 import { DEFAULT_VIEW, fitView, zoomAt, type Size, type View } from './view';
 import { cleanName, emptyDoc, readDoc, type LayoutDoc } from './document';
-import { drop, layoutDrag, mirrorDrag, paletteDrag, rotateDrag, type DraggedTile, type DragState } from './drag';
+import { drop, layoutDrag, mirrorDrag, onLevel, paletteDrag, rotateDrag, type DraggedTile, type DragState } from './drag';
 import { emptyHistory, record, redo, undo, type History } from './history';
-import { connectedPiece, groupPivot, isConnected, mirrorGroup, removeGroup, rotateGroup, toggledSelection } from './selection';
+import { LEVELS } from './layout';
+import {
+  connectedPiece,
+  groupPivot,
+  isConnected,
+  mirrorGroup,
+  moveGroupToLevel,
+  removeGroup,
+  rotateGroup,
+  toggledSelection,
+} from './selection';
 
 /** A message for the user, shown until dismissed. */
 export interface Notice {
@@ -34,6 +44,8 @@ export interface EditorState {
   /** Ids of the selected tiles, in the order they were selected. Always a connected group (see selection.ts). */
   selectedIds: string[];
   drag: DragState | null;
+  /** The level new tiles land on, and the one a click prefers where both levels have a tile (see tileAt). */
+  activeLevel: number;
   /** Copied tiles, anchored on the group's pivot tile; null until something is copied. */
   clipboard: DraggedTile[] | null;
   /** The pointer over the canvas, or null when it's elsewhere (kept up to date by the canvas). */
@@ -59,13 +71,22 @@ export interface EditorState {
   copy(): void;
   /** Copy the selection to the clipboard and delete it. */
   cut(): void;
-  /** Start dragging a copy of the clipboard from the pointer; the next click drops it. */
+  /** Start dragging a copy of the clipboard from the pointer, on the active level; the next click drops it. */
   paste(): void;
   setHover(hover: Hover | null): void;
   /** Open the context menu at client pixels (x, y), on a tile (selecting it, unless it's already selected) or on empty space. */
   openMenu(x: number, y: number, tileId: string | null): void;
   closeMenu(): void;
-  /** Start dragging a new tile from the palette. */
+  /** Make `level` the active level. */
+  setActiveLevel(level: number): void;
+  /** Switch the active level to the next one up, or from the top back to the ground. */
+  toggleActiveLevel(): void;
+  /**
+   * Move the selection one level up (1) or down (−1), keeping its hexes, and make that level active so the tiles stay
+   * the ones a click picks. Does nothing past the top or bottom level.
+   */
+  moveSelectionLevel(step: 1 | -1): void;
+  /** Start dragging a new tile from the palette, onto the active level. */
   startPaletteDrag(typeId: string, pointer: Point): void;
   /**
    * Start dragging a placed tile. If it's selected, the whole selection comes along; otherwise it alone is
@@ -130,6 +151,7 @@ export const useEditor = create<EditorState>((set, get) => {
     history: emptyHistory(),
     selectedIds: [],
     drag: null,
+    activeLevel: 0,
     clipboard: null,
     hover: null,
     menu: null,
@@ -163,7 +185,7 @@ export const useEditor = create<EditorState>((set, get) => {
       const { clipboard, hover } = get();
       if (!clipboard) return;
       set({
-        drag: { tiles: clipboard, pointer: hover?.pointer ?? { x: 0, y: 0 }, hex: hover?.hex ?? null },
+        drag: { tiles: onLevel(clipboard, get().activeLevel), pointer: hover?.pointer ?? { x: 0, y: 0 }, hex: hover?.hex ?? null },
         selectedIds: [],
         menu: null,
       });
@@ -179,7 +201,21 @@ export const useEditor = create<EditorState>((set, get) => {
 
     closeMenu: () => set({ menu: null }),
 
-    startPaletteDrag: (typeId, pointer) => set({ drag: { tiles: paletteDrag(typeId), pointer, hex: null }, selectedIds: [] }),
+    setActiveLevel: (activeLevel) => set({ activeLevel }),
+
+    toggleActiveLevel: () => set({ activeLevel: (get().activeLevel + 1) % LEVELS.length }),
+
+    moveSelectionLevel: (step) => {
+      const { doc, selectedIds } = get();
+      const current = doc.tiles.find((t) => t.id === selectedIds[0])?.level;
+      if (current === undefined) return;
+      const level = current + step;
+      if (!LEVELS.includes(level as never)) return;
+      commit(moveGroupToLevel(doc, selectedIds, level), { activeLevel: level });
+    },
+
+    startPaletteDrag: (typeId, pointer) =>
+      set({ drag: { tiles: paletteDrag(typeId, get().activeLevel), pointer, hex: null }, selectedIds: [] }),
 
     startTileDrag: (id, pointer, copy) => {
       const { doc, selectedIds } = get();

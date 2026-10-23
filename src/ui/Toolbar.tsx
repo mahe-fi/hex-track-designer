@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState } from 'react';
 import { checkConnections, countEnds } from '../state/connections';
 import { useEditor } from '../state/editorStore';
-import { overlappingIds } from '../state/layout';
+import { LEVELS, overlappingIds } from '../state/layout';
 import { importLayout, layoutFileName, overlapWarning, serializeDoc } from '../state/persistence';
 import { downloadBlob, downloadText } from './download';
 import { LayoutName } from './LayoutName';
@@ -14,9 +14,11 @@ export function Toolbar() {
   const selectedCount = useEditor((s) => s.selectedIds.length);
   const hasSelection = selectedCount > 0;
 
+  const activeLevel = useEditor((s) => s.activeLevel);
   const canUndo = useEditor((s) => s.history.past.length > 0);
   const canRedo = useEditor((s) => s.history.future.length > 0);
-  const { rotate, mirror, deleteSelected, zoomBy, fitToLayout, toggleParts, newLayout, undo, redo } = useEditor.getState();
+  const { rotate, mirror, deleteSelected, zoomBy, fitToLayout, toggleParts, newLayout, undo, redo, setActiveLevel } =
+    useEditor.getState();
   const fileInput = useRef<HTMLInputElement>(null);
   const [printing, setPrinting] = useState(false);
 
@@ -97,6 +99,19 @@ export function Toolbar() {
           Delete
         </button>
       </div>
+      <div className="toolbar-group" role="group" aria-label="Level">
+        {LEVELS.map((level) => (
+          <button
+            key={level}
+            aria-pressed={activeLevel === level}
+            onClick={() => setActiveLevel(level)}
+            title={`New tiles go on level ${level}, and clicks prefer its tiles (L switches; Page Up / Page Down move the selection)`}
+          >
+            <span className={`level-swatch level-${level}`} aria-hidden="true" />
+            Level {level}
+          </button>
+        ))}
+      </div>
       <div className="toolbar-group" role="group" aria-label="View">
         <button onClick={() => zoomBy(1 / 1.25)} title="Zoom out" aria-label="Zoom out">
           −
@@ -133,7 +148,7 @@ export function Toolbar() {
           </span>
         )}
       </span>
-      <span className="hint">Drag tiles onto the grid · Shift-click selects more · right-click for actions · R or wheel rotates · F mirror · Ctrl+C / Ctrl+V</span>
+      <span className="hint">Drag tiles onto the grid · Shift-click selects more · right-click for actions · R or wheel rotates · F mirror · L level · Ctrl+C / Ctrl+V</span>
     </header>
   );
 }

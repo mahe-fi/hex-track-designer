@@ -4,7 +4,8 @@ import { overlappingIds } from './layout';
 
 /** What a layout file says it is. Files from other apps, or from newer versions of this one, are refused. */
 export const FILE_FORMAT = 'hex-trak-layout';
-export const FILE_VERSION = 1;
+/** Version 2 added tile levels; version 1 files load with every tile on level 0. */
+export const FILE_VERSION = 2;
 /** Where autosave keeps the current layout in the browser. */
 export const STORAGE_KEY = 'hex-trak-planner/layout';
 

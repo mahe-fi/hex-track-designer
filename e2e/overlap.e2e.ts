@@ -1,8 +1,8 @@
 import { readFile } from 'node:fs/promises';
 import { clickHex, dragTile, expect, openWithLayout, saved, savedTiles, test } from './helpers';
 
-const curve = (id: string, q: number, r: number) => ({ id, typeId: 'curve-r216', q, r, rotation: 0 });
-const straight = (id: string, q: number, r: number) => ({ id, typeId: 'straight', q, r, rotation: 0 });
+const curve = (id: string, q: number, r: number) => ({ id, typeId: 'curve-r216', q, r, rotation: 0, level: 0 });
+const straight = (id: string, q: number, r: number) => ({ id, typeId: 'straight', q, r, rotation: 0, level: 0 });
 const overlapping = (page: import('@playwright/test').Page) => page.locator('g.placed.overlapping');
 
 test('drops a group onto other tiles, keeps it red on top, and clears the red once it is moved off', async ({ page }) => {

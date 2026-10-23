@@ -199,7 +199,11 @@ Phase 4 adds rounding up to pack sizes and prices.
   centre). Mirroring makes the group's mirror image, positions included, across the middle tile's mirror axis, chosen
   so that mirroring twice gives back the original (a turnout's own axis, so a single turnout just swaps hands; a curve's
   symmetry line, so a single curve stays as it is).
-- **Overlapping tiles:** a drop, turn or mirror may put tiles on top of other tiles, so a piece can be parked over the
+- **Levels:** two levels, 60 mm apart, both always shown; level 1 is tinted and casts a shadow. The toolbar's level
+  switch (`L`) sets the active level, where palette drops and pastes land and which a click prefers where both levels
+  have a tile on a hex. Page Up / Page Down (or the context menu) move the selection up or down a level. A selection
+  stays on one level. Ramps between levels come in milestone 3.3 (see [`multi-level.md`](multi-level.md)).
+- **Overlapping tiles:** a drop, turn or mirror may put tiles on top of other tiles on the same level, so a piece can be parked over the
   layout while room is made for it. The tile list is the drawing order: moved tiles go to the end, on top. A tile on a
   hex that an earlier tile already holds is overlapping: drawn red (the tile under it shows through), counted in the
   status line, left out of the connection check, and picked up first by a click. Nothing extra is stored, so a tile
@@ -244,7 +248,7 @@ src/
              tiles.json (67 tiles; right-hand variants as mirrorOf), tiles.ts (loader, checks, palette tabs, rotations,
              mirror images)
   bom/       recipes.ts (alternative ways to buy a piece), aggregate.ts (bill of materials, plain-text list)
-  state/     layout.ts (placed tiles, generic ops), document.ts (LayoutDoc: name + tiles + build options, readDoc),
+  state/     layout.ts (placed tiles, levels, overlap, drawing order), document.ts (LayoutDoc: name + tiles + build options, readDoc),
              editorStore.ts (Zustand store: doc via commit(), undo history, selection, drag, view, notices),
              history.ts (undo/redo stacks), selection.ts (connected selection, group rotate/mirror/delete),
              drag.ts (dragging one tile or a group, dropping), contextMenu.ts (menu items),
@@ -337,8 +341,11 @@ primitives lay, so new tiles need no BOM changes.
   cross where fully separated: a tile above or below a ramp is a conflict (red), parked tiles are fine. Ramp tiles are
   3D-printed stacks (flat base, a spacer of the height needed, a wedge, from parameterised designs), and the parts list
   counts those parts, spacers by height.
-- **3.2 Levels.** `level` on tiles, file version 2, active level switch, height tinting, overlap and connections per
-  level and height (draft §1, §3, §5).
+- **3.2 Levels.** ✔ Done. Tiles have a `level` (0 or 1; file version 2, version 1 files load on level 0). A toolbar
+  switch (`L`) sets the active level: palette drops and pastes land on it, and where both levels have a tile on a hex a
+  click picks the active one. Page Up / Page Down (or the context menu) move the selection up or down a level. Level 1 is
+  tinted lavender and casts a shadow, on the canvas and in the PDF. Overlap, connections, selections and Ctrl+A count
+  tiles on the same level only.
 - **3.3 Ramp tool.** Chain checks, Make / Reverse / Remove ramp, heights in equal steps, grade limit setting, tiles above
   or below ramps marked as conflicts, broken ramps, canvas markers and status counts (draft §2, §3).
 - **3.4 Ramps in the parts list and PDF.** Split hex count, Ramp parts (wedges, spacers by height, base tiles), both

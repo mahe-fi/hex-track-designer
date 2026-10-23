@@ -1,23 +1,30 @@
 import { canonicalRotation, mirrorAxis, mirroredTile, tileType } from '../catalog/tiles';
-import { DIRECTIONS, hexKey, hexToPixel, mirrorAcross, rotateAround, type Axial } from '../geometry/hex';
-import type { Layout, PlacedTile } from './layout';
+import { DIRECTIONS, hexToPixel, mirrorAcross, rotateAround, type Axial } from '../geometry/hex';
+import { placeKey, type Layout, type PlacedTile } from './layout';
 
-// The selection is a connected group of tiles: each selected tile borders another selected tile (shares an edge),
-// unless it's the only one. Operations here take the layout and the selected ids and return a new layout.
+// The selection is a connected group of tiles on one level: each selected tile borders another selected tile on the
+// same level (shares an edge), unless it's the only one. Operations here take the layout and the selected ids and return
+// a new layout.
 
-/** True when every hex can be reached from every other by stepping between neighbours in the set (or there's at most one). */
-export function isConnected(hexes: Axial[]): boolean {
-  if (hexes.length <= 1) return true;
-  const all = new Set(hexes.map(hexKey));
-  const seen = new Set([hexKey(hexes[0])]);
-  const queue = [hexes[0]];
+type Place = Axial & { level: number };
+const step = (p: Place, d: Axial): Place => ({ q: p.q + d.q, r: p.r + d.r, level: p.level });
+
+/**
+ * True when every place (hex and level) can be reached from every other by stepping between neighbouring hexes on the
+ * same level within the set, or there's at most one. Places on different levels are never connected.
+ */
+export function isConnected(places: Place[]): boolean {
+  if (places.length <= 1) return true;
+  const all = new Set(places.map(placeKey));
+  const seen = new Set([placeKey(places[0])]);
+  const queue = [places[0]];
   while (queue.length) {
-    const h = queue.pop()!;
+    const p = queue.pop()!;
     for (const d of DIRECTIONS) {
-      const key = hexKey({ q: h.q + d.q, r: h.r + d.r });
-      if (all.has(key) && !seen.has(key)) {
-        seen.add(key);
-        queue.push({ q: h.q + d.q, r: h.r + d.r });
+      const next = step(p, d);
+      if (all.has(placeKey(next)) && !seen.has(placeKey(next))) {
+        seen.add(placeKey(next));
+        queue.push(next);
       }
     }
   }
@@ -35,17 +42,17 @@ export function toggledSelection(layout: Layout, ids: string[], id: string): str
   return isConnected(selected(layout, next)) ? next : null;
 }
 
-/** The ids of every tile connected to the selection through neighbouring tiles, the selection first. */
+/** The ids of every tile connected to the selection through neighbouring tiles on the same level, the selection first. */
 export function connectedPiece(layout: Layout, ids: string[]): string[] {
-  const byHex = new Map<string, PlacedTile[]>();
-  for (const t of layout.tiles) byHex.set(hexKey(t), [...(byHex.get(hexKey(t)) ?? []), t]);
+  const byPlace = new Map<string, PlacedTile[]>();
+  for (const t of layout.tiles) byPlace.set(placeKey(t), [...(byPlace.get(placeKey(t)) ?? []), t]);
   const result = selected(layout, ids).map((t) => t.id);
   const queue = selected(layout, ids);
   while (queue.length) {
     const h = queue.pop()!;
     // The hex itself as well as its neighbours, so tiles stacked on one hex come along together.
     for (const d of [{ q: 0, r: 0 }, ...DIRECTIONS]) {
-      for (const next of byHex.get(hexKey({ q: h.q + d.q, r: h.r + d.r })) ?? []) {
+      for (const next of byPlace.get(placeKey(step(h, d))) ?? []) {
         if (!result.includes(next.id)) {
           result.push(next.id);
           queue.push(next);
@@ -119,6 +126,16 @@ export function mirrorGroup<L extends Layout>(layout: L, ids: string[]): L {
     ...mirrorAcross(t, pivot, axis),
     ...mirroredTile(t.typeId, t.rotation, axis),
   }));
+}
+
+/**
+ * Move the selected tiles to `level`, keeping their hexes, and to the end of the list, so they're drawn on top of any
+ * tiles already on that level. Returns the layout itself when they're all there already.
+ */
+export function moveGroupToLevel<L extends Layout>(layout: L, ids: string[], level: number): L {
+  const group = selected(layout, ids);
+  if (group.every((t) => t.level === level)) return layout;
+  return { ...layout, tiles: [...layout.tiles.filter((t) => !ids.includes(t.id)), ...group.map((t) => ({ ...t, level }))] };
 }
 
 /** Remove the selected tiles. */

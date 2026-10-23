@@ -19,11 +19,17 @@ export function wheelPixels(deltaY: number, deltaMode: number): number {
 
 /**
  * What the wheel does: rotate the tiles being dragged, or the selection when the pointer is over a selected tile;
- * otherwise zoom. Where tiles overlap, the one on top counts. Only selected tiles turn, so the wheel still zooms over a crowded layout.
+ * otherwise zoom. Where tiles overlap, the one a click would pick counts (see tileAt). Only selected tiles turn, so the wheel still zooms over a crowded layout.
  */
-export function wheelAction(layout: Layout, drag: DragState | null, selectedIds: string[], hex: Axial | null): 'rotate' | 'zoom' {
+export function wheelAction(
+  layout: Layout,
+  drag: DragState | null,
+  selectedIds: string[],
+  hex: Axial | null,
+  activeLevel: number,
+): 'rotate' | 'zoom' {
   if (drag) return 'rotate';
-  const under = hex && tileAt(layout, hex);
+  const under = hex && tileAt(layout, hex, activeLevel);
   return under && selectedIds.includes(under.id) ? 'rotate' : 'zoom';
 }
 

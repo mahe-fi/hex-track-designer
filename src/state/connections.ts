@@ -1,7 +1,7 @@
 import { tilePorts, tileType } from '../catalog/tiles';
 import { neighbor, type Axial } from '../geometry/hex';
 import { matingPort, portKey, type Port } from '../geometry/ports';
-import { overlappingIds, type PlacedTile } from './layout';
+import { overlappingIds, placeKey, type PlacedTile } from './layout';
 
 /**
  * How a track end at a tile edge meets the neighbouring tile:
@@ -34,17 +34,18 @@ function portsOf(t: PlacedTile): Port[] {
 }
 
 /**
- * Check every track end on the layout against its neighbouring tile. Tiles lying on top of other tiles
- * (see overlappingIds) are left out: they're marked as overlapping instead, and the tile underneath is checked.
+ * Check every track end on the layout against its neighbouring tile on the same level; a tile on another level is no
+ * neighbour, so an end facing only that is open. Tiles lying on top of other tiles (see overlappingIds) are left out:
+ * they're marked as overlapping instead, and the tile underneath is checked.
  */
 export function checkConnections(tiles: readonly PlacedTile[]): TrackEnd[] {
   const over = overlappingIds(tiles);
   const base = tiles.filter((t) => !over.has(t.id));
-  const byHex = new Map(base.map((t) => [`${t.q},${t.r}`, t]));
+  const byPlace = new Map(base.map((t) => [placeKey(t), t]));
   return base.flatMap((t) =>
     portsOf(t).map((port) => {
       const n = neighbor(t, port.edge);
-      const other = byHex.get(`${n.q},${n.r}`);
+      const other = byPlace.get(placeKey({ ...n, level: t.level }));
       const wanted = portKey(matingPort(port));
       const status: EndStatus = !other ? 'open' : portsOf(other).some((p) => portKey(p) === wanted) ? 'connected' : 'mismatch';
       return { tileId: t.id, hex: { q: t.q, r: t.r }, port, status };

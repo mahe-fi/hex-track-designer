@@ -16,7 +16,7 @@ function dropNew(typeId: string, q: number, r: number, rotateSteps = 0) {
 }
 
 describe('editor store', () => {
-  beforeEach(() => useEditor.setState({ doc: emptyDoc, selectedIds: [], clipboard: null, menu: null, drag: null, view: DEFAULT_VIEW, canvasSize: { width: 800, height: 600 }, history: emptyHistory(), notice: null }));
+  beforeEach(() => useEditor.setState({ doc: emptyDoc, selectedIds: [], clipboard: null, menu: null, drag: null, view: DEFAULT_VIEW, canvasSize: { width: 800, height: 600 }, history: emptyHistory(), notice: null, activeLevel: 0 }));
 
   it('places a dropped palette tile and selects it', () => {
     dropNew('curve-r216', 1, 2, 2);
@@ -60,7 +60,7 @@ describe('editor store', () => {
     s().startTileDrag(id, pointer, false);
     s().updateDrag(pointer, { q: 3, r: -1 });
     s().endDrag();
-    expect(s().doc.tiles).toEqual([{ id, typeId: 'straight', q: 3, r: -1, rotation: 0 }]);
+    expect(s().doc.tiles).toEqual([{ id, typeId: 'straight', q: 3, r: -1, rotation: 0, level: 0 }]);
   });
 
   it('moves a placed tile dragged without copying', () => {
@@ -69,7 +69,7 @@ describe('editor store', () => {
     s().startTileDrag(id, pointer, false);
     s().updateDrag(pointer, { q: 1, r: 1 });
     s().endDrag();
-    expect(s().doc.tiles).toEqual([{ id, typeId: 'curve-r216', q: 1, r: 1, rotation: 2 }]);
+    expect(s().doc.tiles).toEqual([{ id, typeId: 'curve-r216', q: 1, r: 1, rotation: 2, level: 0 }]);
   });
 
   it('copies a placed tile, with its rotation, leaving the original and selecting the copy', () => {
@@ -123,7 +123,7 @@ describe('editor store', () => {
     dropNew('turnout4-L', 2, 1, 3);
     const id = s().doc.tiles[0].id;
     s().mirror();
-    expect(s().doc.tiles).toEqual([{ id, typeId: 'turnout4-R', q: 2, r: 1, rotation: 3 }]);
+    expect(s().doc.tiles).toEqual([{ id, typeId: 'turnout4-R', q: 2, r: 1, rotation: 3, level: 0 }]);
     s().mirror();
     expect(s().doc.tiles[0].typeId).toBe('turnout4-L');
   });
@@ -159,11 +159,11 @@ describe('editor store', () => {
   it('loads a document, clearing the selection and reporting what it dropped', () => {
     dropNew('straight', 0, 0);
     const dropped = s().loadDoc({
-      tiles: [{ id: 'x', typeId: 'curve-r216', q: 2, r: 0, rotation: 1 }, { id: 'y', typeId: 'nope', q: 0, r: 0, rotation: 0 }],
+      tiles: [{ id: 'x', typeId: 'curve-r216', q: 2, r: 0, rotation: 1, level: 0 }, { id: 'y', typeId: 'nope', q: 0, r: 0, rotation: 0, level: 0 }],
       bomPrefs: { S248: '4xS62' },
     });
     expect(dropped).toEqual(['tile 2: unknown tile type "nope"']);
-    expect(s().doc).toEqual({ name: '', tiles: [{ id: 'x', typeId: 'curve-r216', q: 2, r: 0, rotation: 1 }], bomPrefs: { S248: '4xS62' } });
+    expect(s().doc).toEqual({ name: '', tiles: [{ id: 'x', typeId: 'curve-r216', q: 2, r: 0, rotation: 1, level: 0 }], bomPrefs: { S248: '4xS62' } });
     expect(s().selectedIds).toEqual([]);
   });
 
@@ -342,6 +342,53 @@ describe('editor store', () => {
     });
   });
 
+  describe('levels', () => {
+    it('puts new tiles on the active level, and switches levels in turn', () => {
+      dropNew('straight', 0, 0);
+      s().toggleActiveLevel();
+      expect(s().activeLevel).toBe(1);
+      dropNew('straight', 0, 0); // above the first, not on top of it
+      expect(s().doc.tiles.map((t) => t.level)).toEqual([0, 1]);
+      s().toggleActiveLevel();
+      expect(s().activeLevel).toBe(0);
+    });
+
+    it('moves the selection up a level as one undo step, following it with the active level', () => {
+      dropNew('straight', 0, 0);
+      dropNew('straight', 1, 0);
+      s().select(s().doc.tiles.map((t) => t.id));
+      s().moveSelectionLevel(1);
+      expect(s().doc.tiles.map((t) => t.level)).toEqual([1, 1]);
+      expect(s().activeLevel).toBe(1);
+      s().moveSelectionLevel(1); // already on the top level
+      expect(s().doc.tiles.map((t) => t.level)).toEqual([1, 1]);
+      s().undo();
+      expect(s().doc.tiles.map((t) => t.level)).toEqual([0, 0]);
+    });
+
+    it('does nothing below the ground or with nothing selected', () => {
+      dropNew('straight', 0, 0);
+      const before = s().doc;
+      s().moveSelectionLevel(-1);
+      s().select([]);
+      s().moveSelectionLevel(1);
+      expect(s().doc).toBe(before);
+    });
+
+    it('pastes onto the active level', () => {
+      dropNew('straight', 0, 0);
+      s().copy();
+      s().setActiveLevel(1);
+      s().setHover({ pointer, hex: { q: 0, r: 0 } });
+      s().paste();
+      s().endDrag();
+      expect(s().doc.tiles.map((t) => [t.q, t.r, t.level])).toEqual([
+        [0, 0, 0],
+        [0, 0, 1],
+      ]);
+    });
+  });
+
   describe('copy and paste', () => {
     it('copies the selection and pastes it where the pointer is, keeping its shape', () => {
       dropNew('curve-r216', 0, 0, 1);
@@ -430,10 +477,10 @@ describe('editor store', () => {
       }
       expect(states).toEqual([
         [],
-        [{ id, typeId: 'turnout4-R', q: 2, r: 0, rotation: 1 }],
-        [{ id, typeId: 'turnout4-R', q: 0, r: 0, rotation: 1 }],
-        [{ id, typeId: 'turnout4-L', q: 0, r: 0, rotation: 1 }],
-        [{ id, typeId: 'turnout4-L', q: 0, r: 0, rotation: 0 }],
+        [{ id, typeId: 'turnout4-R', q: 2, r: 0, rotation: 1, level: 0 }],
+        [{ id, typeId: 'turnout4-R', q: 0, r: 0, rotation: 1, level: 0 }],
+        [{ id, typeId: 'turnout4-L', q: 0, r: 0, rotation: 1, level: 0 }],
+        [{ id, typeId: 'turnout4-L', q: 0, r: 0, rotation: 0, level: 0 }],
         [],
       ]);
       for (let i = 0; i < 5; i++) s().redo();

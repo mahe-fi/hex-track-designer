@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { checkConnections, countEnds, type TrackEnd } from './connections';
 
-const tile = (id: string, typeId: string, q: number, r: number, rotation = 0) => ({ id, typeId, q, r, rotation });
+const tile = (id: string, typeId: string, q: number, r: number, rotation = 0, level = 0) => ({ id, typeId, q, r, rotation, level });
 
 /** "tileId edge:offset status" for each end, sorted, so expectations read like a table. */
 const summary = (ends: TrackEnd[]) => ends.map((e) => `${e.tileId} ${e.port.edge}:${e.port.offset} ${e.status}`).sort();
@@ -53,6 +53,19 @@ describe('connection check', () => {
     // b lies on a; c, east of them, meets a's straight. b's curve (W to NE) would leave its NE end open.
     const ends = checkConnections([tile('a', 'straight', 0, 0), tile('b', 'curve-r216', 0, 0), tile('c', 'straight', 1, 0)]);
     expect(summary(ends)).toEqual(['a 0:0 connected', 'a 3:0 open', 'c 0:0 open', 'c 3:0 connected']);
+  });
+
+  it('connects tiles only on the same level: track facing a tile on another level is open', () => {
+    // a and b side by side, b one level up; c above a on level 1, so b and c connect.
+    const ends = checkConnections([tile('a', 'straight', 0, 0), tile('b', 'straight', 1, 0, 0, 1), tile('c', 'straight', 0, 0, 0, 1)]);
+    expect(summary(ends)).toEqual([
+      'a 0:0 open',
+      'a 3:0 open',
+      'b 0:0 open',
+      'b 3:0 connected',
+      'c 0:0 connected',
+      'c 3:0 open',
+    ]);
   });
 
   it('has nothing to report for an empty layout', () => {

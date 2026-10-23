@@ -17,7 +17,7 @@ function placeSelected(typeId: string) {
 }
 
 describe('keyboard shortcuts', () => {
-  beforeEach(() => useEditor.setState({ doc: emptyDoc, selectedIds: [], clipboard: null, menu: null, drag: null, view: DEFAULT_VIEW, history: emptyHistory() }));
+  beforeEach(() => useEditor.setState({ doc: emptyDoc, selectedIds: [], clipboard: null, menu: null, drag: null, view: DEFAULT_VIEW, history: emptyHistory(), activeLevel: 0 }));
 
   it('rotates the selected tile with R, backwards with Shift+R, in either case', () => {
     placeSelected('turnout-compact-L');
@@ -28,6 +28,18 @@ describe('keyboard shortcuts', () => {
     press('R', true);
     press('r', true);
     expect(s().doc.tiles[0].rotation).toBe(0);
+  });
+
+  it('switches the active level with L, and moves the selection up and down with Page Up and Page Down', () => {
+    placeSelected('straight');
+    expect(press('l')).toBe(true);
+    expect(s().activeLevel).toBe(1);
+    press('L');
+    expect(s().activeLevel).toBe(0);
+    expect(press('PageUp')).toBe(true);
+    expect([s().doc.tiles[0].level, s().activeLevel]).toEqual([1, 1]);
+    expect(press('PageDown')).toBe(true);
+    expect([s().doc.tiles[0].level, s().activeLevel]).toEqual([0, 0]);
   });
 
   it('mirrors with F', () => {

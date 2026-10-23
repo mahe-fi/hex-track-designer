@@ -9,6 +9,8 @@ type ShortcutTarget = Pick<
   | 'rotate'
   | 'mirror'
   | 'deleteSelected'
+  | 'toggleActiveLevel'
+  | 'moveSelectionLevel'
   | 'cancelDrag'
   | 'select'
   | 'selectConnected'
@@ -29,6 +31,7 @@ export interface Modifiers {
  * Run the editor action for a key press (`key` as in KeyboardEvent.key).
  * Returns false when the key isn't a shortcut, so the browser can handle it.
  * R / Shift+R rotate, F mirrors, Delete or Backspace deletes, Escape cancels a drag or clears the selection,
+ * L switches the active level, Page Up / Page Down move the selection up or down a level,
  * Ctrl+A selects every tile connected to the selection, Ctrl+C / Ctrl+X / Ctrl+V copy, cut and paste,
  * Ctrl+Z undoes, Ctrl+Shift+Z or Ctrl+Y redoes.
  */
@@ -40,6 +43,15 @@ export function handleShortcut(key: string, { shift, ctrl }: Modifiers, editor: 
       return true;
     case 'f':
       editor.mirror();
+      return true;
+    case 'l':
+      editor.toggleActiveLevel();
+      return true;
+    case 'pageup':
+      editor.moveSelectionLevel(1);
+      return true;
+    case 'pagedown':
+      editor.moveSelectionLevel(-1);
       return true;
     case 'delete':
     case 'backspace':
