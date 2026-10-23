@@ -54,36 +54,35 @@ When a check fails, Make ramp does nothing and a notice says which check failed 
 
 ### 2.3 Heights and grades
 
-The ramp rises 60 mm from its low end to its high end. **Heights are interpolated along the track**, so every ramp
-tile has its own entry height and exit height, which are the heights at its two shared edges. The rise is shared out
-by track length, not by hex count, so a longer curve tile climbs more than a straight one.
+The ramp rises 60 mm from its low end to its high end, in **equal steps per tile** (decided 2026-10-23, to suit the
+stacked construction in §2.6): a ramp of n tiles has a step of s = 60 mm ÷ n, and tile k climbs from (k − 1) s to k s.
+Heights are interpolated tile by tile, so every ramp tile has its own entry and exit height, while each tile type's
+wedge is the same all along the ramp.
 
-- **Track length per tile:** where a tile has several parallel tracks (double straight, wide S), the shortest one counts,
-  because it is the steepest.
+- **Grade per tile:** the step ÷ the tile's track length. Where a tile has several parallel tracks (double straight,
+  wide S), the shortest one counts, because it is the steepest. Curve tiles, with longer or shorter track than a
+  straight, get a slightly different grade from straights on the same ramp.
 - **Curve drag:** a curve pulls like extra grade, about 17.5 ÷ radius in inches (clearances.md): +1.8% on R249,
   +2.1% on R216. The **effective grade** on a tile is its grade plus its curve drag.
-- **Even rise (decided 2026-10-23):** the grade is the same on every tile, 60 mm ÷ the ramp's total track length, so each
-  tile rises its track length × that grade. Curve tiles therefore have the highest effective grade, and they are the ones
-  the limit catches. (Compensated rise, with curves climbing less so the effective grade is equal everywhere, was
-  considered and not chosen.)
 - **The grade limit** is a setting, **5% by default**, compared against the **effective grade** (decided 2026-10-23). It
   is saved with the layout, like the build options.
 
-Worked examples (hand calculation: straight 248 mm, R249 60° arc 249·π/3 = 260.8 mm, R216 arc 216·π/3 = 226.2 mm):
+Effective grade by ramp length (hand calculation: straight 248 mm, R249 60° arc 249·π/3 = 260.8 mm, R216 arc
+216·π/3 = 226.2 mm; e.g. 8 tiles: 7.5 mm ÷ 260.8 mm = 2.9%, + 1.8% = 4.7% on R249):
 
-| Ramp | Grade | Effective on the curves | Against 5% |
-|---|---|---|---|
-| 4 straights (992 mm) | 6.0% | — | ⚠ |
-| 5 straights (1240 mm) | 4.8% | — | ✔ |
-| 6 straights (1488 mm) | 4.0% | — | ✔ |
-| 4 straights + 2 R249 curves (1513.5 mm) | 4.0% | 5.7% | ⚠ |
-| 6 straights + 2 R249 curves (2009.5 mm) | 3.0% | 4.8% | ✔ |
-| 6 straights + 2 R216 curves (1940.4 mm) | 3.1% | 5.2% | ⚠ |
-| 7 straights + 2 R216 curves (2188.4 mm) | 2.7% | 4.8% | ✔ |
+| Tiles | Step | Straight / S | R249 curve | R216 curve | Spacers (§2.6) |
+|---|---|---|---|---|---|
+| 5 | 12 mm | 4.8% | 6.4% ⚠ | 7.4% ⚠ | 10 |
+| 6 | 10 mm | 4.0% | 5.6% ⚠ | 6.5% ⚠ | 15 |
+| 7 | 8.6 mm | 3.5% | 5.1% ⚠ | 5.9% ⚠ | 21 |
+| 8 | 7.5 mm | 3.0% | 4.7% | 5.4% ⚠ | 28 |
+| 10 | 6 mm | 2.4% | 4.1% | 4.7% | 45 |
+| 12 | 5 mm | 2.0% | 3.7% | 4.3% | 66 |
 
-So a straight ramp needs 5 tiles; with two R249 curves it needs 8, with two R216 curves 9.
+So at 5%, a straight ramp needs 5 tiles, one with R249 curves 8, and one with R216 curves 10.
 
-Heights are shown and listed **rounded to 0.5 mm**. Exact values are used for the grades.
+Heights are shown **rounded to 0.1 mm**; exact values are used for the grades. (Steps like 8.57 mm are fine for printed
+parts.)
 
 ### 2.4 Nothing above or below a ramp
 
@@ -108,6 +107,23 @@ they follow any change. After every change the chain is checked again (§2.2):
   or put the tile back) or removed. It is not silently deleted.
 - Copy and paste of a whole ramp copies it as a ramp; copying part of one copies plain tiles.
 
+### 2.6 How ramp tiles are built (decided 2026-10-23)
+
+Ramp tiles are 3D-printed and **stacked** on a flat base:
+
+- **Ramp tile k** of a ramp with step s = one flat base tile + (k − 1) **ramp spacers**, each exactly s high + a
+  **wedge** that rises s along the track.
+- The **wedge** is nearly zero thick at the edge where the track enters and s thick at the exit edge, with a track bed
+  that is flat across the track and climbs evenly along it. Away from the track it fades smoothly towards the other
+  edges. On curve tiles the track bed follows the arc, so its surface is twisted rather than a plane.
+- A ramp of n tiles uses n base tiles, n wedges and n (n − 1) ÷ 2 spacers, all of the ramp's step. Ramps of different
+  lengths need their own spacers and wedges.
+
+The planner only needs the edge heights for this, so the construction doesn't change the data model. It decides the
+parts list (§4). Design details for the CAD side, outside the planner: the wedge can't be truly zero thick at the entry,
+so the base tile under a ramp may need to be that much thinner, to keep the track level at the joint; and level 1 tiles
+over level 0 track need supports with 44 mm of clearance rather than stacks.
+
 ## 3. On the canvas
 
 - **Ramp tiles:** chevrons along the track pointing uphill, and the tile's effective grade at its centre ("4.6%").
@@ -125,14 +141,22 @@ they follow any change. After every change the chain is checked again (§2.2):
 
 ## 4. Parts list and PDF
 
-- **Ramp tiles are a separate item** (decided 2026-10-23: a count by type). Hex counts are split: "14 hexes · 6 ramp
-  tiles". A **Ramp tiles** section counts ramp tiles by tile type, for example "4× Straight, 2× Curve R249". Heights per
-  tile are shown on the canvas when a ramp is selected (§3), not in the parts list.
+- **Ramp tiles are a separate item** (decided 2026-10-23: a count by type). Hex counts are split: "14 hexes · 8 ramp
+  tiles". A **Ramp parts** section counts what to print for the stacks (§2.6), grouped by step, for example for one
+  8-tile ramp:
+
+  | Step | Part | Qty |
+  |---|---|---|
+  | 7.5 mm | Wedge, straight | 6 |
+  | 7.5 mm | Wedge, curve R249 | 2 |
+  | 7.5 mm | Ramp spacer | 28 |
+  | — | Flat base tile | 8 |
+
+  Heights per tile are shown on the canvas when a ramp is selected (§3), not in the parts list.
   Ramps are lettered A, B, C… in the order they were made, and the letters appear on the canvas and in the PDF.
 - **Track pieces** for ramp tiles are still counted in the normal list, because they are bought the same way.
-- **PDF:** the drawing shows both levels with the same height tints, and the ramp letters and grades; the Ramp tiles
+- **PDF:** the drawing shows both levels with the same height tints, and the ramp letters and grades; the Ramp parts
   table follows the parts list.
-- Supports (KATO incline piers, or a builder's own risers) are not counted in phase 3 (open question 6).
 
 ## 5. File format
 
@@ -144,18 +168,17 @@ as broken.
 
 - **3.2 Levels.** `level` on tiles, file version 2, active level switch, height tinting, overlap and connections per
   level/height.
-- **3.3 Ramp tool.** Chain checks, Make / Reverse / Remove ramp, interpolated heights (even rise), grade limit setting,
+- **3.3 Ramp tool.** Chain checks, Make / Reverse / Remove ramp, interpolated heights (equal steps), grade limit setting,
   tiles above or below ramps marked as conflicts, broken ramps, canvas markers and status counts.
-- **3.4 Ramps in the parts list and PDF.** Split hex count, Ramp tiles table, both levels and ramp labels in the drawing.
+- **3.4 Ramps in the parts list and PDF.** Split hex count, Ramp parts table, both levels and ramp labels in the drawing.
 
 ## 7. Open questions
 
 1. ~~"No overlapping on ramps"~~ Decided 2026-10-23: nothing on another level above or below a ramp; parked tiles are
    fine (§2.4).
 2. ~~Effective or plain grade~~ Decided 2026-10-23: effective (with curve drag).
-3. ~~Compensated or even rise~~ Decided 2026-10-23: even rise.
+3. ~~Compensated or even rise~~ Decided 2026-10-23: even, as equal steps per tile (§2.3), to suit the stacked tiles.
 4. ~~Easing~~ Decided 2026-10-23: not now. It could become an optional per-ramp feature later (a gentler first and last
    tile); heights aren't stored, so the file format wouldn't change.
 5. ~~Ramp tiles in the parts list~~ Decided 2026-10-23: a count by type (§4).
-6. **How ramp tiles are built:** track on piers above a flat tile, or a tilted tile? The planner only needs the edge
-   heights either way, but this decides whether supports could be added to the parts list later.
+6. ~~How ramp tiles are built~~ Decided 2026-10-23: stacked 3D-printed parts, flat base + spacers + wedge (§2.6).
