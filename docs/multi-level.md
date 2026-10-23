@@ -21,8 +21,9 @@ Still as decided: **levels are 60 mm apart** (tile top to tile top) and **tiles 
   the same level and hex are still overlapping work in progress.
 - **Connections only count at the same height.** A track end meets the neighbouring tile only if that tile's track is at
   the same height at the shared edge (same level, or the matching end of a ramp). Otherwise the end is open.
-- **Clearance needs no separate check.** A level 1 tile above a level 0 tile is always 60 mm higher, which is enough. The
-  only place clearance could be short is above or below a ramp, and ramps keep their hexes to themselves (§2.4).
+- **Clearance needs no separate check.** Levels only cross where they are fully separated: a flat level 1 tile above a
+  flat level 0 tile, always 60 mm higher, which is enough. Nothing may lie above or below a ramp (§2.4), so a crossing
+  with too little clearance can't be valid.
 
 ## 2. Ramps
 
@@ -46,7 +47,7 @@ selected, and Reverse fixes it if that's wrong.
   shares with the next. A track leaving through another edge would end at no defined height.
 - **No junctions:** no turnouts, crossovers or wyes (uneven pickup, and cars roll away). That leaves straights, curves
   and S-tracks of any kind. **R216 curves are allowed now**; the grade check (§2.3) warns when they make a ramp too steep.
-- **Free hexes:** no other tile on any level on the chain's hexes (§2.4).
+- **Ignores parked tiles:** tiles overlapping the chain (red, §2.4) don't count in these checks.
 - Any length from one tile up. A short ramp is allowed, but its grade will warn.
 
 When a check fails, Make ramp does nothing and a notice says which check failed and on which tile.
@@ -81,16 +82,17 @@ Compensation keeps 6-tile ramps with two curves under 5%. With an even grade the
 
 Heights are shown and listed **rounded to 0.5 mm**. Exact values are used for the grades.
 
-### 2.4 Ramp hexes are exclusive
+### 2.4 Nothing above or below a ramp
 
-For now, nothing may overlap a ramp:
+Levels only cross where they are fully separated (§1). So **a tile on another level above or below a ramp tile is a
+conflict**: it is treated like an overlapping tile from milestone 2.3. That means it is drawn red, counted in the status
+line and warned about on saving, but it isn't refused. You can still park tiles anywhere while working.
 
-- no tile on any level above or below a ramp tile;
-- no parked (overlapping, red) tiles on a ramp hex. A drop, turn or mirror that would put a tile there is refused with a
-  notice, as every overlapping drop was before milestone 2.3.
-
-This keeps clearance trivial (§1). A track passing under the high end of a ramp would need its own check, and is left
-for later.
+- **Parked tiles on a ramp hex** (on the ramp's own level) are fine. They are ordinary overlapping work in progress,
+  red until moved.
+- **Make ramp** works on a chain with tiles above or below it; those tiles turn red.
+- A track passing under the high end of a ramp, where there would be room, needs a real clearance check. It is left for
+  later.
 
 ### 2.5 Keeping ramps up to date
 
@@ -145,13 +147,13 @@ as broken.
 - **3.2 Levels.** `level` on tiles, file version 2, active level switch, height tinting, overlap and connections per
   level/height.
 - **3.3 Ramp tool.** Chain checks, Make / Reverse / Remove ramp, interpolated compensated heights, grade limit setting,
-  exclusive ramp hexes, broken ramps, canvas markers and status counts.
+  tiles above or below ramps marked as conflicts, broken ramps, canvas markers and status counts.
 - **3.4 Ramps in the parts list and PDF.** Split hex count, Ramp tiles table, both levels and ramp labels in the drawing.
 
 ## 7. Open questions
 
-1. **"No overlapping on ramps":** read here as *nothing above or below a ramp, and no parked tiles on it* (§2.4). Is that
-   what you meant, or only one of the two?
+1. ~~"No overlapping on ramps"~~ Decided 2026-10-23: nothing on another level above or below a ramp; parked tiles are
+   fine (§2.4).
 2. **Effective or plain grade** against the limit? Proposed: effective (with curve drag).
 3. **Compensated or even rise?** Proposed: compensated, with even grade as a later option if wanted.
 4. **Easing** (a gentler first and last tile, to soften the kink at each end): leave out for now?

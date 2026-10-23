@@ -333,8 +333,8 @@ primitives lay, so new tiles need no BOM changes.
 - **3.1 Multi-level draft.** Drafted 2026-10-23 in [`multi-level.md`](multi-level.md), under review. Levels 60 mm apart,
   10 mm thick tiles (≈ 44 mm clearance, see [`background/clearances.md`](background/clearances.md)). All levels stay
   visible, tinted by height. A **ramp tool** turns a selected chain of tiles into a ramp: heights are interpolated along
-  the track, grades checked against a limit (5% by default) and steep tiles marked on the canvas. Nothing may overlap a
-  ramp. Ramp tiles are listed separately in the parts list, each with its heights.
+  the track, grades checked against a limit (5% by default) and steep tiles marked on the canvas. Levels only cross
+  where fully separated: a tile above or below a ramp is a conflict (red), parked tiles are fine. Ramp tiles are listed separately in the parts list, each with its heights.
   Proposed milestones: 3.2 levels, 3.3 ramp tool, 3.4 ramps in the parts list and PDF (see the draft, §6).
 
 **Phase 4**
