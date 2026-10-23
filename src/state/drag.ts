@@ -1,13 +1,14 @@
 import { canonicalRotation, mirrorAxis, mirroredTile, tileType } from '../catalog/tiles';
-import { hexKey, mirrorAcross, rotateAround, type Axial } from '../geometry/hex';
+import { mirrorAcross, rotateAround, type Axial } from '../geometry/hex';
 import type { Point } from '../geometry/pose';
-import { newTileId, type Layout, type PlacedTile } from './layout';
+import { newTileId, placeKey, type Layout, type PlacedTile } from './layout';
 import { turnedRotation } from './selection';
 
 /** One tile in a drag, placed relative to the tile under the pointer (the anchor, offset 0,0). */
 export interface DraggedTile {
   typeId: string;
   rotation: number;
+  level: number;
   offset: Axial;
   /** The placed tile being moved; absent for new tiles (from the palette, or copies). */
   id?: string;
@@ -24,9 +25,14 @@ export interface DragState {
 
 const ORIGIN: Axial = { q: 0, r: 0 };
 
-/** A new tile from the palette, as a drag. */
-export function paletteDrag(typeId: string): DraggedTile[] {
-  return [{ typeId, rotation: 0, offset: ORIGIN }];
+/** A new tile from the palette, as a drag onto `level`. */
+export function paletteDrag(typeId: string, level: number): DraggedTile[] {
+  return [{ typeId, rotation: 0, level, offset: ORIGIN }];
+}
+
+/** Dragged tiles all moved to `level` (a paste lands on the active level). */
+export function onLevel(tiles: DraggedTile[], level: number): DraggedTile[] {
+  return tiles.map((t) => ({ ...t, level }));
 }
 
 /**
@@ -38,6 +44,7 @@ export function layoutDrag(tiles: PlacedTile[], anchor: PlacedTile, copy: boolea
   return ordered.map((t) => ({
     typeId: t.typeId,
     rotation: t.rotation,
+    level: t.level,
     offset: { q: t.q - anchor.q, r: t.r - anchor.r },
     ...(copy ? {} : { id: t.id }),
   }));
@@ -58,12 +65,12 @@ export function canDrop(drag: DragState | null): drag is DragState & { hex: Axia
   return drag?.hex != null;
 }
 
-/** True when dropping now would put a dragged tile on a tile that stays where it is. */
+/** True when dropping now would put a dragged tile on a tile on the same level that stays where it is. */
 export function dropOverlaps(layout: Layout, drag: DragState | null): boolean {
   if (!canDrop(drag)) return false;
   const moving = movingIds(drag);
-  const staying = new Set(layout.tiles.filter((t) => !moving.has(t.id)).map(hexKey));
-  return drag.tiles.some((t) => staying.has(hexKey(landing(t, drag.hex))));
+  const staying = new Set(layout.tiles.filter((t) => !moving.has(t.id)).map(placeKey));
+  return drag.tiles.some((t) => staying.has(placeKey({ ...landing(t, drag.hex), level: t.level })));
 }
 
 /** Turn dragged tiles one 60° step about the anchor (1 clockwise, −1 anticlockwise). */
@@ -101,6 +108,7 @@ export function drop<L extends Layout>(layout: L, drag: DragState | null): { lay
     typeId: t.typeId,
     ...landing(t, drag.hex),
     rotation: canonicalRotation(tileType(t.typeId), t.rotation),
+    level: t.level,
   }));
   const moving = movingIds(drag);
   const tiles = [...layout.tiles.filter((t) => !moving.has(t.id)), ...placed];

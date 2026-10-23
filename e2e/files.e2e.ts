@@ -5,7 +5,7 @@ const today = () => {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 };
-const straight = { id: 'a', typeId: 'straight', q: 0, r: 0, rotation: 0 };
+const straight = { id: 'a', typeId: 'straight', q: 0, r: 0, rotation: 0, level: 0 };
 
 test('names the layout, with Enter storing the name and Escape putting it back', async ({ page }) => {
   await openApp(page);
@@ -35,7 +35,7 @@ test('exports the layout as a file named after it, and imports it again', async 
   const text = await readFile(await file.path(), 'utf8');
   expect(JSON.parse(text)).toEqual({
     format: 'hex-trak-layout',
-    version: 1,
+    version: 2,
     name: 'Kitchen loop',
     tiles: [straight],
     bomPrefs: { S248: '4xS62' },

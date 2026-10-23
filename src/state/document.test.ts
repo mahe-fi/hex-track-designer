@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { cleanName, emptyDoc, NAME_MAX, readDoc } from './document';
 
-const tile = (over: Record<string, unknown> = {}) => ({ id: 'a', typeId: 'straight', q: 0, r: 0, rotation: 0, ...over });
+const tile = (over: Record<string, unknown> = {}) => ({ id: 'a', typeId: 'straight', q: 0, r: 0, rotation: 0, level: 0, ...over });
 
 describe('reading a layout document', () => {
   it('keeps a valid document as it is', () => {
     const data = {
       name: 'Kitchen loop',
-      tiles: [tile(), tile({ id: 'b', typeId: 'curve-r216', q: 1, r: -1, rotation: 4 })],
+      tiles: [tile(), tile({ id: 'b', typeId: 'curve-r216', q: 1, r: -1, rotation: 4, level: 1 })],
       bomPrefs: { S248: '2xS124' },
     };
     expect(readDoc(data)).toEqual({ doc: data, dropped: [] });
@@ -50,6 +50,13 @@ describe('reading a layout document', () => {
       ['e', 0, 0],
     ]);
     expect(dropped).toEqual([]);
+  });
+
+  it('puts tiles from files without levels on level 0, and drops tiles on a level that does not exist', () => {
+    const noLevel = { id: 'a', typeId: 'straight', q: 0, r: 0, rotation: 0 };
+    const { doc, dropped } = readDoc({ tiles: [noLevel, tile({ id: 'b', level: 2 }), tile({ id: 'c', level: -1 }), tile({ id: 'd', level: 0.5 })] });
+    expect(doc.tiles.map((t) => [t.id, t.level])).toEqual([['a', 0]]);
+    expect(dropped).toEqual(['tile 2: bad level', 'tile 3: bad level', 'tile 4: bad level']);
   });
 
   it('reads a missing or non-text name as no name, and tidies a text one', () => {

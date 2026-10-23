@@ -38,7 +38,7 @@ const s = () => useEditor.getState();
 const pointer = { x: 0, y: 0 };
 const doc = {
   name: 'Kitchen loop',
-  tiles: [{ id: 'a', typeId: 'curve-r216', q: 1, r: -1, rotation: 2 }],
+  tiles: [{ id: 'a', typeId: 'curve-r216', q: 1, r: -1, rotation: 2, level: 1 }],
   bomPrefs: { S248: '2xS124' },
 };
 
@@ -48,7 +48,7 @@ function dropNew(typeId: string, q: number, r: number) {
   s().endDrag();
 }
 
-beforeEach(() => useEditor.setState({ doc: emptyDoc, selectedIds: [], clipboard: null, menu: null, drag: null, view: DEFAULT_VIEW, notice: null }));
+beforeEach(() => useEditor.setState({ doc: emptyDoc, selectedIds: [], clipboard: null, menu: null, drag: null, view: DEFAULT_VIEW, notice: null, activeLevel: 0 }));
 
 describe('layout files', () => {
   it('round-trips a layout through file text', () => {
@@ -70,30 +70,30 @@ describe('layout files', () => {
     expect(layoutFileName(date, 'json', '***')).toBe('hex-trak-layout-2026-10-21.json');
   });
 
-  it('reads files saved before layouts had names as unnamed', () => {
-    const old = JSON.stringify({ format: FILE_FORMAT, version: 1, tiles: doc.tiles, bomPrefs: {} });
-    const parsed = parseDocText(old);
+  it('reads version 1 files, saved before names and levels, as unnamed with every tile on level 0', () => {
+    const tiles = [{ id: 'a', typeId: 'curve-r216', q: 1, r: -1, rotation: 2 }];
+    const parsed = parseDocText(JSON.stringify({ format: FILE_FORMAT, version: 1, tiles, bomPrefs: {} }));
     expect('data' in parsed && s().loadDoc(parsed.data)).toEqual([]);
     expect(s().doc.name).toBe('');
-    expect(s().doc.tiles).toEqual(doc.tiles);
+    expect(s().doc.tiles).toEqual([{ ...tiles[0], level: 0 }]);
   });
 
   it('labels the file with its format and version', () => {
-    expect(JSON.parse(serializeDoc(doc))).toMatchObject({ format: FILE_FORMAT, version: 1 });
+    expect(JSON.parse(serializeDoc(doc))).toMatchObject({ format: FILE_FORMAT, version: 2 });
   });
 
   it('refuses text that is not a layout this version can read', () => {
     expect(parseDocText('{ tiles: [')).toEqual({ error: "This file isn't a layout file (it isn't valid JSON)." });
     expect(parseDocText('{"tiles": []}')).toEqual({ error: "This file isn't a HEX TRAK layout." });
     expect(parseDocText('null')).toEqual({ error: "This file isn't a HEX TRAK layout." });
-    expect(parseDocText(JSON.stringify({ format: FILE_FORMAT, version: 2, tiles: [] }))).toEqual({
+    expect(parseDocText(JSON.stringify({ format: FILE_FORMAT, version: 3, tiles: [] }))).toEqual({
       error: 'This layout was saved by a newer version of the planner.',
     });
   });
 });
 
 describe('warning about overlapping tiles when saving', () => {
-  const straight = (id: string, q: number) => ({ id, typeId: 'straight', q, r: 0, rotation: 0 });
+  const straight = (id: string, q: number) => ({ id, typeId: 'straight', q, r: 0, rotation: 0, level: 0 });
 
   it('says nothing when no tiles overlap', () => {
     expect(overlapWarning({ ...emptyDoc, tiles: [straight('a', 0), straight('b', 1)] }, 'file')).toBeNull();

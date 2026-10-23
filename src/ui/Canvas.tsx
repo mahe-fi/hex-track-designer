@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { Fragment, useEffect, useMemo, useRef } from 'react';
 import { tileType } from '../catalog/tiles';
 import { hexToPixel, pixelToHex, visibleHexes, type Axial } from '../geometry/hex';
 import type { Point } from '../geometry/pose';
@@ -7,7 +7,7 @@ import { gridPath, hexOutlinePath, jointTick } from '../geometry/svg';
 import { checkConnections } from '../state/connections';
 import { dropOverlaps, landing, movingIds } from '../state/drag';
 import { useEditor } from '../state/editorStore';
-import { overlappingIds, tileAt } from '../state/layout';
+import { drawingOrder, overlappingIds, tileAt } from '../state/layout';
 import { HexTile } from './HexTile';
 import { pan, screenToWorld, viewBox } from '../state/view';
 import { rotationFromWheel, wheelAction, wheelPixels } from '../state/wheel';
@@ -59,6 +59,7 @@ export function Canvas() {
   const view = useEditor((s) => s.view);
   const drag = useEditor((s) => s.drag);
   const selectedIds = useEditor((s) => s.selectedIds);
+  const activeLevel = useEditor((s) => s.activeLevel);
 
   // Panning the view (drag on empty space, or middle button anywhere).
   const panRef = useRef<{ x: number; y: number; moved: boolean } | null>(null);
@@ -95,7 +96,7 @@ export function Canvas() {
     const wheel = (e: WheelEvent) => {
       e.preventDefault();
       const s = useEditor.getState();
-      if (wheelAction(s.doc, s.drag, s.selectedIds, clientToHex(svgRef.current, e.clientX, e.clientY)) === 'rotate') {
+      if (wheelAction(s.doc, s.drag, s.selectedIds, clientToHex(svgRef.current, e.clientX, e.clientY), s.activeLevel) === 'rotate') {
         const result = rotationFromWheel(collected, wheelPixels(e.deltaY, e.deltaMode));
         collected = result.collected;
         if (result.step) s.rotate(result.step);
@@ -152,7 +153,7 @@ export function Canvas() {
     const editor = useEditor.getState();
     if (editor.drag) return;
     const hex = clientToHex(svgRef.current, e.clientX, e.clientY);
-    const tile = hex && tileAt(editor.doc, hex);
+    const tile = hex && tileAt(editor.doc, hex, editor.activeLevel);
     editor.openMenu(e.clientX, e.clientY, tile ? tile.id : null);
   };
 
@@ -188,6 +189,13 @@ export function Canvas() {
   // Tiles lying on other tiles are drawn red, judged without the tiles being dragged away.
   const overlapping = useMemo(() => overlappingIds(layout.tiles.filter((t) => !moving.has(t.id))), [layout.tiles, moving]);
   const selected = layout.tiles.filter((t) => selectedIds.includes(t.id));
+  const shown = useMemo(() => drawingOrder(layout.tiles.filter((t) => !moving.has(t.id))), [layout.tiles, moving]);
+  // Where both levels have a tile on a hex, clicks go to the one on the active level (see tileAt), so a tile on
+  // another level drawn over it lets clicks through.
+  const activeHexes = useMemo(
+    () => new Set(shown.filter((t) => t.level === activeLevel).map((t) => `${t.q},${t.r}`)),
+    [shown, activeLevel],
+  );
   const ghostOverlaps = dropOverlaps(layout, drag);
 
   return (
@@ -204,18 +212,26 @@ export function Canvas() {
         aria-label="Layout canvas"
       >
         <path className="grid" d={grid} />
-        {layout.tiles.map((t) => {
-          if (moving.has(t.id)) return null;
+        {shown.map((t, i) => {
           const c = hexToPixel(t);
+          const passThrough = t.level !== activeLevel && activeHexes.has(`${t.q},${t.r}`);
+          // Upper-level tiles cast a shadow on what's below; drawn with the first tile of each level above the ground.
+          const shadows = t.level > 0 && shown[i - 1]?.level !== t.level ? shown.filter((u) => u.level === t.level) : [];
           return (
-            <g
-              key={t.id}
-              transform={`translate(${c.x} ${c.y})`}
-              onPointerDown={onTilePointerDown(t.id)}
-              className={overlapping.has(t.id) ? 'placed overlapping' : 'placed'}
-            >
-              <HexTile tile={tileType(t.typeId)} rotation={t.rotation} />
-            </g>
+            <Fragment key={t.id}>
+              {shadows.map((u) => {
+                const s = hexToPixel(u);
+                return <path key={`shadow:${u.id}`} className="level-shadow" transform={`translate(${s.x + 8} ${s.y + 10})`} d={OUTLINE} />;
+              })}
+              <g
+                transform={`translate(${c.x} ${c.y})`}
+                onPointerDown={onTilePointerDown(t.id)}
+                pointerEvents={passThrough ? 'none' : undefined}
+                className={`placed level-${t.level}${overlapping.has(t.id) ? ' overlapping' : ''}`}
+              >
+                <HexTile tile={tileType(t.typeId)} rotation={t.rotation} />
+              </g>
+            </Fragment>
           );
         })}
         {!drag &&
@@ -242,7 +258,11 @@ export function Canvas() {
             const c = hexToPixel(landing(t, drag.hex!));
             return (
               <g key={i} transform={`translate(${c.x} ${c.y})`} pointerEvents="none">
-                <HexTile tile={tileType(t.typeId)} rotation={t.rotation} className={ghostOverlaps ? 'ghost blocked' : 'ghost'} />
+                <HexTile
+                  tile={tileType(t.typeId)}
+                  rotation={t.rotation}
+                  className={`level-${t.level} ${ghostOverlaps ? 'ghost blocked' : 'ghost'}`}
+                />
               </g>
             );
           })}

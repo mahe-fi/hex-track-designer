@@ -27,6 +27,8 @@ export interface SavedTile {
   q: number;
   r: number;
   rotation: number;
+  /** Missing in version 1 files, which the app reads as level 0. */
+  level?: number;
 }
 
 export interface SavedLayout {

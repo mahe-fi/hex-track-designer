@@ -1,22 +1,22 @@
 import { describe, expect, it } from 'vitest';
 import type { PlacedTile } from './layout';
-import { canDrop, drop, dropOverlaps, layoutDrag, mirrorDrag, movingIds, paletteDrag, rotateDrag, type DragState } from './drag';
+import { canDrop, drop, dropOverlaps, onLevel, layoutDrag, mirrorDrag, movingIds, paletteDrag, rotateDrag, type DragState } from './drag';
 
-const tile = (id: string, q: number, r: number, typeId = 'curve-r216', rotation = 0) => ({ id, typeId, q, r, rotation });
+const tile = (id: string, q: number, r: number, typeId = 'curve-r216', rotation = 0, level = 0) => ({ id, typeId, q, r, rotation, level });
 const pointer = { x: 0, y: 0 };
 const dragAt = (tiles: DragState['tiles'], q: number, r: number): DragState => ({ tiles, pointer, hex: { q, r } });
 
 describe('dragging tiles', () => {
   it('drags a palette tile as one new tile at the pointer', () => {
-    expect(paletteDrag('straight')).toEqual([{ typeId: 'straight', rotation: 0, offset: { q: 0, r: 0 } }]);
+    expect(paletteDrag('straight', 1)).toEqual([{ typeId: 'straight', rotation: 0, level: 1, offset: { q: 0, r: 0 } }]);
   });
 
   it('keeps a group in shape around the tile under the pointer, which comes first', () => {
     const a = tile('a', 2, 1);
-    const b = tile('b', 3, 1, 'straight', 1);
+    const b = tile('b', 3, 1, 'straight', 1, 1);
     expect(layoutDrag([b, a], a, false)).toEqual([
-      { typeId: 'curve-r216', rotation: 0, offset: { q: 0, r: 0 }, id: 'a' },
-      { typeId: 'straight', rotation: 1, offset: { q: 1, r: 0 }, id: 'b' },
+      { typeId: 'curve-r216', rotation: 0, level: 0, offset: { q: 0, r: 0 }, id: 'a' },
+      { typeId: 'straight', rotation: 1, level: 1, offset: { q: 1, r: 0 }, id: 'b' },
     ]);
   });
 
@@ -37,7 +37,7 @@ describe('dragging tiles', () => {
   });
 
   it('mirrors dragged tiles that have a companion', () => {
-    expect(mirrorDrag([...paletteDrag('turnout4-L'), ...paletteDrag('wye')]).map((t) => t.typeId)).toEqual(['turnout4-R', 'wye']);
+    expect(mirrorDrag([...paletteDrag('turnout4-L', 0), ...paletteDrag('wye', 0)]).map((t) => t.typeId)).toEqual(['turnout4-R', 'wye']);
   });
 });
 
@@ -87,8 +87,16 @@ describe('dropping', () => {
     expect(new Set(result.layout.tiles.map((t) => t.id)).size).toBe(5);
   });
 
+  it('keeps each tile on its level, and overlaps only tiles on the same level', () => {
+    const upper = { tiles: [tile('u', 5, 0, 'straight', 0, 1)] };
+    const ground = paletteDrag('straight', 0);
+    expect(dropOverlaps(upper, dragAt(ground, 5, 0))).toBe(false); // under the level 1 tile
+    expect(dropOverlaps(upper, dragAt(onLevel(ground, 1), 5, 0))).toBe(true);
+    expect(drop(upper, dragAt(onLevel(ground, 1), 6, 0))!.layout.tiles[1].level).toBe(1);
+  });
+
   it('stores rotations in canonical form', () => {
-    const straight = rotateDrag(rotateDrag(rotateDrag(paletteDrag('straight'), 1), 1), 1); // 180°
+    const straight = rotateDrag(rotateDrag(rotateDrag(paletteDrag('straight', 0), 1), 1), 1); // 180°
     expect(drop({ tiles: [] as PlacedTile[] }, dragAt(straight, 0, 0))!.layout.tiles[0].rotation).toBe(0);
   });
 });
