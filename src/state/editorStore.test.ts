@@ -16,7 +16,7 @@ function dropNew(typeId: string, q: number, r: number, rotateSteps = 0) {
 }
 
 describe('editor store', () => {
-  beforeEach(() => useEditor.setState({ doc: emptyDoc, selectedIds: [], clipboard: null, menu: null, drag: null, view: DEFAULT_VIEW, canvasSize: { width: 800, height: 600 }, history: emptyHistory() }));
+  beforeEach(() => useEditor.setState({ doc: emptyDoc, selectedIds: [], clipboard: null, menu: null, drag: null, view: DEFAULT_VIEW, canvasSize: { width: 800, height: 600 }, history: emptyHistory(), notice: null }));
 
   it('places a dropped palette tile and selects it', () => {
     dropNew('curve-r216', 1, 2, 2);
@@ -39,10 +39,11 @@ describe('editor store', () => {
     });
   });
 
-  it('refuses to drop onto an occupied hex', () => {
+  it('drops onto an occupied hex, on top of the tile there, selecting the dropped tile', () => {
     dropNew('straight', 0, 0);
     dropNew('curve-r216', 0, 0);
-    expect(s().doc.tiles.map((t) => t.typeId)).toEqual(['straight']);
+    expect(s().doc.tiles.map((t) => t.typeId)).toEqual(['straight', 'curve-r216']);
+    expect(s().selectedIds).toEqual([s().doc.tiles[1].id]);
     expect(s().drag).toBeNull();
   });
 
@@ -84,12 +85,15 @@ describe('editor store', () => {
     expect(s().selectedIds).toEqual([copy.id]);
   });
 
-  it('refuses to drop a copy onto its own original', () => {
+  it('drops a copy onto its own original, on top of it', () => {
     dropNew('straight', 0, 0);
     s().startTileDrag(s().doc.tiles[0].id, pointer, true);
     s().updateDrag(pointer, { q: 0, r: 0 });
     s().endDrag();
-    expect(s().doc.tiles).toHaveLength(1);
+    expect(s().doc.tiles.map((t) => [t.q, t.r])).toEqual([
+      [0, 0],
+      [0, 0],
+    ]);
   });
 
   it('ignores a drag of a tile that no longer exists', () => {
@@ -201,13 +205,14 @@ describe('editor store', () => {
       s().startTileDrag(b, pointer, false);
       s().updateDrag(pointer, { q: 2, r: 1 }); // b to (2,1), so a to (1,1)
       s().endDrag();
+      // The dropped tiles go to the end of the list, b (the one under the pointer) first.
       expect(positions()).toEqual([
-        [1, 1, 0],
-        [2, 1, 0],
         [2, 0, 0],
+        [2, 1, 0],
+        [1, 1, 0],
       ]);
       expect(s().selectedIds).toEqual([b, a]);
-      expect(s().doc.tiles[2].id).toBe(c);
+      expect(s().doc.tiles[0].id).toBe(c);
     });
 
     it('drags only an unselected tile, selecting it instead', () => {
@@ -247,14 +252,16 @@ describe('editor store', () => {
       ]);
     });
 
-    it('explains, and changes nothing, when the selection has no room to turn', () => {
+    it('turns the selection onto other tiles, putting it on top', () => {
       const [a, b] = row();
       dropNew('straight', 0, 1); // b, east of a, turns to a's south-east neighbour (0, 1)
       s().select([a, b]);
-      const before = s().doc;
       s().rotate(1);
-      expect(s().doc).toBe(before);
-      expect(s().notice?.title).toBe("The selection can't turn here");
+      expect(s().doc.tiles.slice(-2).map((t) => [t.id, t.q, t.r])).toEqual([
+        [a, 0, 0],
+        [b, 0, 1],
+      ]);
+      expect(s().notice).toBeNull();
     });
 
     it('rotates a dragged group about the tile under the pointer', () => {
@@ -265,9 +272,9 @@ describe('editor store', () => {
       s().updateDrag(pointer, { q: 0, r: -2 });
       s().endDrag();
       expect(positions()).toEqual([
+        [2, 0, 0],
         [0, -2, 1],
         [0, -1, 1], // was east of a, now south-east
-        [2, 0, 0],
       ]);
     });
 
@@ -319,16 +326,19 @@ describe('editor store', () => {
       expect(s().doc.tiles).toEqual(before);
     });
 
-    it('explains, and changes nothing, when the mirrored selection has no room', () => {
+    it('mirrors the selection onto other tiles, putting it on top', () => {
       dropNew('turnout4-L', 0, 0);
       dropNew('straight', 0, 1); // south-east of the turnout
       dropNew('straight', 1, -1); // north-east: where (0, 1) mirrors to
-      const [t, s1] = s().doc.tiles;
+      const [t, s1, x] = s().doc.tiles;
       s().select([t.id, s1.id]);
-      const before = s().doc;
       s().mirror();
-      expect(s().doc).toBe(before);
-      expect(s().notice?.title).toBe("The selection can't be mirrored here");
+      expect(s().doc.tiles.map((tile) => [tile.id, tile.q, tile.r])).toEqual([
+        [x.id, 1, -1],
+        [t.id, 0, 0],
+        [s1.id, 1, -1],
+      ]);
+      expect(s().notice).toBeNull();
     });
   });
 
@@ -441,7 +451,8 @@ describe('editor store', () => {
 
     it('makes no undo step for actions that change nothing', () => {
       dropNew('straight', 0, 0);
-      dropNew('straight', 0, 0); // occupied, refused
+      s().startPaletteDrag('straight', pointer);
+      s().endDrag(); // never over the canvas
       s().select([]);
       s().rotate(1); // nothing selected
       s().undo();

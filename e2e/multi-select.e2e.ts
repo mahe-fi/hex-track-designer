@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { clickHex, dragTile, expect, hexOnScreen, openWithLayout, savedTiles, test } from './helpers';
+import { clickHex, dragTile, expect, hexOnScreen, openWithLayout, saved, savedTiles, test } from './helpers';
 
 const curve = (id: string, q: number, r: number) => ({ id, typeId: 'curve-r216', q, r, rotation: 0 });
 /**
@@ -14,6 +14,8 @@ const tiles = [
   { id: 'far', typeId: 'straight', q: 3, r: -2, rotation: 0 },
 ];
 const positions = async (page: Page) => (await savedTiles(page)).map((t) => [t.q, t.r, t.rotation]);
+/** [q, r, rotation] of each saved tile by id. Moved tiles go to the end of the list (drawn on top), so the order changes. */
+const byId = async (page: Page) => Object.fromEntries((await saved(page)).tiles.map((t) => [t.id, [t.q, t.r, t.rotation]]));
 const status = (page: Page) => page.locator('.status');
 const outlines = (page: Page) => page.locator('path.selection');
 
@@ -49,13 +51,13 @@ test('drags the whole selection by any of its tiles, and a click narrows it to o
   await clickHex(page, 0, 0);
   await shiftClick(page, [1, 0]);
   await dragTile(page, [0, 0], [0, -1]); // one hex north-west, (1,0) along with it
-  expect(await positions(page)).toEqual([
-    [0, -1, 0],
-    [1, -1, 0],
-    [2, 0, 0],
-    [0, 1, 0],
-    [3, -2, 0],
-  ]);
+  expect(await byId(page)).toEqual({
+    a: [0, -1, 0],
+    b: [1, -1, 0],
+    c: [2, 0, 0],
+    s: [0, 1, 0],
+    far: [3, -2, 0],
+  });
   await clickHex(page, 1, -1);
   await expect(outlines(page)).toHaveCount(1);
 });
@@ -84,19 +86,19 @@ test('rotates, mirrors and deletes the selection as a group, with undo', async (
 
   // The row turns about its middle tile (1,0): (0,0) goes north-west of it, (2,0) south-east.
   await page.keyboard.press('r');
-  expect((await positions(page)).slice(0, 3)).toEqual([
-    [1, -1, 1],
-    [1, 0, 1],
-    [1, 1, 1],
-  ]);
+  expect(await byId(page)).toMatchObject({
+    a: [1, -1, 1],
+    b: [1, 0, 1],
+    c: [1, 1, 1],
+  });
   await page.keyboard.press('Shift+R');
 
   // Mirroring the row twice gives it back.
-  const row = await positions(page);
+  const row = await byId(page);
   await page.keyboard.press('f');
-  expect((await positions(page))[2]).toEqual([0, 1, 0]);
+  expect((await byId(page)).c).toEqual([0, 1, 0]);
   await page.keyboard.press('f');
-  expect(await positions(page)).toEqual(row);
+  expect(await byId(page)).toEqual(row);
 
   await page.keyboard.press('Delete');
   expect(await savedTiles(page)).toHaveLength(1);
@@ -149,12 +151,17 @@ test('closes the context menu with Escape without clearing the selection', async
   await expect(outlines(page)).toHaveCount(1);
 });
 
-test('rotates the selection from the context menu, and says so when it has no room', async ({ page }) => {
+test('rotates the selection from the context menu, onto another tile if need be', async ({ page }) => {
   await openWithLayout(page, { tiles });
   await clickHex(page, 0, 0);
   await shiftClick(page, [1, 0]);
   await rightClick(page, 1, 0);
-  // The pair turns about (0,0); (1,0) would go to (0,1), where the straight is.
+  // The pair turns about (0,0); (1,0) goes to (0,1), where the straight is, and lies on top of it in red.
   await page.getByRole('menuitem', { name: /^Rotate clockwise/ }).click();
-  await expect(page.getByText("The selection can't turn here")).toBeVisible();
+  expect((await positions(page)).slice(-2)).toEqual([
+    [0, 0, 1],
+    [0, 1, 1],
+  ]);
+  await expect(page.locator('g.placed.overlapping')).toHaveCount(1);
+  await expect(status(page)).toContainText('1 overlapping');
 });

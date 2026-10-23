@@ -5,6 +5,7 @@ import {
   FILE_FORMAT,
   importLayout,
   layoutFileName,
+  overlapWarning,
   parseDocText,
   restoreSaved,
   saveDoc,
@@ -88,6 +89,28 @@ describe('layout files', () => {
     expect(parseDocText(JSON.stringify({ format: FILE_FORMAT, version: 2, tiles: [] }))).toEqual({
       error: 'This layout was saved by a newer version of the planner.',
     });
+  });
+});
+
+describe('warning about overlapping tiles when saving', () => {
+  const straight = (id: string, q: number) => ({ id, typeId: 'straight', q, r: 0, rotation: 0 });
+
+  it('says nothing when no tiles overlap', () => {
+    expect(overlapWarning({ ...emptyDoc, tiles: [straight('a', 0), straight('b', 1)] }, 'file')).toBeNull();
+    expect(overlapWarning(emptyDoc, 'pdf')).toBeNull();
+  });
+
+  it('counts the tiles lying on top of others', () => {
+    const tiles = [straight('a', 0), straight('b', 0), straight('c', 0), straight('d', 1)];
+    const warning = overlapWarning({ ...emptyDoc, tiles }, 'file');
+    expect(warning?.title).toBe('Saved with overlapping tiles');
+    expect(warning?.lines[0]).toBe('2 tiles lie on top of other tiles (drawn red).');
+  });
+
+  it('words a single tile, and a PDF, to match', () => {
+    const warning = overlapWarning({ ...emptyDoc, tiles: [straight('a', 0), straight('b', 0)] }, 'pdf');
+    expect(warning?.title).toBe('PDF made with overlapping tiles');
+    expect(warning?.lines[0]).toBe('1 tile lies on top of other tiles (drawn red).');
   });
 });
 

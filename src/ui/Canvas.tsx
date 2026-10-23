@@ -5,8 +5,9 @@ import type { Point } from '../geometry/pose';
 import { portPose } from '../geometry/ports';
 import { gridPath, hexOutlinePath, jointTick } from '../geometry/svg';
 import { checkConnections } from '../state/connections';
-import { canDrop, landing, movingIds } from '../state/drag';
+import { dropOverlaps, landing, movingIds } from '../state/drag';
 import { useEditor } from '../state/editorStore';
+import { overlappingIds, tileAt } from '../state/layout';
 import { HexTile } from './HexTile';
 import { pan, screenToWorld, viewBox } from '../state/view';
 import { rotationFromWheel, wheelAction, wheelPixels } from '../state/wheel';
@@ -151,7 +152,7 @@ export function Canvas() {
     const editor = useEditor.getState();
     if (editor.drag) return;
     const hex = clientToHex(svgRef.current, e.clientX, e.clientY);
-    const tile = hex && editor.doc.tiles.find((t) => t.q === hex.q && t.r === hex.r);
+    const tile = hex && tileAt(editor.doc, hex);
     editor.openMenu(e.clientX, e.clientY, tile ? tile.id : null);
   };
 
@@ -184,8 +185,10 @@ export function Canvas() {
     [layout.tiles, moving],
   );
 
+  // Tiles lying on other tiles are drawn red, judged without the tiles being dragged away.
+  const overlapping = useMemo(() => overlappingIds(layout.tiles.filter((t) => !moving.has(t.id))), [layout.tiles, moving]);
   const selected = layout.tiles.filter((t) => selectedIds.includes(t.id));
-  const ghostOk = canDrop(layout, drag);
+  const ghostOverlaps = dropOverlaps(layout, drag);
 
   return (
     <div ref={containerRef} className="canvas">
@@ -205,7 +208,12 @@ export function Canvas() {
           if (moving.has(t.id)) return null;
           const c = hexToPixel(t);
           return (
-            <g key={t.id} transform={`translate(${c.x} ${c.y})`} onPointerDown={onTilePointerDown(t.id)} className="placed">
+            <g
+              key={t.id}
+              transform={`translate(${c.x} ${c.y})`}
+              onPointerDown={onTilePointerDown(t.id)}
+              className={overlapping.has(t.id) ? 'placed overlapping' : 'placed'}
+            >
               <HexTile tile={tileType(t.typeId)} rotation={t.rotation} />
             </g>
           );
@@ -234,7 +242,7 @@ export function Canvas() {
             const c = hexToPixel(landing(t, drag.hex!));
             return (
               <g key={i} transform={`translate(${c.x} ${c.y})`} pointerEvents="none">
-                <HexTile tile={tileType(t.typeId)} rotation={t.rotation} className={ghostOk ? 'ghost' : 'ghost blocked'} />
+                <HexTile tile={tileType(t.typeId)} rotation={t.rotation} className={ghostOverlaps ? 'ghost blocked' : 'ghost'} />
               </g>
             );
           })}

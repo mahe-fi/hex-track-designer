@@ -1,5 +1,6 @@
 import type { LayoutDoc } from './document';
-import type { EditorState } from './editorStore';
+import type { EditorState, Notice } from './editorStore';
+import { overlappingIds } from './layout';
 
 /** What a layout file says it is. Files from other apps, or from newer versions of this one, are refused. */
 export const FILE_FORMAT = 'hex-trak-layout';
@@ -36,6 +37,25 @@ export function parseDocText(text: string): { data: unknown } | { error: string 
     return { error: 'This layout was saved by a newer version of the planner.' };
   }
   return { data };
+}
+
+/**
+ * The warning to show after saving a layout as a file or PDF while some tiles lie on top of others, or null when
+ * none do. The file is saved anyway: overlaps are work in progress, not damage.
+ */
+export function overlapWarning(doc: LayoutDoc, saved: 'file' | 'pdf'): Notice | null {
+  const count = overlappingIds(doc.tiles).size;
+  if (count === 0) return null;
+  const tiles = count === 1 ? '1 tile lies' : `${count} tiles lie`;
+  return {
+    title: saved === 'file' ? 'Saved with overlapping tiles' : 'PDF made with overlapping tiles',
+    lines: [
+      `${tiles} on top of other tiles (drawn red).`,
+      saved === 'file'
+        ? 'They are saved as they are. Move them to free hexes to finish the layout.'
+        : 'The drawing shows them on top, and the parts list counts them. Move them to free hexes to finish the layout.',
+    ],
+  };
 }
 
 /** The local calendar date as YYYY-MM-DD. */
