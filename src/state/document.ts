@@ -37,8 +37,8 @@ const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'obj
  * Read a saved or imported document, keeping everything usable.
  * Returns the document and a description of each thing it dropped: unknown tile types, bad positions, rotations or
  * levels, duplicate ids, malformed ramps or ramps sharing tiles, build options that no longer exist, and an unusable
- * grade limit. Tiles on the same hex are kept, in file order (see overlappingIds), and so are ramps whose tiles are
- * missing or no longer form a ramp: they show as broken. A missing name (files from before names existed) is an empty
+ * grade limit, and ramps none of whose tiles are in the layout. Tiles on the same hex are kept, in file order (see
+ * overlappingIds), and so are ramps with some tiles missing or that no longer form a ramp: they show as broken. A missing name (files from before names existed) is an empty
  * one, a missing level (files from before levels) is level 0, and missing ramps or grade limit are none and the default.
  */
 export function readDoc(data: unknown): { doc: LayoutDoc; dropped: string[] } {
@@ -78,6 +78,7 @@ export function readDoc(data: unknown): { doc: LayoutDoc; dropped: string[] } {
     if (!Array.isArray(tileIds) || tileIds.length === 0 || !tileIds.every((t) => typeof t === 'string')) return drop('bad tile list');
     if (doc.ramps.some((other) => other.id === id)) return drop(`duplicate id "${id}"`);
     if (doc.ramps.some((other) => other.tileIds.some((t) => tileIds.includes(t)))) return drop('shares tiles with another ramp');
+    if (!tileIds.some((t) => doc.tiles.some((tile) => tile.id === t))) return drop('none of its tiles are in the layout');
     doc.ramps.push({ id, tileIds: [...tileIds] });
   });
 

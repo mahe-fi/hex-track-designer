@@ -6,7 +6,7 @@ import { cleanName, emptyDoc, readDoc, type LayoutDoc } from './document';
 import { drop, layoutDrag, mirrorDrag, onLevel, paletteDrag, rotateDrag, type DraggedTile, type DragState } from './drag';
 import { emptyHistory, record, redo, undo, type History } from './history';
 import { LEVELS } from './layout';
-import { makeRamp, rampOf, removeRamp, reverseRamp } from './ramps';
+import { makeRamp, rampOf, removeRamp, reverseRamp, withoutEmptyRamps } from './ramps';
 import {
   connectedPiece,
   groupPivot,
@@ -279,7 +279,7 @@ export const useEditor = create<EditorState>((set, get) => {
 
     deleteSelected: () => {
       const { selectedIds, doc } = get();
-      commit(removeGroup(doc, selectedIds), { selectedIds: [] });
+      commit(withoutEmptyRamps(removeGroup(doc, selectedIds)), { selectedIds: [] });
     },
 
     setView: (view) => set({ view }),

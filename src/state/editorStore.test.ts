@@ -436,12 +436,25 @@ describe('editor store', () => {
       expect(s().doc.ramps[1].tileIds).toEqual(s().selectedIds);
     });
 
-    it('keeps a ramp whose tile was deleted, so undo or Remove ramp can fix it', () => {
+    it('keeps a ramp whose tile was deleted, so undo or Remove ramp can fix it, until its last tile goes', () => {
       chain(2);
       s().makeRamp();
-      s().select([s().doc.tiles[1].id]);
+      const [a, b] = s().doc.tiles.map((t) => t.id);
+      s().select([b]);
       s().deleteSelected();
       expect(s().doc.ramps).toHaveLength(1);
+      s().select([a]);
+      s().deleteSelected();
+      expect(s().doc.ramps).toEqual([]);
+      s().undo();
+      expect(s().doc.ramps).toHaveLength(1); // back with its remaining tile
+    });
+
+    it('removes a ramp deleted as a whole', () => {
+      chain(3);
+      s().makeRamp();
+      s().deleteSelected();
+      expect(s().doc.ramps).toEqual([]);
     });
 
     it('sets the grade limit as an undo step, only when it changes', () => {

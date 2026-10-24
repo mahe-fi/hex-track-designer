@@ -242,6 +242,16 @@ export function reverseRamp<L extends RampLayout>(layout: L, rampId: string): L 
   return { ...layout, ramps: layout.ramps.map((r) => (r.id === rampId ? { ...r, tileIds: [...r.tileIds].reverse() } : r)) };
 }
 
+/**
+ * Remove ramps none of whose tiles are left, e.g. after deleting the whole ramp. A ramp with some tiles left stays, as
+ * broken, so it can be fixed; with none there's nothing to fix or show. Returns the layout itself when none go.
+ */
+export function withoutEmptyRamps<L extends RampLayout>(layout: L): L {
+  const ids = new Set(layout.tiles.map((t) => t.id));
+  const kept = layout.ramps.filter((r) => r.tileIds.some((id) => ids.has(id)));
+  return kept.length === layout.ramps.length ? layout : { ...layout, ramps: kept };
+}
+
 /** Remove a ramp; its tiles stay where they are, as plain tiles. */
 export function removeRamp<L extends RampLayout>(layout: L, rampId: string): L {
   return { ...layout, ramps: layout.ramps.filter((r) => r.id !== rampId) };

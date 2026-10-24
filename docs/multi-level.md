@@ -109,7 +109,8 @@ they follow any change. After every change the chain is checked again (§2.2):
 - Moving, turning or mirroring the **whole ramp** keeps it valid (the track still runs through it).
 - Deleting a ramp tile, moving part of the ramp, or turning a single ramp tile usually breaks the chain. The ramp is then
   **broken**: drawn with a dashed red outline and counted in the status line ("1 broken ramp"), until it is fixed (undo,
-  or put the tile back) or removed. It is not silently deleted.
+  or put the tile back) or removed. It is not silently deleted, unless none of its tiles are left: then there is nothing
+  to fix, and the ramp goes with its last tile (added 2026-10-24).
 - Copy and paste of a whole ramp copies it as a ramp; copying part of one copies plain tiles.
 
 ### 2.6 How ramp tiles are built (decided 2026-10-23)

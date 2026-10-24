@@ -61,12 +61,13 @@ describe('reading a layout document', () => {
     expect(dropped).toEqual(['tile 2: bad level', 'tile 3: bad level', 'tile 4: bad level']);
   });
 
-  it('keeps ramps, even ones whose tiles are gone, but drops malformed ones and ones sharing tiles', () => {
+  it('keeps ramps, even ones with tiles missing, but drops ones with none left, malformed ones and ones sharing tiles', () => {
     const { doc, dropped } = readDoc({
-      tiles: [tile(), tile({ id: 'b', q: 1 })],
+      tiles: [tile(), tile({ id: 'b', q: 1 }), tile({ id: 'c', q: 2 })],
       ramps: [
         { id: 'r1', tileIds: ['a', 'b'] },
-        { id: 'r2', tileIds: ['gone', 'also-gone'] },
+        { id: 'r2', tileIds: ['c', 'gone'] },
+        { id: 'r5', tileIds: ['lost', 'also-lost'] },
         { id: 'r3', tileIds: ['b', 'x'] },
         { id: 'r1', tileIds: ['y'] },
         { id: 'r4', tileIds: [] },
@@ -75,13 +76,14 @@ describe('reading a layout document', () => {
     });
     expect(doc.ramps).toEqual([
       { id: 'r1', tileIds: ['a', 'b'] },
-      { id: 'r2', tileIds: ['gone', 'also-gone'] },
+      { id: 'r2', tileIds: ['c', 'gone'] },
     ]);
     expect(dropped).toEqual([
-      'ramp 3: shares tiles with another ramp',
-      'ramp 4: duplicate id "r1"',
-      'ramp 5: bad tile list',
-      'ramp 6: missing id',
+      'ramp 3: none of its tiles are in the layout',
+      'ramp 4: shares tiles with another ramp',
+      'ramp 5: duplicate id "r1"',
+      'ramp 6: bad tile list',
+      'ramp 7: missing id',
     ]);
   });
 
