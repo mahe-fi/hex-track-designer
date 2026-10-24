@@ -64,3 +64,41 @@ test('marks a tile on the level above a ramp red', async ({ page }) => {
   await expect(page.locator('g.placed.overlapping')).toHaveCount(1);
   await expect(status(page)).toContainText('1 overlapping');
 });
+
+test('makes a ramp that curls round a hex and climbs over its own start', async ({ page }) => {
+  // The user's layout of 2026-10-24: a straight, four R216 curves and a straight round the empty hex (−2,−2), from a
+  // level 0 straight at (−1,−1) up to the level 1 straight above it. The two ramp straights border each other.
+  const t = (id: string, typeId: string, q: number, r: number, rotation: number, level = 0) => ({ id, typeId, q, r, rotation, level });
+  await openWithLayout(page, {
+    tiles: [
+      t('a', 'straight', -2, -1, 0),
+      t('c1', 'curve-r216', -3, -1, 1),
+      t('c2', 'curve-r216', -3, -2, 2),
+      t('c3', 'curve-r216', -2, -3, 3),
+      t('c4', 'curve-r216', -1, -3, 4),
+      t('b', 'straight', -1, -2, 1),
+      t('ground', 'straight', -1, -1, 0),
+      t('upper', 'straight', -1, -1, 1, 1),
+    ],
+  });
+  await page.getByRole('button', { name: 'Fit' }).click();
+  const at = async (q: number, r: number) => hexOnScreen(page, q, r);
+  const first = await at(-2, -1);
+  await page.mouse.click(first.x, first.y);
+  await page.keyboard.down('Shift');
+  for (const [q, r] of [[-3, -1], [-3, -2], [-2, -3], [-1, -3], [-1, -2]]) {
+    const p = await at(q, r);
+    await page.mouse.click(p.x, p.y);
+  }
+  await page.keyboard.up('Shift');
+  const p = await at(-3, -2);
+  await page.mouse.click(p.x, p.y, { button: 'right' });
+  await page.getByRole('menuitem', { name: /^Make ramp/ }).click();
+
+  expect((await saved(page)).ramps?.[0].tileIds).toEqual(['a', 'c1', 'c2', 'c3', 'c4', 'b']);
+  await expect(page.locator('.notice')).toHaveCount(0);
+  // The ramp joins both levels: only the far ends of the ground and upper straights are open.
+  await expect(status(page)).toContainText('2 open ends');
+  await expect(status(page)).not.toContainText('mismatch');
+  await page.screenshot({ path: 'test-results/ramp-loop.png' });
+});

@@ -51,13 +51,45 @@ describe('ordering a selection as a chain', () => {
     expect([order, [...order].reverse()]).toContainEqual(['s0', 's1', 's2', 's3']);
   });
 
-  it('keeps a single tile, and refuses branches, gaps and rings', () => {
+  it('keeps a single tile, and refuses gaps and tiles the track does not reach', () => {
     const [a, b, c] = row(3);
     expect(ids(chainOrder([a])!)).toEqual(['s0']);
-    expect(chainOrder([a, b, c, tile('x', 1, 1), tile('y', 1, -1)])).toBeNull(); // b touches four
     expect(chainOrder([a, c])).toBeNull(); // a gap at (1,0)
-    // (0,0), (1,0) and (0,1) all border each other: no ends.
-    expect(chainOrder([a, b, tile('x', 0, 1)])).toBeNull();
+    // Straights north and south of b border it, but their track runs past, not into it.
+    expect(chainOrder([a, b, c, tile('x', 1, 1), tile('y', 1, -1)])).toBeNull();
+  });
+
+  it('follows the track, not which hexes touch: a chain may curl round a hex until its ends border each other', () => {
+    // From the user's layout (2026-10-24): a straight, four R216 curves and a straight round the empty hex (−2,−2),
+    // filling all six hexes around it, so the two straights border each other with no track between them.
+    const loop = [
+      tile('a', -2, -1),
+      tile('c1', -3, -1, 'curve-r216', 1),
+      tile('c2', -3, -2, 'curve-r216', 2),
+      tile('c3', -2, -3, 'curve-r216', 3),
+      tile('c4', -1, -3, 'curve-r216', 4),
+      tile('b', -1, -2, 'straight', 1),
+    ];
+    const order = ids(chainOrder([loop[3], loop[0], loop[5], loop[1], loop[4], loop[2]])!);
+    expect([order, [...order].reverse()]).toContainEqual(['a', 'c1', 'c2', 'c3', 'c4', 'b']);
+    expect(problemOf(chainEdges(loop))).toBeNull();
+  });
+
+  it('refuses track that closes into a loop, which has no ends', () => {
+    // Six R216 curves round (0,0): the curve in direction d is turned d − 1 (mod 6), as in the loop above.
+    const ring = [0, 1, 2, 3, 4, 5].map((d) => {
+      const dir = [
+        [1, 0],
+        [0, 1],
+        [-1, 1],
+        [-1, 0],
+        [0, -1],
+        [1, -1],
+      ][d];
+      return tile(`c${d}`, dir[0], dir[1], 'curve-r216', (d + 5) % 6);
+    });
+    expect(chainOrder(ring)).toBeNull();
+    expect(chainOrder(ring.slice(0, 5))).not.toBeNull(); // open the loop and it's a chain
   });
 
   it('never links tiles on different levels', () => {
@@ -97,13 +129,12 @@ describe('checking a chain as a ramp', () => {
     expect(problemOf(chainEdges(row(2, 1)))).toBe("A ramp climbs to the level above, so it can't start on the top level (level 1).");
   });
 
-  it('refuses tiles that are not neighbours, or a chain that touches itself', () => {
+  it('refuses tiles that are not neighbours, or two on one hex', () => {
     expect(problemOf(chainEdges([tile('a', 0, 0), tile('b', 2, 0)]))).toBe(
       "tile 1 (Straight) and tile 2 (Straight) don't share an edge.",
     );
-    // (0,0) → (1,0) → (0,1): the third tile is also the first one's south-east neighbour.
-    expect(problemOf(chainEdges([tile('a', 0, 0), tile('b', 1, 0), tile('c', 0, 1)]))).toBe(
-      'The chain touches itself: tile 1 (Straight) borders tile 3 (Straight).',
+    expect(problemOf(chainEdges([tile('a', 0, 0), tile('b', 1, 0), tile('c', 0, 0)]))).toBe(
+      'tile 1 (Straight) and tile 3 (Straight) are on the same hex.',
     );
   });
 
@@ -154,11 +185,39 @@ describe('making a ramp', () => {
   it('says why when the selection is no chain, fails a check, or is part of a ramp already', () => {
     const tiles = [...row(3), tile('x', 5, 5)];
     expect(makeRamp(layout(tiles), ['s0', 's1', 'x'])).toEqual({
-      problem: "The tiles don't form one chain: each must share an edge with the next, and none with more than two others.",
+      problem: "The tiles don't form one chain: the track must run through them all, from one end to the other, without branching or closing into a loop.",
     });
     expect(makeRamp(layout(tiles), ['s0'])).toEqual({ problem: 'A ramp needs at least 2 tiles.' });
     const withRamp = layout(tiles, [{ id: 'r', tileIds: ['s0', 's1'] }]);
     expect(makeRamp(withRamp, ['s1', 's2'])).toEqual({ problem: 'Some of the tiles are already part of ramp A.' });
+  });
+
+  it("makes the user's curling loop a ramp from the level 0 tile up to the level 1 tile above it", () => {
+    // The whole layout from 2026-10-24: ground straight at (−1,−1) on level 0 → a → four curves → b → the level 1
+    // straight at (−1,−1), above the ground one, so the ramp climbs over its own start.
+    const tiles = [
+      tile('a', -2, -1),
+      tile('c1', -3, -1, 'curve-r216', 1),
+      tile('c2', -3, -2, 'curve-r216', 2),
+      tile('c3', -2, -3, 'curve-r216', 3),
+      tile('c4', -1, -3, 'curve-r216', 4),
+      tile('b', -1, -2, 'straight', 1),
+      tile('ground', -1, -1),
+      tile('upper', -1, -1, 'straight', 1, 1),
+    ];
+    const made = makeRamp(layout(tiles), ['b', 'c4', 'c3', 'c2', 'c1', 'a']);
+    expect('layout' in made && made.layout.ramps[0].tileIds).toEqual(['a', 'c1', 'c2', 'c3', 'c4', 'b']);
+    const l = (made as { layout: RampLayout }).layout;
+    const ends = checkConnections(tiles, rampTilesById(rampStates(l)));
+    const status = (id: string, edge: number) => ends.find((e) => e.tileId === id && e.port.edge === edge)?.status;
+    // ground's W end runs into a's E end (the low end, 0 mm); b's SE end at 60 mm runs into upper's NW end.
+    expect([status('ground', 3), status('a', 0), status('b', 1), status('upper', 4)]).toEqual([
+      'connected',
+      'connected',
+      'connected',
+      'connected',
+    ]);
+    expect(conflictIds(l).size).toBe(0); // nothing above or below the ramp tiles themselves
   });
 
   it('reverses and removes a ramp, leaving the tiles alone', () => {

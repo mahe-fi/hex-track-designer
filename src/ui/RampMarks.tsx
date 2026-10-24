@@ -11,10 +11,13 @@ const OUTLINE = hexOutlinePath();
 /** How far inside the hex edge (mm) height labels sit, and how far along it, clear of a middle-lane track. */
 const LABEL_INSET = 26;
 const LABEL_ALONG = 42;
-/** Where the grade and spacer labels sit, above and below the hex centre (mm): clear of a middle-lane track, and the
- * spacer clear of the edge height labels too. */
+/**
+ * Where the grade and spacer labels sit, stacked above the hex centre (mm). Near the centre they're clear of the edge
+ * height labels on every rotation, and of the track: a middle-lane straight runs through the centre, below them, and
+ * curves pass at least 216 − 143 = 73 mm from it.
+ */
 const GRADE_Y = -48;
-const SPACER_Y = 88;
+const SPACER_Y = -20;
 /** Chevron size along and across the track, in mm. */
 const CHEVRON_LENGTH = 12;
 const CHEVRON_HALF_WIDTH = 14;

@@ -34,13 +34,17 @@ Still as decided: **levels are 60 mm apart** (tile top to tile top) and **tiles 
 3. The planner checks the chain (§2.2), puts the low end at the active level and the high end one level up, and shows
    the grades. **Reverse ramp** swaps the ends; **Remove ramp** puts the tiles back on the level of the low end.
 
-The low end is the end whose outer neighbour is on the active level. When both or neither are, it's the first tile
-selected, and Reverse fixes it if that's wrong.
+The low end is the end whose track runs on into a tile on the chain's level, or whose other end runs into the level
+above. Only tiles the track lines up with count: when a ramp climbs over its own start, both ends face the same hex.
+When that doesn't decide it, it's the first tile selected, and Reverse fixes it if that's wrong.
 
 ### 2.2 What chain can be a ramp
 
-- **A simple path:** each tile shares an edge with the next, and no tile touches the chain anywhere else. The selection
-  order doesn't matter; the planner finds the two ends.
+- **One run of track:** the track runs from each tile into the next, from one end to the other, without branching or
+  closing into a loop. The selection order doesn't matter; the planner finds the two ends. Only the track counts: other
+  tiles, on either level, may border the ramp anywhere, and so may other tiles of the ramp where no track runs between
+  them, as when a ramp curls round a hex (corrected 2026-10-24; the first rule refused tiles touching the chain). The
+  one rule about other tiles is that nothing lies above or below a ramp tile (§2.4).
 - **Track runs through it:** between each pair of neighbouring tiles, track crosses the shared edge, and the connection
   check finds it connected (no mismatched lanes).
 - **No side exits:** every track in a ramp tile runs from the edge it shares with the previous tile to the edge it

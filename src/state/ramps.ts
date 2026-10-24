@@ -1,4 +1,4 @@
-import { tileTracks, tileType, type TileTrack } from '../catalog/tiles';
+import { tilePorts, tileTracks, tileType, type TileTrack } from '../catalog/tiles';
 import { EDGES, hexKey, neighbor, oppositeEdge, type Edge } from '../geometry/hex';
 import { matingPort, portKey } from '../geometry/ports';
 import { LEVEL_SPACING, LEVELS, newTileId, overlappingIds, type PlacedTile } from './layout';
@@ -92,8 +92,10 @@ export interface ChainTile {
 
 /**
  * Check tiles in chain order (low end first) as a ramp, and find the edges the track runs through (§2.2): at least
- * MIN_RAMP_TILES tiles on one level below the top; each sharing an edge with the next and touching no other; no
- * junctions; every track running along the chain, with no side exits; and the track lining up at every joint.
+ * MIN_RAMP_TILES tiles on one level below the top, no two on the same hex; each sharing an edge with the next; no
+ * junctions; every track running along the chain, with no side exits; and the track lining up at every joint. Other
+ * tiles may border the chain anywhere, including other tiles of the chain where no track runs between them (a ramp
+ * curling round a hex): only the track counts.
  * Returns the edges per tile, or the first problem found, worded for the user.
  */
 export function chainEdges(tiles: PlacedTile[]): { tiles: ChainTile[] } | { problem: string } {
@@ -111,10 +113,8 @@ export function chainEdges(tiles: PlacedTile[]): { tiles: ChainTile[] } | { prob
     links.push(e);
   }
   for (let i = 0; i < n; i++) {
-    for (let j = i + 2; j < n; j++) {
-      if (sameHex(tiles[i], tiles[j]) || edgeTowards(tiles[i], tiles[j]) !== null) {
-        return { problem: `The chain touches itself: ${tileName(tiles, i)} borders ${tileName(tiles, j)}.` };
-      }
+    for (let j = i + 1; j < n; j++) {
+      if (sameHex(tiles[i], tiles[j])) return { problem: `${tileName(tiles, i)} and ${tileName(tiles, j)} are on the same hex.` };
     }
   }
 
@@ -152,14 +152,26 @@ export function chainEdges(tiles: PlacedTile[]): { tiles: ChainTile[] } | { prob
   return { tiles: result };
 }
 
+/** True when track on `a` leaving through edge `e` lines up with track on `b`, whatever their levels. */
+function tracksMeet(a: PlacedTile, e: Edge, b: PlacedTile): boolean {
+  const into = new Set(tilePorts(tileType(b.typeId), b.rotation).map(portKey));
+  return tilePorts(tileType(a.typeId), a.rotation).some((p) => p.edge === e && into.has(portKey(matingPort(p))));
+}
+
+/** True when track runs from `a` into `b`: neighbours on one level, with track meeting at the edge between them. */
+function trackJoins(a: PlacedTile, b: PlacedTile): boolean {
+  const e = a.level === b.level ? edgeTowards(a, b) : null;
+  return e !== null && tracksMeet(a, e, b);
+}
+
 /**
- * Selected tiles in chain order, starting from one end: each shares an edge with the next, and none with more than two
- * of the others. Null when they don't form such a chain. Tiles on different levels are never neighbours.
+ * Selected tiles in chain order, starting from one end: the track runs from each into the next, and no tile's track
+ * runs into more than two of the others. Tiles that only border each other, with no track between them, don't count,
+ * so a chain may curl round a hex. Null when the tiles don't form such a chain, or the track closes into a loop.
  */
 export function chainOrder(tiles: PlacedTile[]): PlacedTile[] | null {
   if (tiles.length <= 1) return [...tiles];
-  const touching = (a: PlacedTile, b: PlacedTile) => a.level === b.level && edgeTowards(a, b) !== null;
-  const neighbours = tiles.map((a) => tiles.filter((b) => b !== a && touching(a, b)));
+  const neighbours = tiles.map((a) => tiles.filter((b) => b !== a && trackJoins(a, b)));
   if (neighbours.some((ns) => ns.length > 2)) return null;
   const start = tiles.find((_, i) => neighbours[i].length === 1);
   if (!start) return null;
@@ -180,8 +192,10 @@ export function rampOf(layout: RampLayout, tileId: string): Ramp | undefined {
 
 /**
  * Make the selected tiles a ramp (§2.1). They must form a chain that passes the checks (see chainEdges) and not belong
- * to a ramp already. The low end is the end whose outer neighbour is on the chain's level (or whose other end meets the
- * level above); when that doesn't decide it, the end selected first. Returns the new layout, or the problem.
+ * to a ramp already. The low end is the end whose track runs on into a tile on the chain's level (or whose other end
+ * runs into one on the level above); only tiles the track lines up with count, as both ends may face the same hex
+ * when a ramp climbs over its own start. When that doesn't decide it, the end selected first. Returns the new layout,
+ * or the problem.
  */
 export function makeRamp<L extends RampLayout>(layout: L, selectedIds: string[]): { layout: L } | { problem: string } {
   const selected = layout.tiles.filter((t) => selectedIds.includes(t.id));
@@ -189,14 +203,15 @@ export function makeRamp<L extends RampLayout>(layout: L, selectedIds: string[])
   if (taken !== undefined) return { problem: `Some of the tiles are already part of ramp ${rampLetter(taken)}.` };
   const order = chainOrder(selected);
   if (!order || order.length !== selected.length) {
-    return { problem: "The tiles don't form one chain: each must share an edge with the next, and none with more than two others." };
+    return { problem: "The tiles don't form one chain: the track must run through them all, from one end to the other, without branching or closing into a loop." };
   }
   const checked = chainEdges(order);
   if ('problem' in checked) return checked;
 
   const level = order[0].level;
   const others = layout.tiles.filter((t) => !selectedIds.includes(t.id));
-  const outside = (t: PlacedTile, e: Edge, lv: number) => others.some((o) => o.level === lv && hexKey(o) === hexKey(neighbor(t, e)));
+  const outside = (t: PlacedTile, e: Edge, lv: number) =>
+    others.some((o) => o.level === lv && hexKey(o) === hexKey(neighbor(t, e)) && tracksMeet(t, e, o));
   const first = order[0];
   const last = order[order.length - 1];
   const [entry, exit] = [checked.tiles[0].entryEdge, checked.tiles[order.length - 1].exitEdge];
