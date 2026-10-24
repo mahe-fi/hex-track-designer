@@ -8,7 +8,7 @@ import { checkConnections } from '../state/connections';
 import { dropOverlaps, landing, movingIds } from '../state/drag';
 import { useEditor } from '../state/editorStore';
 import { drawingOrder, LEVEL_SPACING, tileAt } from '../state/layout';
-import { conflictIds, rampStates, rampTilesById } from '../state/ramps';
+import { conflictIds, rampBaseLevel, rampStates, rampTilesById } from '../state/ramps';
 import { RampMarks } from './RampMarks';
 import { HexTile } from './HexTile';
 import { pan, screenToWorld, viewBox } from '../state/view';
@@ -222,11 +222,14 @@ export function Canvas() {
         {shown.map((t, i) => {
           const c = hexToPixel(t);
           const passThrough = t.level !== activeLevel && activeHexes.has(`${t.q},${t.r}`);
-          // Ramp tiles shade from one level's tint to the next by the height of their middle.
+          // Ramp tiles shade from the lower level's tint to the upper one's by the height of their middle, whichever
+          // level they were built on.
           const ramp = rampTiles.get(t.id);
-          const mix = ramp && ((ramp.entryHeight + ramp.exitHeight) / 2 / LEVEL_SPACING - t.level) * 100;
+          const mix = ramp && ((ramp.entryHeight + ramp.exitHeight) / 2 / LEVEL_SPACING - rampBaseLevel(t.level)) * 100;
           // Upper-level tiles cast a shadow on what's below; drawn with the first tile of each level above the ground.
-          const shadows = t.level > 0 && shown[i - 1]?.level !== t.level ? shown.filter((u) => u.level === t.level) : [];
+          // Ramp tiles don't: they come down to the level below.
+          const shadows =
+            t.level > 0 && shown[i - 1]?.level !== t.level ? shown.filter((u) => u.level === t.level && !rampTiles.has(u.id)) : [];
           return (
             <Fragment key={t.id}>
               {shadows.map((u) => {

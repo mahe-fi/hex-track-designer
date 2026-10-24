@@ -123,10 +123,9 @@ describe('checking a chain as a ramp', () => {
     expect(problemOf(chainEdges(double))).toBeNull();
   });
 
-  it('needs at least two tiles on one level, below the top level', () => {
+  it('needs at least two tiles, all on one level', () => {
     expect(problemOf(chainEdges(row(1)))).toBe('A ramp needs at least 2 tiles.');
     expect(problemOf(chainEdges([tile('a', 0, 0), tile('b', 1, 0, 'straight', 0, 1)]))).toBe('The tiles are on different levels.');
-    expect(problemOf(chainEdges(row(2, 1)))).toBe("A ramp climbs to the level above, so it can't start on the top level (level 1).");
   });
 
   it('refuses tiles that are not neighbours, or two on one hex', () => {
@@ -218,6 +217,30 @@ describe('making a ramp', () => {
       'connected',
     ]);
     expect(conflictIds(l).size).toBe(0); // nothing above or below the ramp tiles themselves
+  });
+
+  it('makes a chain on the top level a ramp down to the level below, low end where it meets that level', () => {
+    // Level 1: upper (−1,0) → s0, s1, s2 → ground (3,0) on level 0. Selected from the upper end, but that end is high.
+    const tiles = [tile('upper', -1, 0, 'straight', 0, 1), ...row(3, 1), tile('ground', 3, 0)];
+    const made = makeRamp(layout(tiles), ['s0', 's1', 's2']);
+    expect('layout' in made && made.layout.ramps[0].tileIds).toEqual(['s2', 's1', 's0']);
+    const l = (made as { layout: RampLayout }).layout;
+    const [state] = rampStates(l);
+    expect(state.tiles.map((t) => [t.tileId, t.entryHeight, t.exitHeight])).toEqual([
+      ['s2', 0, 20],
+      ['s1', 20, 40],
+      ['s0', 40, 60],
+    ]);
+    const ends = checkConnections(tiles, rampTilesById([state]));
+    const status = (id: string, edge: number) => ends.find((e) => e.tileId === id && e.port.edge === edge)?.status;
+    expect([status('ground', 3), status('s2', 0), status('s0', 3), status('upper', 0)]).toEqual([
+      'connected',
+      'connected',
+      'connected',
+      'connected',
+    ]);
+    // A tile on level 0 under the level 1 ramp tiles is a conflict, as one above a level 0 ramp would be.
+    expect([...rampConflictIds({ ...l, tiles: [...tiles, tile('below', 1, 0)] })]).toEqual(['below']);
   });
 
   it('reverses and removes a ramp, leaving the tiles alone', () => {

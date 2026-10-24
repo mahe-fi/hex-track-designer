@@ -25,12 +25,14 @@ const CHEVRON_HALF_WIDTH = 14;
 
 /**
  * A point inside the hex near an edge, in mm around the hex centre: inset from the edge midpoint, and moved along the
- * edge (clockwise) so the label sits beside the track rather than on it.
+ * edge so the label sits beside the track rather than on it, towards the bottom of the hex, away from the grade and
+ * spacer labels above the centre.
  */
 function nearEdge(e: Edge): Point {
   const p = portPose({ edge: e, offset: 0 });
   const k = (APOTHEM - LABEL_INSET) / APOTHEM;
-  return { x: p.x * k - Math.sin(p.heading) * LABEL_ALONG, y: p.y * k + Math.cos(p.heading) * LABEL_ALONG };
+  const down = Math.cos(p.heading) >= 0 ? 1 : -1; // the direction along the edge (−sin, cos), turned to point down
+  return { x: p.x * k - down * Math.sin(p.heading) * LABEL_ALONG, y: p.y * k + down * Math.cos(p.heading) * LABEL_ALONG };
 }
 
 /** Chevrons pointing uphill along each track of a ramp tile, as path data in mm around the hex centre. */

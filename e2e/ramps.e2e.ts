@@ -102,3 +102,20 @@ test('makes a ramp that curls round a hex and climbs over its own start', async 
   await expect(status(page)).not.toContainText('mismatch');
   await page.screenshot({ path: 'test-results/ramp-loop.png' });
 });
+
+test('makes a ramp down from level 1, tinted by height and without the level 1 shadow', async ({ page }) => {
+  // Level 1: upper (−1,0) and the chain (0..3, 0); ground (4,0) on level 0.
+  const up = (id: string, q: number) => ({ id, typeId: 'straight', q, r: 0, rotation: 0, level: 1 });
+  await openWithLayout(page, { tiles: [up('upper', -1), up('s0', 0), up('s1', 1), up('s2', 2), up('s3', 3), straight('ground', 4)] });
+  await page.keyboard.press('l'); // clicks prefer level 1 (no level 0 tiles under these anyway)
+  await selectChain(page);
+  await menu(page, 1, /^Make ramp/);
+
+  expect((await saved(page)).ramps?.[0].tileIds).toEqual(['s3', 's2', 's1', 's0']); // low end at the level 0 tile
+  await expect(page.getByText('A 0 mm')).toBeVisible();
+  await expect(page.getByText('A 60 mm')).toBeVisible();
+  await expect(status(page)).toContainText('2 open ends');
+  await expect(page.locator('path.level-shadow')).toHaveCount(1); // only the plain level 1 tile
+  await page.mouse.click(5, 300); // away from the canvas, so the selection outline doesn't hide the tints
+  await page.screenshot({ path: 'test-results/ramp-down.png' });
+});

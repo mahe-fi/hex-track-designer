@@ -31,8 +31,8 @@ Still as decided: **levels are 60 mm apart** (tile top to tile top) and **tiles 
 
 1. Select a chain of tiles on the active level (Shift-click, as for any group).
 2. Choose **Make ramp** in the context menu.
-3. The planner checks the chain (§2.2), puts the low end at the active level and the high end one level up, and shows
-   the grades. **Reverse ramp** swaps the ends; **Remove ramp** puts the tiles back on the level of the low end.
+3. The planner checks the chain (§2.2) and makes it a ramp between its level and the one above, or, for a chain on the
+   top level, the one below (added 2026-10-24: a ramp down from level 1). It shows the grades. **Reverse ramp** swaps the ends; **Remove ramp** puts the tiles back on the level of the low end.
 
 The low end is the end whose track runs on into a tile on the chain's level, or whose other end runs into the level
 above. Only tiles the track lines up with count: when a ramp climbs over its own start, both ends face the same hex.

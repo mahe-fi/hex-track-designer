@@ -69,6 +69,14 @@ export interface RampState {
   tiles: RampTile[];
 }
 
+/**
+ * The lower of the two levels a ramp built on `level` joins: a chain climbs to the level above, or on the top level
+ * goes down to the level below. Either way it's the same ramp, with its low end on the lower level.
+ */
+export function rampBaseLevel(level: number): number {
+  return level >= LEVELS[LEVELS.length - 1] ? level - 1 : level;
+}
+
 /** A ramp's letter from its position in the list: A to Z, then numbers. */
 export function rampLetter(index: number): string {
   return index < 26 ? String.fromCharCode(65 + index) : String(index + 1);
@@ -92,7 +100,7 @@ export interface ChainTile {
 
 /**
  * Check tiles in chain order (low end first) as a ramp, and find the edges the track runs through (§2.2): at least
- * MIN_RAMP_TILES tiles on one level below the top, no two on the same hex; each sharing an edge with the next; no
+ * MIN_RAMP_TILES tiles on one level (see rampBaseLevel for the levels the ramp joins), no two on the same hex; each sharing an edge with the next; no
  * junctions; every track running along the chain, with no side exits; and the track lining up at every joint. Other
  * tiles may border the chain anywhere, including other tiles of the chain where no track runs between them (a ramp
  * curling round a hex): only the track counts.
@@ -102,9 +110,6 @@ export function chainEdges(tiles: PlacedTile[]): { tiles: ChainTile[] } | { prob
   const n = tiles.length;
   if (n < MIN_RAMP_TILES) return { problem: `A ramp needs at least ${MIN_RAMP_TILES} tiles.` };
   if (tiles.some((t) => t.level !== tiles[0].level)) return { problem: 'The tiles are on different levels.' };
-  if (tiles[0].level >= LEVELS[LEVELS.length - 1]) {
-    return { problem: `A ramp climbs to the level above, so it can't start on the top level (level ${tiles[0].level}).` };
-  }
 
   const links: Edge[] = [];
   for (let i = 0; i + 1 < n; i++) {
@@ -192,8 +197,8 @@ export function rampOf(layout: RampLayout, tileId: string): Ramp | undefined {
 
 /**
  * Make the selected tiles a ramp (§2.1). They must form a chain that passes the checks (see chainEdges) and not belong
- * to a ramp already. The low end is the end whose track runs on into a tile on the chain's level (or whose other end
- * runs into one on the level above); only tiles the track lines up with count, as both ends may face the same hex
+ * to a ramp already. The low end is the end whose track runs on into a tile on the lower of the two levels the ramp
+ * joins (or whose other end runs into one on the upper level; see rampBaseLevel); only tiles the track lines up with count, as both ends may face the same hex
  * when a ramp climbs over its own start. When that doesn't decide it, the end selected first. Returns the new layout,
  * or the problem.
  */
@@ -208,7 +213,7 @@ export function makeRamp<L extends RampLayout>(layout: L, selectedIds: string[])
   const checked = chainEdges(order);
   if ('problem' in checked) return checked;
 
-  const level = order[0].level;
+  const level = rampBaseLevel(order[0].level);
   const others = layout.tiles.filter((t) => !selectedIds.includes(t.id));
   const outside = (t: PlacedTile, e: Edge, lv: number) =>
     others.some((o) => o.level === lv && hexKey(o) === hexKey(neighbor(t, e)) && tracksMeet(t, e, o));
@@ -244,7 +249,8 @@ export function removeRamp<L extends RampLayout>(layout: L, rampId: string): L {
 
 /**
  * Every ramp as it stands: its tiles' edges, heights, spacers and grades, or why it's broken (§2.3, §2.5).
- * A ramp of n tiles on level L rises LEVEL_SPACING in n equal steps from L × LEVEL_SPACING; a tile's grade is the step
+ * A ramp of n tiles joining levels B and B + 1 (B from rampBaseLevel) rises LEVEL_SPACING in n equal steps from
+ * B × LEVEL_SPACING, low end first, whichever of the two levels its tiles were built on; a tile's grade is the step
  * over the length of its shortest track, and its effective grade adds the curve drag of each track.
  */
 export function rampStates(layout: RampLayout): RampState[] {
@@ -258,7 +264,7 @@ export function rampStates(layout: RampLayout): RampState[] {
     const checked = chainEdges(tiles as PlacedTile[]);
     if ('problem' in checked) return broken(checked.problem);
     const step = LEVEL_SPACING / tiles.length;
-    const base = tiles[0]!.level * LEVEL_SPACING;
+    const base = rampBaseLevel(tiles[0]!.level) * LEVEL_SPACING;
     return {
       ramp,
       letter,
