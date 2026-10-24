@@ -56,6 +56,12 @@ describe('layout drawing', () => {
     expect(upper).toBeGreaterThan(ground);
   });
 
+  it('makes the base of a tile over another see-through, but not of a level 1 tile with nothing below', () => {
+    const { svg } = layoutSvg([tile('down', 'straight', 0, 0), tile('up', 'straight', 0, 0, 0, 1), tile('alone', 'straight', 1, 0, 0, 1)])!;
+    expect(svg.match(/fill-opacity="0.45"/g)).toHaveLength(1);
+    expect(svg).toMatch(/<g transform="translate\(0 0\)"><path d="[^"]+" fill="#c9c3ef"[^>]*fill-opacity="0.45"\/>/);
+  });
+
   it('follows the tile rotation', () => {
     // Turned twice (120°), a straight runs from the NE edge midpoint to the SW one.
     const { svg } = layoutSvg([tile('a', 'straight', 0, 0, 2)])!;

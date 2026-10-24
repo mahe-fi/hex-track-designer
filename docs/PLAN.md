@@ -199,7 +199,8 @@ Phase 4 adds rounding up to pack sizes and prices.
   centre). Mirroring makes the group's mirror image, positions included, across the middle tile's mirror axis, chosen
   so that mirroring twice gives back the original (a turnout's own axis, so a single turnout just swaps hands; a curve's
   symmetry line, so a single curve stays as it is).
-- **Levels:** two levels, 60 mm apart, both always shown; level 1 is tinted and casts a shadow. The toolbar's level
+- **Levels:** two levels, 60 mm apart, both always shown; level 1 is tinted and casts a shadow. Where a level 1 tile
+  lies over a level 0 tile, its base is see-through (and casts no shadow), so the track below shows. The toolbar's level
   switch (`L`) sets the active level, where palette drops and pastes land and which a click prefers where both levels
   have a tile on a hex. Page Up / Page Down (or the context menu) move the selection up or down a level. A selection
   stays on one level.

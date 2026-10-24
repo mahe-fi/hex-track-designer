@@ -7,7 +7,7 @@ import { gridPath, hexOutlinePath, jointTick } from '../geometry/svg';
 import { checkConnections } from '../state/connections';
 import { dropOverlaps, landing, movingIds } from '../state/drag';
 import { useEditor } from '../state/editorStore';
-import { drawingOrder, LEVEL_SPACING, tileAt } from '../state/layout';
+import { aboveIds, drawingOrder, LEVEL_SPACING, tileAt } from '../state/layout';
 import { conflictIds, rampBaseLevel, rampStates, rampTilesById } from '../state/ramps';
 import { RampMarks } from './RampMarks';
 import { HexTile } from './HexTile';
@@ -199,6 +199,7 @@ export function Canvas() {
   const shown = useMemo(() => drawingOrder(layout.tiles.filter((t) => !moving.has(t.id))), [layout.tiles, moving]);
   // Where both levels have a tile on a hex, clicks go to the one on the active level (see tileAt), so a tile on
   // another level drawn over it lets clicks through.
+  const above = useMemo(() => aboveIds(shown), [shown]);
   const activeHexes = useMemo(
     () => new Set(shown.filter((t) => t.level === activeLevel).map((t) => `${t.q},${t.r}`)),
     [shown, activeLevel],
@@ -227,9 +228,12 @@ export function Canvas() {
           const ramp = rampTiles.get(t.id);
           const mix = ramp && ((ramp.entryHeight + ramp.exitHeight) / 2 / LEVEL_SPACING - rampBaseLevel(t.level)) * 100;
           // Upper-level tiles cast a shadow on what's below; drawn with the first tile of each level above the ground.
-          // Ramp tiles don't: they come down to the level below.
+          // Ramp tiles don't: they come down to the level below. Nor do tiles over another tile, whose see-through base
+          // would show the shadow as a dark patch on the tile below.
           const shadows =
-            t.level > 0 && shown[i - 1]?.level !== t.level ? shown.filter((u) => u.level === t.level && !rampTiles.has(u.id)) : [];
+            t.level > 0 && shown[i - 1]?.level !== t.level
+              ? shown.filter((u) => u.level === t.level && !rampTiles.has(u.id) && !above.has(u.id))
+              : [];
           return (
             <Fragment key={t.id}>
               {shadows.map((u) => {
@@ -240,7 +244,7 @@ export function Canvas() {
                 transform={`translate(${c.x} ${c.y})`}
                 onPointerDown={onTilePointerDown(t.id)}
                 pointerEvents={passThrough ? 'none' : undefined}
-                className={`placed level-${t.level}${ramp ? ' ramp' : ''}${overlapping.has(t.id) ? ' overlapping' : ''}`}
+                className={`placed level-${t.level}${ramp ? ' ramp' : ''}${above.has(t.id) ? ' above' : ''}${overlapping.has(t.id) ? ' overlapping' : ''}`}
                 style={ramp ? ({ '--ramp-mix': `${mix!.toFixed(1)}%` } as React.CSSProperties) : undefined}
               >
                 <HexTile tile={tileType(t.typeId)} rotation={t.rotation} />

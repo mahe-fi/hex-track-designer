@@ -69,3 +69,11 @@ export function overlappingIds(tiles: readonly PlacedTile[]): Set<string> {
   }
   return over;
 }
+
+/**
+ * The ids of tiles above another tile: on a hex that has a tile on a lower level. They're drawn with a see-through base,
+ * so the track below shows.
+ */
+export function aboveIds(tiles: readonly PlacedTile[]): Set<string> {
+  return new Set(tiles.filter((t) => tiles.some((u) => u.level < t.level && u.q === t.q && u.r === t.r)).map((t) => t.id));
+}

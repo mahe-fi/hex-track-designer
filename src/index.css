@@ -481,6 +481,11 @@ body {
   color: var(--steep);
 }
 
+/* A tile over one on a lower level has a see-through base, so the track below shows; its own track stays solid. */
+.above .hex-base {
+  fill-opacity: 0.45;
+}
+
 .level-shadow {
   fill: rgba(0, 0, 0, 0.28);
   pointer-events: none;
