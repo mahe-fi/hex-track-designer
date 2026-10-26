@@ -526,6 +526,69 @@ def build_document(path):
     return doc
 
 
+# --- Spacers for a layout ---------------------------------------------------------------------------------------
+
+REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+def load_ramp_parts(path):
+    """
+    The ramp parts of a layout, as written by `pnpm ramp-parts`: from a ramp parts file, or from a layout file exported
+    by the planner, which this converts by running `pnpm ramp-parts` in the repository (Node.js and pnpm must be on
+    the PATH, with `pnpm install` done), so the heights come from the planner's own ramp code.
+    """
+    import json
+    import shutil
+    import subprocess
+    with open(path, encoding="utf-8") as f:
+        data = json.load(f)
+    if data.get("format") == "hex-trak-ramp-parts":
+        return data
+    if data.get("format") != "hex-trak-layout":
+        raise ValueError(f"{path} is neither a HEX TRAK layout nor a ramp parts file")
+    pnpm = shutil.which("pnpm")   # finds pnpm.cmd on Windows too
+    if not pnpm:
+        raise RuntimeError("pnpm is not on the PATH; see CAD/README.md, Requirements")
+    run = subprocess.run([pnpm, "--silent", "ramp-parts", os.path.abspath(path)], cwd=REPO_ROOT,
+                         capture_output=True, text=True, encoding="utf-8")
+    if run.stderr.strip():
+        print(run.stderr.strip())
+    if run.returncode != 0:
+        raise RuntimeError(f"pnpm ramp-parts failed: {run.stderr.strip()}")
+    return json.loads(run.stdout)
+
+
+def build_layout_spacers(path, out_dir=None):
+    """
+    Build every ramp spacer of a layout (a planner export or a ramp parts file) as adjustable objects, one group per
+    ramp, labelled with their part numbers ("A2_Curve_R249_L_10p0-20p3"), and write each as STL. Everything goes to
+    `out_dir`, by default CAD/export/<layout file name>/, with the FreeCAD document as spacers.FCStd. Ramps that don't
+    work are reported and skipped. Returns the document.
+    """
+    parts = load_ramp_parts(path)
+    stem = os.path.splitext(os.path.basename(path))[0]
+    out_dir = out_dir or os.path.join(REPO_ROOT, "CAD", "export", stem)
+    os.makedirs(out_dir, exist_ok=True)
+    doc = App.newDocument("RampSpacers")
+    for row, ramp in enumerate(parts["ramps"]):
+        if ramp["problem"]:
+            print(f"Ramp {ramp['letter']} skipped, it doesn't work: {ramp['problem']}")
+            continue
+        group = doc.addObject("App::DocumentObjectGroup", f"Ramp_{ramp['letter']}")
+        group.Label = f"Ramp {ramp['letter']} ({100 * ramp['grade']:.1f}%)"
+        for col, s in enumerate(ramp["spacers"]):
+            where = App.Placement(_v(320 * col, -350 * row, 0), App.Rotation())
+            obj = add_spacer(doc, group, where, shape=s["shape"], base_height=s["baseHeight"],
+                             top_height=s["topHeight"], radius=s["radius"], hand=s["hand"],
+                             label_prefix=f"{s['part']}_")
+            export_stl(obj, out_dir)
+    doc.recompute()
+    doc.saveAs(os.path.join(out_dir, "spacers.FCStd"))
+    count = sum(len(r["spacers"]) for r in parts["ramps"] if not r["problem"])
+    print(f"{count} spacers written to {out_dir}")
+    return doc
+
+
 STL_GROUPS = ("Parts", "Spacers", "TestPieces")
 
 

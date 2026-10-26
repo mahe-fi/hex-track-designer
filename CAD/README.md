@@ -5,10 +5,19 @@
 
 - [`hextrak_cad.py`](hextrak_cad.py) is the parametric model: every size is a constant at its top. Change a number and
   run it again to rebuild the document.
-- [`hex-trak.FCStd`](hex-trak.FCStd) is the result (FreeCAD 1.0). Don't edit it by hand; it's overwritten on every
+- [`hex-trak.FCStd`](hex-trak.FCStd) is the result. Don't edit it by hand; it's overwritten on every
   rebuild.
 - [`stl/`](stl/) has every designed part as STL, ready for the slicer, each in its own frame (mm). Running the script
   as a macro rebuilds the document and rewrites them.
+
+## Requirements
+
+The tools assume these are installed and on the PATH; they don't install or look for anything else.
+
+- **FreeCAD 1.0 or newer**, for the models. Its Python runs the CAD script (no separate Python needed); `FreeCADCmd`
+  runs it without the GUI.
+- **Node.js** (version in [`../.nvmrc`](../.nvmrc)) and **pnpm**, with `pnpm install` done in the repository, only
+  to build the spacers of a layout file (see *Spacers for a layout*): the ramp heights come from the planner's own code.
 
 ## Rebuilding
 
@@ -75,6 +84,28 @@ To tune clearances for a printer before printing whole tiles (a tile is about 52
 
 What to tune, in `hextrak_cad.py`: `SOCKET_CLEARANCE` (post in socket), `MAGNET_RIB` and `MAGNET_FIT` (magnet press
 fit), `MAGNET_WALL` (pull through the wall), the `WIRE_NOTCH_*` sizes once the 24-818 is measured. Then rebuild.
+
+## Spacers for a layout
+
+Every spacer a layout needs, straight from a layout file exported by the planner (*Save*), for any number of ramps,
+each with its own grade:
+
+```
+FreeCADCmd -c "import sys; sys.path.insert(0, r'<repo>\CAD'); import hextrak_cad; hextrak_cad.build_layout_spacers(r'<layout.json>')"
+```
+
+or the same `build_layout_spacers(...)` call in FreeCAD's Python console. It writes to `CAD/export/<layout file name>/`
+(git ignores `CAD/export/`), or to a folder given as a second argument:
+
+- one STL per spacer, named by its part number from the planner's *Ramp parts* list, its shape and its heights:
+  `A2-1_Curve_R216_R_10p1-20p1.stl` is ramp A, tile 2, first track: a curve R216 turning right going uphill, from
+  10.1 to 20.1 mm above the base tile (labels round to 0.1; the shapes use the exact heights);
+- `spacers.FCStd`, with a group per ramp (named with its grade) of adjustable spacers.
+
+Ramps that don't work in the planner are reported and skipped. Behind it, `pnpm ramp-parts <layout.json>
+[ramp-parts.json]` ([`../scripts/ramp-parts.ts`](../scripts/ramp-parts.ts)) turns the layout into a ramp parts file:
+every spacer with its part number, shape, radius, hand and heights, as the planner works them out.
+`build_layout_spacers` runs it for a layout file, or takes a ramp parts file directly (then Node.js isn't needed).
 
 ## Made-to-measure spacers
 
