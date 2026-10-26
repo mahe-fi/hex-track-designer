@@ -1,7 +1,8 @@
 # Tile design (for the CAD models)
 
 What the 3D-printed tiles must provide, collected from the plan and the multi-level draft. All sizes in mm. The planner
-works from the same numbers (`src/geometry/hex.ts`, `ports.ts`, `supports.ts`, `src/state/layout.ts`).
+works from the same numbers (`src/geometry/hex.ts`, `ports.ts`, `supports.ts`, `src/state/layout.ts`). The models
+themselves, and the sizes chosen there that aren't decided here yet, are in [`../CAD/`](../CAD/README.md).
 
 ## Basic tile
 

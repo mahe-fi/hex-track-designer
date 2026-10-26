@@ -27,3 +27,8 @@ playwright-report
 
 # Track layout exports
 hex-trak-layout-*.json
+
+# FreeCAD backups and exports
+*.FCBak
+CAD/export/
+__pycache__/
