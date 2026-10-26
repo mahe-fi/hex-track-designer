@@ -1,6 +1,7 @@
 import { checkCatalog } from '../../catalog/tiles';
 import type { TrackSystem, TrackSystemParts } from '../types';
 import { KATO_N_GRID } from './grid';
+import { KATO_N_PACKS } from './packs';
 import { KATO_N_PIECES } from './pieces';
 import { KATO_N_PRIMITIVES } from './primitives';
 import { KATO_N_RECIPES } from './recipes';
@@ -33,7 +34,7 @@ const parts: TrackSystemParts = {
   sizes: { levelSpacing: 60, tileThickness: 10, postSide: 8, trackHalfWidth: 17, curveDrag: 4.445, defaultGradeLimit: 5 },
   recipes: KATO_N_RECIPES,
   vendor: 'KATO',
-  packNote: 'Most KATO track is sold in packs of 4',
+  packs: KATO_N_PACKS,
   // As in the HEX TRAK deck's drawings.
   look: { bedWidth: 12, railWidth: 7 },
 };

@@ -1,5 +1,6 @@
 import { Fragment, useMemo, useState } from 'react';
 import { billOfMaterials, bomText } from '../bom/aggregate';
+import { contentsText, sparesText } from '../bom/packs';
 import { levelSupports, levelSupportsLines, type LevelSupports } from '../bom/levelSupports';
 import { formatGrade, formatMm, rampParts, type RampParts } from '../bom/rampParts';
 import { MAX_GRADE_LIMIT } from '../state/document';
@@ -124,6 +125,7 @@ export function BomPanel() {
   };
 
   const pieces = bom.lines.reduce((n, l) => n + l.qty, 0);
+  const packCount = bom.packs.reduce((n, p) => n + p.packs, 0);
 
   return (
     <aside className={open ? 'parts open' : 'parts'} aria-label="Parts list">
@@ -135,7 +137,7 @@ export function BomPanel() {
       </div>
       <p className="parts-summary">
         <strong>{bom.hexes}</strong> {bom.hexes === 1 ? 'hex' : 'hexes'} · <strong>{pieces}</strong> track{' '}
-        {pieces === 1 ? 'piece' : 'pieces'}
+        {pieces === 1 ? 'piece' : 'pieces'} · <strong>{packCount}</strong> {packCount === 1 ? 'pack' : 'packs'}
         {ramps.baseTiles > 0 && (
           <>
             {' · '}
@@ -150,7 +152,32 @@ export function BomPanel() {
         </p>
       ) : (
         <>
-          <table className="parts-table">
+          <h3 className="parts-subhead">Packs to buy</h3>
+          <table className="parts-table" aria-label="Packs to buy">
+            <thead>
+              <tr>
+                <th className="num">Qty</th>
+                <th>Pack</th>
+                <th>{system.vendor}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {bom.packs.map((p) => (
+                <tr key={p.item}>
+                  <td className="num">{p.packs}</td>
+                  <td>
+                    <span className="code">{p.name}</span>
+                    <span className="desc">{contentsText(p.contents)}</span>
+                  </td>
+                  <td className="item">{p.item}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {bom.spares.length > 0 && <p className="parts-note parts-spares">Spare pieces: {sparesText(bom.spares)}</p>}
+
+          <h3 className="parts-subhead">Pieces used</h3>
+          <table className="parts-table" aria-label="Pieces used">
             <thead>
               <tr>
                 <th className="num">Qty</th>
@@ -193,7 +220,7 @@ export function BomPanel() {
           <button className="copy" onClick={copy}>
             {copied === 'ok' ? 'Copied' : copied === 'failed' ? 'Copy failed' : 'Copy as text'}
           </button>
-          <p className="parts-note">Counts are individual pieces. {system.packNote} (rounding to packs comes later).</p>
+          <p className="parts-note">Packs are rounded up from the pieces used; the spares are what is left over.</p>
         </>
       )}
 

@@ -254,6 +254,15 @@ body {
   border-collapse: collapse;
 }
 
+.parts-subhead {
+  font-size: 0.85rem;
+  margin: 12px 0 4px;
+}
+
+.parts-spares {
+  margin: 6px 0 0;
+}
+
 .parts-table th,
 .parts-table td {
   padding: 3px 4px;

@@ -1,6 +1,7 @@
 import { pieceIn, type PieceDef } from '../catalog/pieces';
 import { tileAssembly, tileType } from '../catalog/tiles';
 import { levelSupportsText, type LevelSupports } from './levelSupports';
+import { contentsText, packsToBuy, sparesText, type PackLine, type Spare } from './packs';
 import { rampPartsText, type RampParts } from './rampParts';
 import { expandPiece, recipeFor, type BomPrefs, type Recipe } from './recipes';
 import type { TrackSystem } from '../systems/types';
@@ -24,6 +25,9 @@ export interface Bom {
   recipes: Recipe[];
   /** The maker of the pieces, shown before their catalog numbers (the track system's vendor). */
   vendor: string;
+  /** The packs to buy for all those pieces (included ones too), and the pieces they leave over (see packsToBuy). */
+  packs: PackLine[];
+  spares: Spare[];
 }
 
 /** Parts list heading for each piece group, in display order. */
@@ -48,7 +52,7 @@ function tilePieces(system: TrackSystem, typeId: string): Map<string, number> {
   return counts;
 }
 
-/** Pieces to buy for a set of placed tiles, as individual pieces (not packs). */
+/** The pieces for a set of placed tiles, as individual pieces, and the packs to buy them in. */
 export function billOfMaterials(system: TrackSystem, tiles: readonly { typeId: string }[], prefs: BomPrefs = {}): Bom {
   const laid = new Map<string, number>();
   for (const t of tiles) {
@@ -76,7 +80,8 @@ export function billOfMaterials(system: TrackSystem, tiles: readonly { typeId: s
   );
 
   const recipes = [...laid.keys()].map((code) => recipeFor(system.recipes, code)).filter((r): r is Recipe => !!r);
-  return { hexes: tiles.length, lines, included, recipes, vendor: system.vendor };
+  const { packs, spares } = packsToBuy(system, totals);
+  return { hexes: tiles.length, lines, included, recipes, vendor: system.vendor, packs, spares };
 }
 
 /** Parts beyond the track pieces that the parts list can include. */
@@ -98,9 +103,18 @@ export function bomText(bom: Bom, { ramps, supports }: OtherParts = {}): string 
     (l) => `${String(l.qty).padStart(width)} × ${l.code.padEnd(10)} ${bom.vendor} ${l.item.padEnd(7)} ${l.description}`,
   );
   const included = bom.included.map((l) => `  ${l.qty} × ${l.code} (comes with ${l.includedWith})`);
+  const packWidth = Math.max(...bom.packs.map((p) => String(p.packs).length));
+  const packs = bom.packs.map(
+    (p) => `${String(p.packs).padStart(packWidth)} × ${bom.vendor} ${p.item.padEnd(7)} ${p.name} (${contentsText(p.contents)})`,
+  );
   return [
     `HEX TRAK layout: ${bom.hexes} ${bom.hexes === 1 ? 'hex' : 'hexes'}`,
     '',
+    'Packs to buy:',
+    ...packs,
+    ...(bom.spares.length ? [`Spare pieces: ${sparesText(bom.spares)}`] : []),
+    '',
+    'Pieces used:',
     ...rows,
     ...(included.length ? ['', 'Included in the packs above, no need to buy:', ...included] : []),
     ...rampSection,

@@ -121,6 +121,12 @@ function drawRow(pdf: jsPDF, vendor: string, row: PartsRow, y: number) {
       pdf.text(`${vendor} ${row.item}`, COLUMNS.item, y);
       pdf.text(row.description, COLUMNS.description, y);
       break;
+    case 'pack':
+      pdf.setFont('helvetica', 'normal').setFontSize(10);
+      pdf.text(String(row.qty), COLUMNS.qty, y, { align: 'right' });
+      pdf.text(`${vendor} ${row.item}`, COLUMNS.code, y);
+      pdf.text(`${row.name} (${row.contents})`, COLUMNS.item, y);
+      break;
     case 'note':
       pdf.setFont('helvetica', 'normal').setFontSize(10).text(row.text, COLUMNS.code, y);
       break;

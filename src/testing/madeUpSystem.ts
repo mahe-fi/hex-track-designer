@@ -1,3 +1,4 @@
+import { packTable } from '../catalog/packs';
 import { pieceTable } from '../catalog/pieces';
 import { checkCatalog } from '../catalog/tiles';
 import { startPose, type Primitive } from '../geometry/primitives';
@@ -51,7 +52,13 @@ const parts: TrackSystemParts = {
   sizes: { levelSpacing: 50, tileThickness: 8, postSide: 6, trackHalfWidth: 13, curveDrag: 3, defaultGradeLimit: 4 },
   recipes: [],
   vendor: 'TEST',
-  packNote: 'Test pieces are sold one at a time',
+  // Straights in pairs, curves one at a time.
+  packs: packTable([
+    { item: 'T-1', name: 'Straight 200 mm', contents: [{ code: 'S200', qty: 2 }] },
+    { item: 'T-2', name: 'Curve R148.2 60°', contents: [{ code: 'R148', qty: 1 }] },
+    { item: 'T-3', name: 'Curve R173.2 60°', contents: [{ code: 'R173', qty: 1 }] },
+    { item: 'T-4', name: 'Curve R198.2 60°', contents: [{ code: 'R198', qty: 1 }] },
+  ]),
   look: { bedWidth: 8, railWidth: 5 },
 };
 

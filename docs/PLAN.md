@@ -176,8 +176,8 @@ Phase 4 adds rounding up to pack sizes.
   - Feeder: `20-010 + 20-041` | `2× 20-020 + 24-818`
 - **Output:** a live side panel showing part no., description and quantity, grouped by category,
   with a total hex count. It can be copied as text and is included in the PDF export.
-- **Phase 4:** a `packQty` field on the pieces in `catalog/pieces.ts`; the panel shows *packs to buy* and the spare
-  pieces they leave. No prices or shop links (decided 2026-10-26).
+- **Packs (milestone 4.1):** each item's pack contents are part of its track system (KATO N's in
+  `systems/katoN/packs.ts`); the panel shows the *packs to buy* and the spare pieces they leave, above the pieces used. No prices or shop links (decided 2026-10-26).
 - **Per-tile breakdown:** hover a BOM line to highlight the tiles that use it.
 
 ---
@@ -253,18 +253,20 @@ Client-only single-page app with no backend.
 
 ```
 src/
-  systems/   types.ts (TrackSystem: grid, pieces, primitive set, palette categories, sizes, build options, vendor,
+  systems/   types.ts (TrackSystem: grid, pieces, packs, primitive set, palette categories, sizes, build options, vendor,
              track look, tile catalog), index.ts (every system, by id),
-             katoN/ (KATO N: grid, pieces, primitives (kinds and the pieces that build them), recipes, tiles.json with
+             katoN/ (KATO N: grid, pieces, packs (what each item's pack holds), primitives (kinds and the pieces that
+             build them), recipes, tiles.json with
              68 tiles including a trackless scenery tile and right-hand variants as mirrorOf)
   geometry/  grid.ts (a system's hex size, lane spacing, lane limit, snap tolerance), hex.ts (axial coords, pixel <-> hex,
              rotation about a hex, bounds), pose.ts (poses, line/arc/shift segments), ports.ts (edge + lane offset),
              track.ts (turtle builder from a piece table, sampling), primitives.ts (placements, mirroring, start pose,
              matching ends to ports), svg.ts (path data), supports.ts (level support posts in the tile corners)
-  catalog/   pieces.ts (the piece type and table lookup),
+  catalog/   pieces.ts (the piece type and table lookup), packs.ts (the pack type and table lookup),
              tiles.ts (checking a system's catalog, palette tabs, rotations, mirror images, tracks through a tile)
   bom/       recipes.ts (alternative ways to buy a piece), aggregate.ts (bill of materials, plain-text list),
-             rampParts.ts (ramp base tiles and spacers), levelSupports.ts (posts under raised tiles)
+             packs.ts (rounding up to packs, spares), rampParts.ts (ramp base tiles and spacers),
+             levelSupports.ts (posts under raised tiles)
   state/     layout.ts (placed tiles, levels, overlap, drawing order),
              document.ts (LayoutDoc: name, tiles, ramps, build options, grade limit; readDoc),
              editorStore.ts (Zustand store: doc via commit(), undo history, selection, drag, view, notices),
@@ -392,7 +394,11 @@ primitives lay, so new tiles need no BOM changes.
 
 **Phase 4**
 
-- **4.1** Pack sizes: round each piece up to the packs it's sold in, and show the spares. No prices or shop links.
+- **4.1 Pack sizes.** ✔ Done 2026-10-26. Pack contents are in `systems/katoN/packs.ts` (from the KATO lineup: packs of 4, 2 or 1,
+  the two short-track assortments, and the #4 turnouts' extra track). The parts list (panel, copied text, PDF) starts
+  with the packs to buy and the spare pieces they leave, then the pieces used. Packs are bought for the piece they're
+  sold for first, so track that comes with another pack (the S64s and S60s in #4 turnout packs) isn't bought twice.
+  No prices or shop links.
 - **4.2** Tile editor (compose custom tiles from primitives and save them to a user catalog).
 - **4.3** Tight-radius info: show the tightest radius in a layout, and possibly warn below KATO's R249 (see §8).
 - **4.4** R183 curves, which enable triple-track curves.

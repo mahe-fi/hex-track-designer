@@ -76,13 +76,19 @@ describe('labels', () => {
 });
 
 describe('printed parts list, KATO N', () => {
-  it('lists pieces by group, then pieces included in packs, then the build options in use', () => {
+  it('lists the packs to buy and the spares, the pieces by group, pieces included in packs, then the build options', () => {
     // Two straights built as 2 × S124 each; each #4 turnout tile adds an S62 and its turnout,
     // whose pack also holds an R481-15 and an S60 (left or right).
     const tiles = ['straight', 'straight', 'turnout4-L', 'turnout4-R'].map((typeId) => ({ typeId }));
     const prefs = { S248: '2xS124' };
     expect(partsRows(billOfMaterials(system, tiles, prefs), prefs)).toEqual([
-      { kind: 'heading', text: 'Track pieces to buy' },
+      { kind: 'heading', text: 'Packs to buy' },
+      { kind: 'pack', qty: 1, item: '20-020', name: 'Straight 124 mm', contents: '4 × S124' },
+      { kind: 'pack', qty: 1, item: '20-040', name: 'Straight 62 mm', contents: '4 × S62' },
+      { kind: 'pack', qty: 1, item: '20-220', name: '#4 turnout left', contents: 'EP481-15L, S60L, S60R, R481-15-4, 2 × S64' },
+      { kind: 'pack', qty: 1, item: '20-221', name: '#4 turnout right', contents: 'EP481-15R, S60L, S60R, R481-15-4, 2 × S64' },
+      { kind: 'note', text: 'Spare pieces: 4 × S64, 2 × S62, 1 × S60L, 1 × S60R' },
+      { kind: 'heading', text: 'Pieces used' },
       { kind: 'group', text: 'Straight track' },
       { kind: 'part', qty: 4, code: 'S124', item: '20-020', description: 'Straight 124 mm' },
       { kind: 'part', qty: 2, code: 'S62', item: '20-040', description: 'Straight 62 mm' },
@@ -95,7 +101,7 @@ describe('printed parts list, KATO N', () => {
       { kind: 'note', text: '1 × S60R: comes with 20-220 / 20-221' },
       { kind: 'heading', text: 'Build options' },
       { kind: 'note', text: '248 mm straights: 2× S124 (20-020)' },
-      { kind: 'note', text: 'Counts are individual pieces; most KATO track is sold in packs.' },
+      { kind: 'note', text: 'Packs are rounded up from the pieces used; the spares are what is left over.' },
     ]);
   });
 
@@ -106,9 +112,8 @@ describe('printed parts list, KATO N', () => {
 
   it('says so when there is no track', () => {
     expect(partsRows(billOfMaterials(system, []), {})).toEqual([
-      { kind: 'heading', text: 'Track pieces to buy' },
+      { kind: 'heading', text: 'Packs to buy' },
       { kind: 'note', text: 'No track.' },
-      { kind: 'note', text: 'Counts are individual pieces; most KATO track is sold in packs.' },
     ]);
   });
 });
