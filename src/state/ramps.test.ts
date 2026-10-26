@@ -262,17 +262,17 @@ describe('making a ramp', () => {
 });
 
 describe('ramp heights and grades', () => {
-  it('climbs 60 mm in equal steps: 6 straights rise 10 mm each, 10 ÷ 248 = 4.03%', () => {
+  it('climbs 60 mm at an even grade: 6 straights rise 10 mm each, 60 ÷ (6 × 248) = 4.03%', () => {
     const [state] = rampStates(layout(joined(6), [{ id: 'r', tileIds: ids(row(6)) }]));
     expect(state.problem).toBeNull();
-    expect(state.step).toBe(10);
-    expect(state.tiles.map((t) => [t.entryHeight, t.exitHeight, t.spacer])).toEqual([
-      [0, 10, 0],
-      [10, 20, 10],
-      [20, 30, 20],
-      [30, 40, 30],
-      [40, 50, 40],
-      [50, 60, 50],
+    expect(state.grade).toBeCloseTo(0.0403, 4);
+    expect(state.tiles.map((t) => [t.entryHeight, t.exitHeight].map((h) => +h.toFixed(6)))).toEqual([
+      [0, 10],
+      [10, 20],
+      [20, 30],
+      [30, 40],
+      [40, 50],
+      [50, 60],
     ]);
     expect(state.tiles[0].grade).toBeCloseTo(0.0403, 4);
     expect(state.tiles[0].effectiveGrade).toBeCloseTo(0.0403, 4);
@@ -288,23 +288,59 @@ describe('ramp heights and grades', () => {
     expect(allowed.tiles.some((t) => t.steep)).toBe(false);
   });
 
-  it('adds curve drag on curves, measured along the arc', () => {
+  it('shares the rise by track length, and adds curve drag on curves', () => {
     // A straight on the south lane (straight-offset turned 180°: W −1 to E +1), then an R249 curve from W −1 to NE +1,
     // between a level 0 straight on that lane to the west and a level 1 straight on it to the NE.
-    // Two tiles rise 30 mm each. Curve: 30 ÷ (249·π/3 = 260.75) = 11.51%, + 1.79% drag = 13.29%. Straight: 30 ÷ 248 = 12.10%.
+    // Track: 248 + 249·π/3 (260.75) = 508.75 mm, so the grade is 60 ÷ 508.75 = 11.79% all along: the straight rises
+    // 248 × 0.1179 = 29.25 mm, the curve 30.75 mm. With 4.445 ÷ 249 = 1.79% drag, the curve's effective grade is 13.58%.
     const tiles = [
       tile('in', -1, 0, 'straight-offset', 3),
       tile('a', 0, 0, 'straight-offset', 3),
       tile('b', 1, 0, 'curve-r249'),
       tile('out', 2, -1, 'straight-offset', 2, 1),
     ];
-    const [state] = rampStates(layout(tiles, [{ id: 'r', tileIds: ['a', 'b'] }], 13.25));
+    const [state] = rampStates(layout(tiles, [{ id: 'r', tileIds: ['a', 'b'] }], 13.5));
     expect(state.problem).toBeNull();
+    expect(state.grade).toBeCloseTo(0.1179, 4);
     const [straight, curve] = state.tiles;
-    expect(straight.effectiveGrade).toBeCloseTo(0.121, 3);
-    expect(curve.grade).toBeCloseTo(0.1151, 4);
-    expect(curve.effectiveGrade).toBeCloseTo(0.1329, 4);
+    expect(straight.exitHeight).toBeCloseTo(29.25, 2);
+    expect(straight.effectiveGrade).toBeCloseTo(0.1179, 4);
+    expect(curve.grade).toBeCloseTo(0.1179, 4);
+    expect(curve.effectiveGrade).toBeCloseTo(0.1358, 4);
     expect([straight.steep, curve.steep]).toEqual([false, true]);
+    // A spacer under each track, shaped like it, from the tile's lower height to its upper one.
+    expect(straight.spacers).toEqual([{ shape: 'straight', radius: Infinity, hand: null, length: 248, baseHeight: 0, topHeight: straight.exitHeight }]);
+    expect(curve.spacers).toMatchObject([{ shape: 'curve', radius: 249, hand: 'left', baseHeight: straight.exitHeight, topHeight: 60 }]);
+  });
+
+  it('names which way a spacer turns or shifts going uphill: a curve flips when the ramp climbs the other way', () => {
+    // An R249 curve from W −1 to NE +1 between a straight on each end; it turns left going from W to NE.
+    const tiles = [tile('w', -1, 0, 'straight-offset', 3), tile('c', 0, 0, 'curve-r249'), tile('ne', 1, -1, 'straight-offset', 2, 1)];
+    const hand = (ts: PlacedTile[]) => rampStates(layout(ts, [{ id: 'r', tileIds: ['c'] }]))[0].tiles[0].spacers[0].hand;
+    const swap = (ts: PlacedTile[], a: string, b: string) =>
+      ts.map((t) => (t.id === a ? { ...t, level: 1 } : t.id === b ? { ...t, level: 0 } : t));
+    expect(hand(tiles)).toBe('left');
+    expect(hand(swap(tiles, 'w', 'ne'))).toBe('right'); // climbing from NE to W
+    // An S-track (left) from W 0 to E −1, the north lane: turned end for end it's the same shape, so the same spacer.
+    const s = [tile('ground', -1, 0), tile('s', 0, 0, 's-track-L'), tile('upper', 1, 0, 'straight-offset', 0, 1)];
+    const sHand = (ts: PlacedTile[]) => rampStates(layout(ts, [{ id: 'r', tileIds: ['s'] }]))[0].tiles[0].spacers[0];
+    expect(sHand(s)).toMatchObject({ shape: 's-track', radius: 481, hand: 'left' });
+    expect(sHand(swap(s, 'ground', 'upper'))).toMatchObject({ shape: 's-track', hand: 'left' });
+  });
+
+  it('puts a spacer under each track of double track, both between the same heights', () => {
+    const tiles = [tile('ground', -1, 0), tile('d0', 0, 0, 'straight-double'), tile('d1', 1, 0, 'straight-double'), tile('upper', 2, 0, 'straight', 0, 1)];
+    const [state] = rampStates(layout(tiles, [{ id: 'r', tileIds: ['d0', 'd1'] }]));
+    expect(state.tiles.map((t) => t.spacers.map((s) => [s.shape, s.baseHeight, s.topHeight]))).toEqual([
+      [
+        ['straight', 0, 30],
+        ['straight', 0, 30],
+      ],
+      [
+        ['straight', 30, 60],
+        ['straight', 30, 60],
+      ],
+    ]);
   });
 
   it('has no direction of its own: the heights follow the levels at its ends', () => {
@@ -321,6 +357,12 @@ describe('ramp heights and grades', () => {
       ['s1', 0, 3, 0, 30],
       ['s0', 0, 3, 30, 60],
     ]);
+    // A single tile too: it climbs from whichever edge meets the lower level.
+    const one = (ts: PlacedTile[]) => rampStates(layout(ts, [{ id: 'r', tileIds: ['s0'] }]))[0].tiles[0];
+    const single = joined(1);
+    expect(one(single)).toMatchObject({ entryEdge: 3, exitEdge: 0, entryHeight: 0, exitHeight: 60 });
+    const flipped = single.map((t) => (t.id === 'ground' ? { ...t, level: 1 } : t.id === 'upper' ? { ...t, level: 0 } : t));
+    expect(one(flipped)).toMatchObject({ entryEdge: 0, exitEdge: 3, entryHeight: 0, exitHeight: 60 });
   });
 
   it('shows why a ramp no longer works, keeping it', () => {

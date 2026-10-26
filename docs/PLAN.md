@@ -207,9 +207,10 @@ Phase 4 adds rounding up to pack sizes and prices.
   from a tile to the one directly above or below it.
 - **Ramps** (see [`multi-level.md`](multi-level.md)): select a run of track whose ends lead to tiles on different
   levels and choose Make ramp in the context menu. A ramp has no direction of its own: it climbs from the end meeting
-  the lower level, in equal steps. Each tile shows its effective grade (with curve drag), amber with ⚠ above the grade
-  limit (5% by default, set in the parts panel), and the ends show the ramp letter and height. Selecting a ramp shows
-  every edge height and each tile's spacer. Remove ramp is in the context menu. A change that breaks a ramp (deleting a
+  the lower level, at an even grade along the track. Each tile shows its effective grade (with curve drag), amber with
+  ⚠ above the grade limit (5% by default, set in the parts panel), and the ends show the ramp letter and height.
+  Selecting a ramp shows every edge height and each tile's number (A1, A2…). The parts panel lists the ramp parts tile
+  by tile: a base tile (the scenery tile) and a made-to-measure spacer under each track, with its base and top height. Remove ramp is in the context menu. A change that breaks a ramp (deleting a
   tile, turning one, losing the track at an end) leaves it broken, with a dashed red outline, until it's fixed or
   removed.
 - **Overlapping tiles:** a drop, turn or mirror may put tiles on top of other tiles on the same level, so a piece can be parked over the
@@ -352,7 +353,8 @@ primitives lay, so new tiles need no BOM changes.
   grades (with curve drag) are checked against a limit (5% by default) and steep tiles marked on the canvas. Levels only
   cross where fully separated: a tile above or below a ramp is a conflict (red), parked tiles are fine. Ramp tiles are
   3D-printed stacks (flat base, a spacer of the height needed, a wedge, from parameterised designs), and the parts list
-  counts those parts, spacers by height.
+  counts those parts, spacers by height. (Changed 2026-10-26: an even grade along the track, and each ramp tile is a
+  scenery base tile with a track-wide spacer per track, listed tile by tile; see the draft, §2.3, §2.6, §4.)
 - **3.2 Levels.** ✔ Done. Tiles have a `level` (0 or 1; file version 2, version 1 files load on level 0). A toolbar
   switch (`L`) sets the active level: palette drops and pastes land on it, and where both levels have a tile on a hex a
   click picks the active one. Page Up / Page Down (or the context menu) move the selection up or down a level. Level 1 is
@@ -360,16 +362,18 @@ primitives lay, so new tiles need no BOM changes.
   tiles on the same level only.
 - **3.3 Ramp tool.** ✔ Done. Select a run of track and choose Make ramp (context menu): the planner checks it (one
   continuous run, on any levels, with no junctions or side exits and the track lined up at every joint) and that its
-  ends lead to tiles on two different levels, moves its tiles to the lower level, and climbs 60 mm in equal steps from
-  the low end. Ramps have no stored direction (reworked 2026-10-26): the low end is read from the ends after every
+  ends lead to tiles on two different levels, moves its tiles to the lower level, and climbs 60 mm from the low end
+  (in equal steps then; an even grade since milestone 3.4). Ramps have no stored direction (reworked 2026-10-26): the low end is read from the ends after every
   change. Ramp tiles are tinted by height and show chevrons,
   their effective grade (amber ⚠ above the limit), the ramp letter and end heights; a selected ramp shows every edge
   height and spacer. Remove ramp in the context menu; the grade limit is set in the parts panel. Changes that
   break a ramp leave it broken (dashed red, counted) rather than deleting it; copying a whole ramp copies it as a ramp.
   Tiles on the other level above or below a ramp are red, like overlaps. Connections compare edge heights, so a ramp's
   top end joins level 1.
-- **3.4 Ramps in the parts list and PDF.** Split hex count, Ramp parts (wedges, spacers by height, base tiles), both
-  levels and ramp labels in the drawing (draft §4).
+- **3.4 Ramps in the parts list and PDF.** ✔ Done 2026-10-26, to the reworked construction (draft §2.6, §4): ramps rise at
+  an even grade along the track; the parts panel, the copied text and the PDF list the ramp parts tile by tile (a
+  scenery base tile, and per track a spacer named by shape, size and hand, with its base and top height), plus the
+  totals and the ramp tile count; ramp tiles are numbered A1, A2… on the canvas (selected ramp) and in the PDF drawing.
 
 **Phase 4**
 

@@ -1,7 +1,9 @@
 import { Fragment, useMemo, useState } from 'react';
 import { billOfMaterials, bomText } from '../bom/aggregate';
+import { formatGrade, formatMm, rampParts, type RampParts } from '../bom/rampParts';
 import { MAX_GRADE_LIMIT } from '../state/document';
 import { useEditor } from '../state/editorStore';
+import { rampStates } from '../state/ramps';
 
 /**
  * The ramp grade limit, in percent. Stored when the field loses focus or on Enter, so typing "4.5" is one undo step;
@@ -35,19 +37,69 @@ function GradeLimit() {
   );
 }
 
-/** Live list of KATO pieces to buy for the current layout. */
+/**
+ * What to make for the ramps: per ramp, each tile as a base tile and a made-to-measure spacer per track, with the
+ * spacer's heights at its low and high end (its base height and top height); or why the ramp doesn't work yet.
+ */
+function RampPartsList({ parts }: { parts: RampParts }) {
+  return (
+    <section className="ramp-parts">
+      <h3>Ramp parts</h3>
+      <p className="parts-note">
+        {parts.baseTiles} base {parts.baseTiles === 1 ? 'tile' : 'tiles'} (scenery tiles) and {parts.spacers}{' '}
+        {parts.spacers === 1 ? 'spacer' : 'spacers'}, made to measure. Heights are the track's above the base tile.
+      </p>
+      {parts.ramps.map((r) =>
+        r.problem !== undefined ? (
+          <p key={r.letter} className="ramp-parts-problem">
+            <strong>Ramp {r.letter}</strong> doesn't work yet: {r.problem}
+          </p>
+        ) : (
+          <table key={r.letter} className="ramp-parts-table">
+            <caption>
+              Ramp {r.letter} · grade {formatGrade(r.grade)}
+            </caption>
+            <thead>
+              <tr>
+                <th>Tile</th>
+                <th>Spacer</th>
+                <th className="num">Base</th>
+                <th className="num">Top</th>
+              </tr>
+            </thead>
+            <tbody>
+              {r.tiles.flatMap((spacers, i) =>
+                spacers.map((s, j) => (
+                  <tr key={`${i}:${j}`} className={j === 0 ? 'ramp-tile-first' : undefined}>
+                    <td>{j === 0 ? `${r.letter}${i + 1}` : ''}</td>
+                    <td>{s.name}</td>
+                    <td className="num">{formatMm(s.baseHeight)}</td>
+                    <td className="num">{formatMm(s.topHeight)}</td>
+                  </tr>
+                )),
+              )}
+            </tbody>
+          </table>
+        ),
+      )}
+    </section>
+  );
+}
+
+/** Live list of KATO pieces to buy for the current layout, and the parts to make for its ramps. */
 export function BomPanel() {
-  const tiles = useEditor((s) => s.doc.tiles);
-  const prefs = useEditor((s) => s.doc.bomPrefs);
-  const hasRamps = useEditor((s) => s.doc.ramps.length > 0);
+  const doc = useEditor((s) => s.doc);
+  const { tiles, bomPrefs: prefs } = doc;
+  const hasRamps = doc.ramps.length > 0;
   const open = useEditor((s) => s.partsOpen);
   const { setBomPref, toggleParts } = useEditor.getState();
   const bom = useMemo(() => billOfMaterials(tiles, prefs), [tiles, prefs]);
+  const ramps = useMemo(() => rampParts(rampStates(doc)), [doc]);
   const [copied, setCopied] = useState<'ok' | 'failed' | null>(null);
 
   const copy = async () => {
     try {
-      await navigator.clipboard.writeText(bomText(bom));
+      await navigator.clipboard.writeText(bomText(bom, ramps));
       setCopied('ok');
     } catch {
       setCopied('failed');
@@ -68,6 +120,12 @@ export function BomPanel() {
       <p className="parts-summary">
         <strong>{bom.hexes}</strong> {bom.hexes === 1 ? 'hex' : 'hexes'} · <strong>{pieces}</strong> track{' '}
         {pieces === 1 ? 'piece' : 'pieces'}
+        {ramps.baseTiles > 0 && (
+          <>
+            {' · '}
+            <strong>{ramps.baseTiles}</strong> ramp {ramps.baseTiles === 1 ? 'tile' : 'tiles'}
+          </>
+        )}
       </p>
 
       {bom.lines.length === 0 ? (
@@ -122,6 +180,8 @@ export function BomPanel() {
           <p className="parts-note">Counts are individual pieces. Most KATO track is sold in packs of 4 (rounding to packs comes later).</p>
         </>
       )}
+
+      {ramps.ramps.length > 0 && <RampPartsList parts={ramps} />}
 
       {bom.recipes.length > 0 && (
         <section className="recipes">

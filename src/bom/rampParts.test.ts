@@ -1,0 +1,86 @@
+import { describe, expect, it } from 'vitest';
+import { billOfMaterials, bomText } from './aggregate';
+import { rampParts, rampPartsText, spacerName, type RampParts } from './rampParts';
+import { partsRows } from '../export/pages';
+import { rampStates, type RampSpacer } from '../state/ramps';
+import type { PlacedTile } from '../state/layout';
+
+const tile = (id: string, q: number, typeId = 'straight', level = 0, rotation = 0): PlacedTile => ({ id, typeId, q, r: 0, rotation, level });
+const spacer = (over: Partial<RampSpacer>): RampSpacer => ({
+  shape: 'straight',
+  radius: Infinity,
+  hand: null,
+  length: 248,
+  baseHeight: 0,
+  topHeight: 10,
+  ...over,
+});
+
+/** Ground (level 0) at q = −1, two straights at 0 and 1 made a ramp, the level 1 straight at 2. */
+const twoTileRamp = () => {
+  const tiles = [tile('ground', -1), tile('a', 0), tile('b', 1), tile('upper', 2, 'straight', 1)];
+  return rampParts(rampStates({ tiles, ramps: [{ id: 'r', tileIds: ['a', 'b'] }], gradeLimit: 5 }));
+};
+
+describe('spacer names', () => {
+  it('names the shape, size and, for curves and S-tracks, which way it goes uphill', () => {
+    expect(spacerName(spacer({}))).toBe('Straight 248 mm');
+    expect(spacerName(spacer({ shape: 'curve', radius: 249, hand: 'left' }))).toBe('Curve R249, turns left');
+    expect(spacerName(spacer({ shape: 's-track', radius: 481, hand: 'right' }))).toBe('S-track R481, shifts right');
+    expect(spacerName(spacer({ shape: 'wide-s', radius: 249, hand: 'left' }))).toBe('Wide S R249, shifts left');
+  });
+});
+
+describe('ramp parts', () => {
+  it('lists a base tile and a spacer for every ramp tile, low end first, with its heights', () => {
+    // 60 mm over 2 × 248 mm: each straight rises 30 mm.
+    const parts = twoTileRamp();
+    expect(parts.baseTiles).toBe(2);
+    expect(parts.spacers).toBe(2);
+    expect(parts.ramps).toEqual([
+      {
+        letter: 'A',
+        grade: 60 / 496,
+        tiles: [
+          [{ name: 'Straight 248 mm', baseHeight: 0, topHeight: 30 }],
+          [{ name: 'Straight 248 mm', baseHeight: 30, topHeight: 60 }],
+        ],
+      },
+    ]);
+  });
+
+  it("says why a ramp doesn't work, without counting its parts", () => {
+    const tiles = [tile('a', 0), tile('b', 1)]; // nothing at either end
+    const parts = rampParts(rampStates({ tiles, ramps: [{ id: 'r', tileIds: ['a', 'b'] }], gradeLimit: 5 }));
+    expect(parts.baseTiles).toBe(0);
+    expect(parts.ramps[0]).toMatchObject({ letter: 'A', problem: expect.stringContaining("doesn't run into another tile") });
+  });
+
+  it('writes the ramp parts as text, one line per tile', () => {
+    expect(rampPartsText(twoTileRamp())).toEqual([
+      'Ramp parts: 2 base tiles (scenery tiles) and 2 spacers, made to measure',
+      'Ramp A, grade 12.1%:',
+      '  A1  base tile + spacer Straight 248 mm: 0 mm to 30 mm',
+      '  A2  base tile + spacer Straight 248 mm: 30 mm to 60 mm',
+    ]);
+    expect(rampPartsText({ ramps: [], baseTiles: 0, spacers: 0 })).toEqual([]);
+  });
+
+  it('adds the ramp parts to the copied parts list and the printed one', () => {
+    const parts = twoTileRamp();
+    const bom = billOfMaterials([tile('a', 0), tile('b', 1)]);
+    expect(bomText(bom, parts)).toContain('\n\nRamp parts: 2 base tiles');
+    const rows = partsRows(bom, {}, parts);
+    expect(rows.slice(-5)).toEqual([
+      { kind: 'heading', text: 'Ramp parts' },
+      { kind: 'note', text: '2 base tiles (scenery tiles) and 2 spacers, made to measure' },
+      { kind: 'group', text: 'Ramp A, grade 12.1%' },
+      { kind: 'note', text: 'A1  base tile + spacer Straight 248 mm: 0 mm to 30 mm' },
+      { kind: 'note', text: 'A2  base tile + spacer Straight 248 mm: 30 mm to 60 mm' },
+    ]);
+    // The PDF's built-in fonts show Latin-1 only; anything else prints garbled.
+    for (const row of rows) expect('text' in row ? row.text : row.description).toMatch(/^[\x20-\x7E\xA0-\xFF]*$/);
+    const noRamps: RampParts = { ramps: [], baseTiles: 0, spacers: 0 };
+    expect(partsRows(bom, {}, noRamps).some((r) => r.kind === 'heading' && r.text === 'Ramp parts')).toBe(false);
+  });
+});

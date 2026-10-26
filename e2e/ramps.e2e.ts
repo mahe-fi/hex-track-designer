@@ -32,9 +32,22 @@ test('makes a ramp from a chain, showing heights and steep grades, and joining t
   await expect(status(page)).toContainText('2 open ends'); // only the far ends of ground and upper
   await expect(page.getByText('A 0 mm')).toBeVisible();
   await expect(page.getByText('A 60 mm')).toBeVisible();
-  await expect(page.getByText('⚠ 6.0%')).toHaveCount(4);
-  await expect(page.getByText('spacer 45 mm')).toBeVisible(); // the ramp is selected
+  await expect(page.getByRole('application').getByText('⚠ 6.0%')).toHaveCount(4);
+  await expect(page.getByRole('application').getByText('A4', { exact: true })).toBeVisible(); // selected: tiles numbered
   await page.screenshot({ path: 'test-results/ramp.png' });
+
+  // The parts panel lists each ramp tile: a base tile and a spacer with its base and top height (15 mm a tile).
+  const panel = page.getByRole('complementary', { name: 'Parts list' });
+  await expect(panel).toContainText('4 ramp tiles');
+  const table = panel.getByRole('table', { name: /Ramp A/ });
+  await expect(table.locator('tbody tr')).toHaveCount(4);
+  await expect(table.locator('tbody tr').nth(1)).toHaveText(/A2\s*Straight 248 mm\s*15 mm\s*30 mm/);
+  await panel.screenshot({ path: 'test-results/ramp-parts.png' });
+
+  // The PDF, with the ramp parts and numbered ramp tiles, is made without errors.
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'PDF' }).click();
+  expect((await download).suggestedFilename()).toMatch(/\.pdf$/);
 
   // A higher limit clears the warning.
   const limit = page.getByRole('spinbutton', { name: /Warn above this grade/ });
@@ -42,7 +55,7 @@ test('makes a ramp from a chain, showing heights and steep grades, and joining t
   await limit.press('Enter');
   expect((await saved(page)).gradeLimit).toBe(7);
   await expect(status(page)).not.toContainText('steep');
-  await expect(page.getByText('6.0%')).toHaveCount(4);
+  await expect(page.getByRole('application').getByText('6.0%')).toHaveCount(4);
 });
 
 test('marks a ramp broken when a tile is deleted, and Remove ramp clears it', async ({ page }) => {

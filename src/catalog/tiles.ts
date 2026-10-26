@@ -143,6 +143,8 @@ export function tilePorts(t: TileType, rotation = 0): Port[] {
 
 /** One track running through a tile from edge to edge, as ramps need it (see tileTracks). */
 export interface TileTrack {
+  /** The kind of track: a straight, a 60° curve, an S-track or a wide S. */
+  kind: Primitive['kind'];
   /** The ports at its two ends, with the tile's rotation applied; the path runs from the first to the second. */
   ends: [Port, Port];
   /** Track length along the centreline, in mm. */
@@ -170,6 +172,7 @@ export function tileTracks(t: TileType, rotation = 0): TileTrack[] | null {
     const segments = asm.pieces.flatMap((p) => pieceRoutes(p)[0]);
     const arcs = segments.flatMap((s) => (s.kind === 'arc' ? [s.radius] : []));
     return {
+      kind: prim.kind,
       ends: [start, end],
       length: segments.reduce((sum, s) => sum + segmentLength(s), 0),
       minRadius: Math.min(Infinity, ...arcs),

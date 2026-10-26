@@ -1,5 +1,6 @@
 import { piece, type PieceDef } from '../catalog/pieces';
 import { tileAssembly, tileType } from '../catalog/tiles';
+import { rampPartsText, type RampParts } from './rampParts';
 import { expandPiece, recipeFor, type BomPrefs, type Recipe } from './recipes';
 
 export type BomGroup = 'Straight track' | 'Curved track' | 'Turnouts';
@@ -73,9 +74,11 @@ export function billOfMaterials(tiles: readonly { typeId: string }[], prefs: Bom
   return { hexes: tiles.length, lines, included, recipes };
 }
 
-/** Plain-text parts list for pasting into a message or shopping note. */
-export function bomText(bom: Bom): string {
-  if (bom.lines.length === 0) return `HEX TRAK layout: ${bom.hexes} hexes, no track.`;
+/** Plain-text parts list for pasting into a message or shopping note, with the ramp parts when there are ramps. */
+export function bomText(bom: Bom, ramps?: RampParts): string {
+  const rampLines = ramps ? rampPartsText(ramps) : [];
+  const rampSection = rampLines.length ? ['', ...rampLines] : [];
+  if (bom.lines.length === 0) return [`HEX TRAK layout: ${bom.hexes} hexes, no track.`, ...rampSection].join('\n');
   const width = Math.max(...bom.lines.map((l) => String(l.qty).length));
   const rows = bom.lines.map(
     (l) => `${String(l.qty).padStart(width)} × ${l.code.padEnd(10)} KATO ${l.item.padEnd(7)} ${l.description}`,
@@ -86,5 +89,6 @@ export function bomText(bom: Bom): string {
     '',
     ...rows,
     ...(included.length ? ['', 'Included in the packs above, no need to buy:', ...included] : []),
+    ...rampSection,
   ].join('\n');
 }

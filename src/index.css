@@ -293,6 +293,59 @@ body {
   color: var(--muted);
 }
 
+/* Ramp parts: one table per ramp, a row per spacer. */
+.ramp-parts {
+  margin-top: 16px;
+  border-top: 1px solid var(--panel-border);
+  padding-top: 8px;
+}
+
+.ramp-parts h3 {
+  font-size: 0.85rem;
+  margin: 0 0 6px;
+}
+
+.ramp-parts-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 8px;
+  font-size: 0.8rem;
+}
+
+.ramp-parts-table caption {
+  text-align: left;
+  font-weight: 700;
+  padding-bottom: 2px;
+}
+
+.ramp-parts-table th,
+.ramp-parts-table td {
+  padding: 2px 4px;
+  text-align: left;
+  vertical-align: top;
+}
+
+.ramp-parts-table thead th {
+  font-size: 0.7rem;
+  color: var(--muted);
+  border-bottom: 1px solid var(--panel-border);
+}
+
+.ramp-parts-table .num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.ramp-parts-table .ramp-tile-first td {
+  border-top: 1px solid var(--panel-border);
+}
+
+.ramp-parts-problem {
+  font-size: 0.8rem;
+  color: var(--blocked);
+}
+
 .parts-table .item {
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
@@ -453,7 +506,7 @@ body {
 }
 
 .ramp-height,
-.ramp-spacer {
+.ramp-number {
   font-size: 21px;
   font-weight: 600;
 }

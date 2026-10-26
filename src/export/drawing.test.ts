@@ -62,7 +62,13 @@ describe('layout drawing', () => {
     expect(svg).toMatch(/<g transform="translate\(0 0\)"><path d="[^"]+" fill="#c9c3ef"[^>]*fill-opacity="0.45"\/>/);
   });
 
-  it('follows the tile rotation', () => {
+  it('labels the tiles it is given labels for, e.g. ramp tile numbers', () => {
+    const { svg } = layoutSvg([tile('a', 'straight', 0, 0), tile('b', 'straight', 1, 0)], new Map([['b', 'A1']]))!;
+    expect(svg.match(/<text/g)).toHaveLength(1);
+    expect(svg).toMatch(/<g transform="translate\(248 0\)">.*<text y="-40"[^>]*>A1<\/text><\/g>/);
+  });
+
+    it('follows the tile rotation', () => {
     // Turned twice (120°), a straight runs from the NE edge midpoint to the SW one.
     const { svg } = layoutSvg([tile('a', 'straight', 0, 0, 2)])!;
     expect(svg).toContain('d="M62 -107.39 L-62 107.39"');
