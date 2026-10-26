@@ -7,6 +7,8 @@
   run it again to rebuild the document.
 - [`hex-trak.FCStd`](hex-trak.FCStd) is the result (FreeCAD 1.0). Don't edit it by hand; it's overwritten on every
   rebuild.
+- [`stl/`](stl/) has every designed part as STL, ready for the slicer, each in its own frame (mm). Running the script
+  as a macro rebuilds the document and rewrites them.
 
 ## Rebuilding
 
@@ -14,7 +16,8 @@ In FreeCAD, *Macro → Macros…*, pick `hextrak_cad.py` and *Execute*, or in th
 
 ```python
 import sys; sys.path.insert(0, r"<repo>\CAD")
-import hextrak_cad; hextrak_cad.build_document(r"<repo>\CAD\hex-trak.FCStd")
+import hextrak_cad; doc = hextrak_cad.build_document(r"<repo>\CAD\hex-trak.FCStd")
+hextrak_cad.export_all_stl(doc, r"<repo>\CAD\stl")
 ```
 
 ## What's in the document
@@ -26,6 +29,9 @@ import hextrak_cad; hextrak_cad.build_document(r"<repo>\CAD\hex-trak.FCStd")
 | Spacers | `Straight248_…`, `Curve_R249_L_…`, … | One example ramp spacer of each shape: straight, curve R249 / R216, S-track (2 × R481 15°), wide S (4 × R249 15°). The name ends in its base and top height (`10p0-20p5` = 10.0 to 20.5) |
 | Demo_RaisedTile | | A level 1 tile on six posts over a level 0 tile, 60 apart |
 | Demo_RampTile | | A base tile with a straight spacer on two lanes, 20 to 32 |
+| TestPieces | `TestCoupon` | Corner 0 of the tile, cut out for print tuning (see *Test pieces*) |
+| TestPieces | `TestPost` | A 14 long post, to try in the coupon's sockets |
+| Demo_TestPair | | Two coupons mated as on two neighbouring tiles, with their magnets |
 | Demo_Joint | | Three tiles held by magnets, one of them turned, to show N meets S at any rotation (red: N faces out, blue: S) |
 | — | `Params` | Spreadsheet listing the sizes used (for reference only) |
 
@@ -57,6 +63,19 @@ unijoiners help there). The magnets sit 22 from the nearest track centreline at 
 that uncouple magnetically. The 1.4 gap costs some pull; for more, use 8 × 3 discs with a thinner wall, or 10 × 5
 blocks.
 
+## Test pieces
+
+To tune clearances for a printer before printing whole tiles (a tile is about 520 cm³, the coupon 21):
+
+- **`TestCoupon`**: corner 0 of the real tile, 48 along each edge and 22 deep, so it has exactly the tile's features: a
+  post socket top and underside, a magnet slot in each edge (N facing out on edge 0, S on edge 1) and a wire notch on
+  each edge. Print **two**: they mate edge 0 to edge 1, as two tiles do, so they test the magnets' pull and polarity
+  through the walls, the slot press fit, and the notch halves meeting.
+- **`TestPost`**: a post 14 long (both socket depths and 6 between), to try in the sockets.
+
+What to tune, in `hextrak_cad.py`: `SOCKET_CLEARANCE` (post in socket), `MAGNET_RIB` and `MAGNET_FIT` (magnet press
+fit), `MAGNET_WALL` (pull through the wall), the `WIRE_NOTCH_*` sizes once the 24-818 is measured. Then rebuild.
+
 ## Made-to-measure spacers
 
 Each spacer in the planner's *Ramp parts* list is made with `make_spacer`, e.g. "Curve R249, turns left: 10 mm to
@@ -68,7 +87,7 @@ Part.show(shape, "A2_spacer")
 ```
 
 Shapes: `"straight"`, `"curve"` (radius 216 or 249), `"s-track"`, `"wide-s"`; `hand` `"L"` or `"R"` is which way it
-turns or shifts going uphill. `export_stl(obj, folder)` writes an STL (keep exports in `CAD/export/`, which git ignores).
+turns or shifts going uphill. `export_stl(obj, folder)` writes an STL; keep one-off spacers for a layout in `CAD/export/`, which git ignores.
 
 ## Choices made here (not yet in the design docs)
 
@@ -85,6 +104,5 @@ turns or shifts going uphill. `export_stl(obj, folder)` writes an STL (keep expo
 - Measure the 24-818 and Unitrack roadbed width; resize the notches and spacers.
 - The tile is solid (about 520 cm³ of plastic) and 286 corner to corner, so it needs a bed of 300 or more. Hollow it
   out with ribs, or split it for smaller printers.
-- Print a pair of tile edges with magnets as a test piece, to check the pull through the walls and tune `MAGNET_RIB`
-  for the press fit.
+- Print two test coupons and a test post, and tune the clearances (see *Test pieces*).
 - A recess for the ramp's first spacer, and wire routing under the tile.

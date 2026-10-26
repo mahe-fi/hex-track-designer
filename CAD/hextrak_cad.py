@@ -202,6 +202,42 @@ def make_tile():
     return tile.cut(Part.makeCompound(cuts)).removeSplitter()
 
 
+# --- Test pieces for print tuning -------------------------------------------------------------------------------
+
+TEST_EDGE_LENGTH = 48.0      # along each edge from the corner: takes in the magnet slot and the outer wire notch
+TEST_DEPTH = 22.0            # into the tile from each edge: takes in the post sockets
+
+
+def make_test_coupon(tile_shape=None):
+    """
+    Corner 0 of the real tile, cut out to print quickly: a post socket top and underside, the N magnet slot of edge 0,
+    the S magnet slot of edge 1 and a wire notch on each. Two printed coupons mate edge 0 to edge 1, as two tiles do,
+    so they test the magnet pull and polarity, the joint, and the notch halves meeting.
+    """
+    tile_shape = tile_shape or make_tile()
+    c = corner_angle(0)
+    corner = (HEX_SIZE * math.cos(c), HEX_SIZE * math.sin(c))
+    # Edge 0 runs from corner 5 to corner 0, edge 1 from corner 0 to corner 1.
+    along0 = (math.cos(corner_angle(5)) * HEX_SIZE - corner[0], math.sin(corner_angle(5)) * HEX_SIZE - corner[1])
+    along1 = (math.cos(corner_angle(1)) * HEX_SIZE - corner[0], math.sin(corner_angle(1)) * HEX_SIZE - corner[1])
+    in0 = (-math.cos(edge_normal_angle(0)), -math.sin(edge_normal_angle(0)))
+    in1 = (-math.cos(edge_normal_angle(1)), -math.sin(edge_normal_angle(1)))
+    k = TEST_EDGE_LENGTH / HEX_SIZE
+    p0 = (corner[0] + k * along0[0], corner[1] + k * along0[1])
+    p1 = (corner[0] + k * along1[0], corner[1] + k * along1[1])
+    outline = [corner, p0, (p0[0] + TEST_DEPTH * in0[0], p0[1] + TEST_DEPTH * in0[1]),
+               (p1[0] + TEST_DEPTH * in1[0], p1[1] + TEST_DEPTH * in1[1]), p1]
+    face = _polygon_face(outline)
+    face.translate(_v(0, 0, -1))
+    return tile_shape.common(face.extrude(_v(0, 0, TILE_THICKNESS + 2))).removeSplitter()
+
+
+def make_test_post():
+    """A short level support post, to try in the coupon's sockets: both socket depths and 6 between them."""
+    length = 2 * SOCKET_DEPTH + 6.0
+    return make_post().common(Part.makeBox(40, 40, length, _v(-20, -20, 0)))
+
+
 # --- Ramp spacers -----------------------------------------------------------------------------------------------
 
 # Track centrelines as segments, starting at the west edge heading east. ("arc", radius, degrees, "L"/"R"):
@@ -391,20 +427,48 @@ def build_document(path):
         # The neighbour's edge facing back: edge e + 3 in the world, turned back into the neighbour's own numbering.
         show_magnets(placement, (e + 3 - turn) % 6, f"NeighbourEdge{e}")
 
+    # Test pieces, and two coupons mated as they'd be on two tiles: the second is corner 0 of a neighbour across
+    # edge 0, turned two steps so its edge 1 faces back.
+    tests = doc.addObject("App::DocumentObjectGroup", "TestPieces")
+    coupon_shape = make_test_coupon(tile_shape)
+    _add(doc, tests, "TestCoupon", coupon_shape, App.Placement(_v(-700, -400, 0), App.Rotation()), TILE_COLOR)
+    _add(doc, tests, "TestPost", make_test_post(), App.Placement(_v(-560, -400, 0), App.Rotation()), POST_COLOR)
+    mated = doc.addObject("App::DocumentObjectGroup", "Demo_TestPair")
+    origin = App.Placement(_v(-1000, -400, 0), App.Rotation())
+    n = edge_normal_angle(0)
+    neighbour = origin.multiply(App.Placement(_v(ACROSS_FLATS * math.cos(n), ACROSS_FLATS * math.sin(n), 0),
+                                              App.Rotation(_v(0, 0, 1), -120.0)))
+    _add(doc, mated, "Demo_TestCouponA", coupon_shape, origin, TILE_COLOR)
+    _add(doc, mated, "Demo_TestCouponB", coupon_shape, neighbour, TILE_COLOR)
+    for label, placement, e, along in (("A", origin, 0, MAGNET_POSITION), ("B", neighbour, 1, -MAGNET_POSITION)):
+        pole = magnet_pole(along)
+        _add(doc, mated, f"Demo_TestMagnet{label}_{pole}", magnet_shape,
+             placement.multiply(magnet_placement(e, along)), POLE_COLORS[pole])
+
     doc.recompute()
     doc.saveAs(path)
     return doc
 
 
+STL_GROUPS = ("Parts", "Spacers", "TestPieces")
+
+
 def export_stl(obj, folder):
-    """Write a part as STL to `folder` (CAD/export by default, not kept in git)."""
-    import Mesh
+    """Write a part as STL to `folder`, named after its label, in its own frame (the document's layout offset removed)."""
+    import MeshPart
     os.makedirs(folder, exist_ok=True)
     out = os.path.join(folder, f"{obj.Label}.stl")
-    mesh = Mesh.Mesh(obj.Shape.tessellate(0.05))
-    mesh.write(out)
+    shape = obj.Shape.copy()
+    shape.Placement = App.Placement()
+    MeshPart.meshFromShape(Shape=shape, LinearDeflection=0.02, AngularDeflection=math.radians(5)).write(out)
     return out
 
 
+def export_all_stl(doc, folder):
+    """Write every printable part (the Parts, Spacers and TestPieces groups) as STL to `folder`."""
+    return [export_stl(obj, folder) for group in STL_GROUPS for obj in doc.getObject(group).Group]
+
+
 if __name__ == "__main__" and "__file__" in globals():
-    build_document(os.path.join(os.path.dirname(os.path.abspath(__file__)), "hex-trak.FCStd"))
+    here = os.path.dirname(os.path.abspath(__file__))
+    export_all_stl(build_document(os.path.join(here, "hex-trak.FCStd")), os.path.join(here, "stl"))
