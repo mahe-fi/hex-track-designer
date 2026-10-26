@@ -57,3 +57,5 @@
 - Before committing: `pnpm test:all`, `pnpm lint` and `pnpm build` must all pass, and `pnpm test:e2e` when the UI changed.
 - `docs/PLAN.md` is the plan and milestone list; keep it up to date when work changes it.
   Background material is in `docs/background/`, research results in `docs/research/` (regenerate with `pnpm research`).
+- CAD models (FreeCAD) are in `CAD/`. To build a layout's ramp spacers or rebuild the parts and STLs, follow the
+  `hextrak-cad` skill in [`.claude/skills/hextrak-cad/SKILL.md`](.claude/skills/hextrak-cad/SKILL.md).
