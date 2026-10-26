@@ -6,7 +6,7 @@ import { conflictIds, rampStates, rampTilesById } from '../state/ramps';
 import { importLayout, layoutFileName, overlapWarning, serializeDoc } from '../state/persistence';
 import { downloadBlob, downloadText } from './download';
 import { LayoutName } from './LayoutName';
-import { formatGrade } from './format';
+import { formatGrade } from '../bom/rampParts';
 
 export function Toolbar() {
   const doc = useEditor((s) => s.doc);

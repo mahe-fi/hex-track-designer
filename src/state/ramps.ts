@@ -1,5 +1,6 @@
 import { tilePorts, tileTracks, tileType, type TileTrack } from '../catalog/tiles';
 import { EDGES, hexKey, neighbor, oppositeEdge, type Edge } from '../geometry/hex';
+import type { Point } from '../geometry/pose';
 import { matingPort, portKey } from '../geometry/ports';
 import { LEVEL_SPACING, newTileId, overlappingIds, type PlacedTile } from './layout';
 
@@ -38,6 +39,24 @@ export function curveDrag(radius: number): number {
   return Number.isFinite(radius) ? CURVE_DRAG / radius : 0;
 }
 
+/**
+ * The spacer under one track of a ramp tile (docs/multi-level.md §2.6): a track-wide strip on the tile's base, shaped
+ * like the track, rising from its base height to its top height. Heights are mm above the base tile, which stands on
+ * the ramp's low level.
+ */
+export interface RampSpacer {
+  shape: 'straight' | 'curve' | 's-track' | 'wide-s';
+  /** Radius of its curves in mm; Infinity for a straight. */
+  radius: number;
+  /** Which way it turns (a curve) or shifts (an S) going uphill; null for a straight. Left and right are mirror images. */
+  hand: 'left' | 'right' | null;
+  /** Track length along it, in mm. */
+  length: number;
+  /** Height of the track at the spacer's low end, and at its high end. */
+  baseHeight: number;
+  topHeight: number;
+}
+
 /** One tile of a working ramp. Heights are mm above the top of a level 0 tile. */
 export interface RampTile {
   tileId: string;
@@ -48,8 +67,8 @@ export interface RampTile {
   exitEdge: Edge;
   entryHeight: number;
   exitHeight: number;
-  /** Height of the spacer under the tile's wedge, in mm; 0 for the first tile, which has none (§2.6). */
-  spacer: number;
+  /** One spacer per track, in the tile's track order. */
+  spacers: RampSpacer[];
   /** Grade of the tile's steepest track (its rise over its track length). */
   grade: number;
   /** The steepest grade plus curve drag, over the tile's tracks. */
@@ -68,8 +87,8 @@ export interface RampState {
   letter: string;
   /** Why the ramp doesn't work (see chainEdges and rampEnds), or null when it does. */
   problem: string | null;
-  /** Rise per tile in mm (0 for a broken ramp). */
-  step: number;
+  /** The ramp's grade along its track, the same on every tile (0 for a broken ramp). */
+  grade: number;
   /** The tiles, low end first; empty for a broken ramp. */
   tiles: RampTile[];
 }
@@ -278,11 +297,34 @@ export function removeRamp<L extends RampLayout>(layout: L, rampId: string): L {
   return { ...layout, ramps: layout.ramps.filter((r) => r.id !== rampId) };
 }
 
+/** How a track turns or shifts going from the start of `path` to its end: to the right or left; null when straight. */
+function handOf(path: readonly Point[]): 'left' | 'right' | null {
+  const [a, b, end] = [path[0], path[1], path[path.length - 1]];
+  // Where the end lies relative to the starting direction; y points down on screen, so positive means right.
+  const side = (b.x - a.x) * (end.y - a.y) - (b.y - a.y) * (end.x - a.x);
+  return Math.abs(side) < 1e-6 ? null : side > 0 ? 'right' : 'left';
+}
+
+const SPACER_SHAPES: Record<TileTrack['kind'], RampSpacer['shape']> = {
+  straight: 'straight',
+  curve60: 'curve',
+  sTrack: 's-track',
+  wideS: 'wide-s',
+  // Junctions never reach a ramp (chainEdges refuses them); listed only so every kind has a shape.
+  compactTurnout: 'straight',
+  turnout4: 'straight',
+  wye: 'straight',
+  crossover: 'straight',
+  turnout6: 'straight',
+  wyeLadder: 'straight',
+};
+
 /**
  * Every ramp as it stands: its tiles' edges, heights, spacers and grades, or why it doesn't work (§2.3, §2.5).
- * The low end is found from the track at its ends (see rampEnds). A ramp of n tiles rises from its low level to its high
- * level in n equal steps; a tile's grade is the step over the length of its shortest track, and its effective grade
- * adds the curve drag of each track.
+ * The low end is found from the track at its ends (see rampEnds). The ramp rises from its low level to its high level
+ * at an even grade along the track: each tile rises in proportion to its track length (the mean of its tracks, which
+ * share its edge heights), so a longer curve climbs more than a straight. Each track's own grade is the tile's rise
+ * over its length, and its effective grade adds its curve drag.
  */
 export function rampStates(layout: RampLayout): RampState[] {
   const byId = new Map(layout.tiles.map((t) => [t.id, t]));
@@ -290,38 +332,53 @@ export function rampStates(layout: RampLayout): RampState[] {
   const rampIds = new Set(layout.ramps.flatMap((r) => r.tileIds));
   return layout.ramps.map((ramp, i) => {
     const letter = rampLetter(i);
-    const broken = (problem: string): RampState => ({ ramp, letter, problem, step: 0, tiles: [] });
+    const broken = (problem: string): RampState => ({ ramp, letter, problem, grade: 0, tiles: [] });
     const found = ramp.tileIds.map((id) => byId.get(id));
     if (found.some((t) => !t)) return broken('A tile of the ramp was deleted.');
-    let tiles = found as PlacedTile[];
-    let checked = chainEdges(tiles);
+    const checked = chainEdges(found as PlacedTile[]);
     if ('problem' in checked) return broken(checked.problem);
-    const ends = rampEnds(layout, tiles, checked.tiles, rampIds);
+    const ends = rampEnds(layout, found as PlacedTile[], checked.tiles, rampIds);
     if ('problem' in ends) return broken(ends.problem);
-    if (!ends.lowFirst) {
-      tiles = [...tiles].reverse();
-      checked = chainEdges(tiles) as { tiles: ChainTile[] }; // the same chain the other way, so it passes again
-    }
+    // Low end first: the other way round, each tile's track comes in through its exit edge and leaves through its entry.
+    const tiles = ends.lowFirst ? (found as PlacedTile[]) : [...(found as PlacedTile[])].reverse();
+    const chain = ends.lowFirst
+      ? checked.tiles
+      : [...checked.tiles].reverse().map((c) => ({ ...c, entryEdge: c.exitEdge, exitEdge: c.entryEdge }));
     const { lowLevel, highLevel } = ends;
-    const step = ((highLevel - lowLevel) * LEVEL_SPACING) / tiles.length;
+    const lengths = chain.map((c) => c.tracks.reduce((sum, tr) => sum + tr.length, 0) / c.tracks.length);
+    const grade = ((highLevel - lowLevel) * LEVEL_SPACING) / lengths.reduce((a, b) => a + b, 0);
     const base = lowLevel * LEVEL_SPACING;
+    let height = base;
     return {
       ramp,
       letter,
       problem: null,
-      step,
-      tiles: checked.tiles.map((c, index) => {
-        const grade = Math.max(...c.tracks.map((tr) => step / tr.length));
-        const effectiveGrade = Math.max(...c.tracks.map((tr) => step / tr.length + curveDrag(tr.minRadius)));
+      grade,
+      tiles: chain.map((c, index) => {
+        const rise = lengths[index] * grade;
+        const [entryHeight, exitHeight] = [height, height + rise];
+        height = exitHeight;
+        const spacers = c.tracks.map((tr): RampSpacer => {
+          const path = tr.ends[0].edge === c.entryEdge ? tr.path : [...tr.path].reverse();
+          return {
+            shape: SPACER_SHAPES[tr.kind],
+            radius: tr.minRadius,
+            hand: handOf(path),
+            length: tr.length,
+            baseHeight: entryHeight - base,
+            topHeight: exitHeight - base,
+          };
+        });
+        const effectiveGrade = Math.max(...c.tracks.map((tr) => rise / tr.length + curveDrag(tr.minRadius)));
         return {
           tileId: tiles[index].id,
           index,
           entryEdge: c.entryEdge,
           exitEdge: c.exitEdge,
-          entryHeight: base + index * step,
-          exitHeight: base + (index + 1) * step,
-          spacer: index * step,
-          grade,
+          entryHeight,
+          exitHeight,
+          spacers,
+          grade: Math.max(...c.tracks.map((tr) => rise / tr.length)),
           effectiveGrade,
           steep: effectiveGrade > limit + 1e-9,
           lowLevel,

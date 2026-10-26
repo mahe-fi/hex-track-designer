@@ -53,9 +53,13 @@ const n = (v: number) => +v.toFixed(2);
 /**
  * The layout as a standalone SVG document in mm (1 user unit = 1 mm), sized to the tiles plus a
  * small margin. Only the tiles are drawn, level 1 over level 0 and tinted as on the canvas, with a see-through base
- * where a tile lies over another: no grid, selection or connection marks. Null for no tiles.
+ * where a tile lies over another: no grid, selection or connection marks. `labels` adds text at the centre of some
+ * tiles, by tile id (the ramp tile numbers, A1, A2…, which the parts list uses). Null for no tiles.
  */
-export function layoutSvg(tiles: readonly PlacedTile[]): { svg: string; width: number; height: number } | null {
+export function layoutSvg(
+  tiles: readonly PlacedTile[],
+  labels: ReadonlyMap<string, string> = new Map(),
+): { svg: string; width: number; height: number } | null {
   const b = layoutBounds(tiles);
   if (!b) return null;
   const x = b.minX - PADDING;
@@ -76,6 +80,7 @@ export function layoutSvg(tiles: readonly PlacedTile[]): { svg: string; width: n
       ...tracks.map((d) => `<path d="${d}" ${STYLE.rail}/>`),
       ...joints.map((d) => `<path d="${d}" ${STYLE.joint}/>`),
       type.label ? `<text y="-30" ${STYLE.label}>${escapeXml(type.label)}</text>` : '',
+      labels.has(t.id) ? `<text y="-40" ${STYLE.label}>${escapeXml(labels.get(t.id)!)}</text>` : '',
       '</g>',
     ].join('');
   });

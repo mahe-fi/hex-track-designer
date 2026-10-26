@@ -5,19 +5,19 @@ import { portPose } from '../geometry/ports';
 import { hexOutlinePath } from '../geometry/svg';
 import type { PlacedTile } from '../state/layout';
 import type { RampState, RampTile } from '../state/ramps';
-import { formatGrade, formatMm } from './format';
+import { formatGrade, formatMm } from '../bom/rampParts';
 
 const OUTLINE = hexOutlinePath();
 /** How far inside the hex edge (mm) height labels sit, and how far along it, clear of a middle-lane track. */
 const LABEL_INSET = 26;
 const LABEL_ALONG = 42;
 /**
- * Where the grade and spacer labels sit, stacked above the hex centre (mm). Near the centre they're clear of the edge
+ * Where the grade and tile number labels sit, stacked above the hex centre (mm). Near the centre they're clear of the edge
  * height labels on every rotation, and of the track: a middle-lane straight runs through the centre, below them, and
  * curves pass at least 216 − 143 = 73 mm from it.
  */
 const GRADE_Y = -48;
-const SPACER_Y = -20;
+const NUMBER_Y = -20;
 /** Chevron size along and across the track, in mm. */
 const CHEVRON_LENGTH = 12;
 const CHEVRON_HALF_WIDTH = 14;
@@ -26,7 +26,7 @@ const CHEVRON_HALF_WIDTH = 14;
 /**
  * A point inside the hex near an edge, in mm around the hex centre: inset from the edge midpoint, and moved along the
  * edge so the label sits beside the track rather than on it, towards the bottom of the hex, away from the grade and
- * spacer labels above the centre.
+ * tile number labels above the centre.
  */
 function nearEdge(e: Edge): Point {
   const p = portPose({ edge: e, offset: 0 });
@@ -68,7 +68,8 @@ interface Props {
 /**
  * What the canvas shows on ramps (docs/multi-level.md §3): chevrons pointing uphill, each tile's effective grade (amber
  * with ⚠ when steep), the ramp letter and the heights at its two ends, and for a selected ramp the height at every tile
- * edge and each tile's spacer. Broken ramps get a dashed red outline. Drawn over the tiles; it takes no clicks.
+ * edge and each tile's number in the parts list (A1, A2…). Broken ramps get a dashed red outline. Drawn over the
+ * tiles; it takes no clicks.
  */
 export function RampMarks({ ramps, tiles, selectedIds, moving }: Props) {
   const byId = new Map(tiles.map((t) => [t.id, t]));
@@ -107,9 +108,9 @@ export function RampMarks({ ramps, tiles, selectedIds, moving }: Props) {
               {rt.index === 0 && heightLabel(rt.entryEdge, `${state.letter} ${formatMm(rt.entryHeight)}`, 'low')}
               {rt.index === last && heightLabel(rt.exitEdge, `${state.letter} ${formatMm(rt.exitHeight)}`, 'high')}
               {selected && rt.index !== last && heightLabel(rt.exitEdge, formatMm(rt.exitHeight), 'exit')}
-              {selected && rt.index > 0 && (
-                <text className="ramp-label ramp-spacer" y={SPACER_Y} textAnchor="middle" dominantBaseline="middle">
-                  {`spacer ${formatMm(rt.spacer)}`}
+              {selected && (
+                <text className="ramp-label ramp-number" y={NUMBER_Y} textAnchor="middle" dominantBaseline="middle">
+                  {`${state.letter}${rt.index + 1}`}
                 </text>
               )}
             </g>

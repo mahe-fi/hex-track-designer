@@ -1,4 +1,5 @@
 import type { Bom } from '../bom/aggregate';
+import { formatGrade, rampTileText, type RampParts } from '../bom/rampParts';
 import type { BomPrefs } from '../bom/recipes';
 
 /** A4 in mm, portrait. */
@@ -65,10 +66,10 @@ export type PartsRow =
   | { kind: 'note'; text: string };
 
 /**
- * The printed parts list: pieces to buy by group, pieces that come in other packs, and the build
- * options in use (the recipe option chosen for each piece that has alternatives).
+ * The printed parts list: pieces to buy by group, pieces that come in other packs, the build options in use (the
+ * recipe option chosen for each piece that has alternatives), and the ramp parts when there are ramps.
  */
-export function partsRows(bom: Bom, prefs: BomPrefs): PartsRow[] {
+export function partsRows(bom: Bom, prefs: BomPrefs, ramps?: RampParts): PartsRow[] {
   const rows: PartsRow[] = [{ kind: 'heading', text: 'Track pieces to buy' }];
   bom.lines.forEach((l, i) => {
     if (i === 0 || bom.lines[i - 1].group !== l.group) rows.push({ kind: 'group', text: l.group });
@@ -90,6 +91,20 @@ export function partsRows(bom: Bom, prefs: BomPrefs): PartsRow[] {
   }
 
   rows.push({ kind: 'note', text: 'Counts are individual pieces; most KATO track is sold in packs.' });
+
+  if (ramps && ramps.ramps.length > 0) {
+    rows.push({ kind: 'heading', text: 'Ramp parts' });
+    rows.push({ kind: 'note', text: `${ramps.baseTiles} base tiles (scenery tiles) and ${ramps.spacers} spacers, made to measure` });
+    for (const r of ramps.ramps) {
+      if (r.problem !== undefined) {
+        rows.push({ kind: 'group', text: `Ramp ${r.letter}` });
+        rows.push({ kind: 'note', text: `Doesn't work yet. ${r.problem}` });
+        continue;
+      }
+      rows.push({ kind: 'group', text: `Ramp ${r.letter}, grade ${formatGrade(r.grade)}` });
+      r.tiles.forEach((t, i) => rows.push({ kind: 'note', text: rampTileText(r.letter, i, t) }));
+    }
+  }
   return rows;
 }
 
