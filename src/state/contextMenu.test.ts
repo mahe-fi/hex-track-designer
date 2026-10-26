@@ -57,8 +57,9 @@ describe('context menu items', () => {
       [0, 1], // east → south-east
     ]);
     item('Make ramp').run();
-    expect(s().doc.ramps).toHaveLength(1);
-    expect(labels(true)).toContain('Reverse ramp');
+    expect(s().notice?.title).toBe("The selection can't be a ramp"); // nothing at its ends
+    useEditor.setState({ doc: { ...s().doc, ramps: [{ id: 'r', tileIds: s().selectedIds }] } });
+    expect(labels(true)).toContain('Remove ramp');
     expect(labels(true)).not.toContain('Make ramp');
     item('Remove ramp').run();
     expect(s().doc.ramps).toHaveLength(0);

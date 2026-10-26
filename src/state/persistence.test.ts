@@ -212,9 +212,7 @@ describe('importing a file', () => {
 describe('new layout', () => {
   it('clears the tiles, ramps and name but keeps the build options and grade limit', () => {
     dropNew('straight', 0, 0);
-    dropNew('straight', 1, 0);
-    s().select(s().doc.tiles.map((t) => t.id));
-    s().makeRamp();
+    useEditor.setState({ doc: { ...s().doc, ramps: [{ id: 'r', tileIds: [s().doc.tiles[0].id] }] } });
     s().setBomPref('S248', '2xS124');
     s().setGradeLimit(4);
     s().setName('Kitchen loop');

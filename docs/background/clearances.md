@@ -56,9 +56,10 @@ No NMRA or NEM limit was found; these are rules of thumb from experienced N scal
 - About **2%** is the comfortable maximum for main lines; above it, trains get shorter or need two locomotives.
 - Above **3%** performance drops sharply, unless locomotives have traction tires.
 - **4–5%** works for short trains; a 4% helix is called a challenge for most N locomotives.
-- **Curves add drag**, counted as extra grade of about 17.5 ÷ radius in inches
+- **Curves add drag**, counted as extra grade of about 4.445 mm ÷ radius in mm (quoted in the source as 17.5 ÷ radius in
+  inches, in percent)
   ([Grades and level clearance help](https://forum.trains.com/t/grades-and-level-clearance-help/315257)):
-  R249 (9.8 in) ≈ +1.8%, R216 (8.5 in) ≈ +2.1%.
+  R249: 4.445 ÷ 249 ≈ +1.8%, R216: 4.445 ÷ 216 ≈ +2.1%.
 
 ## Decided (2026-10-21)
 

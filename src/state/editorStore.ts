@@ -6,7 +6,7 @@ import { cleanName, emptyDoc, readDoc, type LayoutDoc } from './document';
 import { drop, layoutDrag, mirrorDrag, onLevel, paletteDrag, rotateDrag, type DraggedTile, type DragState } from './drag';
 import { emptyHistory, record, redo, undo, type History } from './history';
 import { LEVELS } from './layout';
-import { makeRamp, rampOf, removeRamp, reverseRamp, withoutEmptyRamps } from './ramps';
+import { makeRamp, rampOf, removeRamp, withoutEmptyRamps } from './ramps';
 import {
   connectedPiece,
   groupPivot,
@@ -106,10 +106,8 @@ export interface EditorState {
   /** Mirror the dragged tiles, or else the selection, as one piece (see mirrorGroup). */
   mirror(): void;
   deleteSelected(): void;
-  /** Make the selected chain of tiles a ramp (see makeRamp); a notice says why when it can't be one. */
+  /** Make the selected run of track a ramp (see makeRamp); a notice says why when it can't be one. */
   makeRamp(): void;
-  /** Swap the low and high ends of the ramp the selection is part of. */
-  reverseRamp(): void;
   /** Turn the ramp the selection is part of back into plain tiles. */
   removeRamp(): void;
   /** Set the ramp grade limit, in percent. */
@@ -300,11 +298,6 @@ export const useEditor = create<EditorState>((set, get) => {
       const result = makeRamp(get().doc, get().selectedIds);
       if ('layout' in result) commit(result.layout);
       else set({ notice: { title: "The selection can't be a ramp", lines: [result.problem] } });
-    },
-
-    reverseRamp: () => {
-      const ramp = rampOfSelection();
-      if (ramp) commit(reverseRamp(get().doc, ramp.id));
     },
 
     removeRamp: () => {

@@ -8,7 +8,7 @@ import { checkConnections } from '../state/connections';
 import { dropOverlaps, landing, movingIds } from '../state/drag';
 import { useEditor } from '../state/editorStore';
 import { aboveIds, drawingOrder, LEVEL_SPACING, tileAt } from '../state/layout';
-import { conflictIds, rampBaseLevel, rampStates, rampTilesById } from '../state/ramps';
+import { conflictIds, rampStates, rampTilesById } from '../state/ramps';
 import { RampMarks } from './RampMarks';
 import { HexTile } from './HexTile';
 import { pan, screenToWorld, viewBox } from '../state/view';
@@ -223,10 +223,11 @@ export function Canvas() {
         {shown.map((t, i) => {
           const c = hexToPixel(t);
           const passThrough = t.level !== activeLevel && activeHexes.has(`${t.q},${t.r}`);
-          // Ramp tiles shade from the lower level's tint to the upper one's by the height of their middle, whichever
-          // level they were built on.
+          // Ramp tiles shade from the lower level's tint to the upper one's by the height of their middle.
           const ramp = rampTiles.get(t.id);
-          const mix = ramp && ((ramp.entryHeight + ramp.exitHeight) / 2 / LEVEL_SPACING - rampBaseLevel(t.level)) * 100;
+          const mix =
+            ramp &&
+            (((ramp.entryHeight + ramp.exitHeight) / 2 / LEVEL_SPACING - ramp.lowLevel) / (ramp.highLevel - ramp.lowLevel)) * 100;
           // Upper-level tiles cast a shadow on what's below; drawn with the first tile of each level above the ground.
           // Ramp tiles don't: they come down to the level below. Nor do tiles over another tile, whose see-through base
           // would show the shadow as a dark patch on the tile below.

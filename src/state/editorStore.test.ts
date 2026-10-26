@@ -396,33 +396,40 @@ describe('editor store', () => {
   });
 
   describe('ramps', () => {
+    /** A level 0 straight, n straights to make the ramp (selected, returned), and a level 1 straight after them. */
     const chain = (n: number) => {
+      dropNew('straight', -1, 0);
       for (let q = 0; q < n; q++) dropNew('straight', q, 0);
-      s().select(s().doc.tiles.map((t) => t.id));
+      s().setActiveLevel(1);
+      dropNew('straight', n, 0);
+      s().setActiveLevel(0);
+      const ids = s().doc.tiles.slice(1, n + 1).map((t) => t.id);
+      s().select(ids);
+      return ids;
     };
 
-    it('makes the selected chain a ramp as one undo step, and reverses and removes it', () => {
-      chain(3);
-      const ids = s().doc.tiles.map((t) => t.id);
+    it('makes the selected run of track a ramp as one undo step, and removes it', () => {
+      const ids = chain(3);
       s().makeRamp();
-      expect(s().doc.ramps.map((r) => r.tileIds)).toEqual([ids]); // the first selected end is the low end
-      s().reverseRamp();
-      expect(s().doc.ramps[0].tileIds).toEqual([...ids].reverse());
+      expect(s().doc.ramps.map((r) => r.tileIds)).toEqual([ids]);
       s().removeRamp();
       expect(s().doc.ramps).toEqual([]);
       s().undo();
-      s().undo();
+      expect(s().doc.ramps).toHaveLength(1);
       s().undo();
       expect(s().doc.ramps).toEqual([]);
-      expect(s().doc.tiles).toHaveLength(3);
+      expect(s().doc.tiles).toHaveLength(5);
     });
 
     it('explains why a selection cannot be a ramp, changing nothing', () => {
-      chain(1);
+      dropNew('straight', 0, 0);
       const before = s().doc;
       s().makeRamp();
       expect(s().doc).toBe(before);
-      expect(s().notice).toEqual({ title: "The selection can't be a ramp", lines: ['A ramp needs at least 2 tiles.'] });
+      expect(s().notice).toEqual({
+        title: "The selection can't be a ramp",
+        lines: ["The track at one end of tile 1 (Straight) doesn't run into another tile. A ramp joins track on one level to track on another."],
+      });
     });
 
     it('copies a whole ramp as a ramp when pasted', () => {
@@ -437,9 +444,8 @@ describe('editor store', () => {
     });
 
     it('keeps a ramp whose tile was deleted, so undo or Remove ramp can fix it, until its last tile goes', () => {
-      chain(2);
+      const [a, b] = chain(2);
       s().makeRamp();
-      const [a, b] = s().doc.tiles.map((t) => t.id);
       s().select([b]);
       s().deleteSelected();
       expect(s().doc.ramps).toHaveLength(1);

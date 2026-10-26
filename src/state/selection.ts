@@ -1,29 +1,29 @@
 import { canonicalRotation, mirrorAxis, mirroredTile, tileType } from '../catalog/tiles';
-import { DIRECTIONS, hexToPixel, mirrorAcross, rotateAround, type Axial } from '../geometry/hex';
+import { DIRECTIONS, hexKey, hexToPixel, mirrorAcross, rotateAround, type Axial } from '../geometry/hex';
 import { placeKey, type Layout, type PlacedTile } from './layout';
 
-// The selection is a connected group of tiles on one level: each selected tile borders another selected tile on the
-// same level (shares an edge), unless it's the only one. Operations here take the layout and the selected ids and return
-// a new layout.
+// The selection is a connected group of tiles: each selected tile borders another selected tile (shares an edge, on any
+// level, or lies on the same hex), unless it's the only one. So a run of track that changes level, like a ramp being
+// built, can be selected. Operations here take the layout and the selected ids and return a new layout.
 
 type Place = Axial & { level: number };
 const step = (p: Place, d: Axial): Place => ({ q: p.q + d.q, r: p.r + d.r, level: p.level });
 
 /**
- * True when every place (hex and level) can be reached from every other by stepping between neighbouring hexes on the
- * same level within the set, or there's at most one. Places on different levels are never connected.
+ * True when every hex can be reached from every other by stepping between neighbouring hexes within the set, or there's
+ * at most one. Levels don't matter: tiles on the same hex count as one place, neighbours on any levels as neighbours.
  */
-export function isConnected(places: Place[]): boolean {
-  if (places.length <= 1) return true;
-  const all = new Set(places.map(placeKey));
-  const seen = new Set([placeKey(places[0])]);
-  const queue = [places[0]];
+export function isConnected(hexes: Axial[]): boolean {
+  if (hexes.length <= 1) return true;
+  const all = new Set(hexes.map(hexKey));
+  const seen = new Set([hexKey(hexes[0])]);
+  const queue = [hexes[0]];
   while (queue.length) {
-    const p = queue.pop()!;
+    const h = queue.pop()!;
     for (const d of DIRECTIONS) {
-      const next = step(p, d);
-      if (all.has(placeKey(next)) && !seen.has(placeKey(next))) {
-        seen.add(placeKey(next));
+      const next = { q: h.q + d.q, r: h.r + d.r };
+      if (all.has(hexKey(next)) && !seen.has(hexKey(next))) {
+        seen.add(hexKey(next));
         queue.push(next);
       }
     }
