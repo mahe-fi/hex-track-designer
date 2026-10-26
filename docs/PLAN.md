@@ -13,8 +13,8 @@ All outside sources, and where they were downloaded from, are listed in [`backgr
 |---|---|---|---|---|
 | Editing | Place, move, rotate, mirror, delete | Undo/redo, copy, multi-select, layout names | — | Tile editor |
 | Levels | One level | — | Two levels with ramp tiles (draft first, then build) | — |
-| BOM | Quantities of individual KATO pieces | — | — | Rounding up to packs, prices, shop links |
-| Storage | Local only: browser autosave + JSON import/export | — | — | Share links, server-side layouts |
+| BOM | Quantities of individual KATO pieces | — | — | Rounding up to packs (no prices or shop links) |
+| Storage | Local only: browser autosave + JSON import/export | — | — | — (no sharing tools) |
 | Export | **PDF**: layout image, list of track pieces, hex count | — | — | PNG/SVG export |
 | Parallel tracks | **At most 3 per hex** (port offsets −1, 0, +1) | — | — | — |
 | R183 | **Not included** | — | — | R183 curves (cut-track tiles and/or the uncut 3-module 180° set) |
@@ -167,7 +167,7 @@ The catalog is stored as JSON (`catalog/tiles.json`), so adding a tile means add
 ## 4. BOM
 
 **Phase 1 pipeline:** layout tiles → primitives → part lines → add up by part number → **quantities of individual pieces**.
-Phase 4 adds rounding up to pack sizes and prices.
+Phase 4 adds rounding up to pack sizes.
 
 - **Recipes with alternatives.** The document gives several ways to build some primitives. A
   `BomPrefs` setting picks the default for each, and the user can change it in the BOM panel:
@@ -176,8 +176,8 @@ Phase 4 adds rounding up to pack sizes and prices.
   - Feeder: `20-010 + 20-041` | `2× 20-020 + 24-818`
 - **Output:** a live side panel showing part no., description and quantity, grouped by category,
   with a total hex count. It can be copied as text and is included in the PDF export.
-- **Phase 4:** `packQty`, price and supplier fields on the pieces in `catalog/pieces.ts`; the panel shows *packs to buy*,
-  spares and cost. The data model leaves room for these fields from the start.
+- **Phase 4:** a `packQty` field on the pieces in `catalog/pieces.ts`; the panel shows *packs to buy* and the spare
+  pieces they leave. No prices or shop links (decided 2026-10-26).
 - **Per-tile breakdown:** hover a BOM line to highlight the tiles that use it.
 
 ---
@@ -392,9 +392,9 @@ primitives lay, so new tiles need no BOM changes.
 
 **Phase 4**
 
-- **4.1** Pack sizes, prices and shop links.
+- **4.1** Pack sizes: round each piece up to the packs it's sold in, and show the spares. No prices or shop links.
 - **4.2** Tile editor (compose custom tiles from primitives and save them to a user catalog).
-- **4.3** Share links, PNG/SVG export.
+- **4.3** PNG/SVG export. (Share links and other sharing tools are out, decided 2026-10-26.)
 - **4.4** Tight-radius info: show the tightest radius in a layout, and possibly warn below KATO's R249 (see §8).
 - **4.5** R183 curves, which enable triple-track curves.
 
@@ -416,7 +416,7 @@ for level support posts, ramp spacers) is collected in [`tile-design.md`](tile-d
   Should the planner show the tightest radius in a layout, or warn about it? (Deferred to milestone 4.4.)
 - **Module base size:** is the physical base exactly 248 mm across flats, or larger? This only affects the footprint figure.
 
-Decided: individual pieces only (packs, prices and links in phase 4), local storage only, PDF export in phase 1,
+Decided: individual pieces only (rounding up to packs in phase 4; no prices, shop links or sharing tools), local storage only, PDF export in phase 1,
 at most 3 parallel tracks, no R183 in phase 1. Triple-track sections turn by using S-tracks to merge onto the inner positions.
 
 ## 9. Z scale with Rokuhan track
