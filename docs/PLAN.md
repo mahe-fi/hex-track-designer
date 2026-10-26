@@ -253,11 +253,12 @@ Client-only single-page app with no backend.
 src/
   geometry/  hex.ts (axial coords, pixel <-> hex, rotation about a hex, bounds), pose.ts (poses, line/arc/shift segments),
              ports.ts (edge + lane offset), track.ts (turtle builder, sampling), primitives.ts (track primitives,
-             mirroring), svg.ts (path data)
+             mirroring), svg.ts (path data), supports.ts (level support posts in the tile corners)
   catalog/   pieces.ts (KATO pieces: code, item no., group, routes, pack membership),
-             tiles.json (68 tiles, including a trackless scenery tile; right-hand variants as mirrorOf), tiles.ts (loader, checks, palette tabs, rotations,
-             mirror images, tracks through a tile)
-  bom/       recipes.ts (alternative ways to buy a piece), aggregate.ts (bill of materials, plain-text list)
+             tiles.json (68 tiles, including a trackless scenery tile; right-hand variants as mirrorOf),
+             tiles.ts (loader, checks, palette tabs, rotations, mirror images, tracks through a tile)
+  bom/       recipes.ts (alternative ways to buy a piece), aggregate.ts (bill of materials, plain-text list),
+             rampParts.ts (ramp base tiles and spacers), levelSupports.ts (posts under raised tiles)
   state/     layout.ts (placed tiles, levels, overlap, drawing order),
              document.ts (LayoutDoc: name, tiles, ramps, build options, grade limit; readDoc),
              editorStore.ts (Zustand store: doc via commit(), undo history, selection, drag, view, notices),
@@ -374,6 +375,9 @@ primitives lay, so new tiles need no BOM changes.
   an even grade along the track; the parts panel, the copied text and the PDF list the ramp parts tile by tile (a
   scenery base tile, and per track a spacer named by shape, size and hand, with its base and top height), plus the
   totals and the ramp tile count; ramp tiles are numbered A1, A2… on the canvas (selected ramp) and in the PDF drawing.
+- **3.5 Level supports.** ✔ Done 2026-10-26 (draft §2.7): a raised tile stands on six hexagonal posts of its own (50 mm,
+  8 mm sides), in sockets in the tile corners, on a tile below. The parts list counts the posts, and the parts list and
+  status line flag raised tiles with nothing under them. A catalog test keeps every track clear of the posts.
 
 **Phase 4**
 
@@ -384,6 +388,11 @@ primitives lay, so new tiles need no BOM changes.
 - **4.5** R183 curves, which enable triple-track curves.
 
 ---
+
+## 7a. Tile design
+
+What the 3D-printed tiles must provide (dimensions, wire notches for terminal unijoiners at every port, corner sockets
+for level support posts, ramp spacers) is collected in [`tile-design.md`](tile-design.md).
 
 ## 8. Open questions and things to verify
 

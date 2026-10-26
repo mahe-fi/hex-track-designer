@@ -1,6 +1,7 @@
 import { jsPDF } from 'jspdf';
 import { svg2pdf } from 'svg2pdf.js';
 import { billOfMaterials } from '../bom/aggregate';
+import { levelSupports } from '../bom/levelSupports';
 import { rampParts } from '../bom/rampParts';
 import { rampStates } from '../state/ramps';
 import { localDate } from '../state/persistence';
@@ -31,8 +32,8 @@ const COLUMNS = { qty: MARGIN + 10, code: MARGIN + 15, item: MARGIN + 42, descri
 
 /**
  * The layout as a PDF, titled with the layout's name: a page with the drawing at a standard scale (with footprint,
- * hex count and scale bar, and ramp tiles numbered A1, A2…), then the parts list, with the ramp parts, on A4 portrait
- * pages. The layout must have at least one tile.
+ * hex count and scale bar, and ramp tiles numbered A1, A2…), then the parts list, with the ramp parts and level
+ * supports, on A4 portrait pages. The layout must have at least one tile.
  */
 export async function layoutPdf(doc: LayoutDoc, date: Date): Promise<Blob> {
   const ramps = rampStates(doc);
@@ -71,7 +72,7 @@ export async function layoutPdf(doc: LayoutDoc, date: Date): Promise<Blob> {
 
   // Then the parts list.
   const perPage = Math.floor((A4.height - 2 * MARGIN - HEADER) / ROW);
-  const pages = paginate(partsRows(bom, doc.bomPrefs, rampParts(ramps)), perPage);
+  const pages = paginate(partsRows(bom, doc.bomPrefs, { ramps: rampParts(ramps), supports: levelSupports(doc) }), perPage);
   pages.forEach((rows, i) => {
     pdf.addPage('a4', 'portrait');
     pdf.setFont('helvetica', 'bold').setFontSize(16).text('Parts list', MARGIN, MARGIN + 6);

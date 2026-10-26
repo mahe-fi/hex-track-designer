@@ -1,0 +1,47 @@
+import { describe, expect, it } from 'vitest';
+import { billOfMaterials, bomText } from './aggregate';
+import { levelSupports, levelSupportsText } from './levelSupports';
+import { partsRows } from '../export/pages';
+import type { PlacedTile } from '../state/layout';
+
+const tile = (id: string, q: number, level = 0, typeId = 'straight'): PlacedTile => ({ id, typeId, q, r: 0, rotation: 0, level });
+
+describe('level supports', () => {
+  it('counts six posts, 50 mm high, for every raised tile', () => {
+    // Levels are 60 mm apart and tiles 10 mm thick: 60 − 10 = 50 mm between them.
+    const s = levelSupports({ tiles: [tile('a', 0), tile('b', 1), tile('up', 0, 1), tile('up2', 1, 1)], ramps: [] });
+    expect(s).toEqual({ posts: 12, postHeight: 50, postSide: 8, unsupported: [] });
+  });
+
+  it('finds raised tiles with nothing under them', () => {
+    const s = levelSupports({ tiles: [tile('a', 0), tile('up', 0, 1), tile('alone', 3, 1)], ramps: [] });
+    expect(s.unsupported).toEqual(['alone']);
+    expect(s.posts).toBe(12); // it still needs its posts
+  });
+
+  it('leaves out ramp tiles and tiles parked on top of others', () => {
+    const tiles = [tile('a', 0), tile('up', 0, 1), tile('parked', 0, 1), tile('ramp', 5, 1)];
+    expect(levelSupports({ tiles, ramps: [{ id: 'r', tileIds: ['ramp'] }] })).toMatchObject({ posts: 6, unsupported: [] });
+  });
+
+  it('adds the supports to the copied parts list and the printed one', () => {
+    const supports = levelSupports({ tiles: [tile('a', 0), tile('up', 0, 1)], ramps: [] });
+    const bom = billOfMaterials([tile('a', 0), tile('up', 0, 1)]);
+    expect(bomText(bom, { supports }).split('\n').slice(-2)).toEqual([
+      '',
+      'Level supports: 6 hexagonal posts, 50 mm high with 8 mm sides (6 per raised tile, in its corner sockets)',
+    ]);
+    expect(partsRows(bom, {}, { supports }).slice(-2)).toEqual([
+      { kind: 'heading', text: 'Level supports' },
+      { kind: 'note', text: '6 hexagonal posts, 50 mm high with 8 mm sides (6 per raised tile, in its corner sockets)' },
+    ]);
+  });
+
+  it('writes the supports as text, with a line about tiles that need one under them', () => {
+    expect(levelSupportsText(levelSupports({ tiles: [tile('a', 0)], ramps: [] }))).toEqual([]);
+    expect(levelSupportsText(levelSupports({ tiles: [tile('up', 0, 1)], ramps: [] }))).toEqual([
+      'Level supports: 6 hexagonal posts, 50 mm high with 8 mm sides (6 per raised tile, in its corner sockets)',
+      '1 raised tile has no tile under it: put one there (a scenery tile if nothing else).',
+    ]);
+  });
+});

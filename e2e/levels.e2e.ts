@@ -64,3 +64,12 @@ test('moves a tile up a level from the context menu', async ({ page }) => {
   await page.getByRole('menuitem', { name: /^Up a level/ }).click();
   expect(await levels(page)).toEqual([['a', 0, 0, 1]]);
 });
+
+test('counts the posts raised tiles stand on, and flags one with nothing under it', async ({ page }) => {
+  await openWithLayout(page, { tiles: [straight('a', 0, 0), straight('up', 0, 0, 1), straight('alone', 3, 0, 1)] });
+  const panel = page.getByRole('complementary', { name: 'Parts list' });
+  await expect(panel).toContainText('12 hexagonal posts, 50 mm high with 8 mm sides');
+  await expect(panel).toContainText('1 raised tile has no tile under it');
+  await expect(page.locator('.status')).toContainText('1 raised with nothing under');
+  await panel.screenshot({ path: 'test-results/level-supports.png' });
+});

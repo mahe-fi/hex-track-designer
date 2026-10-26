@@ -69,8 +69,8 @@ describe('ramp parts', () => {
   it('adds the ramp parts to the copied parts list and the printed one', () => {
     const parts = twoTileRamp();
     const bom = billOfMaterials([tile('a', 0), tile('b', 1)]);
-    expect(bomText(bom, parts)).toContain('\n\nRamp parts: 2 base tiles');
-    const rows = partsRows(bom, {}, parts);
+    expect(bomText(bom, { ramps: parts })).toContain('\n\nRamp parts: 2 base tiles');
+    const rows = partsRows(bom, {}, { ramps: parts });
     expect(rows.slice(-5)).toEqual([
       { kind: 'heading', text: 'Ramp parts' },
       { kind: 'note', text: '2 base tiles (scenery tiles) and 2 spacers, made to measure' },
@@ -81,6 +81,6 @@ describe('ramp parts', () => {
     // The PDF's built-in fonts show Latin-1 only; anything else prints garbled.
     for (const row of rows) expect('text' in row ? row.text : row.description).toMatch(/^[\x20-\x7E\xA0-\xFF]*$/);
     const noRamps: RampParts = { ramps: [], baseTiles: 0, spacers: 0 };
-    expect(partsRows(bom, {}, noRamps).some((r) => r.kind === 'heading' && r.text === 'Ramp parts')).toBe(false);
+    expect(partsRows(bom, {}, { ramps: noRamps }).some((r) => r.kind === 'heading' && r.text === 'Ramp parts')).toBe(false);
   });
 });

@@ -1,16 +1,26 @@
 import { describe, expect, it } from 'vitest';
-import { canonicalRotation, checkCatalog, distinctRotations, MAX_TILES_PER_TAB, mirrorAxis, mirroredTile, mirrorImage, paletteTabs, TILE_CATEGORIES, TILE_TYPES, tilePorts, tileTracks, tileType } from './tiles';
+import { canonicalRotation, checkCatalog, distinctRotations, MAX_TILES_PER_TAB, mirrorAxis, mirroredTile, mirrorImage, paletteTabs, TILE_CATEGORIES, TILE_TYPES, tileAssembly, tilePorts, tileTracks, tileType } from './tiles';
 import { portKey, portPose, SNAP_TOLERANCE } from '../geometry/ports';
 import tileData from './tiles.json';
 import { edge } from '../geometry/hex';
 import { distance, deg } from '../geometry/pose';
 import { primitiveAssembly } from '../geometry/primitives';
 import { rotateAssembly, samplePoints } from '../geometry/track';
+import { postCentres, POST_SIDE, TRACK_HALF_WIDTH } from '../geometry/supports';
 
 /** Tracks of different primitives on one tile must stay this far apart (centre to centre). */
 const MIN_CLEARANCE = 30;
 
 describe('tile catalog', () => {
+  // The six corner posts are the same in every rotation (a turn maps the corners onto each other), so rotation 0 covers
+  // all six. A post is a hexagon, so nothing of it lies further than its side from its centre.
+  it.each(TILE_TYPES.map((t) => [t.id, t]))('%s: track keeps clear of the level support posts in its corners', (_id, t) => {
+    const posts = postCentres();
+    const track = samplePoints(tileAssembly(t, 0), 1);
+    const closest = Math.min(Infinity, ...track.flatMap((p) => posts.map((c) => distance(p, c))));
+    expect(closest).toBeGreaterThan(POST_SIDE + TRACK_HALF_WIDTH);
+  });
+
   it.each(TILE_TYPES.map((t) => [t.id, t]))('%s: every track end meets a port in all 6 rotations', (_id, t) => {
     for (let r = 0; r < 6; r++) {
       const keys = tilePorts(t, r).map(portKey);

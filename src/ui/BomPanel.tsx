@@ -1,5 +1,6 @@
 import { Fragment, useMemo, useState } from 'react';
 import { billOfMaterials, bomText } from '../bom/aggregate';
+import { levelSupports, levelSupportsLines, type LevelSupports } from '../bom/levelSupports';
 import { formatGrade, formatMm, rampParts, type RampParts } from '../bom/rampParts';
 import { MAX_GRADE_LIMIT } from '../state/document';
 import { useEditor } from '../state/editorStore';
@@ -86,7 +87,19 @@ function RampPartsList({ parts }: { parts: RampParts }) {
   );
 }
 
-/** Live list of KATO pieces to buy for the current layout, and the parts to make for its ramps. */
+/** The posts raised tiles stand on, and a warning for raised tiles with no tile under them. */
+function LevelSupportsList({ supports }: { supports: LevelSupports }) {
+  const [posts, missing] = levelSupportsLines(supports);
+  return (
+    <section className="ramp-parts">
+      <h3>Level supports</h3>
+      <p className="level-posts">{posts}</p>
+      {missing && <p className="ramp-parts-problem">{missing}</p>}
+    </section>
+  );
+}
+
+/** Live list of KATO pieces to buy for the current layout, and the parts to make for its ramps and raised tiles. */
 export function BomPanel() {
   const doc = useEditor((s) => s.doc);
   const { tiles, bomPrefs: prefs } = doc;
@@ -95,11 +108,12 @@ export function BomPanel() {
   const { setBomPref, toggleParts } = useEditor.getState();
   const bom = useMemo(() => billOfMaterials(tiles, prefs), [tiles, prefs]);
   const ramps = useMemo(() => rampParts(rampStates(doc)), [doc]);
+  const supports = useMemo(() => levelSupports(doc), [doc]);
   const [copied, setCopied] = useState<'ok' | 'failed' | null>(null);
 
   const copy = async () => {
     try {
-      await navigator.clipboard.writeText(bomText(bom, ramps));
+      await navigator.clipboard.writeText(bomText(bom, { ramps, supports }));
       setCopied('ok');
     } catch {
       setCopied('failed');
@@ -182,6 +196,7 @@ export function BomPanel() {
       )}
 
       {ramps.ramps.length > 0 && <RampPartsList parts={ramps} />}
+      {supports.posts > 0 && <LevelSupportsList supports={supports} />}
 
       {bom.recipes.length > 0 && (
         <section className="recipes">

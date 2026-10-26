@@ -17,6 +17,10 @@ export interface PlacedTile {
 export const LEVELS = [0, 1] as const;
 /** Height between levels, tile top to tile top, in mm (see docs/multi-level.md). */
 export const LEVEL_SPACING = 60;
+/** Thickness of a tile, in mm. */
+export const TILE_THICKNESS = 10;
+/** Height of the posts a tile on the level above stands on: the gap between two levels' tiles, in mm. */
+export const POST_HEIGHT = LEVEL_SPACING - TILE_THICKNESS;
 
 export interface Layout {
   tiles: PlacedTile[];
