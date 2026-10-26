@@ -43,18 +43,18 @@ SPACER_WIDTH = 25.0          # Unitrack roadbed width (assumed, to be measured)
 SPACER_MIN_THICKNESS = 1.0   # thinnest printable end; a spacer is never thinner than this
 SPACER_STEP = 4.0            # loft section spacing along the track (chord error under 0.01 mm on R216)
 
-# Joints between neighbouring tiles: vertical sliding dovetails moulded into the edges, no loose parts. Every edge
-# has a tongue at +JOINT_POSITION and a groove at -JOINT_POSITION (along the edge, clockwise from its midpoint). The
-# neighbour's edge runs the other way, so a tongue always meets a groove, whichever way either tile is turned. A tile
-# drops straight down into place, even into a gap with neighbours on several sides, and lifts straight up again;
-# sideways it's locked. Nothing is inserted from the top (scenery) or from below (the layout stays put). The
-# positions keep clear of the wire notches (26..40) and the post sockets (from 63.6).
-JOINT_POSITION = 52.0        # tongue and groove centre, along the edge from its midpoint
-JOINT_NECK = 7.0             # dovetail width at the tile edge
-JOINT_END = 13.0             # dovetail width at its far end
-JOINT_LENGTH = 7.0           # how far the tongue stands out of the edge
-JOINT_CLEARANCE = 0.15       # per side, in the groove: a sliding fit for printed parts
-JOINT_LEAD_IN = 0.8          # chamfer on the tongue's bottom edges, so a dropped tile finds its grooves
+# Joints between neighbouring tiles: separate pegs in horizontal sockets in the tile edges. Tiles come together
+# sideways, across the shared edge, the same way the track's unijoiners slide together, so a tile with track (and
+# protruding joiners) never has to be dropped in from above. Every edge has a socket at -PEG_POSITION and
+# +PEG_POSITION (along the edge from its midpoint), so the sockets of any two edges line up whichever way the tiles
+# are turned. The positions keep clear of the wire notches (26..40) and the post sockets (from 63.6).
+PEG_POSITION = 52.0          # socket centre, along the edge from its midpoint
+PEG_DIAMETER = 4.0           # also fits a standard 4 x 20 dowel pin
+PEG_LENGTH = 19.0            # 9.5 in each tile, so it never bottoms out before the tile edges meet
+PEG_CHAMFER = 0.6            # on both ends, to find the socket
+SOCKET_HOLE_DEPTH = 10.0     # into the tile from its edge
+SOCKET_HOLE_FIT = 0.1        # hole diameter over the peg: a firm push fit that holds tiles together without glue
+SOCKET_HOLE_HEIGHT = TILE_THICKNESS / 2   # hole centre above the tile's underside: 3 mm wall above and below
 
 
 # --- Small helpers ----------------------------------------------------------------------------------------------
@@ -137,46 +137,32 @@ def _edge_point(e, along, inward):
     return (r * math.cos(n) + along * math.cos(t), r * math.sin(n) + along * math.sin(t))
 
 
-def _dovetail_outline(grow=0.0):
-    """The dovetail in edge-local coordinates (x out of the tile, y along the edge), enlarged by `grow` per side."""
-    neck, end = JOINT_NECK / 2 + grow, JOINT_END / 2 + grow
-    length = JOINT_LENGTH + grow
-    return [(0.0, -neck), (length, -end), (length, end), (0.0, neck)]
-
-
-def _edge_placement(e, along):
-    """
-    Placement putting edge-local coordinates (x out of the tile through edge e) at `along` on that edge. The dovetail
-    is symmetric along the edge, so which way local y runs doesn't matter.
-    """
+def peg_socket(e, along):
+    """A horizontal hole for a joint peg, into edge e at `along` (mm from the edge midpoint), with a small lead-in."""
+    n = edge_normal_angle(e)
     x, y = _edge_point(e, along, 0.0)
-    return App.Placement(_v(x, y, 0), App.Rotation(_v(0, 0, 1), math.degrees(edge_normal_angle(e))))
+    inward = _v(-math.cos(n), -math.sin(n), 0)
+    mouth = _v(x, y, SOCKET_HOLE_HEIGHT) - inward      # start 1 outside the edge for a clean cut
+    radius = (PEG_DIAMETER + SOCKET_HOLE_FIT) / 2
+    hole = Part.makeCylinder(radius, SOCKET_HOLE_DEPTH + 1, mouth, inward)
+    lead_in = Part.makeCone(radius + 0.5 + 1, radius, 1 + 0.5, mouth, inward)
+    return hole.fuse(lead_in)
 
 
-def joint_tongue(e):
-    """The dovetail tongue standing out of edge e at +JOINT_POSITION, full tile height, lead-in at the bottom."""
-    tongue = _polygon_face(_dovetail_outline()).extrude(_v(0, 0, TILE_THICKNESS))
-    outer = [ed for ed in tongue.Edges if abs(ed.BoundBox.ZMax) < 1e-6 and ed.BoundBox.XMax > 1e-6]
-    tongue = tongue.makeChamfer(JOINT_LEAD_IN, outer)
-    tongue.Placement = _edge_placement(e, JOINT_POSITION)
-    return tongue
-
-
-def joint_groove(e):
-    """The dovetail groove cut into edge e at -JOINT_POSITION, through the full tile height."""
-    pts = [(-x, y) for x, y in _dovetail_outline(JOINT_CLEARANCE)]   # pointing into the tile
-    pts = [(1.0, pts[0][1]), *pts, (1.0, pts[-1][1])]                  # run past the edge for a clean cut
-    face = _polygon_face(pts)
-    face.translate(_v(0, 0, -1))
-    groove = face.extrude(_v(0, 0, TILE_THICKNESS + 2))
-    groove.Placement = _edge_placement(e, -JOINT_POSITION)
-    return groove
+def make_peg():
+    """
+    A joint peg: a 4 mm round pin with chamfered ends, lying along x and centred on the origin. Print it standing up,
+    or use a 4 x 20 steel dowel pin cut to length.
+    """
+    peg = Part.makeCylinder(PEG_DIAMETER / 2, PEG_LENGTH, _v(-PEG_LENGTH / 2, 0, 0), _v(1, 0, 0))
+    ends = [ed for ed in peg.Edges if isinstance(ed.Curve, Part.Circle)]
+    return peg.makeChamfer(PEG_CHAMFER, ends)
 
 
 def make_tile():
     """
     The base tile every HEX TRAK tile shares: hexagon 248 across the flats, 10 thick, a post socket in each corner
-    top and underside, a wire notch at each of the 18 ports, and on each edge a dovetail tongue and groove to join its neighbour.
+    top and underside, a wire notch at each of the 18 ports, and two peg sockets on each edge to join its neighbour.
     """
     tile = _polygon_face(tile_outline()).extrude(_v(0, 0, TILE_THICKNESS))
     cuts = []
@@ -191,8 +177,8 @@ def make_tile():
     for e in range(6):
         for lane in LANES:
             cuts.append(wire_notch(e, lane))
-        cuts.append(joint_groove(e))
-    tile = tile.fuse([joint_tongue(e) for e in range(6)])
+        for along in (-PEG_POSITION, PEG_POSITION):
+            cuts.append(peg_socket(e, along))
     return tile.cut(Part.makeCompound(cuts)).removeSplitter()
 
 
@@ -293,8 +279,8 @@ def _params_sheet(doc):
         ("POST_LENGTH", POST_LENGTH), ("SOCKET_DEPTH", SOCKET_DEPTH), ("SOCKET_CLEARANCE", SOCKET_CLEARANCE),
         ("WIRE_NOTCH_WIDTH", WIRE_NOTCH_WIDTH), ("WIRE_NOTCH_DEPTH", WIRE_NOTCH_DEPTH),
         ("SPACER_WIDTH", SPACER_WIDTH), ("SPACER_MIN_THICKNESS", SPACER_MIN_THICKNESS),
-        ("JOINT_POSITION", JOINT_POSITION), ("JOINT_NECK", JOINT_NECK), ("JOINT_END", JOINT_END),
-        ("JOINT_LENGTH", JOINT_LENGTH), ("JOINT_CLEARANCE", JOINT_CLEARANCE),
+        ("PEG_POSITION", PEG_POSITION), ("PEG_DIAMETER", PEG_DIAMETER), ("PEG_LENGTH", PEG_LENGTH),
+        ("SOCKET_HOLE_DEPTH", SOCKET_HOLE_DEPTH), ("SOCKET_HOLE_FIT", SOCKET_HOLE_FIT),
     ]
     sheet.set("A1", "Generated by hextrak_cad.py; edit the script, not this sheet (mm)")
     for i, (name, value) in enumerate(rows, start=2):
@@ -315,6 +301,7 @@ EXAMPLE_SPACERS = [
 TILE_COLOR = (0.82, 0.72, 0.55)
 POST_COLOR = (0.45, 0.55, 0.65)
 SPACER_COLOR = (0.75, 0.35, 0.25)
+PEG_COLOR = (0.30, 0.60, 0.35)
 
 
 def build_document(path):
@@ -330,6 +317,8 @@ def build_document(path):
     post_shape = make_post()
     _add(doc, parts, "Tile", tile_shape, color=TILE_COLOR)
     _add(doc, parts, "Post", post_shape, App.Placement(_v(200, 0, 0), App.Rotation()), POST_COLOR)
+    peg_shape = make_peg()
+    _add(doc, parts, "Peg", peg_shape, App.Placement(_v(200, 60, 0), App.Rotation()), PEG_COLOR)
 
     spacers = doc.addObject("App::DocumentObjectGroup", "Spacers")
     for i, spec in enumerate(EXAMPLE_SPACERS):
@@ -361,8 +350,8 @@ def build_document(path):
         _add(doc, ramp, f"Demo_RampSpacer{lane}", shape,
              App.Placement(origin + _v(0, 0, TILE_THICKNESS), App.Rotation()), SPACER_COLOR)
 
-    # Demo: three tiles joined by their dovetails, neighbours across edge 0 (east) and edge 5 (north-east), the
-    # north-east one turned by two steps to show that any rotation fits.
+    # Demo: three tiles joined by pegs, neighbours across edge 0 (east) and edge 5 (north-east), the north-east one
+    # turned by two steps to show that any rotation lines up.
     joint = doc.addObject("App::DocumentObjectGroup", "Demo_Joint")
     origin = _v(-700, 0, 0)
     _add(doc, joint, "Demo_JointTile0", tile_shape, App.Placement(origin, App.Rotation()), TILE_COLOR)
@@ -371,6 +360,11 @@ def build_document(path):
         centre = origin + _v(ACROSS_FLATS * math.cos(n), ACROSS_FLATS * math.sin(n), 0)
         _add(doc, joint, f"Demo_JointTileEdge{e}", tile_shape,
              App.Placement(centre, App.Rotation(_v(0, 0, 1), -60.0 * turn)), TILE_COLOR)
+        for i, along in enumerate((-PEG_POSITION, PEG_POSITION)):
+            x, y = _edge_point(e, along, 0.0)
+            _add(doc, joint, f"Demo_PegEdge{e}_{i}", peg_shape,
+                 App.Placement(origin + _v(x, y, SOCKET_HOLE_HEIGHT), App.Rotation(_v(0, 0, 1), math.degrees(n))),
+                 PEG_COLOR)
 
     doc.recompute()
     doc.saveAs(path)

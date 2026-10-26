@@ -21,12 +21,13 @@ import hextrak_cad; hextrak_cad.build_document(r"<repo>\CAD\hex-trak.FCStd")
 
 | Group | Object | What it is |
 |---|---|---|
-| Parts | `Tile` | The base tile every tile shares: hexagon 248 across the flats, 10 thick, a post socket in each corner (top and underside, 4 deep), a wire notch at each of the 18 ports, and a dovetail tongue and groove on each edge (see *Joining tiles*) |
+| Parts | `Tile` | The base tile every tile shares: hexagon 248 across the flats, 10 thick, a post socket in each corner (top and underside, 4 deep), a wire notch at each of the 18 ports, and two peg sockets in each edge (see *Joining tiles*) |
+| Parts | `Peg` | Joint peg: 4 round, 19 long, chamfered ends |
 | Parts | `Post` | Level support post: hexagonal prism, side 8, 58 long (50 visible + 2 × 4 in the sockets) |
 | Spacers | `Straight248_…`, `Curve_R249_L_…`, … | One example ramp spacer of each shape: straight, curve R249 / R216, S-track (2 × R481 15°), wide S (4 × R249 15°). The name ends in its base and top height (`10p0-20p5` = 10.0 to 20.5) |
 | Demo_RaisedTile | | A level 1 tile on six posts over a level 0 tile, 60 apart |
 | Demo_RampTile | | A base tile with a straight spacer on two lanes, 20 to 32 |
-| Demo_Joint | | Three tiles joined by their dovetails, one of them turned, to show any rotation fits |
+| Demo_Joint | | Three tiles joined by pegs, one of them turned, to show any rotation lines up |
 | — | `Params` | Spreadsheet listing the sizes used (for reference only) |
 
 Spacers are drawn in the tile frame (origin at the tile centre, starting at the west edge on their lane), so they can be
@@ -35,22 +36,23 @@ checked against a tile. A spacer's end lands within about 1.2 mm of the port: KA
 
 ## Joining tiles
 
-Neighbouring tiles lock together with **vertical sliding dovetails** moulded into their edges: no loose parts, no glue.
+Neighbouring tiles are joined by **separate pegs in horizontal sockets in their edges**: detachable, no glue.
 
-- Every edge has a **tongue** standing 7 out of the edge at +52 from the edge midpoint (clockwise) and a **groove** at
-  −52. A neighbour's edge runs the other way, so a tongue always meets a groove, whichever way either tile is turned,
-  and every tile still fits next to every other.
-- A tile **drops straight down** into place, also into a gap with neighbours on several sides, and **lifts straight
-  up** to come out. Sideways it's locked: it can't be pulled apart or slid along the edge.
-- Nothing goes in from the top (that's under the scenery) or from below (the layout never has to be lifted).
-- Dovetail 7 wide at the edge, 13 at its end, 0.15 clearance per side in the groove, 0.8 lead-in chamfer on the
-  tongue's bottom, so a dropped tile finds its grooves.
-- Checked in the model: two tiles in all six relative rotations, and three round a corner, don't overlap; moved 0.5
-  apart or along the edge they collide (locked); lifted, they come free.
+- Tiles come together **sideways, across the shared edge**: the same way the track's unijoiners slide together. A tile
+  carrying track (with joiners sticking out of its edges) can't be dropped in from above, and doesn't need to be.
+- Every edge has **two sockets, at ±52 from the edge midpoint**, halfway up the tile. They're symmetric, so the sockets
+  of any two edges line up whichever way the tiles are turned. Use one or two pegs per edge, or none.
+- **Peg:** 4 round, 19 long (9.5 in each tile, so it never bottoms out in a 10 deep socket), 0.6 chamfer on the ends.
+  Print it standing up, or use a 4 × 20 steel dowel pin.
+- **Socket:** 4.1 round (0.1 over the peg: a firm push fit, so the pegs hold the tiles together), 10 deep, 0.5 lead-in
+  at the mouth. 2.95 of wall above and below; clear of the post sockets (5.4) and the wire notches (8.4).
+- Checked in the model: pegs and tiles don't overlap in any of the six relative rotations, or with three tiles round a
+  corner.
 
-Trade-offs: a group of tiles can't be lifted as one piece (each tile lifts off on its own), and the tongues stick out
-7 beyond the hexagon, so a loose tile needs a little care. A small detent could hold tiles against lifting later if
-that's wanted.
+**Limit:** pegs on two edges at 60° to each other can't both engage in one sideways move, so a tile sliding into a gap
+between several neighbours can only take pegs on the edge it slides across (and on an edge parallel to that). Unijoiners
+have the same limit, so this matches how track-carrying tiles go together anyway. Print a test pair of edges to tune
+`SOCKET_HOLE_FIT` for the printer.
 
 ## Made-to-measure spacers
 
@@ -80,5 +82,5 @@ turns or shifts going uphill. `export_stl(obj, folder)` writes an STL (keep expo
 - Measure the 24-818 and Unitrack roadbed width; resize the notches and spacers.
 - The tile is solid (about 520 cm³ of plastic) and 286 corner to corner, so it needs a bed of 300 or more. Hollow it
   out with ribs, or split it for smaller printers.
-- Print a pair of tiles' edges as a test piece to tune the dovetail clearance for the printer.
+- Print a pair of tile edges as a test piece to tune the peg fit for the printer.
 - A recess for the ramp's first spacer, and wire routing under the tile.

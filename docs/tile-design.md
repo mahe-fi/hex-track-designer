@@ -42,11 +42,11 @@ corner, on a tile below.
 
 ## Joining neighbouring tiles (proposed 2026-10-26)
 
-Detachable, no glue, nothing inserted from the top (scenery covers it) and no lifting the layout: **vertical sliding
-dovetails** moulded into the edges. Every edge has a tongue at +52 from the edge midpoint (clockwise) and a groove at
-−52, clear of the wire notches and post sockets. A neighbour's edge runs the other way, so a tongue always meets a
-groove at any rotation. A tile drops straight down into place, even among several neighbours, and lifts straight out;
-sideways it's locked. Sizes in [`../CAD/README.md`](../CAD/README.md).
+Detachable, no glue. Tiles come together sideways across the shared edge, the way the track's unijoiners slide together
+(track and joiners stick out of the edges, so tiles can't be dropped in from above), and nothing goes in from the top
+(scenery covers it). So: **separate pegs in horizontal sockets in the tile edges**, two per edge at ±52 from the edge
+midpoint, symmetric so any two edges line up at any rotation, clear of the wire notches and post sockets. Sizes in
+[`../CAD/README.md`](../CAD/README.md).
 
 ## Ramp tiles
 
@@ -60,4 +60,4 @@ it may need a recess or a slightly lowered base tile there to keep the track lev
 
 - Unitrack height (deck to rail top), assumed about 6: it sets the clearance under level 1 (about 44).
 - The 24-818's wire exit and diameter, for the notches.
-- Whether tiles need a detent against lifting, so a group can be carried as one (the dovetails only lock sideways).
+- Whether a push-fit peg holds well enough in printed sockets, or the tiles need a firmer catch.
