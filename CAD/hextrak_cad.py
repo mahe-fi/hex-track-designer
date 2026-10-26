@@ -314,6 +314,86 @@ def spacer_label(shape, base_height, top_height, radius=None, hand=None):
     return f"{name}_{base_height:.1f}-{top_height:.1f}".replace(".", "p")
 
 
+# Spacer shapes as offered in FreeCAD's property editor, and the keys make_spacer uses for them.
+SPACER_SHAPES = {"Straight": "straight", "Curve": "curve", "S-track": "s-track", "Wide S": "wide-s"}
+
+
+class RampSpacer:
+    """
+    A ramp spacer as an adjustable FreeCAD object: select it and change BaseHeight, TopHeight (the track heights at its
+    low and high end, mm above the base tile), the shape, radius, hand or lane in the property editor, and it rebuilds
+    on recompute. Rise, track length and grade are shown read-only. The FreeCAD document stores this class by name,
+    so this module must be importable (CAD/ on FreeCAD's Python path) to edit spacers in a saved document.
+    """
+
+    def __init__(self, obj, shape="straight", base_height=0.0, top_height=10.0, radius=None, hand=None, offset=0,
+                 label_prefix=""):
+        obj.Proxy = self
+        obj.addProperty("App::PropertyEnumeration", "SpacerShape", "Spacer", "Track shape under the spacer")
+        obj.SpacerShape = list(SPACER_SHAPES)
+        obj.SpacerShape = next(k for k, v in SPACER_SHAPES.items() if v == shape)
+        obj.addProperty("App::PropertyEnumeration", "Radius", "Spacer", "Curve radius (curves only)")
+        obj.Radius = ["216", "249"]
+        obj.Radius = str(radius or 249)
+        obj.addProperty("App::PropertyEnumeration", "Hand", "Spacer",
+                        "Which way a curve turns, or an S-track shifts, going uphill (not for straights)")
+        obj.Hand = ["L", "R"]
+        obj.Hand = hand or "L"
+        obj.addProperty("App::PropertyLength", "BaseHeight", "Spacer", "Track height at the low end, above the base tile")
+        obj.addProperty("App::PropertyLength", "TopHeight", "Spacer", "Track height at the high end, above the base tile")
+        obj.BaseHeight = base_height
+        obj.TopHeight = top_height
+        obj.addProperty("App::PropertyIntegerConstraint", "Lane", "Spacer", "Lane at the west edge: -1, 0 or +1")
+        obj.Lane = (offset, -1, 1, 1)
+        obj.addProperty("App::PropertyString", "LabelPrefix", "Spacer", "Put in front of the automatic label")
+        obj.LabelPrefix = label_prefix
+        for name, tip in (("Rise", "Top height less base height"), ("TrackLength", "Along the track centreline")):
+            obj.addProperty("App::PropertyLength", name, "Result", tip)
+            obj.setEditorMode(name, 1)
+        obj.addProperty("App::PropertyFloat", "GradePercent", "Result", "Rise over track length, in percent")
+        obj.setEditorMode("GradePercent", 1)
+
+    def spec(self, obj):
+        """The spacer's make_spacer arguments, from its properties."""
+        shape = SPACER_SHAPES[obj.SpacerShape]
+        return dict(shape=shape, base_height=obj.BaseHeight.Value, top_height=obj.TopHeight.Value,
+                    radius=int(obj.Radius) if shape == "curve" else None,
+                    hand=obj.Hand if shape != "straight" else None, offset=obj.Lane)
+
+    def execute(self, obj):
+        spec = self.spec(obj)
+        obj.Shape = make_spacer(**spec)
+        length = sum(segment_length(s) for s in spacer_path(spec["shape"], spec["radius"], spec["hand"]))
+        rise = spec["top_height"] - spec["base_height"]
+        obj.Rise, obj.TrackLength, obj.GradePercent = rise, length, round(100 * rise / length, 2)
+        args = {k: v for k, v in spec.items() if k != "offset"}
+        obj.Label = obj.LabelPrefix + spacer_label(**args)
+
+    def dumps(self):
+        return None
+
+    def loads(self, state):
+        return None
+
+
+def add_spacer(doc, group=None, placement=None, **spec):
+    """
+    Add an adjustable ramp spacer to `doc` (arguments as for make_spacer, plus `label_prefix`), e.g. for a line of the
+    planner's ramp parts: add_spacer(doc, shape="curve", radius=249, hand="L", base_height=10, top_height=20.3).
+    """
+    obj = doc.addObject("Part::FeaturePython", "Spacer")
+    RampSpacer(obj, **spec)
+    if placement is not None:
+        obj.Placement = placement
+    if group is not None:
+        group.addObject(obj)
+    if App.GuiUp:
+        obj.ViewObject.Proxy = 0
+        obj.ViewObject.ShapeColor = SPACER_COLOR
+    obj.recompute()
+    return obj
+
+
 # --- The document -----------------------------------------------------------------------------------------------
 
 def _add(doc, group, name, shape, placement=None, color=None):
@@ -376,10 +456,7 @@ def build_document(path):
 
     spacers = doc.addObject("App::DocumentObjectGroup", "Spacers")
     for i, spec in enumerate(EXAMPLE_SPACERS):
-        args = {k: v for k, v in spec.items() if k != "offset"}
-        shape = make_spacer(**spec)
-        where = App.Placement(_v(320 * i, -350, 0), App.Rotation())
-        _add(doc, spacers, spacer_label(**args), shape, where, SPACER_COLOR)
+        add_spacer(doc, spacers, App.Placement(_v(320 * i, -350, 0), App.Rotation()), **spec)
 
     # Demo: a level 1 tile on six posts over a level 0 tile.
     demo = doc.addObject("App::DocumentObjectGroup", "Demo_RaisedTile")
@@ -400,9 +477,8 @@ def build_document(path):
     origin = _v(350, 400, 0)
     _add(doc, ramp, "Demo_RampBase", tile_shape, App.Placement(origin, App.Rotation()), TILE_COLOR)
     for lane in (0, 1):
-        shape = make_spacer("straight", 20.0, 32.0, offset=lane)
-        _add(doc, ramp, f"Demo_RampSpacer{lane}", shape,
-             App.Placement(origin + _v(0, 0, TILE_THICKNESS), App.Rotation()), SPACER_COLOR)
+        add_spacer(doc, ramp, App.Placement(origin + _v(0, 0, TILE_THICKNESS), App.Rotation()), shape="straight",
+                   base_height=20.0, top_height=32.0, offset=lane, label_prefix=f"Demo_RampSpacer{lane}_")
 
     # Demo: three tiles held by magnets, neighbours across edge 0 (east) and edge 5 (north-east), the north-east one
     # turned by two steps to show that N meets S at any rotation. Magnets are shown on the shared edges only, red
@@ -470,5 +546,14 @@ def export_all_stl(doc, folder):
 
 
 if __name__ == "__main__" and "__file__" in globals():
+    # Run as a macro: build through the imported module, so the document stores the spacers' class as
+    # hextrak_cad.RampSpacer (importable when the document is opened again), not __main__.RampSpacer.
+    import importlib
+    import sys
     here = os.path.dirname(os.path.abspath(__file__))
-    export_all_stl(build_document(os.path.join(here, "hex-trak.FCStd")), os.path.join(here, "stl"))
+    if here not in sys.path:
+        sys.path.insert(0, here)
+    import hextrak_cad
+    importlib.reload(hextrak_cad)
+    hextrak_cad.export_all_stl(hextrak_cad.build_document(os.path.join(here, "hex-trak.FCStd")),
+                               os.path.join(here, "stl"))

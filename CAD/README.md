@@ -26,7 +26,7 @@ hextrak_cad.export_all_stl(doc, r"<repo>\CAD\stl")
 |---|---|---|
 | Parts | `Tile` | The base tile every tile shares: hexagon 248 across the flats, 10 thick, a post socket in each corner (top and underside, 4 deep), a wire notch at each of the 18 ports, and two magnet pockets in each edge (see *Joining tiles*) |
 | Parts | `Post` | Level support post: hexagonal prism, side 8, 58 long (50 visible + 2 × 4 in the sockets) |
-| Spacers | `Straight248_…`, `Curve_R249_L_…`, … | One example ramp spacer of each shape: straight, curve R249 / R216, S-track (2 × R481 15°), wide S (4 × R249 15°). The name ends in its base and top height (`10p0-20p5` = 10.0 to 20.5) |
+| Spacers | `Straight248_…`, `Curve_R249_L_…`, … | One example ramp spacer of each shape: straight, curve R249 / R216, S-track (2 × R481 15°), wide S (4 × R249 15°). Adjustable: change their heights in the property editor (see *Made-to-measure spacers*) |
 | Demo_RaisedTile | | A level 1 tile on six posts over a level 0 tile, 60 apart |
 | Demo_RampTile | | A base tile with a straight spacer on two lanes, 20 to 32 |
 | TestPieces | `TestCoupon` | Corner 0 of the tile, cut out for print tuning (see *Test pieces*) |
@@ -78,16 +78,33 @@ fit), `MAGNET_WALL` (pull through the wall), the `WIRE_NOTCH_*` sizes once the 2
 
 ## Made-to-measure spacers
 
-Each spacer in the planner's *Ramp parts* list is made with `make_spacer`, e.g. "Curve R249, turns left: 10 mm to
-20.3 mm":
+Every spacer in the document is an **adjustable object**. Select it and change its properties in the property editor
+(group *Spacer*); it rebuilds on recompute (F5 or the recompute button):
+
+| Property | What it sets |
+|---|---|
+| `BaseHeight`, `TopHeight` | The track heights at the spacer's low and high end, mm above the base tile: the ramp's entry and exit heights on this tile, and so its rise and grade |
+| `SpacerShape` | Straight, Curve, S-track or Wide S |
+| `Radius` | 216 or 249 (curves) |
+| `Hand` | Which way a curve turns, or an S-track shifts, going uphill |
+| `Lane` | −1, 0 or +1 at the west edge (where it sits on the tile, for checking) |
+
+Group *Result* shows the `Rise`, `TrackLength` and `GradePercent`, read-only, and the label follows the heights
+(`Curve_R249_L_10p0-20p5` = 10.0 to 20.5). Copy a spacer (Ctrl+C, Ctrl+V) for another line of the parts list.
+
+To edit spacers in a saved `hex-trak.FCStd`, FreeCAD must be able to import `hextrak_cad`: run the macro once in the
+session, or put `CAD/` on the path in the Python console (`import sys; sys.path.insert(0, r"<repo>\CAD")`) before
+opening the document. Without it the spacers still show, but don't rebuild.
+
+From the console, a line of the planner's *Ramp parts* list, e.g. "Curve R249, turns left: 10 mm to 20.3 mm":
 
 ```python
-shape = hextrak_cad.make_spacer("curve", 10.0, 20.3, radius=249, hand="L")
-Part.show(shape, "A2_spacer")
+obj = hextrak_cad.add_spacer(App.ActiveDocument, shape="curve", radius=249, hand="L", base_height=10, top_height=20.3)
+hextrak_cad.export_stl(obj, r"<repo>\CAD\export")
 ```
 
-Shapes: `"straight"`, `"curve"` (radius 216 or 249), `"s-track"`, `"wide-s"`; `hand` `"L"` or `"R"` is which way it
-turns or shifts going uphill. `export_stl(obj, folder)` writes an STL; keep one-off spacers for a layout in `CAD/export/`, which git ignores.
+Shapes: `"straight"`, `"curve"`, `"s-track"`, `"wide-s"`. Keep one-off spacers for a layout in `CAD/export/`, which git
+ignores.
 
 ## Choices made here (not yet in the design docs)
 
