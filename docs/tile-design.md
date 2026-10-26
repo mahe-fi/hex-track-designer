@@ -40,6 +40,14 @@ corner, on a tile below.
 - Track never comes within 34 of a post's centre; the planner's catalog test keeps it at more than 25 (post 8 + half the
   34 wide clearance outline).
 
+## Joining neighbouring tiles (proposed 2026-10-26)
+
+Detachable, no glue, nothing inserted from the top (scenery covers it) and no lifting the layout: **vertical sliding
+dovetails** moulded into the edges. Every edge has a tongue at +52 from the edge midpoint (clockwise) and a groove at
+−52, clear of the wire notches and post sockets. A neighbour's edge runs the other way, so a tongue always meets a
+groove at any rotation. A tile drops straight down into place, even among several neighbours, and lifts straight out;
+sideways it's locked. Sizes in [`../CAD/README.md`](../CAD/README.md).
+
 ## Ramp tiles
 
 From [`multi-level.md`](multi-level.md) §2.6. A ramp tile is a plain base tile (the scenery tile) with a **spacer** under
@@ -52,4 +60,4 @@ it may need a recess or a slightly lowered base tile there to keep the track lev
 
 - Unitrack height (deck to rail top), assumed about 6: it sets the clearance under level 1 (about 44).
 - The 24-818's wire exit and diameter, for the notches.
-- How neighbouring tiles are fixed to each other on one level (clips, pins, magnets), beyond the post sockets.
+- Whether tiles need a detent against lifting, so a group can be carried as one (the dovetails only lock sideways).
