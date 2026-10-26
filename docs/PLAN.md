@@ -15,7 +15,7 @@ All outside sources, and where they were downloaded from, are listed in [`backgr
 | Levels | One level | — | Two levels with ramp tiles (draft first, then build) | — |
 | BOM | Quantities of individual KATO pieces | — | — | Rounding up to packs (no prices or shop links) |
 | Storage | Local only: browser autosave + JSON import/export | — | — | — (no sharing tools) |
-| Export | **PDF**: layout image, list of track pieces, hex count | — | — | PNG/SVG export |
+| Export | **PDF**: layout image, list of track pieces, hex count | — | — | — (PDF only; no PNG/SVG export) |
 | Parallel tracks | **At most 3 per hex** (port offsets −1, 0, +1) | — | — | — |
 | R183 | **Not included** | — | — | R183 curves (cut-track tiles and/or the uncut 3-module 180° set) |
 | Part data | Part numbers in §1, checked against KATO lineup | — | — | Pack contents in §1 |
@@ -229,7 +229,7 @@ Phase 4 adds rounding up to pack sizes.
   used as the PDF title and for file names (`kitchen-loop-2026-10-21.json`; unnamed layouts are `hex-trak-layout-…`).
 - **Connection check:** after each change, mark mismatched or dangling ports (a red tick at the edge),
   plus a status line such as "3 open track ends". This is advice only, because open ends are normal for stub sidings.
-- **Info:** layout footprint (bounding box in metres), tile count, minimum radius used (milestone 4.4).
+- **Info:** layout footprint (bounding box in metres), tile count, minimum radius used (milestone 4.3).
 - **Persistence (local only):** autosave to localStorage, plus JSON file import and export.
 - **PDF export:** a page showing the layout drawing (vector, at the largest standard scale from 1:5 to 1:200 that fits A4,
   with date, hex count, footprint and a scale bar), followed by the track-piece list (part no., KATO number, description,
@@ -394,9 +394,10 @@ primitives lay, so new tiles need no BOM changes.
 
 - **4.1** Pack sizes: round each piece up to the packs it's sold in, and show the spares. No prices or shop links.
 - **4.2** Tile editor (compose custom tiles from primitives and save them to a user catalog).
-- **4.3** PNG/SVG export. (Share links and other sharing tools are out, decided 2026-10-26.)
-- **4.4** Tight-radius info: show the tightest radius in a layout, and possibly warn below KATO's R249 (see §8).
-- **4.5** R183 curves, which enable triple-track curves.
+- **4.3** Tight-radius info: show the tightest radius in a layout, and possibly warn below KATO's R249 (see §8).
+- **4.4** R183 curves, which enable triple-track curves.
+
+Dropped 2026-10-26: share links and other sharing tools, and PNG/SVG export (the PDF export is enough).
 
 ---
 
@@ -413,10 +414,10 @@ for level support posts, ramp spacers) is collected in [`tile-design.md`](tile-d
 - **Rolling stock on tight curves:** KATO's catalog says Unitrack Compact (R150 compact turnouts, R183 and tighter curves) isn't suitable for
   standard N-gauge vehicles, and that **R249 is the minimum radius for any vehicle that doesn't state its own**. HEX TRAK's standard R216 curve
   is tighter than that, and its compact turnouts use R150. The deck acknowledges this ("sharp curves will limit the locomotives and rolling stock").
-  Should the planner show the tightest radius in a layout, or warn about it? (Deferred to milestone 4.4.)
+  Should the planner show the tightest radius in a layout, or warn about it? (Deferred to milestone 4.3.)
 - **Module base size:** is the physical base exactly 248 mm across flats, or larger? This only affects the footprint figure.
 
-Decided: individual pieces only (rounding up to packs in phase 4; no prices, shop links or sharing tools), local storage only, PDF export in phase 1,
+Decided: individual pieces only (rounding up to packs in phase 4; no prices, shop links, sharing tools or image export), local storage only, PDF export in phase 1,
 at most 3 parallel tracks, no R183 in phase 1. Triple-track sections turn by using S-tracks to merge onto the inner positions.
 
 ## 9. Z scale with Rokuhan track
