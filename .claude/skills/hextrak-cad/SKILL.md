@@ -14,8 +14,9 @@ Assume these are installed and on the PATH. Don't install them, look for other c
 missing, say which and stop.
 
 - **FreeCAD 1.0 or newer.** `FreeCADCmd` (`freecadcmd.exe` on Windows) runs the script without the GUI; FreeCAD's own
-  Python runs it, no separate Python. If a FreeCAD MCP server is connected (tools named `mcp__freecad__*`), its
-  `execute_code` runs the same calls in the user's open FreeCAD and gives screenshots.
+  Python runs it, no separate Python. Every command below runs this way, from a shell: **no FreeCAD MCP server or
+  running FreeCAD GUI is needed.** If one happens to be connected (for example tools named `mcp__freecad__*`), its
+  `execute_code` can run the same Python calls in the user's open FreeCAD and show screenshots; that's optional.
 - **Node.js** (version in `.nvmrc`) and **pnpm**, with `pnpm install` done: only for reading a layout file, because the
   ramp heights come from the planner's own code (`pnpm ramp-parts`).
 
