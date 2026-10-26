@@ -124,6 +124,7 @@ export function chainEdges(tiles: PlacedTile[]): { tiles: ChainTile[] } | { prob
     const t = tiles[i];
     const tracks = tileTracks(tileType(t.typeId), t.rotation);
     if (!tracks) return { problem: `${tileName(tiles, i)} has a turnout, crossover or wye; ramps can't.` };
+    if (tracks.length === 0) return { problem: `${tileName(tiles, i)} has no track.` };
     const prev = i > 0 ? oppositeEdge(links[i - 1]) : null;
     const next = i < n - 1 ? links[i] : null;
     // The edges the first track joins; every track must join the same two, and they must face the chain.

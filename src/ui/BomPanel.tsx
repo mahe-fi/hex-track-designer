@@ -71,7 +71,9 @@ export function BomPanel() {
       </p>
 
       {bom.lines.length === 0 ? (
-        <p className="parts-empty">Place tiles to see the KATO pieces they need.</p>
+        <p className="parts-empty">
+          {tiles.length === 0 ? 'Place tiles to see the KATO pieces they need.' : 'These tiles have no track, so they need no pieces.'}
+        </p>
       ) : (
         <>
           <table className="parts-table">

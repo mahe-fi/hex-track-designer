@@ -110,3 +110,14 @@ test('keeps the layout after a reload', async ({ page }) => {
   await expect(page.locator('.status')).toHaveText(/^1 hex/);
   expect(await savedTiles(page)).toEqual([{ typeId: 'straight', q: 0, r: 0, rotation: 1 }]);
 });
+
+test('places a scenery tile, which has no track and adds no parts', async ({ page }) => {
+  await openApp(page);
+  await page.getByRole('tab', { name: /Scenery/ }).click();
+  await placeTile(page, 'Scenery', 0, 0);
+  expect(await savedTiles(page)).toEqual([{ typeId: 'scenery', q: 0, r: 0, rotation: 0 }]);
+  await expect(page.locator('.status')).toContainText('1 hex');
+  await expect(page.locator('.status')).not.toContainText('open');
+  await expect(page.getByRole('complementary', { name: 'Parts list' })).toContainText('These tiles have no track, so they need no pieces.');
+  await page.screenshot({ path: 'test-results/scenery.png' });
+});

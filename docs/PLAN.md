@@ -254,7 +254,7 @@ src/
              ports.ts (edge + lane offset), track.ts (turtle builder, sampling), primitives.ts (track primitives,
              mirroring), svg.ts (path data)
   catalog/   pieces.ts (KATO pieces: code, item no., group, routes, pack membership),
-             tiles.json (67 tiles; right-hand variants as mirrorOf), tiles.ts (loader, checks, palette tabs, rotations,
+             tiles.json (68 tiles, including a trackless scenery tile; right-hand variants as mirrorOf), tiles.ts (loader, checks, palette tabs, rotations,
              mirror images, tracks through a tile)
   bom/       recipes.ts (alternative ways to buy a piece), aggregate.ts (bill of materials, plain-text list)
   state/     layout.ts (placed tiles, levels, overlap, drawing order),
@@ -317,7 +317,7 @@ primitives lay, so new tiles need no BOM changes.
   - *Added by hand:* the deck's chained wye + 2× #4 turnout ladder (slide 12), which the search doesn't cover.
   - Result: 67 tiles. 66 match a research tile exactly (checked by `pnpm research` and its test); the ladder is the one exception.
   - The palette has ten tabs (Straight, Curves, Compact, S-track, Wide S, #4, #4 combos, #6, #6 combos, Crossover), none needing
-    scrolling at 1280 × 800.
+    scrolling at 1280 × 800. An eleventh, Scenery, was added on 2026-10-26 with an empty tile to fill out a layout.
   - Still limited to 3 tracks, no R183, no plain compact curves, no variable-length track.
 - **1.6 Connection check and persistence.** ✔ Done. Track ends are marked orange (open: no tile beyond) or red (mismatch:
   the next tile's track is missing or in another lane), with counts in the toolbar. The layout autosaves to the browser and

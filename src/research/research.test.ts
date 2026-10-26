@@ -40,8 +40,11 @@ describe('route search', () => {
   });
 });
 
-/** Catalog tiles the search can't produce: chained junctions (a turnout on another junction's branch) aren't searched. */
-const OUTSIDE_SEARCH = ['wye-ladder'];
+/**
+ * Catalog tiles the search can't produce: chained junctions (a turnout on another junction's branch) aren't searched,
+ * and the scenery tile has no track at all.
+ */
+const OUTSIDE_SEARCH = ['wye-ladder', 'scenery'];
 
 describe('full search', () => {
   let conns: ReturnType<typeof allConnections>;
@@ -56,7 +59,7 @@ describe('full search', () => {
     expect(t?.pieces).toEqual({ S29: 1, 'EP150-45L': 1, 'R315-15': 1, S62: 1, S33: 1 });
   });
 
-  it('finds every tile already in the catalog, except hand-made chained junctions', () => {
+  it('finds every tile already in the catalog, except hand-made chained junctions and scenery', () => {
     const keys = new Set(tiles.map((t) => t.key));
     for (const [key, id] of catalogKeys()) expect(keys.has(key), id).toBe(!OUTSIDE_SEARCH.includes(id));
   });

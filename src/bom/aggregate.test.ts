@@ -48,6 +48,11 @@ describe('bill of materials', () => {
     ]);
   });
 
+  it('needs no track pieces for a scenery tile', () => {
+    expect(billOfMaterials(tiles('scenery', 'scenery')).lines).toEqual([]);
+    expect(qty(billOfMaterials(tiles('straight', 'scenery')))).toEqual({ S248: 1 });
+  });
+
   it('applies recipe preferences to every tile', () => {
     const bom = billOfMaterials(tiles('straight', 'straight-triple', 'curve-r216', 'curve-r216'), {
       S248: 'S186+S62',
