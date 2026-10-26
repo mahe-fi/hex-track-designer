@@ -23,6 +23,8 @@ can be wired down through the notch, and power can be fed or carried on between 
 - It must take the wires from both rails of a track (the rails are 9 apart, either side of the lane's centreline), or
   one notch per rail.
 - **Still to measure:** where the 24-818 wire leaves the joiner and its diameter, to size the notch.
+- Where to feed power is up to whoever builds the layout. The planner doesn't count terminal unijoiners or track
+  wiring; the notches only make it possible anywhere.
 
 ## Corner sockets for level support posts (decided 2026-10-26)
 
