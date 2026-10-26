@@ -11,6 +11,7 @@
     "test": "vitest run --exclude 'src/research/**'",
     "test:watch": "vitest --exclude 'src/research/**'",
     "research": "tsx scripts/research.ts",
+    "ramp-parts": "tsx scripts/ramp-parts.ts",
     "test:research": "vitest run src/research",
     "test:all": "vitest run",
     "test:e2e": "playwright test"
