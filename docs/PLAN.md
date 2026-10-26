@@ -389,6 +389,11 @@ primitives lay, so new tiles need no BOM changes.
 
 ---
 
+## 7a. Tile design
+
+What the 3D-printed tiles must provide (dimensions, wire notches for terminal unijoiners at every port, corner sockets
+for level support posts, ramp spacers) is collected in [`tile-design.md`](tile-design.md).
+
 ## 8. Open questions and things to verify
 
 - **Part data:** every phase 1 part number is now known. S29 comes from 20-091 and S33 from 20-092, so the compact turnout tile uses
