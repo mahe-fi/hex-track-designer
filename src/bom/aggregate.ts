@@ -1,5 +1,6 @@
 import { piece, type PieceDef } from '../catalog/pieces';
 import { tileAssembly, tileType } from '../catalog/tiles';
+import { levelSupportsText, type LevelSupports } from './levelSupports';
 import { rampPartsText, type RampParts } from './rampParts';
 import { expandPiece, recipeFor, type BomPrefs, type Recipe } from './recipes';
 
@@ -74,10 +75,19 @@ export function billOfMaterials(tiles: readonly { typeId: string }[], prefs: Bom
   return { hexes: tiles.length, lines, included, recipes };
 }
 
-/** Plain-text parts list for pasting into a message or shopping note, with the ramp parts when there are ramps. */
-export function bomText(bom: Bom, ramps?: RampParts): string {
-  const rampLines = ramps ? rampPartsText(ramps) : [];
-  const rampSection = rampLines.length ? ['', ...rampLines] : [];
+/** Parts beyond KATO track that the parts list can include. */
+export interface OtherParts {
+  ramps?: RampParts;
+  supports?: LevelSupports;
+}
+
+/**
+ * Plain-text parts list for pasting into a message or shopping note, with the ramp parts and level supports when the
+ * layout has them.
+ */
+export function bomText(bom: Bom, { ramps, supports }: OtherParts = {}): string {
+  const section = (lines: string[]) => (lines.length ? ['', ...lines] : []);
+  const rampSection = [...section(ramps ? rampPartsText(ramps) : []), ...section(supports ? levelSupportsText(supports) : [])];
   if (bom.lines.length === 0) return [`HEX TRAK layout: ${bom.hexes} hexes, no track.`, ...rampSection].join('\n');
   const width = Math.max(...bom.lines.map((l) => String(l.qty).length));
   const rows = bom.lines.map(

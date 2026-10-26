@@ -141,6 +141,27 @@ parts list (§4). Outside the planner, for the CAD side: the spacer can't be tru
 ramp, so the first spacer may need a recess or a slightly lowered base tile there to keep the track level at the joint;
 and level 1 tiles over level 0 track need supports with 44 mm of clearance.
 
+### 2.7 Level supports (decided 2026-10-26)
+
+How a level 1 tile is held up, with track free to run under it:
+
+- **Always a tile under it.** Every raised tile stands on a tile on the level below; where nothing else goes there, a
+  scenery tile. So every support has the same height.
+- **Six hexagonal posts per raised tile, one in each corner, not shared.** A hexagon's corners are 120°, like a hex
+  tile's, so each post sits with one corner in the tile's corner and two sides along its edges, held in **sockets** in
+  the corners of the tiles above and below (a socket design for every tile, scenery included).
+- **Size:** 50 mm visible height (60 mm between levels less the 10 mm tile), sides of 8 mm (16 mm corner to corner,
+  13.9 mm across the flats). The socket depth, and so the printed length, is left to the CAD model.
+- **Why corners:** track crosses an edge only near its middle (lanes at −33, 0 and +33 mm on a 143.2 mm edge), so the
+  corners are always free. Measured over the whole catalog, no track centreline comes within 37.9 mm of a corner (the
+  wide S and the outer R249 curve come closest), or within 34 mm of a post's centre. With a post reaching 8 mm from its
+  centre and a train needing 17 mm beside its centreline (NMRA's 34 mm wide outline), that leaves about 9 mm, for curve
+  widening (NEM 103, still to be checked) and tolerances. A catalog test keeps it that way: every tile's track must stay
+  more than 8 + 17 = 25 mm from every post centre.
+- **The planner counts, doesn't draw:** the parts list (panel, copied text, PDF) gives the number of posts (six per
+  raised tile; ramp tiles and tiles parked on top of others don't count), and flags raised tiles with no tile under
+  them, as does the status line ("1 raised with nothing under").
+
 ## 3. On the canvas
 
 - **Ramp tiles:** chevrons along the track pointing uphill, and the tile's effective grade at its centre ("4.6%").

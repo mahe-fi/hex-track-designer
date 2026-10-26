@@ -3,6 +3,7 @@ import { checkConnections, countEnds } from '../state/connections';
 import { useEditor } from '../state/editorStore';
 import { LEVELS } from '../state/layout';
 import { conflictIds, rampStates, rampTilesById } from '../state/ramps';
+import { levelSupports } from '../bom/levelSupports';
 import { importLayout, layoutFileName, overlapWarning, serializeDoc } from '../state/persistence';
 import { downloadBlob, downloadText } from './download';
 import { LayoutName } from './LayoutName';
@@ -18,6 +19,7 @@ export function Toolbar() {
   const steep = rampTiles.filter((t) => t.steep);
   const steepest = Math.max(0, ...rampTiles.map((t) => t.effectiveGrade));
   const broken = ramps.filter((r) => r.problem);
+  const unsupported = useMemo(() => levelSupports(doc).unsupported.length, [doc]);
   const selectedCount = useEditor((s) => s.selectedIds.length);
   const hasSelection = selectedCount > 0;
 
@@ -158,6 +160,12 @@ export function Toolbar() {
           >
             {' · '}
             {steep.length} steep ramp {steep.length === 1 ? 'tile' : 'tiles'}
+          </span>
+        )}
+        {unsupported > 0 && (
+          <span className="status-overlap" title="Raised tiles need a tile under them for their posts to stand on (a scenery tile if nothing else)">
+            {' · '}
+            {unsupported} raised with nothing under
           </span>
         )}
         {broken.length > 0 && (

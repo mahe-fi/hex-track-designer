@@ -1,5 +1,7 @@
 import type { Bom } from '../bom/aggregate';
-import { formatGrade, rampTileText, type RampParts } from '../bom/rampParts';
+import type { OtherParts } from '../bom/aggregate';
+import { levelSupportsLines } from '../bom/levelSupports';
+import { formatGrade, rampTileText } from '../bom/rampParts';
 import type { BomPrefs } from '../bom/recipes';
 
 /** A4 in mm, portrait. */
@@ -67,9 +69,10 @@ export type PartsRow =
 
 /**
  * The printed parts list: pieces to buy by group, pieces that come in other packs, the build options in use (the
- * recipe option chosen for each piece that has alternatives), and the ramp parts when there are ramps.
+ * recipe option chosen for each piece that has alternatives), and the ramp parts and level supports when the layout has
+ * them.
  */
-export function partsRows(bom: Bom, prefs: BomPrefs, ramps?: RampParts): PartsRow[] {
+export function partsRows(bom: Bom, prefs: BomPrefs, { ramps, supports }: OtherParts = {}): PartsRow[] {
   const rows: PartsRow[] = [{ kind: 'heading', text: 'Track pieces to buy' }];
   bom.lines.forEach((l, i) => {
     if (i === 0 || bom.lines[i - 1].group !== l.group) rows.push({ kind: 'group', text: l.group });
@@ -104,6 +107,12 @@ export function partsRows(bom: Bom, prefs: BomPrefs, ramps?: RampParts): PartsRo
       rows.push({ kind: 'group', text: `Ramp ${r.letter}, grade ${formatGrade(r.grade)}` });
       r.tiles.forEach((t, i) => rows.push({ kind: 'note', text: rampTileText(r.letter, i, t) }));
     }
+  }
+
+  const supportLines = supports ? levelSupportsLines(supports) : [];
+  if (supportLines.length > 0) {
+    rows.push({ kind: 'heading', text: 'Level supports' });
+    for (const text of supportLines) rows.push({ kind: 'note', text });
   }
   return rows;
 }
