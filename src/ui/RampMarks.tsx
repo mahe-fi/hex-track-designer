@@ -1,0 +1,121 @@
+import { tileTracks, tileType } from '../catalog/tiles';
+import { APOTHEM, hexToPixel, type Edge } from '../geometry/hex';
+import type { Point } from '../geometry/pose';
+import { portPose } from '../geometry/ports';
+import { hexOutlinePath } from '../geometry/svg';
+import type { PlacedTile } from '../state/layout';
+import type { RampState, RampTile } from '../state/ramps';
+import { formatGrade, formatMm } from './format';
+
+const OUTLINE = hexOutlinePath();
+/** How far inside the hex edge (mm) height labels sit, and how far along it, clear of a middle-lane track. */
+const LABEL_INSET = 26;
+const LABEL_ALONG = 42;
+/**
+ * Where the grade and spacer labels sit, stacked above the hex centre (mm). Near the centre they're clear of the edge
+ * height labels on every rotation, and of the track: a middle-lane straight runs through the centre, below them, and
+ * curves pass at least 216 − 143 = 73 mm from it.
+ */
+const GRADE_Y = -48;
+const SPACER_Y = -20;
+/** Chevron size along and across the track, in mm. */
+const CHEVRON_LENGTH = 12;
+const CHEVRON_HALF_WIDTH = 14;
+
+
+/**
+ * A point inside the hex near an edge, in mm around the hex centre: inset from the edge midpoint, and moved along the
+ * edge so the label sits beside the track rather than on it, towards the bottom of the hex, away from the grade and
+ * spacer labels above the centre.
+ */
+function nearEdge(e: Edge): Point {
+  const p = portPose({ edge: e, offset: 0 });
+  const k = (APOTHEM - LABEL_INSET) / APOTHEM;
+  const down = Math.cos(p.heading) >= 0 ? 1 : -1; // the direction along the edge (−sin, cos), turned to point down
+  return { x: p.x * k - down * Math.sin(p.heading) * LABEL_ALONG, y: p.y * k + down * Math.cos(p.heading) * LABEL_ALONG };
+}
+
+/** Chevrons pointing uphill along each track of a ramp tile, as path data in mm around the hex centre. */
+function chevrons(tile: PlacedTile, ramp: RampTile): string {
+  const tracks = tileTracks(tileType(tile.typeId), tile.rotation) ?? [];
+  return tracks
+    .flatMap((track) => {
+      const path = track.ends[0].edge === ramp.entryEdge ? track.path : [...track.path].reverse();
+      return [1 / 3, 2 / 3].map((f) => {
+        const i = Math.min(path.length - 2, Math.round(f * (path.length - 1)));
+        const [a, b] = [path[i], path[i + 1]];
+        const len = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+        const [dx, dy] = [(b.x - a.x) / len, (b.y - a.y) / len];
+        const back = { x: a.x - dx * CHEVRON_LENGTH, y: a.y - dy * CHEVRON_LENGTH };
+        const n = (v: number) => +v.toFixed(2);
+        return (
+          `M${n(back.x - dy * CHEVRON_HALF_WIDTH)} ${n(back.y + dx * CHEVRON_HALF_WIDTH)} L${n(a.x)} ${n(a.y)} ` +
+          `L${n(back.x + dy * CHEVRON_HALF_WIDTH)} ${n(back.y - dx * CHEVRON_HALF_WIDTH)}`
+        );
+      });
+    })
+    .join(' ');
+}
+
+interface Props {
+  ramps: RampState[];
+  tiles: PlacedTile[];
+  selectedIds: string[];
+  /** Tiles being dragged, which are drawn at the pointer instead. */
+  moving: Set<string>;
+}
+
+/**
+ * What the canvas shows on ramps (docs/multi-level.md §3): chevrons pointing uphill, each tile's effective grade (amber
+ * with ⚠ when steep), the ramp letter and the heights at its two ends, and for a selected ramp the height at every tile
+ * edge and each tile's spacer. Broken ramps get a dashed red outline. Drawn over the tiles; it takes no clicks.
+ */
+export function RampMarks({ ramps, tiles, selectedIds, moving }: Props) {
+  const byId = new Map(tiles.map((t) => [t.id, t]));
+  return (
+    <g pointerEvents="none">
+      {ramps.map((state) => {
+        if (state.problem) {
+          return state.ramp.tileIds.map((id) => {
+            const t = byId.get(id);
+            if (!t || moving.has(id)) return null;
+            const c = hexToPixel(t);
+            return <path key={`broken:${id}`} className="ramp-broken" transform={`translate(${c.x} ${c.y})`} d={OUTLINE} />;
+          });
+        }
+        const selected = state.ramp.tileIds.some((id) => selectedIds.includes(id));
+        const last = state.tiles.length - 1;
+        return state.tiles.map((rt) => {
+          const t = byId.get(rt.tileId);
+          if (!t || moving.has(t.id)) return null;
+          const c = hexToPixel(t);
+          const heightLabel = (e: Edge, text: string, key: string) => {
+            const p = nearEdge(e);
+            return (
+              <text key={key} className="ramp-label ramp-height" x={p.x} y={p.y} textAnchor="middle" dominantBaseline="middle">
+                {text}
+              </text>
+            );
+          };
+          return (
+            <g key={`ramp:${t.id}`} transform={`translate(${c.x} ${c.y})`} className={rt.steep ? 'ramp-tile steep' : 'ramp-tile'}>
+              {rt.steep && <path className="ramp-steep" d={OUTLINE} />}
+              <path className="ramp-chevron" d={chevrons(t, rt)} />
+              <text className="ramp-label ramp-grade" y={GRADE_Y} textAnchor="middle" dominantBaseline="middle">
+                {rt.steep ? `⚠ ${formatGrade(rt.effectiveGrade)}` : formatGrade(rt.effectiveGrade)}
+              </text>
+              {rt.index === 0 && heightLabel(rt.entryEdge, `${state.letter} ${formatMm(rt.entryHeight)}`, 'low')}
+              {rt.index === last && heightLabel(rt.exitEdge, `${state.letter} ${formatMm(rt.exitHeight)}`, 'high')}
+              {selected && rt.index !== last && heightLabel(rt.exitEdge, formatMm(rt.exitHeight), 'exit')}
+              {selected && rt.index > 0 && (
+                <text className="ramp-label ramp-spacer" y={SPACER_Y} textAnchor="middle" dominantBaseline="middle">
+                  {`spacer ${formatMm(rt.spacer)}`}
+                </text>
+              )}
+            </g>
+          );
+        });
+      })}
+    </g>
+  );
+}

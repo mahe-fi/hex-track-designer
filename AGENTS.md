@@ -18,6 +18,11 @@
 - **Clean, modular structure:** small modules with one job each, grouped by area (`geometry/`, `catalog/`, `bom/`,
   `state/`, `ui/`). Follow the existing layout before inventing a new one.
 - **Human-readable:** clear names, plain control flow, no clever tricks. Match the style of the surrounding code.
+- **Metric units only. No exceptions.** Every length, radius, height, distance and constant in code, tests and docs is
+  in millimetres (or metres where that reads better), and grades are fractions or percent. Never use inches, feet or
+  any other imperial unit, and never convert to or from them, not even inside a formula or a test. When a source gives
+  a figure in imperial units, convert it once, by hand, and write down only the metric result; at most, mention the
+  original wording once in `docs/background/` as a citation.
 - **Function comments:** give every exported function a short, clear comment saying what it does, including
   units and conventions where they matter (mm, degrees, edge numbering). Explain *why* when the code can't;
   don't restate the code.

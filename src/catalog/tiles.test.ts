@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { canonicalRotation, checkCatalog, distinctRotations, MAX_TILES_PER_TAB, mirrorAxis, mirroredTile, mirrorImage, paletteTabs, TILE_CATEGORIES, TILE_TYPES, tilePorts, tileType } from './tiles';
-import { portKey } from '../geometry/ports';
+import { canonicalRotation, checkCatalog, distinctRotations, MAX_TILES_PER_TAB, mirrorAxis, mirroredTile, mirrorImage, paletteTabs, TILE_CATEGORIES, TILE_TYPES, tilePorts, tileTracks, tileType } from './tiles';
+import { portKey, portPose, SNAP_TOLERANCE } from '../geometry/ports';
 import tileData from './tiles.json';
 import { edge } from '../geometry/hex';
 import { distance, deg } from '../geometry/pose';
@@ -98,6 +98,54 @@ describe('tile catalog', () => {
       { edge: 5, offset: 0 },
       { edge: 1, offset: 0 },
     ]);
+  });
+});
+
+describe('tracks through a tile', () => {
+  const ends = (typeId: string, rotation = 0) => tileTracks(tileType(typeId), rotation)!.map((t) => t.ends.map(portKey));
+
+  it('measures a straight: 248 mm from the W edge to the E edge, no curve', () => {
+    const [t] = tileTracks(tileType('straight'))!;
+    expect(t.ends.map(portKey)).toEqual(['3:0', '0:0']);
+    expect(t.length).toBeCloseTo(248, 6);
+    expect(t.minRadius).toBe(Infinity);
+  });
+
+  it('measures curves along the arc: R249 60° = 249·π/3 = 260.75 mm, R216 60° = 226.19 mm', () => {
+    const [outer] = tileTracks(tileType('curve-r249'))!;
+    expect(outer.length).toBeCloseTo(260.75, 2);
+    expect(outer.minRadius).toBe(249);
+    const [inner] = tileTracks(tileType('curve-r216'))!;
+    expect(inner.length).toBeCloseTo(226.19, 2);
+    expect(inner.ends.map((p) => p.edge)).toEqual([3, 5]);
+  });
+
+  it('measures an S-track as 2 × R481 15° = 2 · 481 · π/12 = 251.85 mm', () => {
+    const [t] = tileTracks(tileType('s-track-L'))!;
+    expect(t.length).toBeCloseTo(251.85, 2);
+    expect(t.minRadius).toBe(481);
+  });
+
+  it('lists each parallel track, turned with the tile', () => {
+    expect(ends('straight-double')).toEqual([
+      ['3:0', '0:0'],
+      ['3:1', '0:-1'],
+    ]);
+    expect(ends('straight', 1)).toEqual([['4:0', '1:0']]);
+  });
+
+  it('samples the path from the first end to the second', () => {
+    const [t] = tileTracks(tileType('curve-r249'), 2)!;
+    // Real pieces end within the snap tolerance of the port, not exactly on it (about 1.2 mm off for this curve).
+    const near = (a: { x: number; y: number }, b: { x: number; y: number }) => Math.hypot(a.x - b.x, a.y - b.y) < SNAP_TOLERANCE;
+    expect(near(t.path[0], portPose(t.ends[0]))).toBe(true);
+    expect(near(t.path[t.path.length - 1], portPose(t.ends[1]))).toBe(true);
+  });
+
+  it('has no plain tracks for tiles with a junction', () => {
+    for (const id of ['turnout-compact-L', 'turnout4-L', 'wye', 'crossover-L', 'turnout-compact-L-parallel']) {
+      expect(tileTracks(tileType(id))).toBeNull();
+    }
   });
 });
 

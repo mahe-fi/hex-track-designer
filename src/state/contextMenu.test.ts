@@ -39,6 +39,7 @@ describe('context menu items', () => {
       'Mirror',
       'Up a level',
       'Down a level',
+      'Make ramp',
       'Select connected',
       'Delete',
     ]);
@@ -55,6 +56,13 @@ describe('context menu items', () => {
       [0, 0], // pivot: the first of two equally near the middle
       [0, 1], // east → south-east
     ]);
+    item('Make ramp').run();
+    expect(s().notice?.title).toBe("The selection can't be a ramp"); // nothing at its ends
+    useEditor.setState({ doc: { ...s().doc, ramps: [{ id: 'r', tileIds: s().selectedIds }] } });
+    expect(labels(true)).toContain('Remove ramp');
+    expect(labels(true)).not.toContain('Make ramp');
+    item('Remove ramp').run();
+    expect(s().doc.ramps).toHaveLength(0);
     item('Up a level').run();
     expect(s().doc.tiles.map((t) => t.level)).toEqual([1, 1]);
     expect(item('Up a level').enabled).toBe(false); // already on the top level

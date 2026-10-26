@@ -163,7 +163,13 @@ describe('editor store', () => {
       bomPrefs: { S248: '4xS62' },
     });
     expect(dropped).toEqual(['tile 2: unknown tile type "nope"']);
-    expect(s().doc).toEqual({ name: '', tiles: [{ id: 'x', typeId: 'curve-r216', q: 2, r: 0, rotation: 1, level: 0 }], bomPrefs: { S248: '4xS62' } });
+    expect(s().doc).toEqual({
+      name: '',
+      tiles: [{ id: 'x', typeId: 'curve-r216', q: 2, r: 0, rotation: 1, level: 0 }],
+      ramps: [],
+      bomPrefs: { S248: '4xS62' },
+      gradeLimit: 5, // a file without one gets the default
+    });
     expect(s().selectedIds).toEqual([]);
   });
 
@@ -386,6 +392,84 @@ describe('editor store', () => {
         [0, 0, 0],
         [0, 0, 1],
       ]);
+    });
+  });
+
+  describe('ramps', () => {
+    /** A level 0 straight, n straights to make the ramp (selected, returned), and a level 1 straight after them. */
+    const chain = (n: number) => {
+      dropNew('straight', -1, 0);
+      for (let q = 0; q < n; q++) dropNew('straight', q, 0);
+      s().setActiveLevel(1);
+      dropNew('straight', n, 0);
+      s().setActiveLevel(0);
+      const ids = s().doc.tiles.slice(1, n + 1).map((t) => t.id);
+      s().select(ids);
+      return ids;
+    };
+
+    it('makes the selected run of track a ramp as one undo step, and removes it', () => {
+      const ids = chain(3);
+      s().makeRamp();
+      expect(s().doc.ramps.map((r) => r.tileIds)).toEqual([ids]);
+      s().removeRamp();
+      expect(s().doc.ramps).toEqual([]);
+      s().undo();
+      expect(s().doc.ramps).toHaveLength(1);
+      s().undo();
+      expect(s().doc.ramps).toEqual([]);
+      expect(s().doc.tiles).toHaveLength(5);
+    });
+
+    it('explains why a selection cannot be a ramp, changing nothing', () => {
+      dropNew('straight', 0, 0);
+      const before = s().doc;
+      s().makeRamp();
+      expect(s().doc).toBe(before);
+      expect(s().notice).toEqual({
+        title: "The selection can't be a ramp",
+        lines: ["The track at one end of tile 1 (Straight) doesn't run into another tile. A ramp joins track on one level to track on another."],
+      });
+    });
+
+    it('copies a whole ramp as a ramp when pasted', () => {
+      chain(2);
+      s().makeRamp();
+      s().copy();
+      s().setHover({ pointer, hex: { q: 0, r: 3 } });
+      s().paste();
+      s().endDrag();
+      expect(s().doc.ramps).toHaveLength(2);
+      expect(s().doc.ramps[1].tileIds).toEqual(s().selectedIds);
+    });
+
+    it('keeps a ramp whose tile was deleted, so undo or Remove ramp can fix it, until its last tile goes', () => {
+      const [a, b] = chain(2);
+      s().makeRamp();
+      s().select([b]);
+      s().deleteSelected();
+      expect(s().doc.ramps).toHaveLength(1);
+      s().select([a]);
+      s().deleteSelected();
+      expect(s().doc.ramps).toEqual([]);
+      s().undo();
+      expect(s().doc.ramps).toHaveLength(1); // back with its remaining tile
+    });
+
+    it('removes a ramp deleted as a whole', () => {
+      chain(3);
+      s().makeRamp();
+      s().deleteSelected();
+      expect(s().doc.ramps).toEqual([]);
+    });
+
+    it('sets the grade limit as an undo step, only when it changes', () => {
+      s().setGradeLimit(5);
+      expect(s().history.past).toHaveLength(0);
+      s().setGradeLimit(4);
+      expect(s().doc.gradeLimit).toBe(4);
+      s().undo();
+      expect(s().doc.gradeLimit).toBe(5);
     });
   });
 

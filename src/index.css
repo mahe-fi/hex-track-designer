@@ -11,6 +11,7 @@
   --joint: #222;
   --select: #1f5fbf;
   --blocked: #d33;
+  --steep: #c66a00;
   --end-open: #e8890c;
   --end-mismatch: #d11;
   --text: #1a1a1a;
@@ -350,8 +351,10 @@ body {
   margin-bottom: 2px;
 }
 
-.recipes select {
+.recipes select,
+.recipes input {
   width: 100%;
+  box-sizing: border-box;
   font-size: 0.8rem;
 }
 
@@ -424,6 +427,63 @@ body {
 /* Each level has its own tint; level 1 tiles cast a shadow on what's below. */
 .level-1 .hex-base {
   fill: var(--hex-level-1);
+}
+
+/* Ramp tiles shade from the level 0 tint to the level 1 tint as they climb (--ramp-mix is set per tile). */
+.ramp .hex-base {
+  fill: color-mix(in srgb, var(--hex-level-1) var(--ramp-mix, 0%), var(--hex));
+}
+
+.ramp-chevron {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.7;
+}
+
+.ramp-label {
+  font-size: 26px;
+  font-weight: 700;
+  fill: var(--text);
+  stroke: #fff;
+  stroke-width: 4px;
+  paint-order: stroke;
+}
+
+.ramp-height,
+.ramp-spacer {
+  font-size: 21px;
+  font-weight: 600;
+}
+
+.ramp-tile.steep .ramp-grade {
+  fill: var(--steep);
+}
+
+.ramp-steep {
+  fill: none;
+  stroke: var(--steep);
+  stroke-width: 4;
+  vector-effect: non-scaling-stroke;
+}
+
+.ramp-broken {
+  fill: none;
+  stroke: var(--blocked);
+  stroke-width: 3;
+  stroke-dasharray: 8 6;
+  vector-effect: non-scaling-stroke;
+}
+
+.status-steep {
+  color: var(--steep);
+}
+
+/* A tile over one on a lower level has a see-through base, so the track below shows; its own track stays solid. */
+.above .hex-base {
+  fill-opacity: 0.45;
 }
 
 .level-shadow {

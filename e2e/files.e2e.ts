@@ -38,7 +38,9 @@ test('exports the layout as a file named after it, and imports it again', async 
     version: 2,
     name: 'Kitchen loop',
     tiles: [straight],
+    ramps: [],
     bomPrefs: { S248: '4xS62' },
+    gradeLimit: 5,
   });
 
   // Start again, then bring the file back.

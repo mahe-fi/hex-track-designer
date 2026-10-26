@@ -1,10 +1,10 @@
 import type { LayoutDoc } from './document';
 import type { EditorState, Notice } from './editorStore';
-import { overlappingIds } from './layout';
+import { conflictIds } from './ramps';
 
 /** What a layout file says it is. Files from other apps, or from newer versions of this one, are refused. */
 export const FILE_FORMAT = 'hex-trak-layout';
-/** Version 2 added tile levels; version 1 files load with every tile on level 0. */
+/** Version 2 added tile levels, ramps and the grade limit; version 1 files load with every tile on level 0. */
 export const FILE_VERSION = 2;
 /** Where autosave keeps the current layout in the browser. */
 export const STORAGE_KEY = 'hex-trak-planner/layout';
@@ -17,8 +17,8 @@ type Editor = Pick<EditorState, 'doc' | 'loadDoc' | 'showNotice'>;
 
 /** The layout as file text: pretty-printed JSON with a format name and version. */
 export function serializeDoc(doc: LayoutDoc): string {
-  const { name, tiles, bomPrefs } = doc;
-  return JSON.stringify({ format: FILE_FORMAT, version: FILE_VERSION, name, tiles, bomPrefs }, null, 2);
+  const { name, tiles, ramps, bomPrefs, gradeLimit } = doc;
+  return JSON.stringify({ format: FILE_FORMAT, version: FILE_VERSION, name, tiles, ramps, bomPrefs, gradeLimit }, null, 2);
 }
 
 /**
@@ -41,17 +41,18 @@ export function parseDocText(text: string): { data: unknown } | { error: string 
 }
 
 /**
- * The warning to show after saving a layout as a file or PDF while some tiles lie on top of others, or null when
- * none do. The file is saved anyway: overlaps are work in progress, not damage.
+ * The warning to show after saving a layout as a file or PDF while some tiles are drawn red (lying on top of others, or
+ * above or below a ramp; see conflictIds), or null when none are. The file is saved anyway: overlaps are work in
+ * progress, not damage.
  */
 export function overlapWarning(doc: LayoutDoc, saved: 'file' | 'pdf'): Notice | null {
-  const count = overlappingIds(doc.tiles).size;
+  const count = conflictIds(doc).size;
   if (count === 0) return null;
   const tiles = count === 1 ? '1 tile lies' : `${count} tiles lie`;
   return {
     title: saved === 'file' ? 'Saved with overlapping tiles' : 'PDF made with overlapping tiles',
     lines: [
-      `${tiles} on top of other tiles (drawn red).`,
+      `${tiles} on top of other tiles, or above or below a ramp (drawn red).`,
       saved === 'file'
         ? 'They are saved as they are. Move them to free hexes to finish the layout.'
         : 'The drawing shows them on top, and the parts list counts them. Move them to free hexes to finish the layout.',

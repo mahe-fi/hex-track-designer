@@ -1,7 +1,8 @@
 import { tilePorts, tileType } from '../catalog/tiles';
-import { neighbor, type Axial } from '../geometry/hex';
+import { hexKey, neighbor, oppositeEdge, type Axial, type Edge } from '../geometry/hex';
 import { matingPort, portKey, type Port } from '../geometry/ports';
-import { overlappingIds, placeKey, type PlacedTile } from './layout';
+import { LEVEL_SPACING, overlappingIds, type PlacedTile } from './layout';
+import { HEIGHT_TOLERANCE, type RampTile } from './ramps';
 
 /**
  * How a track end at a tile edge meets the neighbouring tile:
@@ -33,19 +34,39 @@ function portsOf(t: PlacedTile): Port[] {
   return ports;
 }
 
+/** Ramp tiles' edges and heights by tile id, as rampStates gives them. */
+export type RampHeights = ReadonlyMap<string, Pick<RampTile, 'entryEdge' | 'exitEdge' | 'entryHeight' | 'exitHeight'>>;
+
 /**
- * Check every track end on the layout against its neighbouring tile on the same level; a tile on another level is no
- * neighbour, so an end facing only that is open. Tiles lying on top of other tiles (see overlappingIds) are left out:
- * they're marked as overlapping instead, and the tile underneath is checked.
+ * Height of a tile's surface at an edge, in mm above level 0: its level's height, or on a ramp the track height at its
+ * entry or exit edge, and halfway between at the other edges (there's no track there, so only the rough height counts).
  */
-export function checkConnections(tiles: readonly PlacedTile[]): TrackEnd[] {
+function heightAt(t: PlacedTile, e: Edge, ramps: RampHeights): number {
+  const r = ramps.get(t.id);
+  if (!r) return t.level * LEVEL_SPACING;
+  if (e === r.entryEdge) return r.entryHeight;
+  if (e === r.exitEdge) return r.exitHeight;
+  return (r.entryHeight + r.exitHeight) / 2;
+}
+
+/**
+ * Check every track end on the layout against the neighbouring tile at the same height: on the same level, or the
+ * matching end of a ramp. A tile at another height is no neighbour, so an end facing only that is open. Tiles lying on
+ * top of other tiles (see overlappingIds) are left out: they're marked as overlapping instead, and the tile underneath
+ * is checked.
+ */
+export function checkConnections(tiles: readonly PlacedTile[], ramps: RampHeights = new Map()): TrackEnd[] {
   const over = overlappingIds(tiles);
   const base = tiles.filter((t) => !over.has(t.id));
-  const byPlace = new Map(base.map((t) => [placeKey(t), t]));
+  const byHex = new Map<string, PlacedTile[]>();
+  for (const t of base) byHex.set(hexKey(t), [...(byHex.get(hexKey(t)) ?? []), t]);
   return base.flatMap((t) =>
     portsOf(t).map((port) => {
-      const n = neighbor(t, port.edge);
-      const other = byPlace.get(placeKey({ ...n, level: t.level }));
+      const height = heightAt(t, port.edge, ramps);
+      const facing = oppositeEdge(port.edge);
+      const other = byHex
+        .get(hexKey(neighbor(t, port.edge)))
+        ?.find((o) => Math.abs(heightAt(o, facing, ramps) - height) < HEIGHT_TOLERANCE);
       const wanted = portKey(matingPort(port));
       const status: EndStatus = !other ? 'open' : portsOf(other).some((p) => portKey(p) === wanted) ? 'connected' : 'mismatch';
       return { tileId: t.id, hex: { q: t.q, r: t.r }, port, status };

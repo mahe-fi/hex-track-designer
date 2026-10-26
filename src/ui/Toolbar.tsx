@@ -1,16 +1,23 @@
 import { useMemo, useRef, useState } from 'react';
 import { checkConnections, countEnds } from '../state/connections';
 import { useEditor } from '../state/editorStore';
-import { LEVELS, overlappingIds } from '../state/layout';
+import { LEVELS } from '../state/layout';
+import { conflictIds, rampStates, rampTilesById } from '../state/ramps';
 import { importLayout, layoutFileName, overlapWarning, serializeDoc } from '../state/persistence';
 import { downloadBlob, downloadText } from './download';
 import { LayoutName } from './LayoutName';
+import { formatGrade } from './format';
 
 export function Toolbar() {
-  const tiles = useEditor((s) => s.doc.tiles);
-  const count = tiles.length;
-  const ends = useMemo(() => countEnds(checkConnections(tiles)), [tiles]);
-  const overlapping = useMemo(() => overlappingIds(tiles).size, [tiles]);
+  const doc = useEditor((s) => s.doc);
+  const count = doc.tiles.length;
+  const ramps = useMemo(() => rampStates(doc), [doc]);
+  const ends = useMemo(() => countEnds(checkConnections(doc.tiles, rampTilesById(ramps))), [doc.tiles, ramps]);
+  const overlapping = useMemo(() => conflictIds(doc).size, [doc]);
+  const rampTiles = ramps.flatMap((r) => r.tiles);
+  const steep = rampTiles.filter((t) => t.steep);
+  const steepest = Math.max(0, ...rampTiles.map((t) => t.effectiveGrade));
+  const broken = ramps.filter((r) => r.problem);
   const selectedCount = useEditor((s) => s.selectedIds.length);
   const hasSelection = selectedCount > 0;
 
@@ -136,9 +143,27 @@ export function Toolbar() {
           </span>
         )}
         {overlapping > 0 && (
-          <span className="status-overlap" title="Tiles lying on top of other tiles (drawn red). Move them to free hexes.">
+          <span
+            className="status-overlap"
+            title="Tiles lying on top of other tiles, or above or below a ramp (drawn red). Move them to free hexes."
+          >
             {' · '}
             {overlapping} overlapping
+          </span>
+        )}
+        {steep.length > 0 && (
+          <span
+            className="status-steep"
+            title={`Ramp tiles steeper than ${doc.gradeLimit}% with curve drag (amber); the steepest is ${formatGrade(steepest)}`}
+          >
+            {' · '}
+            {steep.length} steep ramp {steep.length === 1 ? 'tile' : 'tiles'}
+          </span>
+        )}
+        {broken.length > 0 && (
+          <span className="status-overlap" title={broken.map((r) => `Ramp ${r.letter}: ${r.problem}`).join('\n')}>
+            {' · '}
+            {broken.length} broken {broken.length === 1 ? 'ramp' : 'ramps'}
           </span>
         )}
         {ends.mismatch > 0 && (

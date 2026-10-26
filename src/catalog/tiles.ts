@@ -1,7 +1,7 @@
-import { deg } from '../geometry/pose';
+import { deg, type Point, type Segment } from '../geometry/pose';
 import { MAX_OFFSET, portKey, rotatePort, type Port } from '../geometry/ports';
 import { assemblyPorts, mirrorPlacement, PRIMITIVE_KINDS, primitiveAssembly, type Placement, type Primitive } from '../geometry/primitives';
-import { mergeAssemblies, rotateAssembly, type Assembly } from '../geometry/track';
+import { mergeAssemblies, pieceRoutes, rotateAssembly, sampleRoute, type Assembly } from '../geometry/track';
 import tileData from './tiles.json';
 
 /** Palette tabs: category id and tab label, in tab order. */
@@ -132,6 +132,43 @@ export function tileAssembly(t: TileType, rotation = 0): Assembly {
 
 export function tilePorts(t: TileType, rotation = 0): Port[] {
   return assemblyPorts(tileAssembly(t)).map((p) => rotatePort(p, rotation));
+}
+
+/** One track running through a tile from edge to edge, as ramps need it (see tileTracks). */
+export interface TileTrack {
+  /** The ports at its two ends, with the tile's rotation applied; the path runs from the first to the second. */
+  ends: [Port, Port];
+  /** Track length along the centreline, in mm. */
+  length: number;
+  /** Radius of its tightest curve in mm; Infinity for straight track. */
+  minRadius: number;
+  /** Points along the centreline, about 5 mm apart, in mm around the hex centre, from ends[0] to ends[1]. */
+  path: Point[];
+}
+
+/** Primitives that are one plain track from edge to edge; the others have junctions (turnouts, crossovers, wyes). */
+const PLAIN_TRACK: readonly Primitive['kind'][] = ['straight', 'curve60', 'sTrack', 'wideS'];
+
+const segmentLength = (s: Segment) => (s.kind === 'line' ? s.length : s.kind === 'arc' ? (s.radius * Math.abs(s.angle) * Math.PI) / 180 : 0);
+
+/**
+ * The tracks on a tile turned by `rotation`, one per primitive, or null when the tile has a junction (a turnout,
+ * crossover or wye), whose tracks don't each run on their own from one edge to another.
+ */
+export function tileTracks(t: TileType, rotation = 0): TileTrack[] | null {
+  if (!t.primitives.every(({ prim }) => PLAIN_TRACK.includes(prim.kind))) return null;
+  return t.primitives.map(({ prim, rotation: r }) => {
+    const asm = rotateAssembly(primitiveAssembly(prim), deg(60 * (r + rotation)));
+    const [start, end] = assemblyPorts(asm);
+    const segments = asm.pieces.flatMap((p) => pieceRoutes(p)[0]);
+    const arcs = segments.flatMap((s) => (s.kind === 'arc' ? [s.radius] : []));
+    return {
+      ends: [start, end],
+      length: segments.reduce((sum, s) => sum + segmentLength(s), 0),
+      minRadius: Math.min(Infinity, ...arcs),
+      path: asm.pieces.flatMap((p, i) => sampleRoute(p.pose, pieceRoutes(p)[0]).slice(i === 0 ? 0 : 1)),
+    };
+  });
 }
 
 /**

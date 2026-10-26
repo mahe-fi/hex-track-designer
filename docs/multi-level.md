@@ -29,18 +29,27 @@ Still as decided: **levels are 60 mm apart** (tile top to tile top) and **tiles 
 
 ### 2.1 Making a ramp
 
-1. Select a chain of tiles on the active level (Shift-click, as for any group).
-2. Choose **Make ramp** (toolbar button or context menu).
-3. The planner checks the chain (§2.2), puts the low end at the active level and the high end one level up, and shows
-   the grades. **Reverse ramp** swaps the ends; **Remove ramp** puts the tiles back on the level of the low end.
+Reworked 2026-10-26: **a ramp has no direction of its own.** It is a run of track whose two ends lead to different
+levels; which end is low is read from those ends every time the layout changes.
 
-The low end is the end whose outer neighbour is on the active level. When both or neither are, it's the first tile
-selected, and Reverse fixes it if that's wrong.
+1. Select the tiles: one continuous run of track, on any levels (Shift-click picks neighbours on either level).
+2. Choose **Make ramp** in the context menu.
+3. The planner checks the run (§2.2) and that **the track enters at one level and leaves at another**: at one end it
+   runs into a tile on one level, at the other end into a tile on another level. Only tiles the track lines up with
+   count (not tiles merely beside the end, tiles parked on top of others, or tiles of other ramps): when a ramp climbs
+   over its own start, both ends face the same hex. The ramp's tiles all move to the lower level; from then on their
+   level doesn't matter to the ramp, only its ends do. **Remove ramp** turns it back into plain tiles.
+
+If the ends change later (the tile at one end is deleted, or its level changes), the ramp follows: it climbs the other
+way, or shows as not joined up (§2.5). There is no Reverse ramp.
 
 ### 2.2 What chain can be a ramp
 
-- **A simple path:** each tile shares an edge with the next, and no tile touches the chain anywhere else. The selection
-  order doesn't matter; the planner finds the two ends.
+- **One run of track:** the track runs from each tile into the next, from one end to the other, without branching or
+  closing into a loop. The selection order doesn't matter; the planner finds the two ends. Only the track counts: other
+  tiles, on either level, may border the ramp anywhere, and so may other tiles of the ramp where no track runs between
+  them, as when a ramp curls round a hex (corrected 2026-10-24; the first rule refused tiles touching the chain). The
+  one rule about other tiles is that nothing lies above or below a ramp tile (§2.4).
 - **Track runs through it:** between each pair of neighbouring tiles, track crosses the shared edge, and the connection
   check finds it connected (no mismatched lanes).
 - **No side exits:** every track in a ramp tile runs from the edge it shares with the previous tile to the edge it
@@ -48,7 +57,7 @@ selected, and Reverse fixes it if that's wrong.
 - **No junctions:** no turnouts, crossovers or wyes (uneven pickup, and cars roll away). That leaves straights, curves
   and S-tracks of any kind. **R216 curves are allowed now**; the grade check (§2.3) warns when they make a ramp too steep.
 - **Ignores parked tiles:** tiles overlapping the chain (red, §2.4) don't count in these checks.
-- Any length from one tile up. A short ramp is allowed, but its grade will warn.
+- **Any length from one tile up.** A single tile climbs a whole level at about 24%, so its grade will warn.
 
 When a check fails, Make ramp does nothing and a notice says which check failed and on which tile.
 
@@ -62,7 +71,7 @@ wedge is the same all along the ramp.
 - **Grade per tile:** the step ÷ the tile's track length. Where a tile has several parallel tracks (double straight,
   wide S), the shortest one counts, because it is the steepest. Curve tiles, with longer or shorter track than a
   straight, get a slightly different grade from straights on the same ramp.
-- **Curve drag:** a curve pulls like extra grade, about 17.5 ÷ radius in inches (clearances.md): +1.8% on R249,
+- **Curve drag:** a curve pulls like extra grade, about 4.445 mm ÷ the radius in mm (clearances.md): +1.8% on R249,
   +2.1% on R216. The **effective grade** on a tile is its grade plus its curve drag.
 - **The grade limit** is a setting, **5% by default**, compared against the **effective grade** (decided 2026-10-23). It
   is saved with the layout, like the build options.
@@ -98,13 +107,16 @@ line and warned about on saving, but it isn't refused. You can still park tiles 
 
 ### 2.5 Keeping ramps up to date
 
-A ramp is stored as the ordered list of its tile ids. The heights are not stored; they are worked out from the tiles, so
-they follow any change. After every change the chain is checked again (§2.2):
+A ramp is stored as the list of its tile ids in chain order, from either end. The direction and heights are not stored;
+they are worked out from the tiles and the track at the ends, so they follow any change. After every change the chain
+and its ends are checked again (§2.1, §2.2):
 
 - Moving, turning or mirroring the **whole ramp** keeps it valid (the track still runs through it).
-- Deleting a ramp tile, moving part of the ramp, or turning a single ramp tile usually breaks the chain. The ramp is then
+- Deleting a ramp tile, moving part of the ramp, or turning a single ramp tile usually breaks the chain, and removing
+  or changing the tile at one end leaves the ramp not joined up to two levels. The ramp is then
   **broken**: drawn with a dashed red outline and counted in the status line ("1 broken ramp"), until it is fixed (undo,
-  or put the tile back) or removed. It is not silently deleted.
+  or put the tile back) or removed. It is not silently deleted, unless none of its tiles are left: then there is nothing
+  to fix, and the ramp goes with its last tile (added 2026-10-24).
 - Copy and paste of a whole ramp copies it as a ramp; copying part of one copies plain tiles.
 
 ### 2.6 How ramp tiles are built (decided 2026-10-23)
@@ -165,7 +177,8 @@ over level 0 track need supports with 44 mm of clearance rather than stacks.
 ## 5. File format
 
 Version 2: tiles get `level` (missing means 0, so version 1 files load unchanged); the document gets `ramps`
-(`{ id, tileIds }`, low end first) and `gradeLimit` (percent). A ramp that fails its checks when loaded is kept, and shows
+(`{ id, tileIds }`, low end first) and `gradeLimit` (percent). Both are optional when reading (missing means no ramps and
+5%), so version 2 files saved before milestone 3.3 load unchanged. A ramp that fails its checks when loaded is kept, and shows
 as broken.
 
 ## 6. Milestones

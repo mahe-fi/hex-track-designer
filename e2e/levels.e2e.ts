@@ -21,7 +21,9 @@ test('places tiles on the active level, one above the other without overlapping'
   ]);
   await expect(page.locator('g.placed.overlapping')).toHaveCount(0);
   await expect(page.locator('g.placed.level-1')).toHaveCount(2);
-  await expect(page.locator('path.level-shadow')).toHaveCount(2);
+  // The tile over (0,0) has a see-through base and no shadow, so the track below shows; the other casts a shadow.
+  await expect(page.locator('g.placed.above')).toHaveCount(1);
+  await expect(page.locator('path.level-shadow')).toHaveCount(1);
   await page.mouse.move(0, 0);
   await page.screenshot({ path: 'test-results/levels.png' });
 });

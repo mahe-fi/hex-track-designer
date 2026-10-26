@@ -28,15 +28,22 @@ describe('connected selections', () => {
     expect(isConnected([at(0, 0), at(1, 0), at(2, 0)])).toBe(true); // joined through the middle
   });
 
-  it('never connects tiles on different levels, even on neighbouring or the same hexes', () => {
-    const at = (q: number, r: number, level: number) => ({ q, r, level });
-    expect(isConnected([at(0, 0, 0), at(1, 0, 1)])).toBe(false);
-    expect(isConnected([at(0, 0, 0), at(0, 0, 1)])).toBe(false);
-    expect(isConnected([at(0, 0, 1), at(1, 0, 1)])).toBe(true);
+  it('selects neighbouring tiles on any level, so a run of track changing level can be selected', () => {
+    // a on level 0; b on level 1 east of it, above c; d on level 1 east of b.
     const layout = { tiles: [tile('a', 0, 0), tile('b', 1, 0, 'straight', 0, 1), tile('c', 1, 0), tile('d', 2, 0, 'straight', 0, 1)] };
-    expect(toggledSelection(layout, ['a'], 'b')).toBeNull(); // b is above c, east of a, but on level 1
-    expect(connectedPiece(layout, ['a']).sort()).toEqual(['a', 'c']);
-    expect(connectedPiece(layout, ['b']).sort()).toEqual(['b', 'd']);
+    expect(toggledSelection(layout, ['a'], 'b')).toEqual(['a', 'b']);
+    expect(toggledSelection(layout, ['b'], 'c')).toEqual(['b', 'c']); // on the same hex
+    expect(toggledSelection(layout, ['a'], 'd')).toBeNull(); // two hexes away
+  });
+
+  it('extends the selection with Ctrl+A across levels, but not to a tile straight above or below', () => {
+    // a alone on level 0; b on level 1 over c on level 0 at (1,0); far on level 1 at (5,0).
+    const layout = { tiles: [tile('a', 0, 0), tile('b', 1, 0, 'straight', 0, 1), tile('c', 1, 0), tile('far', 5, 0, 'straight', 0, 1)] };
+    expect(connectedPiece(layout, ['a']).sort()).toEqual(['a', 'b', 'c']); // b and c both border a
+    // From b: a borders it; c lies under b, so it isn't reached from b, only from a.
+    expect(connectedPiece(layout, ['b'])).toEqual(['b', 'a', 'c']);
+    const stacked = { tiles: [tile('lone', 0, 0), tile('over', 0, 0, 'straight', 0, 1)] };
+    expect(connectedPiece(stacked, ['lone'])).toEqual(['lone']);
   });
 
   it('adds a tile that borders the selection, or starts a selection', () => {

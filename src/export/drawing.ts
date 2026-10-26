@@ -1,7 +1,7 @@
 import { tileAssembly, tileType, type TileType } from '../catalog/tiles';
 import { APOTHEM, HEX_SIZE, hexToPixel, type Axial, type Bounds } from '../geometry/hex';
 import { assemblyPaths, hexOutlinePath, jointPoses, jointTick } from '../geometry/svg';
-import { drawingOrder, type PlacedTile } from '../state/layout';
+import { aboveIds, drawingOrder, type PlacedTile } from '../state/layout';
 
 /** The track of one tile as SVG path data, in mm around the hex centre. */
 export interface TileDrawing {
@@ -36,6 +36,8 @@ export function layoutBounds(hexes: readonly Axial[]): Bounds | null {
 const STYLE = {
   /** The hex base, tinted by level (index = level). */
   hex: ['fill="#fdc690" stroke="#222" stroke-width="1.5"', 'fill="#c9c3ef" stroke="#222" stroke-width="1.5"'],
+  /** Added to the hex base of a tile over another, so the track below shows (as on the canvas). */
+  aboveBase: 'fill-opacity="0.45"',
   bed: 'fill="none" stroke="#8f8a88" stroke-width="12"',
   rail: 'fill="none" stroke="#c9bfbc" stroke-width="7"',
   joint: 'fill="none" stroke="#222" stroke-width="1.5"',
@@ -50,8 +52,8 @@ const n = (v: number) => +v.toFixed(2);
 
 /**
  * The layout as a standalone SVG document in mm (1 user unit = 1 mm), sized to the tiles plus a
- * small margin. Only the tiles are drawn, level 1 over level 0 and tinted as on the canvas: no grid, selection or
- * connection marks. Null for no tiles.
+ * small margin. Only the tiles are drawn, level 1 over level 0 and tinted as on the canvas, with a see-through base
+ * where a tile lies over another: no grid, selection or connection marks. Null for no tiles.
  */
 export function layoutSvg(tiles: readonly PlacedTile[]): { svg: string; width: number; height: number } | null {
   const b = layoutBounds(tiles);
@@ -62,13 +64,14 @@ export function layoutSvg(tiles: readonly PlacedTile[]): { svg: string; width: n
   const height = b.maxY - b.minY + 2 * PADDING;
   const outline = hexOutlinePath();
 
+  const above = aboveIds(tiles);
   const groups = drawingOrder(tiles).map((t) => {
     const type = tileType(t.typeId);
     const { tracks, joints } = tileDrawing(type, t.rotation);
     const c = hexToPixel(t);
     return [
       `<g transform="translate(${n(c.x)} ${n(c.y)})">`,
-      `<path d="${outline}" ${STYLE.hex[t.level] ?? STYLE.hex[0]}/>`,
+      `<path d="${outline}" ${STYLE.hex[t.level] ?? STYLE.hex[0]}${above.has(t.id) ? ` ${STYLE.aboveBase}` : ''}/>`,
       ...tracks.map((d) => `<path d="${d}" ${STYLE.bed}/>`),
       ...tracks.map((d) => `<path d="${d}" ${STYLE.rail}/>`),
       ...joints.map((d) => `<path d="${d}" ${STYLE.joint}/>`),

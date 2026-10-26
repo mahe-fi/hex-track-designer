@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { drawingOrder, newTileId, overlappingIds, tileAt } from './layout';
+import { aboveIds, drawingOrder, newTileId, overlappingIds, tileAt } from './layout';
 
 const tile = (id: string, q: number, r: number, level = 0) => ({ id, typeId: 'straight', q, r, rotation: 0, level });
 
@@ -24,6 +24,12 @@ describe('layout', () => {
   it('draws level by level from the ground up, keeping list order within a level', () => {
     const tiles = [tile('a', 0, 0, 1), tile('b', 1, 0), tile('c', 2, 0, 1), tile('d', 3, 0)];
     expect(drawingOrder(tiles).map((t) => t.id)).toEqual(['b', 'd', 'a', 'c']);
+  });
+
+  it('finds the tiles that have a tile on a lower level under them', () => {
+    // c and d on level 1 above a; e on level 1 alone; b on level 0 alone.
+    const tiles = [tile('a', 0, 0), tile('b', 1, 0), tile('c', 0, 0, 1), tile('d', 0, 0, 1), tile('e', 2, 0, 1)];
+    expect([...aboveIds(tiles)]).toEqual(['c', 'd']);
   });
 
   it('counts tiles as overlapping only on the same level', () => {

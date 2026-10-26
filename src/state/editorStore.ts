@@ -6,6 +6,7 @@ import { cleanName, emptyDoc, readDoc, type LayoutDoc } from './document';
 import { drop, layoutDrag, mirrorDrag, onLevel, paletteDrag, rotateDrag, type DraggedTile, type DragState } from './drag';
 import { emptyHistory, record, redo, undo, type History } from './history';
 import { LEVELS } from './layout';
+import { makeRamp, rampOf, removeRamp, withoutEmptyRamps } from './ramps';
 import {
   connectedPiece,
   groupPivot,
@@ -105,6 +106,12 @@ export interface EditorState {
   /** Mirror the dragged tiles, or else the selection, as one piece (see mirrorGroup). */
   mirror(): void;
   deleteSelected(): void;
+  /** Make the selected run of track a ramp (see makeRamp); a notice says why when it can't be one. */
+  makeRamp(): void;
+  /** Turn the ramp the selection is part of back into plain tiles. */
+  removeRamp(): void;
+  /** Set the ramp grade limit, in percent. */
+  setGradeLimit(percent: number): void;
   setView(view: View): void;
   setCanvasSize(size: Size): void;
   /** Zoom by `factor`, keeping the layout point under canvas pixel `at` in place (default: the canvas centre). */
@@ -116,7 +123,10 @@ export interface EditorState {
   setName(name: string): void;
   /** Replace the document with saved or imported data; returns what had to be dropped (see readDoc). */
   loadDoc(data: unknown): string[];
-  /** Start an empty, unnamed layout, keeping the build options (they're preferences rather than part of a design). */
+  /**
+   * Start an empty, unnamed layout, keeping the build options and grade limit (they're preferences rather than part of a
+   * design).
+   */
   newLayout(): void;
   /** Go back to the document before the last change (cancels a drag in progress). */
   undo(): void;
@@ -135,6 +145,12 @@ export const useEditor = create<EditorState>((set, get) => {
     const previous = get();
     if (doc === previous.doc) set(rest);
     else set({ ...rest, doc, history: record(previous.history, previous.doc) });
+  };
+
+  /** The ramp the first selected ramp tile belongs to, if any. */
+  const rampOfSelection = () => {
+    const { doc, selectedIds } = get();
+    return selectedIds.map((id) => rampOf(doc, id)).find(Boolean);
   };
 
   /** Show a document from the history, keeping the selected tiles that are still there. */
@@ -173,7 +189,7 @@ export const useEditor = create<EditorState>((set, get) => {
       const { doc, selectedIds } = get();
       const group = doc.tiles.filter((t) => selectedIds.includes(t.id));
       const pivot = groupPivot(group);
-      if (pivot) set({ clipboard: layoutDrag(group, pivot, true) });
+      if (pivot) set({ clipboard: layoutDrag(group, pivot, true, doc.ramps) });
     },
 
     cut: () => {
@@ -223,7 +239,7 @@ export const useEditor = create<EditorState>((set, get) => {
       if (!anchor) return;
       const ids = selectedIds.includes(id) ? selectedIds : [id];
       const group = doc.tiles.filter((t) => ids.includes(t.id));
-      set({ drag: { tiles: layoutDrag(group, anchor, copy), pointer, hex: null }, selectedIds: ids });
+      set({ drag: { tiles: layoutDrag(group, anchor, copy, doc.ramps), pointer, hex: null }, selectedIds: ids });
     },
 
     updateDrag: (pointer, hex) => {
@@ -233,8 +249,10 @@ export const useEditor = create<EditorState>((set, get) => {
 
     endDrag: () => {
       const dropped = drop(get().doc, get().drag);
-      if (dropped) commit(dropped.layout, { drag: null, selectedIds: dropped.ids });
-      else set({ drag: null });
+      if (dropped) {
+        const { layout, ids, ramps } = dropped;
+        commit({ ...layout, ramps: [...layout.ramps, ...ramps] }, { drag: null, selectedIds: ids });
+      } else set({ drag: null });
     },
 
     cancelDrag: () => set({ drag: null }),
@@ -259,7 +277,7 @@ export const useEditor = create<EditorState>((set, get) => {
 
     deleteSelected: () => {
       const { selectedIds, doc } = get();
-      commit(removeGroup(doc, selectedIds), { selectedIds: [] });
+      commit(withoutEmptyRamps(removeGroup(doc, selectedIds)), { selectedIds: [] });
     },
 
     setView: (view) => set({ view }),
@@ -274,6 +292,22 @@ export const useEditor = create<EditorState>((set, get) => {
     fitToLayout: () => {
       const { doc, canvasSize } = get();
       set({ view: fitView(doc.tiles.map(hexToPixel), canvasSize) });
+    },
+
+    makeRamp: () => {
+      const result = makeRamp(get().doc, get().selectedIds);
+      if ('layout' in result) commit(result.layout);
+      else set({ notice: { title: "The selection can't be a ramp", lines: [result.problem] } });
+    },
+
+    removeRamp: () => {
+      const ramp = rampOfSelection();
+      if (ramp) commit(removeRamp(get().doc, ramp.id));
+    },
+
+    setGradeLimit: (gradeLimit) => {
+      const { doc } = get();
+      if (gradeLimit !== doc.gradeLimit) commit({ ...doc, gradeLimit });
     },
 
     setBomPref: (code, optionId) => {
@@ -293,7 +327,7 @@ export const useEditor = create<EditorState>((set, get) => {
       return dropped;
     },
 
-    newLayout: () => commit({ ...get().doc, name: '', tiles: [] }, { selectedIds: [], drag: null }),
+    newLayout: () => commit({ ...get().doc, name: '', tiles: [], ramps: [] }, { selectedIds: [], drag: null }),
 
     undo: () => restore(undo(get().history, get().doc)),
 
