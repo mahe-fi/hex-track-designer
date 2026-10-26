@@ -16,7 +16,11 @@ export const TILE_CATEGORIES = [
   { id: 'turnout6', label: '#6' },
   { id: 'turnout6-combo', label: '#6 combos' },
   { id: 'crossover', label: 'Crossover' },
+  { id: 'scenery', label: 'Scenery' },
 ] as const;
+
+/** The category of tiles with no track, used to fill out a layout; the only tiles allowed no primitives. */
+const SCENERY: TileCategory = 'scenery';
 
 export type TileCategory = (typeof TILE_CATEGORIES)[number]['id'];
 
@@ -55,8 +59,9 @@ function primitiveProblems(placement: unknown): string[] {
 
 /**
  * Check tile catalog data (the parsed tiles.json) and return the tile types.
- * An entry is either a full tile ({ id, name, category, primitives }) or the mirror image of one
- * ({ id, name, mirrorOf }): its category and primitives are derived, and the two become each other's companions.
+ * An entry is either a full tile ({ id, name, category, primitives }; only scenery tiles have no primitives) or the
+ * mirror image of one ({ id, name, mirrorOf }): its category and primitives are derived, and the two become each
+ * other's companions.
  * Throws one error listing every problem, so a broken catalog fails at startup with a clear message.
  * Track geometry (ports, clearance) is checked by the catalog tests instead.
  */
@@ -79,7 +84,9 @@ export function checkCatalog(data: unknown): TileType[] {
       return;
     }
     if (!CATEGORY_IDS.includes(t.category as string)) at(`unknown category "${String(t.category)}"`);
-    if (!Array.isArray(t.primitives) || t.primitives.length === 0) at('no primitives');
+    if (!Array.isArray(t.primitives)) at('no primitives');
+    else if (t.category === SCENERY && t.primitives.length > 0) at('a scenery tile has no track, so no primitives');
+    else if (t.category !== SCENERY && t.primitives.length === 0) at('no primitives (only scenery tiles have no track)');
     else t.primitives.flatMap(primitiveProblems).forEach(at);
   });
   const mirrored = new Set<string>();

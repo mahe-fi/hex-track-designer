@@ -142,6 +142,15 @@ describe('tracks through a tile', () => {
     expect(near(t.path[t.path.length - 1], portPose(t.ends[1]))).toBe(true);
   });
 
+  it('has no tracks at all on the scenery tile, which looks the same every way round', () => {
+    const scenery = tileType('scenery');
+    expect(tileTracks(scenery)).toEqual([]);
+    expect(tilePorts(scenery)).toEqual([]);
+    expect(distinctRotations(scenery)).toEqual([0]);
+    expect(mirroredTile('scenery', 0, 1)).toEqual({ typeId: 'scenery', rotation: 0 });
+    expect(paletteTabs().slice(-1)[0]).toMatchObject({ label: 'Scenery', tiles: [scenery] });
+  });
+
   it('has no plain tracks for tiles with a junction', () => {
     for (const id of ['turnout-compact-L', 'turnout4-L', 'wye', 'crossover-L', 'turnout-compact-L-parallel']) {
       expect(tileTracks(tileType(id))).toBeNull();
@@ -187,6 +196,12 @@ describe('catalog check', () => {
   it('accepts the real catalog and minimal valid data', () => {
     expect(checkCatalog(tileData)).toHaveLength(TILE_TYPES.length);
     expect(problemsOf([ok()])).toBe('');
+  });
+
+  it('lets only scenery tiles, and every scenery tile, go without track', () => {
+    expect(problemsOf([ok({ category: 'scenery', primitives: [] })])).toBe('');
+    expect(problemsOf([ok({ primitives: [] })])).toMatch(/a: no primitives \(only scenery tiles have no track\)/);
+    expect(problemsOf([ok({ category: 'scenery' })])).toMatch(/a: a scenery tile has no track, so no primitives/);
   });
 
   it('rejects data that is not a list of tiles', () => {

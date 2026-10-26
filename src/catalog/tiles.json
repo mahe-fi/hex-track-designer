@@ -454,5 +454,11 @@
     "id": "crossover-parallel-R",
     "name": "Crossover right + parallel straight",
     "mirrorOf": "crossover-parallel-L"
+  },
+  {
+    "id": "scenery",
+    "name": "Scenery",
+    "category": "scenery",
+    "primitives": []
   }
 ]

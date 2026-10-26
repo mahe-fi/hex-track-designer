@@ -140,10 +140,11 @@ describe('checking a run of track', () => {
     );
   });
 
-  it('refuses junctions', () => {
+  it('refuses junctions, and scenery tiles with no track', () => {
     expect(problemOf(chainEdges([tile('a', 0, 0), tile('t', 1, 0, 'turnout4-L')]))).toBe(
       "tile 2 (#4 turnout, left) has a turnout, crossover or wye; ramps can't.",
     );
+    expect(problemOf(chainEdges([tile('a', 0, 0), tile('x', 1, 0, 'scenery')]))).toBe('tile 2 (Scenery) has no track.');
   });
 
   it('refuses track leaving through a side edge', () => {
