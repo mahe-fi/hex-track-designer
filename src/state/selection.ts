@@ -1,13 +1,11 @@
 import { canonicalRotation, mirrorAxis, mirroredTile, tileType } from '../catalog/tiles';
 import { DIRECTIONS, hexKey, hexToPixel, mirrorAcross, rotateAround, type Axial } from '../geometry/hex';
-import { placeKey, type Layout, type PlacedTile } from './layout';
+import type { Layout, PlacedTile } from './layout';
 
 // The selection is a connected group of tiles: each selected tile borders another selected tile (shares an edge, on any
 // level, or lies on the same hex), unless it's the only one. So a run of track that changes level, like a ramp being
 // built, can be selected. Operations here take the layout and the selected ids and return a new layout.
 
-type Place = Axial & { level: number };
-const step = (p: Place, d: Axial): Place => ({ q: p.q + d.q, r: p.r + d.r, level: p.level });
 
 /**
  * True when every hex can be reached from every other by stepping between neighbouring hexes within the set, or there's
@@ -42,21 +40,23 @@ export function toggledSelection(layout: Layout, ids: string[], id: string): str
   return isConnected(selected(layout, next)) ? next : null;
 }
 
-/** The ids of every tile connected to the selection through neighbouring tiles on the same level, the selection first. */
+/**
+ * The ids of every tile connected to the selection through neighbouring tiles, the selection first. Levels don't
+ * matter, except on a tile's own hex: tiles parked on it (same level) come along, but not a tile above or below it.
+ */
 export function connectedPiece(layout: Layout, ids: string[]): string[] {
-  const byPlace = new Map<string, PlacedTile[]>();
-  for (const t of layout.tiles) byPlace.set(placeKey(t), [...(byPlace.get(placeKey(t)) ?? []), t]);
+  const byHex = new Map<string, PlacedTile[]>();
+  for (const t of layout.tiles) byHex.set(hexKey(t), [...(byHex.get(hexKey(t)) ?? []), t]);
   const result = selected(layout, ids).map((t) => t.id);
   const queue = selected(layout, ids);
   while (queue.length) {
     const h = queue.pop()!;
-    // The hex itself as well as its neighbours, so tiles stacked on one hex come along together.
-    for (const d of [{ q: 0, r: 0 }, ...DIRECTIONS]) {
-      for (const next of byPlace.get(placeKey(step(h, d))) ?? []) {
-        if (!result.includes(next.id)) {
-          result.push(next.id);
-          queue.push(next);
-        }
+    const here = (byHex.get(hexKey(h)) ?? []).filter((t) => t.level === h.level);
+    const around = DIRECTIONS.flatMap((d) => byHex.get(hexKey({ q: h.q + d.q, r: h.r + d.r })) ?? []);
+    for (const next of [...here, ...around]) {
+      if (!result.includes(next.id)) {
+        result.push(next.id);
+        queue.push(next);
       }
     }
   }

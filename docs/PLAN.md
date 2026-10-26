@@ -202,8 +202,9 @@ Phase 4 adds rounding up to pack sizes and prices.
 - **Levels:** two levels, 60 mm apart, both always shown; level 1 is tinted and casts a shadow. Where a level 1 tile
   lies over a level 0 tile, its base is see-through (and casts no shadow), so the track below shows. The toolbar's level
   switch (`L`) sets the active level, where palette drops and pastes land and which a click prefers where both levels
-  have a tile on a hex. Page Up / Page Down (or the context menu) move the selection up or down a level. Shift-click
-  can add neighbours on either level, so a run of track changing level can be selected; Ctrl+A stays on one level.
+  have a tile on a hex. Page Up / Page Down (or the context menu) move the selection up or down a level. Levels don't
+  matter in selection: Shift-click adds neighbours on either level, and Ctrl+A follows neighbours on any level, but not
+  from a tile to the one directly above or below it.
 - **Ramps** (see [`multi-level.md`](multi-level.md)): select a run of track whose ends lead to tiles on different
   levels and choose Make ramp in the context menu. A ramp has no direction of its own: it climbs from the end meeting
   the lower level, in equal steps. Each tile shows its effective grade (with curve drag), amber with ⚠ above the grade
