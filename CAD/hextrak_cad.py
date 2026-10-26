@@ -43,18 +43,18 @@ SPACER_WIDTH = 25.0          # Unitrack roadbed width (assumed, to be measured)
 SPACER_MIN_THICKNESS = 1.0   # thinnest printable end; a spacer is never thinner than this
 SPACER_STEP = 4.0            # loft section spacing along the track (chord error under 0.01 mm on R216)
 
-# Joints between neighbouring tiles: separate pegs in horizontal sockets in the tile edges. Tiles come together
-# sideways, across the shared edge, the same way the track's unijoiners slide together, so a tile with track (and
-# protruding joiners) never has to be dropped in from above. Every edge has a socket at -PEG_POSITION and
-# +PEG_POSITION (along the edge from its midpoint), so the sockets of any two edges line up whichever way the tiles
-# are turned. The positions keep clear of the wire notches (26..40) and the post sockets (from 63.6).
-PEG_POSITION = 52.0          # socket centre, along the edge from its midpoint
-PEG_DIAMETER = 4.0           # also fits a standard 4 x 20 dowel pin
-PEG_LENGTH = 19.0            # 9.5 in each tile, so it never bottoms out before the tile edges meet
-PEG_CHAMFER = 0.6            # on both ends, to find the socket
-SOCKET_HOLE_DEPTH = 10.0     # into the tile from its edge
-SOCKET_HOLE_FIT = 0.1        # hole diameter over the peg: a firm push fit that holds tiles together without glue
-SOCKET_HOLE_HEIGHT = TILE_THICKNESS / 2   # hole centre above the tile's underside: 3 mm wall above and below
+# Joints between neighbouring tiles: disc magnets sealed inside the tile edges. They need no movement in any direction,
+# so a tile goes into its place however it fits round the track's protruding unijoiners, and nothing goes in from the
+# top (scenery) or from below. Every edge has a magnet at +MAGNET_POSITION (clockwise from the edge midpoint) with
+# its N pole facing out and one at -MAGNET_POSITION with S facing out. The neighbour's edge runs the other way, so N
+# always meets S: any two tiles attract at any rotation. The positions keep clear of the wire notches (26..40) and
+# the post sockets (from 63.6), as far from the track as they can.
+MAGNET_POSITION = 55.0       # magnet centre, along the edge from its midpoint
+MAGNET_DIAMETER = 6.0        # a common 6 x 3 neodymium disc
+MAGNET_THICKNESS = 3.0
+MAGNET_WALL = 0.6            # plastic between the magnet and the edge face: flush edges, nothing to pull out
+MAGNET_FIT = 0.2             # pocket larger than the magnet, in width, height and depth
+MAGNET_HEIGHT = TILE_THICKNESS / 2   # magnet centre above the tile's underside
 
 
 # --- Small helpers ----------------------------------------------------------------------------------------------
@@ -137,32 +137,41 @@ def _edge_point(e, along, inward):
     return (r * math.cos(n) + along * math.cos(t), r * math.sin(n) + along * math.sin(t))
 
 
-def peg_socket(e, along):
-    """A horizontal hole for a joint peg, into edge e at `along` (mm from the edge midpoint), with a small lead-in."""
+def magnet_pole(along):
+    """Which pole of the magnet at `along` (mm clockwise from the edge midpoint) faces out of the edge: "N" or "S"."""
+    return "N" if along > 0 else "S"
+
+
+def magnet_pocket(e, along):
+    """
+    The closed pocket for a disc magnet in edge e at `along`: a box behind a thin wall at the edge face. The magnet goes
+    in during a print pause just below the pocket's roof (box rather than round, so the roof is a printable bridge).
+    """
+    side = MAGNET_DIAMETER + MAGNET_FIT
+    depth = MAGNET_THICKNESS + MAGNET_FIT
+    outline = [(-side / 2, MAGNET_WALL), (side / 2, MAGNET_WALL), (side / 2, MAGNET_WALL + depth),
+               (-side / 2, MAGNET_WALL + depth)]
+    face = _polygon_face([_edge_point(e, along + a, d) for a, d in outline])
+    face.translate(_v(0, 0, MAGNET_HEIGHT - side / 2))
+    return face.extrude(_v(0, 0, side))
+
+
+def magnet_placement(e, along):
+    """Where a magnet sits in its pocket: disc centre, axis along edge e's outward normal (the pole facing out)."""
     n = edge_normal_angle(e)
-    x, y = _edge_point(e, along, 0.0)
-    inward = _v(-math.cos(n), -math.sin(n), 0)
-    mouth = _v(x, y, SOCKET_HOLE_HEIGHT) - inward      # start 1 outside the edge for a clean cut
-    radius = (PEG_DIAMETER + SOCKET_HOLE_FIT) / 2
-    hole = Part.makeCylinder(radius, SOCKET_HOLE_DEPTH + 1, mouth, inward)
-    lead_in = Part.makeCone(radius + 0.5 + 1, radius, 1 + 0.5, mouth, inward)
-    return hole.fuse(lead_in)
+    x, y = _edge_point(e, along, MAGNET_WALL + MAGNET_FIT / 2 + MAGNET_THICKNESS / 2)
+    return App.Placement(_v(x, y, MAGNET_HEIGHT), App.Rotation(_v(0, 0, 1), _v(math.cos(n), math.sin(n), 0)))
 
 
-def make_peg():
-    """
-    A joint peg: a 4 mm round pin with chamfered ends, lying along x and centred on the origin. Print it standing up,
-    or use a 4 x 20 steel dowel pin cut to length.
-    """
-    peg = Part.makeCylinder(PEG_DIAMETER / 2, PEG_LENGTH, _v(-PEG_LENGTH / 2, 0, 0), _v(1, 0, 0))
-    ends = [ed for ed in peg.Edges if isinstance(ed.Curve, Part.Circle)]
-    return peg.makeChamfer(PEG_CHAMFER, ends)
+def make_magnet():
+    """A disc magnet, for the demos: centred on the origin, axis along z."""
+    return Part.makeCylinder(MAGNET_DIAMETER / 2, MAGNET_THICKNESS, _v(0, 0, -MAGNET_THICKNESS / 2))
 
 
 def make_tile():
     """
     The base tile every HEX TRAK tile shares: hexagon 248 across the flats, 10 thick, a post socket in each corner
-    top and underside, a wire notch at each of the 18 ports, and two peg sockets on each edge to join its neighbour.
+    top and underside, a wire notch at each of the 18 ports, and two magnet pockets in each edge to hold its neighbours.
     """
     tile = _polygon_face(tile_outline()).extrude(_v(0, 0, TILE_THICKNESS))
     cuts = []
@@ -177,8 +186,8 @@ def make_tile():
     for e in range(6):
         for lane in LANES:
             cuts.append(wire_notch(e, lane))
-        for along in (-PEG_POSITION, PEG_POSITION):
-            cuts.append(peg_socket(e, along))
+        for along in (-MAGNET_POSITION, MAGNET_POSITION):
+            cuts.append(magnet_pocket(e, along))
     return tile.cut(Part.makeCompound(cuts)).removeSplitter()
 
 
@@ -279,8 +288,8 @@ def _params_sheet(doc):
         ("POST_LENGTH", POST_LENGTH), ("SOCKET_DEPTH", SOCKET_DEPTH), ("SOCKET_CLEARANCE", SOCKET_CLEARANCE),
         ("WIRE_NOTCH_WIDTH", WIRE_NOTCH_WIDTH), ("WIRE_NOTCH_DEPTH", WIRE_NOTCH_DEPTH),
         ("SPACER_WIDTH", SPACER_WIDTH), ("SPACER_MIN_THICKNESS", SPACER_MIN_THICKNESS),
-        ("PEG_POSITION", PEG_POSITION), ("PEG_DIAMETER", PEG_DIAMETER), ("PEG_LENGTH", PEG_LENGTH),
-        ("SOCKET_HOLE_DEPTH", SOCKET_HOLE_DEPTH), ("SOCKET_HOLE_FIT", SOCKET_HOLE_FIT),
+        ("MAGNET_POSITION", MAGNET_POSITION), ("MAGNET_DIAMETER", MAGNET_DIAMETER),
+        ("MAGNET_THICKNESS", MAGNET_THICKNESS), ("MAGNET_WALL", MAGNET_WALL), ("MAGNET_FIT", MAGNET_FIT),
     ]
     sheet.set("A1", "Generated by hextrak_cad.py; edit the script, not this sheet (mm)")
     for i, (name, value) in enumerate(rows, start=2):
@@ -301,7 +310,7 @@ EXAMPLE_SPACERS = [
 TILE_COLOR = (0.82, 0.72, 0.55)
 POST_COLOR = (0.45, 0.55, 0.65)
 SPACER_COLOR = (0.75, 0.35, 0.25)
-PEG_COLOR = (0.30, 0.60, 0.35)
+POLE_COLORS = {"N": (0.80, 0.20, 0.20), "S": (0.20, 0.35, 0.80)}
 
 
 def build_document(path):
@@ -317,8 +326,6 @@ def build_document(path):
     post_shape = make_post()
     _add(doc, parts, "Tile", tile_shape, color=TILE_COLOR)
     _add(doc, parts, "Post", post_shape, App.Placement(_v(200, 0, 0), App.Rotation()), POST_COLOR)
-    peg_shape = make_peg()
-    _add(doc, parts, "Peg", peg_shape, App.Placement(_v(200, 60, 0), App.Rotation()), PEG_COLOR)
 
     spacers = doc.addObject("App::DocumentObjectGroup", "Spacers")
     for i, spec in enumerate(EXAMPLE_SPACERS):
@@ -350,21 +357,28 @@ def build_document(path):
         _add(doc, ramp, f"Demo_RampSpacer{lane}", shape,
              App.Placement(origin + _v(0, 0, TILE_THICKNESS), App.Rotation()), SPACER_COLOR)
 
-    # Demo: three tiles joined by pegs, neighbours across edge 0 (east) and edge 5 (north-east), the north-east one
-    # turned by two steps to show that any rotation lines up.
+    # Demo: three tiles held by magnets, neighbours across edge 0 (east) and edge 5 (north-east), the north-east one
+    # turned by two steps to show that N meets S at any rotation. Magnets are shown on the shared edges only, red
+    # where N faces out of the tile, blue where S does.
     joint = doc.addObject("App::DocumentObjectGroup", "Demo_Joint")
-    origin = _v(-700, 0, 0)
-    _add(doc, joint, "Demo_JointTile0", tile_shape, App.Placement(origin, App.Rotation()), TILE_COLOR)
+    origin = App.Placement(_v(-700, 0, 0), App.Rotation())
+    magnet_shape = make_magnet()
+
+    def show_magnets(tile_placement, e, label):
+        for along in (-MAGNET_POSITION, MAGNET_POSITION):
+            pole = magnet_pole(along)
+            _add(doc, joint, f"Demo_Magnet_{label}_{pole}", magnet_shape,
+                 tile_placement.multiply(magnet_placement(e, along)), POLE_COLORS[pole])
+
+    _add(doc, joint, "Demo_JointTile0", tile_shape, origin, TILE_COLOR)
     for e, turn in ((0, 0), (5, 2)):
         n = edge_normal_angle(e)
-        centre = origin + _v(ACROSS_FLATS * math.cos(n), ACROSS_FLATS * math.sin(n), 0)
-        _add(doc, joint, f"Demo_JointTileEdge{e}", tile_shape,
-             App.Placement(centre, App.Rotation(_v(0, 0, 1), -60.0 * turn)), TILE_COLOR)
-        for i, along in enumerate((-PEG_POSITION, PEG_POSITION)):
-            x, y = _edge_point(e, along, 0.0)
-            _add(doc, joint, f"Demo_PegEdge{e}_{i}", peg_shape,
-                 App.Placement(origin + _v(x, y, SOCKET_HOLE_HEIGHT), App.Rotation(_v(0, 0, 1), math.degrees(n))),
-                 PEG_COLOR)
+        placement = App.Placement(origin.Base + _v(ACROSS_FLATS * math.cos(n), ACROSS_FLATS * math.sin(n), 0),
+                                  App.Rotation(_v(0, 0, 1), -60.0 * turn))
+        _add(doc, joint, f"Demo_JointTileEdge{e}", tile_shape, placement, TILE_COLOR)
+        show_magnets(origin, e, f"Tile0Edge{e}")
+        # The neighbour's edge facing back: edge e + 3 in the world, turned back into the neighbour's own numbering.
+        show_magnets(placement, (e + 3 - turn) % 6, f"NeighbourEdge{e}")
 
     doc.recompute()
     doc.saveAs(path)

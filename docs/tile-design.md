@@ -40,13 +40,13 @@ corner, on a tile below.
 - Track never comes within 34 of a post's centre; the planner's catalog test keeps it at more than 25 (post 8 + half the
   34 wide clearance outline).
 
-## Joining neighbouring tiles (proposed 2026-10-26)
+## Joining neighbouring tiles (decided 2026-10-26)
 
-Detachable, no glue. Tiles come together sideways across the shared edge, the way the track's unijoiners slide together
-(track and joiners stick out of the edges, so tiles can't be dropped in from above), and nothing goes in from the top
-(scenery covers it). So: **separate pegs in horizontal sockets in the tile edges**, two per edge at ±52 from the edge
-midpoint, symmetric so any two edges line up at any rotation, clear of the wire notches and post sockets. Sizes in
-[`../CAD/README.md`](../CAD/README.md).
+Detachable, no glue, nothing from the top (scenery covers it) or from below, and no particular direction of movement:
+track and unijoiners stick out of the edges, and a tile may go into a gap between several neighbours. So: **disc
+magnets sealed inside the tile edges**, two per edge at ±55 from the edge midpoint. The one clockwise of the midpoint
+has N facing out, the other S; a neighbour's edge runs the other way, so N meets S and any two tiles attract at any
+rotation. Sizes in [`../CAD/README.md`](../CAD/README.md).
 
 ## Ramp tiles
 
@@ -60,4 +60,4 @@ it may need a recess or a slightly lowered base tile there to keep the track lev
 
 - Unitrack height (deck to rail top), assumed about 6: it sets the clearance under level 1 (about 44).
 - The 24-818's wire exit and diameter, for the notches.
-- Whether a push-fit peg holds well enough in printed sockets, or the tiles need a firmer catch.
+- Whether 6 × 3 magnets pull hard enough through the two 0.6 walls (to test with a printed pair of edges).

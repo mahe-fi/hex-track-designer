@@ -21,13 +21,12 @@ import hextrak_cad; hextrak_cad.build_document(r"<repo>\CAD\hex-trak.FCStd")
 
 | Group | Object | What it is |
 |---|---|---|
-| Parts | `Tile` | The base tile every tile shares: hexagon 248 across the flats, 10 thick, a post socket in each corner (top and underside, 4 deep), a wire notch at each of the 18 ports, and two peg sockets in each edge (see *Joining tiles*) |
-| Parts | `Peg` | Joint peg: 4 round, 19 long, chamfered ends |
+| Parts | `Tile` | The base tile every tile shares: hexagon 248 across the flats, 10 thick, a post socket in each corner (top and underside, 4 deep), a wire notch at each of the 18 ports, and two magnet pockets in each edge (see *Joining tiles*) |
 | Parts | `Post` | Level support post: hexagonal prism, side 8, 58 long (50 visible + 2 × 4 in the sockets) |
 | Spacers | `Straight248_…`, `Curve_R249_L_…`, … | One example ramp spacer of each shape: straight, curve R249 / R216, S-track (2 × R481 15°), wide S (4 × R249 15°). The name ends in its base and top height (`10p0-20p5` = 10.0 to 20.5) |
 | Demo_RaisedTile | | A level 1 tile on six posts over a level 0 tile, 60 apart |
 | Demo_RampTile | | A base tile with a straight spacer on two lanes, 20 to 32 |
-| Demo_Joint | | Three tiles joined by pegs, one of them turned, to show any rotation lines up |
+| Demo_Joint | | Three tiles held by magnets, one of them turned, to show N meets S at any rotation (red: N faces out, blue: S) |
 | — | `Params` | Spreadsheet listing the sizes used (for reference only) |
 
 Spacers are drawn in the tile frame (origin at the tile centre, starting at the west edge on their lane), so they can be
@@ -36,23 +35,25 @@ checked against a tile. A spacer's end lands within about 1.2 mm of the port: KA
 
 ## Joining tiles
 
-Neighbouring tiles are joined by **separate pegs in horizontal sockets in their edges**: detachable, no glue.
+Neighbouring tiles are held together by **disc magnets sealed inside their edges**: detachable, no glue, no loose parts.
 
-- Tiles come together **sideways, across the shared edge**: the same way the track's unijoiners slide together. A tile
-  carrying track (with joiners sticking out of its edges) can't be dropped in from above, and doesn't need to be.
-- Every edge has **two sockets, at ±52 from the edge midpoint**, halfway up the tile. They're symmetric, so the sockets
-  of any two edges line up whichever way the tiles are turned. Use one or two pegs per edge, or none.
-- **Peg:** 4 round, 19 long (9.5 in each tile, so it never bottoms out in a 10 deep socket), 0.6 chamfer on the ends.
-  Print it standing up, or use a 4 × 20 steel dowel pin.
-- **Socket:** 4.1 round (0.1 over the peg: a firm push fit, so the pegs hold the tiles together), 10 deep, 0.5 lead-in
-  at the mouth. 2.95 of wall above and below; clear of the post sockets (5.4) and the wire notches (8.4).
-- Checked in the model: pegs and tiles don't overlap in any of the six relative rotations, or with three tiles round a
-  corner.
+- Magnets need **no movement in any particular direction**, so a tile goes into its place however it fits round the
+  track's protruding unijoiners, also into a gap between several neighbours. Nothing goes in from the top (scenery)
+  or from below.
+- Every edge has **two 6 × 3 magnets, at ±55 from the edge midpoint**, halfway up the tile, axis across the edge.
+- **Polarity:** the magnet clockwise of the midpoint (seen from above) has its **N pole facing out**, the other **S**.
+  A neighbour's edge runs the other way, so N always meets S: any two tiles attract at any rotation. Getting one
+  magnet the wrong way round makes that edge repel, so check each with a marked magnet before closing the pocket.
+- **Pocket:** a closed box 6.2 × 6.2 × 3.2 behind a **0.6 wall** at the edge face, 1.9 of plastic above and below. The
+  magnet goes in during a **print pause** at the top of the pocket (z = 8.1), so it's sealed in: flush edges, and a
+  strong neighbour can't pull it out. The pocket is square so its roof prints as a bridge.
+- Checked in the model: in all six relative rotations every magnet faces one of the other pole on the neighbour,
+  lined up, 1.4 apart (two walls and the fit). Pockets stay 2.7 clear of the post sockets and 11.9 of the wire notches.
 
-**Limit:** pegs on two edges at 60° to each other can't both engage in one sideways move, so a tile sliding into a gap
-between several neighbours can only take pegs on the edge it slides across (and on an edge parallel to that). Unijoiners
-have the same limit, so this matches how track-carrying tiles go together anyway. Print a test pair of edges to tune
-`SOCKET_HOLE_FIT` for the printer.
+**Limits:** magnets hold against pulling apart, much less against sliding along the edge (the tiles' own fit and the
+unijoiners help there). The magnets sit 22 from the nearest track centreline at the tile edge; keep in mind couplers
+that uncouple magnetically. The 1.4 gap costs some pull; for more, use 8 × 3 discs with a thinner wall, or 10 × 5
+blocks.
 
 ## Made-to-measure spacers
 
@@ -82,5 +83,5 @@ turns or shifts going uphill. `export_stl(obj, folder)` writes an STL (keep expo
 - Measure the 24-818 and Unitrack roadbed width; resize the notches and spacers.
 - The tile is solid (about 520 cm³ of plastic) and 286 corner to corner, so it needs a bed of 300 or more. Hollow it
   out with ribs, or split it for smaller printers.
-- Print a pair of tile edges as a test piece to tune the peg fit for the printer.
+- Print a pair of tile edges with magnets as a test piece, to check the pull through the walls and the pocket fit.
 - A recess for the ramp's first spacer, and wire routing under the tile.
