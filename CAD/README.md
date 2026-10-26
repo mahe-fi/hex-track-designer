@@ -35,20 +35,22 @@ checked against a tile. A spacer's end lands within about 1.2 mm of the port: KA
 
 ## Joining tiles
 
-Neighbouring tiles are held together by **disc magnets sealed inside their edges**: detachable, no glue, no loose parts.
+Neighbouring tiles are held together by **disc magnets just inside their edges**: detachable, no glue.
 
 - Magnets need **no movement in any particular direction**, so a tile goes into its place however it fits round the
-  track's protruding unijoiners, also into a gap between several neighbours. Nothing goes in from the top (scenery)
-  or from below.
+  track's protruding unijoiners, also into a gap between several neighbours.
 - Every edge has **two 6 × 3 magnets, at ±55 from the edge midpoint**, halfway up the tile, axis across the edge.
 - **Polarity:** the magnet clockwise of the midpoint (seen from above) has its **N pole facing out**, the other **S**.
-  A neighbour's edge runs the other way, so N always meets S: any two tiles attract at any rotation. Getting one
-  magnet the wrong way round makes that edge repel, so check each with a marked magnet before closing the pocket.
-- **Pocket:** a closed box 6.2 × 6.2 × 3.2 behind a **0.6 wall** at the edge face, 1.9 of plastic above and below. The
-  magnet goes in during a **print pause** at the top of the pocket (z = 8.1), so it's sealed in: flush edges, and a
-  strong neighbour can't pull it out. The pocket is square so its roof prints as a bridge.
+  A neighbour's edge runs the other way, so N always meets S: any two tiles attract at any rotation. One magnet the
+  wrong way round makes that edge repel, so check each with a marked magnet before pushing it in.
+- **Slot:** 6.2 along the edge, 3.2 deep, behind a **0.6 wall** at the edge face, **open at the tile's underside** and
+  closed 1.9 below the top. After printing, push the magnet up into it, standing on edge, until it stops at the roof
+  (it's then centred at mid-height). Two vertical **crush ribs** on the slot's inner wall stand 0.3 into it, so the
+  magnet is a press fit (0.1 interference) and doesn't drop out, also on a raised tile standing on posts. The pull of
+  the neighbour goes through the wall at the edge face, so it presses the magnet against plastic, never out of the
+  slot. To take one out, pull it down with pliers or a stronger magnet.
 - Checked in the model: in all six relative rotations every magnet faces one of the other pole on the neighbour,
-  lined up, 1.4 apart (two walls and the fit). Pockets stay 2.7 clear of the post sockets and 11.9 of the wire notches.
+  lined up, 1.4 apart (two walls and the fit). Slots stay 2.7 clear of the post sockets and 11.9 of the wire notches.
 
 **Limits:** magnets hold against pulling apart, much less against sliding along the edge (the tiles' own fit and the
 unijoiners help there). The magnets sit 22 from the nearest track centreline at the tile edge; keep in mind couplers
@@ -83,5 +85,6 @@ turns or shifts going uphill. `export_stl(obj, folder)` writes an STL (keep expo
 - Measure the 24-818 and Unitrack roadbed width; resize the notches and spacers.
 - The tile is solid (about 520 cm³ of plastic) and 286 corner to corner, so it needs a bed of 300 or more. Hollow it
   out with ribs, or split it for smaller printers.
-- Print a pair of tile edges with magnets as a test piece, to check the pull through the walls and the pocket fit.
+- Print a pair of tile edges with magnets as a test piece, to check the pull through the walls and tune `MAGNET_RIB`
+  for the press fit.
 - A recess for the ramp's first spacer, and wire routing under the tile.

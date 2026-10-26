@@ -43,18 +43,21 @@ SPACER_WIDTH = 25.0          # Unitrack roadbed width (assumed, to be measured)
 SPACER_MIN_THICKNESS = 1.0   # thinnest printable end; a spacer is never thinner than this
 SPACER_STEP = 4.0            # loft section spacing along the track (chord error under 0.01 mm on R216)
 
-# Joints between neighbouring tiles: disc magnets sealed inside the tile edges. They need no movement in any direction,
-# so a tile goes into its place however it fits round the track's protruding unijoiners, and nothing goes in from the
-# top (scenery) or from below. Every edge has a magnet at +MAGNET_POSITION (clockwise from the edge midpoint) with
-# its N pole facing out and one at -MAGNET_POSITION with S facing out. The neighbour's edge runs the other way, so N
-# always meets S: any two tiles attract at any rotation. The positions keep clear of the wire notches (26..40) and
-# the post sockets (from 63.6), as far from the track as they can.
+# Joints between neighbouring tiles: disc magnets just inside the tile edges. They need no movement in any direction,
+# so a tile goes into its place however it fits round the track's protruding unijoiners. Every edge has a magnet at
+# +MAGNET_POSITION (clockwise from the edge midpoint) with its N pole facing out and one at -MAGNET_POSITION with S
+# facing out. The neighbour's edge runs the other way, so N always meets S: any two tiles attract at any rotation.
+# The magnets are pushed up into slots open at the tile's underside after printing (the top is for scenery), and
+# held there by two crush ribs. The positions keep clear of the wire notches (26..40) and the post sockets (from
+# 63.6), as far from the track as they can.
 MAGNET_POSITION = 55.0       # magnet centre, along the edge from its midpoint
 MAGNET_DIAMETER = 6.0        # a common 6 x 3 neodymium disc
 MAGNET_THICKNESS = 3.0
-MAGNET_WALL = 0.6            # plastic between the magnet and the edge face: flush edges, nothing to pull out
-MAGNET_FIT = 0.2             # pocket larger than the magnet, in width, height and depth
-MAGNET_HEIGHT = TILE_THICKNESS / 2   # magnet centre above the tile's underside
+MAGNET_WALL = 0.6            # plastic between the magnet and the edge face: flush edges, the pull goes through it
+MAGNET_FIT = 0.2             # slot larger than the magnet, in width and depth
+MAGNET_HEIGHT = TILE_THICKNESS / 2   # magnet centre above the tile's underside, when pushed up to the slot's roof
+MAGNET_RIB = 0.3             # how far each crush rib stands into the slot: 0.1 interference, a press fit
+MAGNET_RIB_SPACING = 3.6     # between the two ribs, along the edge
 
 
 # --- Small helpers ----------------------------------------------------------------------------------------------
@@ -144,16 +147,24 @@ def magnet_pole(along):
 
 def magnet_pocket(e, along):
     """
-    The closed pocket for a disc magnet in edge e at `along`: a box behind a thin wall at the edge face. The magnet goes
-    in during a print pause just below the pocket's roof (box rather than round, so the roof is a printable bridge).
+    The slot for a disc magnet in edge e at `along`, behind a thin wall at the edge face. It's open at the tile's
+    underside: the magnet is pushed up, standing on edge, until it stops at the roof, and two vertical crush ribs on
+    the slot's inner wall pinch it so it can't drop out. A flat roof prints as a bridge.
     """
-    side = MAGNET_DIAMETER + MAGNET_FIT
+    width = MAGNET_DIAMETER + MAGNET_FIT
     depth = MAGNET_THICKNESS + MAGNET_FIT
-    outline = [(-side / 2, MAGNET_WALL), (side / 2, MAGNET_WALL), (side / 2, MAGNET_WALL + depth),
-               (-side / 2, MAGNET_WALL + depth)]
+    roof = MAGNET_HEIGHT + width / 2
+    outline = [(-width / 2, MAGNET_WALL), (width / 2, MAGNET_WALL), (width / 2, MAGNET_WALL + depth),
+               (-width / 2, MAGNET_WALL + depth)]
     face = _polygon_face([_edge_point(e, along + a, d) for a, d in outline])
-    face.translate(_v(0, 0, MAGNET_HEIGHT - side / 2))
-    return face.extrude(_v(0, 0, side))
+    face.translate(_v(0, 0, -1))
+    slot = face.extrude(_v(0, 0, roof + 1))
+    rib_radius = 0.5
+    ribs = []
+    for a in (-MAGNET_RIB_SPACING / 2, MAGNET_RIB_SPACING / 2):
+        x, y = _edge_point(e, along + a, MAGNET_WALL + depth + rib_radius - MAGNET_RIB)
+        ribs.append(Part.makeCylinder(rib_radius, roof + 2, _v(x, y, -1)))
+    return slot.cut(Part.makeCompound(ribs))
 
 
 def magnet_placement(e, along):

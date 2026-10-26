@@ -42,9 +42,10 @@ corner, on a tile below.
 
 ## Joining neighbouring tiles (decided 2026-10-26)
 
-Detachable, no glue, nothing from the top (scenery covers it) or from below, and no particular direction of movement:
-track and unijoiners stick out of the edges, and a tile may go into a gap between several neighbours. So: **disc
-magnets sealed inside the tile edges**, two per edge at ±55 from the edge midpoint. The one clockwise of the midpoint
+Detachable, no glue, and no particular direction of movement: track and unijoiners stick out of the edges, and a tile
+may go into a gap between several neighbours. So: **disc magnets just inside the tile edges**, two per edge at ±55
+from the edge midpoint, pushed after printing into slots open at the tile's underside (the top is for scenery) and
+held by crush ribs. The one clockwise of the midpoint
 has N facing out, the other S; a neighbour's edge runs the other way, so N meets S and any two tiles attract at any
 rotation. Sizes in [`../CAD/README.md`](../CAD/README.md).
 
