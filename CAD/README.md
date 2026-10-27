@@ -16,6 +16,8 @@ The tools assume these are installed and on the PATH; they don't install or look
 
 - **FreeCAD 1.0 or newer**, for the models. Its Python runs the CAD script (no separate Python needed); `FreeCADCmd`
   runs it without the GUI.
+- **DejaVu Sans Bold or Arial Bold** installed, for the engraved markings on the magnet tool (`FONT_FILES` lists where
+  the script looks).
 - **Node.js** (version in [`../.nvmrc`](../.nvmrc)) and **pnpm**, with `pnpm install` done in the repository, only
   to build the spacers of a layout file (see *Spacers for a layout*): the ramp heights come from the planner's own code.
 
@@ -40,6 +42,8 @@ hextrak_cad.export_all_stl(doc, r"<repo>\CAD\stl")
 | Demo_RampTile | | A base tile with a straight spacer on two lanes, 20 to 32 |
 | TestPieces | `TestCoupon` | Corner 0 of the tile, cut out for print tuning (see *Test pieces*) |
 | TestPieces | `TestPost` | A 14 long post, to try in the coupon's sockets |
+| Tools | `MagnetTool` | Magnet alignment tool (see *Magnet alignment tool*) |
+| Demo_MagnetTool | | The tool against a tile edge, with the reference and tile magnets coloured by the pole each turns towards the other part |
 | Demo_TestPair | | Two coupons mated as on two neighbouring tiles, with their magnets |
 | Demo_Joint | | Three tiles held by magnets, one of them turned, to show N meets S at any rotation (red: N faces out, blue: S) |
 | — | `Params` | Spreadsheet listing the sizes used (for reference only) |
@@ -71,6 +75,29 @@ Neighbouring tiles are held together by **disc magnets just inside their edges**
 unijoiners help there). The magnets sit 22 from the nearest track centreline at the tile edge; keep in mind couplers
 that uncouple magnetically. The 1.4 gap costs some pull; for more, use 8 × 3 discs with a thinner wall, or 10 × 5
 blocks.
+
+## Magnet alignment tool
+
+`MagnetTool` makes putting the tile magnets in the right way round foolproof. It's a bar as thick as a tile, standing
+in for a correctly built neighbour: two reference magnets at the tile magnets' spacing, facing the tile with the poles
+a neighbour would.
+
+- **Markings:** one face is engraved **TILE TOP**, the other **UNDERSIDE**, each with arrows pointing at the tile.
+  Always lay the tool the same way up as the tile: TILE TOP up when the tile's top is up, UNDERSIDE up when the tile
+  lies upside down. Three ribs on the tile side drop into the edge's wire notches and centre it.
+- **Making it (once):** push a magnet into each slot from the top. The letter beside a slot is the pole that must face
+  the tile side: **N** in one, **S** in the other. Check the poles with a compass (a magnet's N pole repels the needle's
+  north end) or a magnet marked N. It matters that every tool and tile follows the same rule, so use the letters
+  rather than just making the two opposite.
+- **Fitting tile magnets:** lay the tile upside down (its slots open upwards) and the tool against an edge with
+  UNDERSIDE up. Drop a magnet into each slot of that edge: the tool's magnet turns it the right way round and pulls it
+  against the wall. Push it home, then move the tool to the next edge.
+- **Checking a tile:** with the tool against an edge, the same way up as the tile, it sticks at both ends if both
+  magnets are right. If one end pushes away, that magnet is the wrong way round. A tool laid the wrong way up pushes
+  away at both ends.
+
+Checked in the model: the ribs fit the notches (no overlap), both reference magnets face the opposite pole of the tile
+magnet in front of them, lined up and 1.4 apart, and turned upside down the tool repels at both ends.
 
 ## Test pieces
 

@@ -238,6 +238,127 @@ def make_test_post():
     return make_post().common(Part.makeBox(40, 40, length, _v(-20, -20, 0)))
 
 
+# --- Magnet alignment tool --------------------------------------------------------------------------------------
+
+# A bar that stands in for a correctly built neighbour tile: two reference magnets at the tile magnets' spacing, facing
+# the tile with the poles a neighbour would. Held against a tile edge, it pulls each magnet dropped into a slot round
+# the right way, and afterwards it sticks at both ends only if both magnets are right. It's as thick as a tile, so it
+# lies on the table beside one either way up, and it must lie the same way up as the tile: its faces say TILE TOP and
+# UNDERSIDE, with arrows pointing at the tile. Ribs on its tile face drop into the edge's three wire notches and centre
+# it. Tool frame: x along the edge (clockwise round the tile, seen from the tile's top), y away from the tile (its
+# tile face at y = 0), z up from the table with the tool's TILE TOP face up.
+TOOL_LENGTH = 140.0          # along the edge: both magnets and a margin
+TOOL_DEPTH = 22.0            # away from the tile
+TOOL_RIB_FIT = 0.2           # ribs smaller than the wire notches, per side
+TOOL_MARK_DEPTH = 0.6        # engraved markings
+TOOL_TEXT_SIZE = 5.0
+FONT_FILES = (               # the first one found is used for the engraved markings
+    "C:/Windows/Fonts/DejaVuSans-Bold.ttf",
+    "C:/Windows/Fonts/arialbd.ttf",
+    "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+    "/usr/share/fonts/TTF/DejaVuSans-Bold.ttf",
+    "/Library/Fonts/Arial Bold.ttf",
+    "/System/Library/Fonts/Supplemental/Arial Bold.ttf",
+)
+
+
+def tool_pole(x):
+    """
+    The pole the tool's magnet at `x` (mm along the tool) turns towards the tile: the opposite of the tile magnet it
+    faces, which has N facing out on the clockwise side (see magnet_pole).
+    """
+    return "S" if magnet_pole(x) == "N" else "N"
+
+
+def _font_file():
+    for path in FONT_FILES:
+        if os.path.exists(path):
+            return path
+    raise RuntimeError("No font for the tool markings; install DejaVu Sans Bold or Arial Bold (see FONT_FILES)")
+
+
+def _text_face(text, size, centre):
+    """
+    Text as a flat face at z = 0, centred on `centre` (x, y), read from above by someone holding the tool against a
+    tile from outside: upright when looking towards the tile (-y).
+    """
+    chars = Part.makeWireString(text, _font_file(), size, 0)
+    faces = [Part.makeFace(wires, "Part::FaceMakerBullseye") for wires in chars if wires]
+    shape = Part.makeCompound(faces)
+    bb = shape.BoundBox
+    shape.translate(_v(-(bb.XMin + bb.XMax) / 2, -(bb.YMin + bb.YMax) / 2, 0))
+    shape.rotate(_v(0, 0, 0), _v(0, 0, 1), 180)
+    shape.translate(_v(centre[0], centre[1], 0))
+    return shape
+
+
+def _arrow_face(centre, length=10.0, width=7.0):
+    """An arrow pointing at the tile (towards -y), as a flat face at z = 0."""
+    x, y = centre
+    half, head = width / 2, length * 0.45
+    return _polygon_face([(x, y - length / 2), (x + half, y - length / 2 + head), (x + half / 2.5, y - length / 2 + head),
+                          (x + half / 2.5, y + length / 2), (x - half / 2.5, y + length / 2),
+                          (x - half / 2.5, y - length / 2 + head), (x - half, y - length / 2 + head)])
+
+
+def _engrave(faces, underside=False):
+    """Cutting tools for markings engraved into the tool's top face, or (mirrored, to read from below) its underside."""
+    shape = Part.makeCompound(faces)
+    if underside:
+        shape = shape.mirror(_v(0, 0, 0), _v(1, 0, 0))
+        shape.translate(_v(0, 0, -1))
+    else:
+        shape.translate(_v(0, 0, TILE_THICKNESS - TOOL_MARK_DEPTH))
+    return shape.extrude(_v(0, 0, TOOL_MARK_DEPTH + 1))
+
+
+def make_magnet_tool():
+    """
+    The magnet alignment tool (see the notes above): a bar as thick as a tile with two reference magnet slots, open at
+    the top and marked with the pole to turn towards the tile, centring ribs for the wire notches, and engraved
+    TILE TOP and UNDERSIDE faces with arrows pointing at the tile.
+    """
+    half = TOOL_LENGTH / 2
+    tool = Part.makeBox(TOOL_LENGTH, TOOL_DEPTH, TILE_THICKNESS, _v(-half, 0, 0))
+    for lane in LANES:
+        width = WIRE_NOTCH_WIDTH - 2 * TOOL_RIB_FIT
+        depth = WIRE_NOTCH_DEPTH - TOOL_RIB_FIT
+        tool = tool.fuse(Part.makeBox(width, depth + 0.01, TILE_THICKNESS,
+                                      _v(lane * TRACK_SPACING - width / 2, -depth, 0)))
+    cuts = []
+    width = MAGNET_DIAMETER + MAGNET_FIT
+    depth = MAGNET_THICKNESS + MAGNET_FIT
+    floor = MAGNET_HEIGHT - width / 2
+    for x in (-MAGNET_POSITION, MAGNET_POSITION):
+        slot = Part.makeBox(width, depth, TILE_THICKNESS - floor + 1, _v(x - width / 2, MAGNET_WALL, floor))
+        rib_radius = 0.5
+        for a in (-MAGNET_RIB_SPACING / 2, MAGNET_RIB_SPACING / 2):
+            rib = Part.makeCylinder(rib_radius, TILE_THICKNESS + 2,
+                                    _v(x + a, MAGNET_WALL + depth + rib_radius - MAGNET_RIB, -1))
+            slot = slot.cut(rib)
+        cuts.append(slot)
+    mid = TOOL_DEPTH / 2 + 2
+    top = [_text_face("TILE TOP", TOOL_TEXT_SIZE, (0, mid)),
+           _arrow_face((-29, mid)), _arrow_face((29, mid))]
+    top += [_text_face(tool_pole(x), TOOL_TEXT_SIZE + 1, (x, mid + 2)) for x in (-MAGNET_POSITION, MAGNET_POSITION)]
+    bottom = [_text_face("UNDERSIDE", TOOL_TEXT_SIZE, (0, mid)), _arrow_face((-31, mid)), _arrow_face((31, mid))]
+    cuts += [_engrave(top), _engrave(bottom, underside=True)]
+    return tool.cut(Part.makeCompound(cuts)).removeSplitter()
+
+
+def tool_placement(e):
+    """Where the tool sits against edge e of a tile, the same way up: its x clockwise along the edge, y outwards."""
+    n = edge_normal_angle(e)
+    return App.Placement(_v(APOTHEM * math.cos(n), APOTHEM * math.sin(n), 0),
+                         App.Rotation(_v(0, 0, 1), math.degrees(n) - 90))
+
+
+def tool_magnet_placement(x):
+    """A reference magnet in the tool's slot at `x`, in the tool frame: axis along -y, towards the tile."""
+    y = MAGNET_WALL + MAGNET_FIT / 2 + MAGNET_THICKNESS / 2
+    return App.Placement(_v(x, y, MAGNET_HEIGHT), App.Rotation(_v(0, 0, 1), _v(0, -1, 0)))
+
+
 # --- Ramp spacers -----------------------------------------------------------------------------------------------
 
 # Track centrelines as segments, starting at the west edge heading east. ("arc", radius, degrees, "L"/"R"):
@@ -437,6 +558,7 @@ EXAMPLE_SPACERS = [
 TILE_COLOR = (0.82, 0.72, 0.55)
 POST_COLOR = (0.45, 0.55, 0.65)
 SPACER_COLOR = (0.75, 0.35, 0.25)
+TOOL_COLOR = (0.95, 0.75, 0.15)
 POLE_COLORS = {"N": (0.80, 0.20, 0.20), "S": (0.20, 0.35, 0.80)}
 
 
@@ -521,6 +643,24 @@ def build_document(path):
         _add(doc, mated, f"Demo_TestMagnet{label}_{pole}", magnet_shape,
              placement.multiply(magnet_placement(e, along)), POLE_COLORS[pole])
 
+    # The magnet alignment tool, and the tool against edge 0 of a tile with all four magnets, coloured by the pole
+    # each turns towards the other part (red N, blue S).
+    tools = doc.addObject("App::DocumentObjectGroup", "Tools")
+    tool_shape = make_magnet_tool()
+    _add(doc, tools, "MagnetTool", tool_shape, App.Placement(_v(-400, -400, 0), App.Rotation()), TOOL_COLOR)
+    demo_tool = doc.addObject("App::DocumentObjectGroup", "Demo_MagnetTool")
+    origin = App.Placement(_v(-700, -800, 0), App.Rotation())
+    _add(doc, demo_tool, "Demo_ToolTile", tile_shape, origin, TILE_COLOR)
+    at_edge = origin.multiply(tool_placement(0))
+    _add(doc, demo_tool, "Demo_Tool", tool_shape, at_edge, TOOL_COLOR)
+    for along in (-MAGNET_POSITION, MAGNET_POSITION):
+        pole = magnet_pole(along)
+        _add(doc, demo_tool, f"Demo_ToolTileMagnet_{pole}", magnet_shape,
+             origin.multiply(magnet_placement(0, along)), POLE_COLORS[pole])
+        pole = tool_pole(along)
+        _add(doc, demo_tool, f"Demo_ToolMagnet_{pole}", magnet_shape,
+             at_edge.multiply(tool_magnet_placement(along)), POLE_COLORS[pole])
+
     doc.recompute()
     doc.saveAs(path)
     return doc
@@ -589,7 +729,7 @@ def build_layout_spacers(path, out_dir=None):
     return doc
 
 
-STL_GROUPS = ("Parts", "Spacers", "TestPieces")
+STL_GROUPS = ("Parts", "Spacers", "TestPieces", "Tools")
 
 
 def export_stl(obj, folder):
@@ -604,7 +744,7 @@ def export_stl(obj, folder):
 
 
 def export_all_stl(doc, folder):
-    """Write every printable part (the Parts, Spacers and TestPieces groups) as STL to `folder`."""
+    """Write every printable part (the Parts, Spacers, TestPieces and Tools groups) as STL to `folder`."""
     return [export_stl(obj, folder) for group in STL_GROUPS for obj in doc.getObject(group).Group]
 
 

@@ -1,6 +1,6 @@
 ---
 name: hextrak-cad
-description: Build 3D-printable HEX TRAK parts with FreeCAD. Use when asked to make the ramp spacers for a layout (an exported hex-trak-layout JSON file), to rebuild or change the tile, support post, magnet joint or test pieces, to re-export the STLs, or to make a single made-to-measure spacer. Covers the requirements, the commands, where output goes, and how to check the result.
+description: Build 3D-printable HEX TRAK parts with FreeCAD. Use when asked to make the ramp spacers for a layout (an exported hex-trak-layout JSON file), to rebuild or change the tile, support post, magnet joint, magnet alignment tool or test pieces, to re-export the STLs, or to make a single made-to-measure spacer. Covers the requirements, the commands, where output goes, and how to check the result.
 ---
 
 # HEX TRAK CAD parts
@@ -19,6 +19,7 @@ missing, say which and stop.
   `execute_code` can run the same Python calls in the user's open FreeCAD and show screenshots; that's optional.
 - **Node.js** (version in `.nvmrc`) and **pnpm**, with `pnpm install` done: only for reading a layout file, because the
   ramp heights come from the planner's own code (`pnpm ramp-parts`).
+- **DejaVu Sans Bold or Arial Bold**, for the magnet tool's engraved markings (`FONT_FILES` in the script).
 
 In every command below, `<repo>` is the absolute path of the repository root.
 
@@ -69,7 +70,10 @@ Don't report parts as done from the build log alone. Check, in FreeCAD's Python:
 - spacers: `Shape.BoundBox.ZMax` equals the top height (or 1.0 at a ramp's low end: spacers are never thinner, see
   `SPACER_MIN_THICKNESS`), and `GradePercent` is the ramp's grade (higher on inner curves, lower on outer ones);
 - after changing the tile: two tiles side by side at any of the six relative rotations don't overlap, and their
-  magnets still meet N to S (the `Demo_Joint` and `Demo_TestPair` groups show it).
+  magnets still meet N to S (the `Demo_Joint` and `Demo_TestPair` groups show it);
+- after changing the tile edge or the magnet tool: the tool against a tile (`Demo_MagnetTool`) doesn't overlap it, each
+  reference magnet faces the opposite pole of the tile magnet in front of it, and its engraved markings still read
+  TILE TOP and UNDERSIDE with the arrows pointing at the tile.
 
 If `pnpm ramp-parts` code changes, its tests are `src/bom/rampPartsFile.test.ts`; run `pnpm test`, `pnpm lint` and
 `pnpm build` as AGENTS.md says.
