@@ -22,6 +22,8 @@ export interface Bom {
   included: (BomLine & { includedWith: string })[];
   /** Recipes that apply to pieces in this layout, in recipe order. */
   recipes: Recipe[];
+  /** The maker of the pieces, shown before their catalog numbers (the track system's vendor). */
+  vendor: string;
 }
 
 /** Parts list heading for each piece group, in display order. */
@@ -46,7 +48,7 @@ function tilePieces(system: TrackSystem, typeId: string): Map<string, number> {
   return counts;
 }
 
-/** KATO pieces to buy for a set of placed tiles, as individual pieces (not packs). */
+/** Pieces to buy for a set of placed tiles, as individual pieces (not packs). */
 export function billOfMaterials(system: TrackSystem, tiles: readonly { typeId: string }[], prefs: BomPrefs = {}): Bom {
   const laid = new Map<string, number>();
   for (const t of tiles) {
@@ -55,7 +57,7 @@ export function billOfMaterials(system: TrackSystem, tiles: readonly { typeId: s
 
   const totals = new Map<string, number>();
   for (const [code, n] of laid) {
-    for (const p of expandPiece(code, prefs)) totals.set(p.code, (totals.get(p.code) ?? 0) + p.qty * n);
+    for (const p of expandPiece(system.recipes, code, prefs)) totals.set(p.code, (totals.get(p.code) ?? 0) + p.qty * n);
   }
 
   const all = [...totals].map(([code, qty]) => {
@@ -73,11 +75,11 @@ export function billOfMaterials(system: TrackSystem, tiles: readonly { typeId: s
       a.code.localeCompare(b.code),
   );
 
-  const recipes = [...laid.keys()].map(recipeFor).filter((r): r is Recipe => !!r);
-  return { hexes: tiles.length, lines, included, recipes };
+  const recipes = [...laid.keys()].map((code) => recipeFor(system.recipes, code)).filter((r): r is Recipe => !!r);
+  return { hexes: tiles.length, lines, included, recipes, vendor: system.vendor };
 }
 
-/** Parts beyond KATO track that the parts list can include. */
+/** Parts beyond the track pieces that the parts list can include. */
 export interface OtherParts {
   ramps?: RampParts;
   supports?: LevelSupports;
@@ -93,7 +95,7 @@ export function bomText(bom: Bom, { ramps, supports }: OtherParts = {}): string 
   if (bom.lines.length === 0) return [`HEX TRAK layout: ${bom.hexes} hexes, no track.`, ...rampSection].join('\n');
   const width = Math.max(...bom.lines.map((l) => String(l.qty).length));
   const rows = bom.lines.map(
-    (l) => `${String(l.qty).padStart(width)} × ${l.code.padEnd(10)} KATO ${l.item.padEnd(7)} ${l.description}`,
+    (l) => `${String(l.qty).padStart(width)} × ${l.code.padEnd(10)} ${bom.vendor} ${l.item.padEnd(7)} ${l.description}`,
   );
   const included = bom.included.map((l) => `  ${l.qty} × ${l.code} (comes with ${l.includedWith})`);
   return [

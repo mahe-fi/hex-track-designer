@@ -3,6 +3,7 @@ import type { TrackSystem, TrackSystemParts } from '../types';
 import { KATO_N_GRID } from './grid';
 import { KATO_N_PIECES } from './pieces';
 import { KATO_N_PRIMITIVES } from './primitives';
+import { KATO_N_RECIPES } from './recipes';
 import tileData from './tiles.json';
 
 export { KATO_N_GRID } from './grid';
@@ -30,6 +31,9 @@ const parts: TrackSystemParts = {
   // N scale clearance outline is 34 mm wide (17 mm each side); curve drag is an N scale rule of thumb; 5% decided
   // 2026-10-23.
   sizes: { levelSpacing: 60, tileThickness: 10, postSide: 8, trackHalfWidth: 17, curveDrag: 4.445, defaultGradeLimit: 5 },
+  recipes: KATO_N_RECIPES,
+  vendor: 'KATO',
+  packNote: 'Most KATO track is sold in packs of 4',
 };
 
 /** KATO Unitrack in N scale: the HEX TRAK system. */

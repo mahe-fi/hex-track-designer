@@ -1,3 +1,4 @@
+import type { Recipe } from '../bom/recipes';
 import type { PieceTable } from '../catalog/pieces';
 import type { TileType } from '../catalog/tiles';
 import type { Grid } from '../geometry/grid';
@@ -49,6 +50,12 @@ export interface TrackSystemParts {
   /** Palette tabs in tab order. Tiles in the category 'scenery' have no track. */
   categories: readonly TileCategoryDef[];
   sizes: Sizes;
+  /** Alternative ways to buy some pieces, offered in the parts list. */
+  recipes: readonly Recipe[];
+  /** The maker, as shown before catalog numbers in the parts list, e.g. "KATO". */
+  vendor: string;
+  /** A sentence on how the pieces are sold, for the parts panel, without a full stop. */
+  packNote: string;
 }
 
 /**

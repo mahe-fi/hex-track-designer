@@ -1,8 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { billOfMaterials, bomText } from './aggregate';
-import { expandPiece, RECIPES } from './recipes';
+import { expandPiece } from './recipes';
 import { pieceIn } from '../catalog/pieces';
-import { KATO_N_PIECES } from '../systems/katoN/pieces';
 import { KATO_N } from '../testing/systems';
 import { appSystem } from '../testing/appSystems';
 
@@ -13,15 +12,15 @@ const qty = (bom: ReturnType<typeof billOfMaterials>) => Object.fromEntries(bom.
 
 describe('recipes, KATO N', () => {
   it('only offers pieces that exist, with the laid piece itself as the default', () => {
-    for (const r of RECIPES) {
+    for (const r of system.recipes) {
       expect(r.options[0].parts).toEqual([{ code: r.code, qty: 1 }]);
-      for (const o of r.options) for (const p of o.parts) expect(() => pieceIn(KATO_N_PIECES, p.code)).not.toThrow();
+      for (const o of r.options) for (const p of o.parts) expect(() => pieceIn(system.pieces, p.code)).not.toThrow();
     }
   });
 
   it('keeps the same total length or angle in every option', () => {
     const extent = (code: string) => Number(code.match(/^S(\d+)/)?.[1] ?? code.match(/-(\d+)$/)?.[1]);
-    for (const r of RECIPES) {
+    for (const r of system.recipes) {
       for (const o of r.options) {
         expect(o.parts.reduce((sum, p) => sum + extent(p.code) * p.qty, 0)).toBe(extent(r.code));
       }
@@ -29,9 +28,9 @@ describe('recipes, KATO N', () => {
   });
 
   it('expands a piece by preference, falling back to the default', () => {
-    expect(expandPiece('S248', { S248: '2xS124' })).toEqual([{ code: 'S124', qty: 2 }]);
-    expect(expandPiece('S248', { S248: 'nonsense' })).toEqual([{ code: 'S248', qty: 1 }]);
-    expect(expandPiece('S29', {})).toEqual([{ code: 'S29', qty: 1 }]);
+    expect(expandPiece(system.recipes, 'S248', { S248: '2xS124' })).toEqual([{ code: 'S124', qty: 2 }]);
+    expect(expandPiece(system.recipes, 'S248', { S248: 'nonsense' })).toEqual([{ code: 'S248', qty: 1 }]);
+    expect(expandPiece(system.recipes, 'S29', {})).toEqual([{ code: 'S29', qty: 1 }]);
   });
 });
 
@@ -73,7 +72,7 @@ describe('bill of materials, KATO N', () => {
   });
 
   it('is empty for an empty layout', () => {
-    expect(billOfMaterials(system, [])).toEqual({ hexes: 0, lines: [], included: [], recipes: [] });
+    expect(billOfMaterials(system, [])).toEqual({ hexes: 0, lines: [], included: [], recipes: [], vendor: 'KATO' });
   });
 
   it('formats a plain-text list', () => {

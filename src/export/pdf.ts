@@ -28,7 +28,7 @@ import {
 const DEFAULT_TITLE = 'HEX TRAK layout';
 /** Height of one parts-list row, in mm. */
 const ROW = 7;
-/** Parts-list columns: right edge of the quantity, then the left edges of part, KATO number and description (mm). */
+/** Parts-list columns: right edge of the quantity, then the left edges of part, catalog number and description (mm). */
 const COLUMNS = { qty: MARGIN + 10, code: MARGIN + 15, item: MARGIN + 42, description: MARGIN + 68 };
 
 /**
@@ -80,7 +80,7 @@ export async function layoutPdf(system: TrackSystem, doc: LayoutDoc, date: Date)
     pdf.setFont('helvetica', 'normal').setFontSize(10);
     pdf.text(`${title} · ${dated} · ${hexes}`, MARGIN, MARGIN + 13);
     if (pages.length > 1) pdf.text(`${i + 1} / ${pages.length}`, A4.width - MARGIN, MARGIN + 6, { align: 'right' });
-    rows.forEach((row, j) => drawRow(pdf, row, MARGIN + HEADER + (j + 1) * ROW - 2));
+    rows.forEach((row, j) => drawRow(pdf, system.vendor, row, MARGIN + HEADER + (j + 1) * ROW - 2));
   });
 
   return pdf.output('blob');
@@ -106,7 +106,7 @@ function drawScaleBar(pdf: jsPDF, scale: number, right: number, y: number) {
 }
 
 /** One parts-list row with its text baseline at y (mm). */
-function drawRow(pdf: jsPDF, row: PartsRow, y: number) {
+function drawRow(pdf: jsPDF, vendor: string, row: PartsRow, y: number) {
   switch (row.kind) {
     case 'heading':
       pdf.setFont('helvetica', 'bold').setFontSize(12).text(row.text, MARGIN, y);
@@ -118,7 +118,7 @@ function drawRow(pdf: jsPDF, row: PartsRow, y: number) {
       pdf.setFont('helvetica', 'normal').setFontSize(10);
       pdf.text(String(row.qty), COLUMNS.qty, y, { align: 'right' });
       pdf.text(row.code, COLUMNS.code, y);
-      pdf.text(`KATO ${row.item}`, COLUMNS.item, y);
+      pdf.text(`${vendor} ${row.item}`, COLUMNS.item, y);
       pdf.text(row.description, COLUMNS.description, y);
       break;
     case 'note':

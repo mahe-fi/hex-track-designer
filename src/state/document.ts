@@ -94,7 +94,7 @@ export function readDoc(system: TrackSystem, data: unknown): { doc: LayoutDoc; d
 
   if (isRecord(data.bomPrefs)) {
     for (const [code, optionId] of Object.entries(data.bomPrefs)) {
-      if (recipeFor(code)?.options.some((o) => o.id === optionId)) doc.bomPrefs[code] = optionId as string;
+      if (recipeFor(system.recipes, code)?.options.some((o) => o.id === optionId)) doc.bomPrefs[code] = optionId as string;
       else dropped.push(`build option "${code}: ${String(optionId)}" no longer exists`);
     }
   }

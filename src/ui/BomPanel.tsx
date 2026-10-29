@@ -99,7 +99,7 @@ function LevelSupportsList({ supports }: { supports: LevelSupports }) {
   );
 }
 
-/** Live list of KATO pieces to buy for the current layout, and the parts to make for its ramps and raised tiles. */
+/** Live list of the track system's pieces to buy for the current layout, and the parts to make for its ramps and raised tiles. */
 export function BomPanel() {
   const doc = useEditor((s) => s.doc);
   const system = useEditor((s) => s.system);
@@ -145,7 +145,7 @@ export function BomPanel() {
 
       {bom.lines.length === 0 ? (
         <p className="parts-empty">
-          {tiles.length === 0 ? 'Place tiles to see the KATO pieces they need.' : 'These tiles have no track, so they need no pieces.'}
+          {tiles.length === 0 ? `Place tiles to see the ${system.vendor} pieces they need.` : 'These tiles have no track, so they need no pieces.'}
         </p>
       ) : (
         <>
@@ -154,7 +154,7 @@ export function BomPanel() {
               <tr>
                 <th className="num">Qty</th>
                 <th>Piece</th>
-                <th>KATO</th>
+                <th>{system.vendor}</th>
               </tr>
             </thead>
             <tbody>
@@ -192,7 +192,7 @@ export function BomPanel() {
           <button className="copy" onClick={copy}>
             {copied === 'ok' ? 'Copied' : copied === 'failed' ? 'Copy failed' : 'Copy as text'}
           </button>
-          <p className="parts-note">Counts are individual pieces. Most KATO track is sold in packs of 4 (rounding to packs comes later).</p>
+          <p className="parts-note">Counts are individual pieces. {system.packNote} (rounding to packs comes later).</p>
         </>
       )}
 
