@@ -11,6 +11,7 @@ at a radius small enough for a smaller hex.
 
 Piece data: [`background/rokuhan-track-lineup.md`](background/rokuhan-track-lineup.md) (from rokuhan.com, 2026-10-29).
 Written 2026-10-29 on branch `rokuhan-z-scale`. Nothing in the app has changed yet; §6 is the proposed plan.
+An alternative with octagon and square tiles (8 directions) is studied in [`rokuhan-octagon-tiling.md`](rokuhan-octagon-tiling.md).
 
 ---
 
