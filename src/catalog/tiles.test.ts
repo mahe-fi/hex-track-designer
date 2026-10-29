@@ -80,7 +80,6 @@ describe.each(TEST_SYSTEMS)('tile catalog rules, $name', (sys) => {
       expect(tilePorts(tileType(t.companionId!)).map(portKey).sort()).toEqual(mirrored.sort());
     },
   );
-
 });
 
 describe('tile catalog, KATO N', () => {

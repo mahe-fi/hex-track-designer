@@ -22,7 +22,7 @@ const twoTileRamp = () => {
   return rampParts(rampStates({ tiles, ramps: [{ id: 'r', tileIds: ['a', 'b'] }], gradeLimit: 5 }));
 };
 
-describe('spacer names', () => {
+describe('spacer names, KATO N', () => {
   it('names the shape, size and, for curves and S-tracks, which way it goes uphill', () => {
     expect(spacerName(spacer({}))).toBe('Straight 248 mm');
     expect(spacerName(spacer({ shape: 'curve', radius: 249, hand: 'left' }))).toBe('Curve R249, turns left');
@@ -31,7 +31,7 @@ describe('spacer names', () => {
   });
 });
 
-describe('ramp parts', () => {
+describe('ramp parts, KATO N', () => {
   it('lists a base tile and a spacer for every ramp tile, low end first, with its heights', () => {
     // 60 mm over 2 × 248 mm: each straight rises 30 mm.
     const parts = twoTileRamp();

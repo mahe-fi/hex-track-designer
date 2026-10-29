@@ -6,7 +6,7 @@ import { piece } from '../catalog/pieces';
 const tiles = (...typeIds: string[]) => typeIds.map((typeId) => ({ typeId }));
 const qty = (bom: ReturnType<typeof billOfMaterials>) => Object.fromEntries(bom.lines.map((l) => [l.code, l.qty]));
 
-describe('recipes', () => {
+describe('recipes, KATO N', () => {
   it('only offers pieces that exist, with the laid piece itself as the default', () => {
     for (const r of RECIPES) {
       expect(r.options[0].parts).toEqual([{ code: r.code, qty: 1 }]);
@@ -30,7 +30,7 @@ describe('recipes', () => {
   });
 });
 
-describe('bill of materials', () => {
+describe('bill of materials, KATO N', () => {
   it('counts individual KATO pieces, grouped and sorted by catalog number', () => {
     const bom = billOfMaterials(tiles('straight', 'straight-double', 'curve-double', 'turnout-compact-L'));
     expect(bom.hexes).toBe(4);

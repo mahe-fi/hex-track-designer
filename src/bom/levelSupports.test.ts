@@ -7,12 +7,6 @@ import type { PlacedTile } from '../state/layout';
 const tile = (id: string, q: number, level = 0, typeId = 'straight'): PlacedTile => ({ id, typeId, q, r: 0, rotation: 0, level });
 
 describe('level supports', () => {
-  it('counts six posts, 50 mm high, for every raised tile', () => {
-    // Levels are 60 mm apart and tiles 10 mm thick: 60 − 10 = 50 mm between them.
-    const s = levelSupports({ tiles: [tile('a', 0), tile('b', 1), tile('up', 0, 1), tile('up2', 1, 1)], ramps: [] });
-    expect(s).toEqual({ posts: 12, postHeight: 50, postSide: 8, unsupported: [] });
-  });
-
   it('finds raised tiles with nothing under them', () => {
     const s = levelSupports({ tiles: [tile('a', 0), tile('up', 0, 1), tile('alone', 3, 1)], ramps: [] });
     expect(s.unsupported).toEqual(['alone']);
@@ -22,6 +16,14 @@ describe('level supports', () => {
   it('leaves out ramp tiles and tiles parked on top of others', () => {
     const tiles = [tile('a', 0), tile('up', 0, 1), tile('parked', 0, 1), tile('ramp', 5, 1)];
     expect(levelSupports({ tiles, ramps: [{ id: 'r', tileIds: ['ramp'] }] })).toMatchObject({ posts: 6, unsupported: [] });
+  });
+});
+
+describe('level supports, KATO N', () => {
+  it('counts six posts, 50 mm high, for every raised tile', () => {
+    // Levels are 60 mm apart and tiles 10 mm thick: 60 − 10 = 50 mm between them.
+    const s = levelSupports({ tiles: [tile('a', 0), tile('b', 1), tile('up', 0, 1), tile('up2', 1, 1)], ramps: [] });
+    expect(s).toEqual({ posts: 12, postHeight: 50, postSide: 8, unsupported: [] });
   });
 
   it('adds the supports to the copied parts list and the printed one', () => {
