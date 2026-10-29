@@ -15,6 +15,15 @@
 - Commit in meaningful, self-contained steps. Each commit should typecheck and pass the tests on its own.
 - **Pushing:** feature branches may be pushed to `origin` freely. Push `main` only when the user asks. Never force-push.
   GitHub is reached over SSH (the user's git config rewrites `https://github.com/` to `git@github.com:`).
+- **Z scale work goes through the `z-scale` branch** (see `docs/rokuhan-z-scale.md` §11). It is created from `main` once
+  milestone Z.0 (track systems in the code) is merged there. From then on:
+  - Branch each Z milestone (Z.1 onwards) from `z-scale`, in its own worktree as above, and open its pull request against
+    `z-scale`, not `main`. Merge into `z-scale` only after the user says so, as for `main`.
+  - N scale work carries on in branches from `main`, as before.
+  - Keep the two in step by merging `main` into `z-scale` (a merge commit; never rebase `z-scale`, never force-push it),
+    when the user asks or before a Z pull request that needs the latest `main`.
+  - `z-scale` is merged into `main` only when all the Z work is done, and only when the user says so.
+  - `z-scale` may be pushed like a feature branch.
 
 ## Code
 
