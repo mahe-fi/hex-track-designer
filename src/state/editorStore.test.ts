@@ -3,6 +3,7 @@ import { useEditor } from './editorStore';
 import { emptyDoc } from './document';
 import { emptyHistory } from './history';
 import { DEFAULT_VIEW, screenToWorld } from './view';
+import { KATO_N } from '../testing/systems';
 
 const s = () => useEditor.getState();
 const pointer = { x: 0, y: 0 };
@@ -662,10 +663,10 @@ describe('editor store', () => {
     s().fitToLayout();
     expect(s().view).toEqual(DEFAULT_VIEW);
     dropNew('straight', 0, 0);
-    dropNew('straight', 2, 0); // hex centres at x = 0 and x = 2 x 248 mm
+    dropNew('straight', 2, 0); // hex centres at x = 0 and x = 2 × across-flats
     s().setCanvasSize({ width: 400, height: 300 });
     s().fitToLayout();
-    expect(s().view.cx).toBeCloseTo(248, 9);
+    expect(s().view.cx).toBeCloseTo(KATO_N.acrossFlats, 9); // halfway between them
     expect(s().view.cy).toBeCloseTo(0, 9);
     const narrow = s().view.scale;
     s().setCanvasSize({ width: 1600, height: 1200 });

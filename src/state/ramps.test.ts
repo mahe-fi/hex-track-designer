@@ -6,7 +6,6 @@ import {
   chainOrder,
   conflictIds,
   curveDrag,
-  DEFAULT_GRADE_LIMIT,
   makeRamp,
   rampConflictIds,
   rampLetter,
@@ -15,6 +14,7 @@ import {
   removeRamp,
   type RampLayout,
 } from './ramps';
+import { KATO_N } from '../testing/systems';
 
 const tile = (id: string, q: number, r: number, typeId = 'straight', rotation = 0, level = 0): PlacedTile => ({
   id,
@@ -28,7 +28,7 @@ const tile = (id: string, q: number, r: number, typeId = 'straight', rotation = 
 const row = (n: number, level = 0) => Array.from({ length: n }, (_, i) => tile(`s${i}`, i, 0, 'straight', 0, level));
 /** A row of n straights with a level 0 straight west of it ('ground') and a level 1 straight east of it ('upper'). */
 const joined = (n: number, level = 0) => [tile('ground', -1, 0), ...row(n, level), tile('upper', n, 0, 'straight', 0, 1)];
-const layout = (tiles: PlacedTile[], ramps: RampLayout['ramps'] = [], gradeLimit = DEFAULT_GRADE_LIMIT): RampLayout => ({
+const layout = (tiles: PlacedTile[], ramps: RampLayout['ramps'] = [], gradeLimit = KATO_N.defaultGradeLimit): RampLayout => ({
   tiles,
   ramps,
   gradeLimit,
@@ -42,7 +42,7 @@ const made = (tiles: PlacedTile[], selected: string[], ramps: RampLayout['ramps'
 };
 const rampIds = (l: RampLayout | string) => (typeof l === 'string' ? l : l.ramps[l.ramps.length - 1].tileIds);
 
-describe('curve drag', () => {
+describe('curve drag, KATO N', () => {
   it('adds 4.445 mm ÷ radius: 1.8% on R249, 2.1% on R216, none on straight track', () => {
     // 4.445 / 249 = 0.01785; 4.445 / 216 = 0.02058.
     expect(curveDrag(249)).toBeCloseTo(0.01785, 5);
@@ -261,7 +261,7 @@ describe('making a ramp', () => {
   });
 });
 
-describe('ramp heights and grades', () => {
+describe('ramp heights and grades, KATO N', () => {
   it('climbs 60 mm at an even grade: 6 straights rise 10 mm each, 60 ÷ (6 × 248) = 4.03%', () => {
     const [state] = rampStates(layout(joined(6), [{ id: 'r', tileIds: ids(row(6)) }]));
     expect(state.problem).toBeNull();
