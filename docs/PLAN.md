@@ -407,3 +407,10 @@ for level support posts, ramp spacers) is collected in [`tile-design.md`](tile-d
 
 Decided: individual pieces only (packs, prices and links in phase 4), local storage only, PDF export in phase 1,
 at most 3 parallel tracks, no R183 in phase 1. Triple-track sections turn by using S-tracks to merge onto the inner positions.
+
+## 9. Z scale with Rokuhan track
+
+A study of whether the same hex system works for Z scale with Rokuhan track (2026-10-29): it does, with a 275 mm hex,
+25 mm lanes and R195 curves. Findings, open checks and the proposed milestones Z.1–Z.6 are in
+[`rokuhan-z-scale.md`](rokuhan-z-scale.md); the piece data is in
+[`background/rokuhan-track-lineup.md`](background/rokuhan-track-lineup.md).
