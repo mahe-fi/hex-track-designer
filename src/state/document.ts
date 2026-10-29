@@ -1,7 +1,7 @@
 import { recipeFor, type BomPrefs } from '../bom/recipes';
 import { canonicalRotation, findTileType } from '../catalog/tiles';
 import { LEVELS, type PlacedTile } from './layout';
-import { DEFAULT_GRADE_LIMIT, type Ramp } from './ramps';
+import type { Ramp } from './ramps';
 import type { TrackSystem } from '../systems/types';
 
 /**
@@ -19,7 +19,10 @@ export interface LayoutDoc {
   gradeLimit: number;
 }
 
-export const emptyDoc: LayoutDoc = { name: '', tiles: [], ramps: [], bomPrefs: {}, gradeLimit: DEFAULT_GRADE_LIMIT };
+/** A new, empty layout for a track system: no name, no tiles, and the system's default grade limit. */
+export function emptyDoc(system: TrackSystem): LayoutDoc {
+  return { name: '', tiles: [], ramps: [], bomPrefs: {}, gradeLimit: system.sizes.defaultGradeLimit };
+}
 
 /** Largest grade limit accepted, in percent: well beyond anything a train climbs. */
 export const MAX_GRADE_LIMIT = 20;
@@ -44,9 +47,9 @@ const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'obj
  */
 export function readDoc(system: TrackSystem, data: unknown): { doc: LayoutDoc; dropped: string[] } {
   const dropped: string[] = [];
-  if (!isRecord(data)) return { doc: emptyDoc, dropped: ['not a layout document'] };
+  if (!isRecord(data)) return { doc: emptyDoc(system), dropped: ['not a layout document'] };
 
-  const doc: LayoutDoc = { ...emptyDoc, name: typeof data.name === 'string' ? cleanName(data.name) : '', tiles: [], ramps: [], bomPrefs: {} };
+  const doc: LayoutDoc = { ...emptyDoc(system), name: typeof data.name === 'string' ? cleanName(data.name) : '', tiles: [], ramps: [], bomPrefs: {} };
   const tiles = Array.isArray(data.tiles) ? data.tiles : [];
   if (!Array.isArray(data.tiles)) dropped.push('no tile list');
   tiles.forEach((t, i) => {
@@ -86,7 +89,7 @@ export function readDoc(system: TrackSystem, data: unknown): { doc: LayoutDoc; d
   if ('gradeLimit' in data) {
     const limit = data.gradeLimit;
     if (typeof limit === 'number' && limit > 0 && limit <= MAX_GRADE_LIMIT) doc.gradeLimit = limit;
-    else dropped.push(`grade limit "${String(limit)}" isn't a usable percentage; using ${DEFAULT_GRADE_LIMIT}%`);
+    else dropped.push(`grade limit "${String(limit)}" isn't a usable percentage; using ${system.sizes.defaultGradeLimit}%`);
   }
 
   if (isRecord(data.bomPrefs)) {

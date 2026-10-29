@@ -6,7 +6,7 @@ import { TEST_SYSTEMS, gridOf, KATO_N } from '../testing/systems';
 describe.each(TEST_SYSTEMS)('level support posts, $name', (sys) => {
   const g = gridOf(sys);
   it('stand one post side in from each corner, towards the hex centre', () => {
-    const centres = postCentres(g);
+    const centres = postCentres(g, sys.postSide);
     expect(centres).toHaveLength(6);
     centres.forEach((c, i) => {
       expect(Math.hypot(c.x, c.y)).toBeCloseTo(sys.hexEdge - sys.postSide, 2);
@@ -20,6 +20,7 @@ describe('level support posts, KATO N', () => {
   const g = gridOf(KATO_N);
   it('stand 135.18 mm out from the centre', () => {
     // Corner to centre is 248 / √3 = 143.18 mm; a post with 8 mm sides is centred 8 mm in from the corner.
-    expect(Math.hypot(postCentres(g)[0].x, postCentres(g)[0].y)).toBeCloseTo(135.18, 2);
+    const [c] = postCentres(g, 8);
+    expect(Math.hypot(c.x, c.y)).toBeCloseTo(135.18, 2);
   });
 });

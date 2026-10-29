@@ -7,7 +7,7 @@ import { gridPath, hexOutlinePath, jointTick } from '../geometry/svg';
 import { checkConnections } from '../state/connections';
 import { dropOverlaps, landing, movingIds } from '../state/drag';
 import { useEditor } from '../state/editorStore';
-import { aboveIds, drawingOrder, LEVEL_SPACING, tileAt } from '../state/layout';
+import { aboveIds, drawingOrder, tileAt } from '../state/layout';
 import { conflictIds, rampStates, rampTilesById } from '../state/ramps';
 import { RampMarks } from './RampMarks';
 import { HexTile } from './HexTile';
@@ -228,7 +228,7 @@ export function Canvas() {
           const ramp = rampTiles.get(t.id);
           const mix =
             ramp &&
-            (((ramp.entryHeight + ramp.exitHeight) / 2 / LEVEL_SPACING - ramp.lowLevel) / (ramp.highLevel - ramp.lowLevel)) * 100;
+            (((ramp.entryHeight + ramp.exitHeight) / 2 / system.sizes.levelSpacing - ramp.lowLevel) / (ramp.highLevel - ramp.lowLevel)) * 100;
           // Upper-level tiles cast a shadow on what's below; drawn with the first tile of each level above the ground.
           // Ramp tiles don't: they come down to the level below. Nor do tiles over another tile, whose see-through base
           // would show the shadow as a dark patch on the tile below.

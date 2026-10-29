@@ -4,6 +4,9 @@ import { emptyDoc } from './document';
 import { emptyHistory } from './history';
 import { DEFAULT_VIEW, screenToWorld } from './view';
 import { KATO_N } from '../testing/systems';
+import { appSystem } from '../testing/appSystems';
+
+const system = appSystem(KATO_N);
 
 
 const s = () => useEditor.getState();
@@ -18,7 +21,7 @@ function dropNew(typeId: string, q: number, r: number, rotateSteps = 0) {
 }
 
 describe('editor store', () => {
-  beforeEach(() => useEditor.setState({ doc: emptyDoc, selectedIds: [], clipboard: null, menu: null, drag: null, view: DEFAULT_VIEW, canvasSize: { width: 800, height: 600 }, history: emptyHistory(), notice: null, activeLevel: 0 }));
+  beforeEach(() => useEditor.setState({ doc: emptyDoc(system), selectedIds: [], clipboard: null, menu: null, drag: null, view: DEFAULT_VIEW, canvasSize: { width: 800, height: 600 }, history: emptyHistory(), notice: null, activeLevel: 0 }));
 
   it('places a dropped palette tile and selects it', () => {
     dropNew('curve-r216', 1, 2, 2);

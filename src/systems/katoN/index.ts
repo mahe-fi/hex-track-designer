@@ -26,6 +26,10 @@ const parts: TrackSystemParts = {
     { id: 'crossover', label: 'Crossover' },
     { id: 'scenery', label: 'Scenery' },
   ],
+  // docs/background/clearances.md and docs/multi-level.md: levels 60 mm apart, 10 mm tiles, 8 mm posts; NMRA's modern
+  // N scale clearance outline is 34 mm wide (17 mm each side); curve drag is an N scale rule of thumb; 5% decided
+  // 2026-10-23.
+  sizes: { levelSpacing: 60, tileThickness: 10, postSide: 8, trackHalfWidth: 17, curveDrag: 4.445, defaultGradeLimit: 5 },
 };
 
 /** KATO Unitrack in N scale: the HEX TRAK system. */

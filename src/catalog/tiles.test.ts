@@ -17,7 +17,7 @@ describe.each(TEST_SYSTEMS)('tile catalog rules, $name', (sys) => {
   // The six corner posts are the same in every rotation (a turn maps the corners onto each other), so rotation 0 covers
   // all six. A post is a hexagon, so nothing of it lies further than its side from its centre.
   it.each(system.tiles.map((t) => [t.id, t]))('%s: track keeps clear of the level support posts in its corners', (_id, t) => {
-    const posts = postCentres(gridOf(sys));
+    const posts = postCentres(gridOf(sys), sys.postSide);
     const track = samplePoints(tileAssembly(system, t, 0), 1);
     const closest = Math.min(Infinity, ...track.flatMap((p) => posts.map((c) => distance(p, c))));
     expect(closest).toBeGreaterThan(sys.postSide + sys.trackHalfWidth);

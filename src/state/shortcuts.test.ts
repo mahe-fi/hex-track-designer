@@ -4,6 +4,10 @@ import { useEditor } from './editorStore';
 import { handleShortcut } from './shortcuts';
 import { emptyHistory } from './history';
 import { DEFAULT_VIEW } from './view';
+import { appSystem } from '../testing/appSystems';
+import { KATO_N } from '../testing/systems';
+
+const system = appSystem(KATO_N);
 
 const s = () => useEditor.getState();
 const press = (key: string, shift = false) => handleShortcut(key, { shift, ctrl: false }, s());
@@ -17,7 +21,7 @@ function placeSelected(typeId: string) {
 }
 
 describe('keyboard shortcuts', () => {
-  beforeEach(() => useEditor.setState({ doc: emptyDoc, selectedIds: [], clipboard: null, menu: null, drag: null, view: DEFAULT_VIEW, history: emptyHistory(), activeLevel: 0 }));
+  beforeEach(() => useEditor.setState({ doc: emptyDoc(system), selectedIds: [], clipboard: null, menu: null, drag: null, view: DEFAULT_VIEW, history: emptyHistory(), activeLevel: 0 }));
 
   it('rotates the selected tile with R, backwards with Shift+R, in either case', () => {
     placeSelected('turnout-compact-L');

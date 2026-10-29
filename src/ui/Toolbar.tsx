@@ -20,7 +20,7 @@ export function Toolbar() {
   const steep = rampTiles.filter((t) => t.steep);
   const steepest = Math.max(0, ...rampTiles.map((t) => t.effectiveGrade));
   const broken = ramps.filter((r) => r.problem);
-  const unsupported = useMemo(() => levelSupports(doc).unsupported.length, [doc]);
+  const unsupported = useMemo(() => levelSupports(system, doc).unsupported.length, [system, doc]);
   const selectedCount = useEditor((s) => s.selectedIds.length);
   const hasSelection = selectedCount > 0;
 

@@ -21,9 +21,9 @@ describe('reading a layout document', () => {
 
   it('turns anything that is not a document into an empty one', () => {
     for (const bad of [null, 'tiles', 42, []]) {
-      expect(readDoc(system, bad)).toEqual({ doc: emptyDoc, dropped: ['not a layout document'] });
+      expect(readDoc(system, bad)).toEqual({ doc: emptyDoc(system), dropped: ['not a layout document'] });
     }
-    expect(readDoc(system, {})).toEqual({ doc: emptyDoc, dropped: ['no tile list'] });
+    expect(readDoc(system, {})).toEqual({ doc: emptyDoc(system), dropped: ['no tile list'] });
   });
 
   it('drops tiles it cannot place, saying which and why', () => {

@@ -2,7 +2,7 @@ import type { Axial } from '../geometry/hex';
 
 /**
  * A tile on the layout grid. `rotation` is in 60° steps clockwise (0..5). `level` is 0 for the ground and 1 for the upper
- * level, LEVEL_SPACING mm higher.
+ * level, one level spacing higher (see Sizes).
  */
 export interface PlacedTile {
   id: string;
@@ -13,14 +13,8 @@ export interface PlacedTile {
   level: number;
 }
 
-/** The levels a tile can be on, lowest first. */
+/** The levels a tile can be on, lowest first. Their heights come from the track system (Sizes.levelSpacing). */
 export const LEVELS = [0, 1] as const;
-/** Height between levels, tile top to tile top, in mm (see docs/multi-level.md). */
-export const LEVEL_SPACING = 60;
-/** Thickness of a tile, in mm. */
-export const TILE_THICKNESS = 10;
-/** Height of the posts a tile on the level above stands on: the gap between two levels' tiles, in mm. */
-export const POST_HEIGHT = LEVEL_SPACING - TILE_THICKNESS;
 
 export interface Layout {
   tiles: PlacedTile[];

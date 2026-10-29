@@ -48,9 +48,9 @@ const rampIds = (l: RampLayout | string) => (typeof l === 'string' ? l : l.ramps
 describe('curve drag, KATO N', () => {
   it('adds 4.445 mm ÷ radius: 1.8% on R249, 2.1% on R216, none on straight track', () => {
     // 4.445 / 249 = 0.01785; 4.445 / 216 = 0.02058.
-    expect(curveDrag(249)).toBeCloseTo(0.01785, 5);
-    expect(curveDrag(216)).toBeCloseTo(0.02058, 5);
-    expect(curveDrag(Infinity)).toBe(0);
+    expect(curveDrag(system, 249)).toBeCloseTo(0.01785, 5);
+    expect(curveDrag(system, 216)).toBeCloseTo(0.02058, 5);
+    expect(curveDrag(system, Infinity)).toBe(0);
   });
 });
 

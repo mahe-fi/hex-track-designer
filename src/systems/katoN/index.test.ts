@@ -9,6 +9,17 @@ describe('KATO N track system', () => {
     expect(KATO_N.grid).toEqual(gridOf(REFERENCE));
   });
 
+  it('has the reference sizes for levels, posts, clearance, curve drag and grade limit', () => {
+    expect(KATO_N.sizes).toEqual({
+      levelSpacing: REFERENCE.levelSpacing,
+      tileThickness: REFERENCE.tileThickness,
+      postSide: REFERENCE.postSide,
+      trackHalfWidth: REFERENCE.trackHalfWidth,
+      curveDrag: REFERENCE.curveDrag,
+      defaultGradeLimit: REFERENCE.defaultGradeLimit,
+    });
+  });
+
   it('has the S248 straight that sets the hex size (the deck: one S248 across the flats)', () => {
     expect(KATO_N.pieces.S248.routes).toEqual([[{ kind: 'line', length: REFERENCE.acrossFlats }]]);
   });

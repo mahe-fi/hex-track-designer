@@ -20,6 +20,22 @@ export interface TileCategoryDef {
   label: string;
 }
 
+/** Physical sizes of a system's tiles and layouts, in mm (grades in percent). */
+export interface Sizes {
+  /** Height between levels, tile top to tile top. */
+  levelSpacing: number;
+  /** Thickness of a tile. */
+  tileThickness: number;
+  /** Side of a level support post's hexagon (posts stand in the tile corners). */
+  postSide: number;
+  /** Half the width a train needs beside its track centreline (track keeps this far from the posts). */
+  trackHalfWidth: number;
+  /** Curve drag: a curve of radius R pulls like an extra grade of curveDrag ÷ R (a fraction). */
+  curveDrag: number;
+  /** The ramp grade limit a new layout starts with, in percent. */
+  defaultGradeLimit: number;
+}
+
 /** Everything about a track system except its tile catalog, which is checked against these (see checkCatalog). */
 export interface TrackSystemParts {
   /** Stored in layout files. */
@@ -32,6 +48,7 @@ export interface TrackSystemParts {
   primitives: PrimitiveSet;
   /** Palette tabs in tab order. Tiles in the category 'scenery' have no track. */
   categories: readonly TileCategoryDef[];
+  sizes: Sizes;
 }
 
 /**

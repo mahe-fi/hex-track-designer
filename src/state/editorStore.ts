@@ -169,7 +169,7 @@ export const useEditor = create<EditorState>((set, get) => {
 
   return {
     system: KATO_N,
-    doc: emptyDoc,
+    doc: emptyDoc(KATO_N),
     history: emptyHistory(),
     selectedIds: [],
     drag: null,

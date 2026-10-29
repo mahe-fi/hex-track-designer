@@ -1,6 +1,6 @@
-import { POST_SIDE } from '../geometry/supports';
-import { overlappingIds, POST_HEIGHT, type PlacedTile } from '../state/layout';
+import { overlappingIds, type PlacedTile } from '../state/layout';
 import type { Ramp } from '../state/ramps';
+import type { TrackSystem } from '../systems/types';
 
 // Level supports (docs/multi-level.md §2.7): every tile above level 0 stands on six hexagonal posts of its own, one in
 // each corner, on the tile below it. There must always be a tile below: a scenery tile where nothing else goes there.
@@ -22,15 +22,17 @@ export interface LevelSupports {
  * The supports a layout's raised tiles need. Ramp tiles don't count (they stand on their base tile, with spacers), nor
  * do tiles parked on top of others (see overlappingIds); a tile under a raised one counts whatever it is.
  */
-export function levelSupports(layout: { tiles: readonly PlacedTile[]; ramps: readonly Ramp[] }): LevelSupports {
+export function levelSupports(system: TrackSystem, layout: { tiles: readonly PlacedTile[]; ramps: readonly Ramp[] }): LevelSupports {
+  const { levelSpacing, tileThickness, postSide } = system.sizes;
   const parked = overlappingIds(layout.tiles);
   const rampTiles = new Set(layout.ramps.flatMap((r) => r.tileIds));
   const raised = layout.tiles.filter((t) => t.level > 0 && !parked.has(t.id) && !rampTiles.has(t.id));
   const under = (t: PlacedTile) => layout.tiles.some((u) => u.level === t.level - 1 && u.q === t.q && u.r === t.r);
   return {
     posts: raised.length * POSTS_PER_TILE,
-    postHeight: POST_HEIGHT,
-    postSide: POST_SIDE,
+    // The gap between two levels' tiles.
+    postHeight: levelSpacing - tileThickness,
+    postSide,
     unsupported: raised.filter((t) => !under(t)).map((t) => t.id),
   };
 }

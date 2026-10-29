@@ -109,7 +109,7 @@ export function BomPanel() {
   const { setBomPref, toggleParts } = useEditor.getState();
   const bom = useMemo(() => billOfMaterials(system, tiles, prefs), [system, tiles, prefs]);
   const ramps = useMemo(() => rampParts(rampStates(system, doc)), [system, doc]);
-  const supports = useMemo(() => levelSupports(doc), [doc]);
+  const supports = useMemo(() => levelSupports(system, doc), [system, doc]);
   const [copied, setCopied] = useState<'ok' | 'failed' | null>(null);
 
   const copy = async () => {

@@ -2,7 +2,7 @@ import { tilePorts, tileTracks, tileType, type TileTrack } from '../catalog/tile
 import { EDGES, hexKey, neighbor, oppositeEdge, type Edge } from '../geometry/hex';
 import type { Point } from '../geometry/pose';
 import { matingPort, portKey } from '../geometry/ports';
-import { LEVEL_SPACING, newTileId, overlappingIds, type PlacedTile } from './layout';
+import { newTileId, overlappingIds, type PlacedTile } from './layout';
 import type { TrackSystem } from '../systems/types';
 
 // Ramps join track on one level to track on another over a chain of tiles (docs/multi-level.md §2). A ramp is stored as
@@ -24,20 +24,15 @@ export interface RampLayout {
   gradeLimit: number;
 }
 
-/** The default grade limit, in percent (decided 2026-10-23). */
-export const DEFAULT_GRADE_LIMIT = 5;
 /** Heights closer than this (mm) count as the same, where track meets track. */
 export const HEIGHT_TOLERANCE = 0.5;
 
-/** Curve drag constant in mm: a curve of radius R mm pulls like an extra grade of CURVE_DRAG ÷ R. */
-export const CURVE_DRAG = 4.445;
-
 /**
- * How much a curve of `radius` mm pulls, as extra grade (a fraction): CURVE_DRAG ÷ radius, an N scale modellers' rule
- * of thumb (docs/background/clearances.md). R249 adds 1.8%, R216 2.1%; straight track (Infinity) nothing.
+ * How much a curve of `radius` mm pulls, as extra grade (a fraction): the system's curve drag ÷ radius (for KATO N,
+ * 4.445 ÷ R, an N scale modellers' rule of thumb: R249 adds 1.8%, R216 2.1%). Straight track (Infinity): nothing.
  */
-export function curveDrag(radius: number): number {
-  return Number.isFinite(radius) ? CURVE_DRAG / radius : 0;
+export function curveDrag(system: TrackSystem, radius: number): number {
+  return Number.isFinite(radius) ? system.sizes.curveDrag / radius : 0;
 }
 
 /**
@@ -348,8 +343,8 @@ export function rampStates(system: TrackSystem, layout: RampLayout): RampState[]
       : [...checked.tiles].reverse().map((c) => ({ ...c, entryEdge: c.exitEdge, exitEdge: c.entryEdge }));
     const { lowLevel, highLevel } = ends;
     const lengths = chain.map((c) => c.tracks.reduce((sum, tr) => sum + tr.length, 0) / c.tracks.length);
-    const grade = ((highLevel - lowLevel) * LEVEL_SPACING) / lengths.reduce((a, b) => a + b, 0);
-    const base = lowLevel * LEVEL_SPACING;
+    const grade = ((highLevel - lowLevel) * system.sizes.levelSpacing) / lengths.reduce((a, b) => a + b, 0);
+    const base = lowLevel * system.sizes.levelSpacing;
     let height = base;
     return {
       ramp,
@@ -371,7 +366,7 @@ export function rampStates(system: TrackSystem, layout: RampLayout): RampState[]
             topHeight: exitHeight - base,
           };
         });
-        const effectiveGrade = Math.max(...c.tracks.map((tr) => rise / tr.length + curveDrag(tr.minRadius)));
+        const effectiveGrade = Math.max(...c.tracks.map((tr) => rise / tr.length + curveDrag(system, tr.minRadius)));
         return {
           tileId: tiles[index].id,
           index,
