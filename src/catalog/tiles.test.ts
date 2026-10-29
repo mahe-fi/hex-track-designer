@@ -1,24 +1,24 @@
 import { describe, expect, it } from 'vitest';
 import { canonicalRotation, checkCatalog, distinctRotations, MAX_TILES_PER_TAB, mirrorAxis, mirroredTile, mirrorImage, paletteTabs, TILE_CATEGORIES, TILE_TYPES, tileAssembly, tilePorts, tileTracks, tileType } from './tiles';
-import { portKey, portPose, SNAP_TOLERANCE } from '../geometry/ports';
+import { portKey, portPose } from '../geometry/ports';
 import tileData from './tiles.json';
 import { edge } from '../geometry/hex';
 import { distance, deg } from '../geometry/pose';
 import { primitiveAssembly } from '../geometry/primitives';
 import { rotateAssembly, samplePoints } from '../geometry/track';
-import { postCentres, POST_SIDE, TRACK_HALF_WIDTH } from '../geometry/supports';
+import { postCentres } from '../geometry/supports';
+import { KATO_N, TEST_SYSTEMS } from '../testing/systems';
 
-/** Tracks of different primitives on one tile must stay this far apart (centre to centre). */
-const MIN_CLEARANCE = 30;
-
-describe('tile catalog', () => {
+// Rules every tile of a system's catalog must follow. The catalog is KATO N's for now (TILE_TYPES); Z.0.2 gives each
+// system its own.
+describe.each(TEST_SYSTEMS)('tile catalog rules, $name', (sys) => {
   // The six corner posts are the same in every rotation (a turn maps the corners onto each other), so rotation 0 covers
   // all six. A post is a hexagon, so nothing of it lies further than its side from its centre.
   it.each(TILE_TYPES.map((t) => [t.id, t]))('%s: track keeps clear of the level support posts in its corners', (_id, t) => {
     const posts = postCentres();
     const track = samplePoints(tileAssembly(t, 0), 1);
     const closest = Math.min(Infinity, ...track.flatMap((p) => posts.map((c) => distance(p, c))));
-    expect(closest).toBeGreaterThan(POST_SIDE + TRACK_HALF_WIDTH);
+    expect(closest).toBeGreaterThan(sys.postSide + sys.trackHalfWidth);
   });
 
   it.each(TILE_TYPES.map((t) => [t.id, t]))('%s: every track end meets a port in all 6 rotations', (_id, t) => {
@@ -37,7 +37,7 @@ describe('tile catalog', () => {
       for (let i = 0; i < tracks.length; i++) {
         for (let j = i + 1; j < tracks.length; j++) {
           const closest = Math.min(...tracks[i].flatMap((a) => tracks[j].map((b) => distance(a, b))));
-          expect(closest).toBeGreaterThan(MIN_CLEARANCE);
+          expect(closest).toBeGreaterThan(sys.minClearance);
         }
       }
     },
@@ -57,20 +57,6 @@ describe('tile catalog', () => {
     },
   );
 
-  it('mirrors a tile with a companion to the companion, and a curve to itself turned', () => {
-    expect(mirrorImage(tileType('turnout4-L'))).toEqual({ typeId: 'turnout4-R', turn: 0 });
-    // The R216 curve joins edge 3 to edge 5 (a 60° turn, one edge between). Its mirror image (edge e → 6 − e)
-    // joins 3 to 1, which is the same curve turned 4 × 60° clockwise (edge 3 → 1, edge 5 → 3).
-    expect(tilePorts(tileType('curve-r216')).map((p) => p.edge).sort()).toEqual([3, 5]);
-    expect(mirrorImage(tileType('curve-r216'))).toEqual({ typeId: 'curve-r216', turn: 4 });
-  });
-
-  it('keeps a tile in place when mirrored across its own axis, if it is its own mirror image', () => {
-    expect(mirroredTile('straight', 1, 1)).toEqual({ typeId: 'straight', rotation: 1 });
-    expect(mirroredTile('wye', 4, 4)).toEqual({ typeId: 'wye', rotation: 4 });
-    expect(mirroredTile('turnout4-L', 4, 4)).toEqual({ typeId: 'turnout4-R', rotation: 4 });
-  });
-
   it.each(TILE_TYPES.map((t) => [t.id, t]))('%s: mirrored twice about its own mirror axis, is back as it was', (_id, t) => {
     for (const rotation of distinctRotations(t)) {
       const axis = mirrorAxis(t.id, rotation);
@@ -78,14 +64,6 @@ describe('tile catalog', () => {
       expect(mirrorAxis(once.typeId, once.rotation)).toBe(axis);
       expect(mirroredTile(once.typeId, once.rotation, axis)).toEqual({ typeId: t.id, rotation });
     }
-  });
-
-  it('mirrors a turnout across its own axis and leaves a curve as it is', () => {
-    expect(mirrorAxis('turnout4-L', 4)).toBe(1); // the line at 4 × 60° is the line at 1 × 60°
-    expect(mirroredTile('turnout4-L', 4, mirrorAxis('turnout4-L', 4))).toEqual({ typeId: 'turnout4-R', rotation: 4 });
-    // A curve from edge 3 to edge 5 is symmetric about the line through the middle of edge 4 (and edge 1), at 4 × 60°.
-    expect(mirrorAxis('curve-r216', 0)).toBe(1);
-    expect(mirroredTile('curve-r216', 0, 1)).toEqual({ typeId: 'curve-r216', rotation: 0 });
   });
 
   it('names companions that point back to each other', () => {
@@ -103,6 +81,31 @@ describe('tile catalog', () => {
     },
   );
 
+});
+
+describe('tile catalog, KATO N', () => {
+  it('mirrors a tile with a companion to the companion, and a curve to itself turned', () => {
+    expect(mirrorImage(tileType('turnout4-L'))).toEqual({ typeId: 'turnout4-R', turn: 0 });
+    // The R216 curve joins edge 3 to edge 5 (a 60° turn, one edge between). Its mirror image (edge e → 6 − e)
+    // joins 3 to 1, which is the same curve turned 4 × 60° clockwise (edge 3 → 1, edge 5 → 3).
+    expect(tilePorts(tileType('curve-r216')).map((p) => p.edge).sort()).toEqual([3, 5]);
+    expect(mirrorImage(tileType('curve-r216'))).toEqual({ typeId: 'curve-r216', turn: 4 });
+  });
+
+  it('keeps a tile in place when mirrored across its own axis, if it is its own mirror image', () => {
+    expect(mirroredTile('straight', 1, 1)).toEqual({ typeId: 'straight', rotation: 1 });
+    expect(mirroredTile('wye', 4, 4)).toEqual({ typeId: 'wye', rotation: 4 });
+    expect(mirroredTile('turnout4-L', 4, 4)).toEqual({ typeId: 'turnout4-R', rotation: 4 });
+  });
+
+  it('mirrors a turnout across its own axis and leaves a curve as it is', () => {
+    expect(mirrorAxis('turnout4-L', 4)).toBe(1); // the line at 4 × 60° is the line at 1 × 60°
+    expect(mirroredTile('turnout4-L', 4, mirrorAxis('turnout4-L', 4))).toEqual({ typeId: 'turnout4-R', rotation: 4 });
+    // A curve from edge 3 to edge 5 is symmetric about the line through the middle of edge 4 (and edge 1), at 4 × 60°.
+    expect(mirrorAxis('curve-r216', 0)).toBe(1);
+    expect(mirroredTile('curve-r216', 0, 1)).toEqual({ typeId: 'curve-r216', rotation: 0 });
+  });
+
   it('rotating a tile rotates its ports', () => {
     expect(tilePorts(tileType('curve-r216'), 2)).toEqual([
       { edge: 5, offset: 0 },
@@ -111,7 +114,7 @@ describe('tile catalog', () => {
   });
 });
 
-describe('tracks through a tile', () => {
+describe('tracks through a tile, KATO N', () => {
   const ends = (typeId: string, rotation = 0) => tileTracks(tileType(typeId), rotation)!.map((t) => t.ends.map(portKey));
 
   it('measures a straight: 248 mm from the W edge to the E edge, no curve', () => {
@@ -147,7 +150,7 @@ describe('tracks through a tile', () => {
   it('samples the path from the first end to the second', () => {
     const [t] = tileTracks(tileType('curve-r249'), 2)!;
     // Real pieces end within the snap tolerance of the port, not exactly on it (about 1.2 mm off for this curve).
-    const near = (a: { x: number; y: number }, b: { x: number; y: number }) => Math.hypot(a.x - b.x, a.y - b.y) < SNAP_TOLERANCE;
+    const near = (a: { x: number; y: number }, b: { x: number; y: number }) => Math.hypot(a.x - b.x, a.y - b.y) < KATO_N.snapTolerance;
     expect(near(t.path[0], portPose(t.ends[0]))).toBe(true);
     expect(near(t.path[t.path.length - 1], portPose(t.ends[1]))).toBe(true);
   });
@@ -168,7 +171,7 @@ describe('tracks through a tile', () => {
   });
 });
 
-describe('rotations', () => {
+describe('rotations, KATO N', () => {
   it('lists only rotations that look different', () => {
     expect(distinctRotations(tileType('straight'))).toEqual([0, 1, 2]);
     expect(distinctRotations(tileType('straight-offset'))).toEqual([0, 1, 2, 3, 4, 5]);
@@ -186,7 +189,7 @@ describe('rotations', () => {
   });
 });
 
-describe('catalog check', () => {
+describe('catalog check, KATO N', () => {
   const ok = (over: Record<string, unknown> = {}) => ({
     id: 'a',
     name: 'A',
@@ -265,7 +268,7 @@ describe('catalog check', () => {
   });
 });
 
-describe('palette tabs', () => {
+describe('palette tabs, KATO N', () => {
   const tabs = paletteTabs();
 
   it('shows every tile exactly once', () => {
