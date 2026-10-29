@@ -1,5 +1,6 @@
 import { deg, type Point, type Segment } from '../geometry/pose';
-import { MAX_OFFSET, portKey, rotatePort, type Port } from '../geometry/ports';
+import { portKey, rotatePort, type Port } from '../geometry/ports';
+import { KATO_N_GRID } from '../systems/katoN';
 import { assemblyPorts, mirrorPlacement, PRIMITIVE_KINDS, primitiveAssembly, type Placement, type Primitive } from '../geometry/primitives';
 import { mergeAssemblies, pieceRoutes, rotateAssembly, sampleRoute, type Assembly } from '../geometry/track';
 import tileData from './tiles.json';
@@ -50,7 +51,7 @@ function primitiveProblems(placement: unknown): string[] {
   const problems: string[] = [];
   if (!PRIMITIVE_KINDS.includes(prim.kind as Primitive['kind'])) problems.push(`unknown primitive kind "${String(prim.kind)}"`);
   if (!isStep(rotation, 0, 5)) problems.push(`rotation ${String(rotation)} is not 0..5`);
-  if ('offset' in prim && !isStep(prim.offset, -MAX_OFFSET, MAX_OFFSET)) problems.push(`offset ${String(prim.offset)} is out of range`);
+  if ('offset' in prim && !isStep(prim.offset, -KATO_N_GRID.maxOffset, KATO_N_GRID.maxOffset)) problems.push(`offset ${String(prim.offset)} is out of range`);
   for (const side of ['dir', 'hand'] as const) {
     if (side in prim && prim[side] !== 'L' && prim[side] !== 'R') problems.push(`${side} must be "L" or "R"`);
   }

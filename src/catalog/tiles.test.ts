@@ -7,7 +7,7 @@ import { distance, deg } from '../geometry/pose';
 import { primitiveAssembly } from '../geometry/primitives';
 import { rotateAssembly, samplePoints } from '../geometry/track';
 import { postCentres } from '../geometry/supports';
-import { KATO_N, TEST_SYSTEMS } from '../testing/systems';
+import { KATO_N, TEST_SYSTEMS, gridOf } from '../testing/systems';
 
 // Rules every tile of a system's catalog must follow. The catalog is KATO N's for now (TILE_TYPES); Z.0.2 gives each
 // system its own.
@@ -15,7 +15,7 @@ describe.each(TEST_SYSTEMS)('tile catalog rules, $name', (sys) => {
   // The six corner posts are the same in every rotation (a turn maps the corners onto each other), so rotation 0 covers
   // all six. A post is a hexagon, so nothing of it lies further than its side from its centre.
   it.each(TILE_TYPES.map((t) => [t.id, t]))('%s: track keeps clear of the level support posts in its corners', (_id, t) => {
-    const posts = postCentres();
+    const posts = postCentres(gridOf(sys));
     const track = samplePoints(tileAssembly(t, 0), 1);
     const closest = Math.min(Infinity, ...track.flatMap((p) => posts.map((c) => distance(p, c))));
     expect(closest).toBeGreaterThan(sys.postSide + sys.trackHalfWidth);
@@ -150,8 +150,8 @@ describe('tracks through a tile, KATO N', () => {
     const [t] = tileTracks(tileType('curve-r249'), 2)!;
     // Real pieces end within the snap tolerance of the port, not exactly on it (about 1.2 mm off for this curve).
     const near = (a: { x: number; y: number }, b: { x: number; y: number }) => Math.hypot(a.x - b.x, a.y - b.y) < KATO_N.snapTolerance;
-    expect(near(t.path[0], portPose(t.ends[0]))).toBe(true);
-    expect(near(t.path[t.path.length - 1], portPose(t.ends[1]))).toBe(true);
+    expect(near(t.path[0], portPose(gridOf(KATO_N), t.ends[0]))).toBe(true);
+    expect(near(t.path[t.path.length - 1], portPose(gridOf(KATO_N), t.ends[1]))).toBe(true);
   });
 
   it('has no tracks at all on the scenery tile, which looks the same every way round', () => {

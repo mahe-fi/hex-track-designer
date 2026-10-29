@@ -1,7 +1,11 @@
 /**
  * Milestone 1.4, step 3: the review document and galleries.
  */
-import { HEX_SIZE, hexCorners } from '../geometry/hex';
+import { hexSize } from '../geometry/grid';
+import { hexCorners } from '../geometry/hex';
+import { KATO_N_GRID } from '../systems/katoN';
+
+const HEX_SIZE = hexSize(KATO_N_GRID);
 import { deg, rotatePose } from '../geometry/pose';
 import { routePath } from '../geometry/svg';
 import { assemblyPorts, primitiveAssembly } from '../geometry/primitives';
@@ -50,7 +54,7 @@ function describe(p: { kind: string; ports: Port[] }): string {
 // ---------------------------------------------------------------------------------------------------------------
 // SVG
 
-const HEX = `M${hexCorners().map((c) => `${c.x.toFixed(1)} ${c.y.toFixed(1)}`).join(' L')} Z`;
+const HEX = `M${hexCorners(KATO_N_GRID).map((c) => `${c.x.toFixed(1)} ${c.y.toFixed(1)}`).join(' L')} Z`;
 
 function tileSvg(t: Tile): string {
   const paths: string[] = [];

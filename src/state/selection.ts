@@ -1,5 +1,5 @@
 import { canonicalRotation, mirrorAxis, mirroredTile, tileType } from '../catalog/tiles';
-import { DIRECTIONS, hexKey, hexToPixel, mirrorAcross, rotateAround, type Axial } from '../geometry/hex';
+import { DIRECTIONS, hexKey, hexToUnit, mirrorAcross, rotateAround, type Axial } from '../geometry/hex';
 import type { Layout, PlacedTile } from './layout';
 
 // The selection is a connected group of tiles: each selected tile borders another selected tile (shares an edge, on any
@@ -69,7 +69,8 @@ export function connectedPiece(layout: Layout, ids: string[]): string[] {
  */
 export function groupPivot(tiles: PlacedTile[]): PlacedTile | undefined {
   if (tiles.length === 0) return undefined;
-  const centres = tiles.map(hexToPixel);
+  // Positions in hex units: which tile is nearest the middle doesn't depend on the hex size.
+  const centres = tiles.map(hexToUnit);
   const mid = {
     x: centres.reduce((sum, c) => sum + c.x, 0) / tiles.length,
     y: centres.reduce((sum, c) => sum + c.y, 0) / tiles.length,

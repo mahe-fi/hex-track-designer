@@ -1,4 +1,5 @@
 import { portPose, snapToPort, type Port } from './ports';
+import { KATO_N_GRID } from '../systems/katoN';
 import type { Pose } from './pose';
 import { buildAssembly, type Assembly, type TrackChain } from './track';
 
@@ -29,7 +30,7 @@ export type Primitive =
 const START_EDGE = 3;
 
 function startPose(offset: number): Pose {
-  const p = portPose({ edge: START_EDGE, offset });
+  const p = portPose(KATO_N_GRID, { edge: START_EDGE, offset });
   return { ...p, heading: p.heading + Math.PI };
 }
 
@@ -116,7 +117,7 @@ export function primitiveAssembly(p: Primitive): Assembly {
 /** The ports an assembly's loose ends sit on. Throws if an end misses every port. */
 export function assemblyPorts(a: Assembly): Port[] {
   return a.endpoints.map((e) => {
-    const port = snapToPort(e);
+    const port = snapToPort(KATO_N_GRID, e);
     if (!port) throw new Error(`Track end at (${e.x.toFixed(1)}, ${e.y.toFixed(1)}) is not on a port`);
     return port;
   });

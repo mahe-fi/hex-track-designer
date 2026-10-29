@@ -1,5 +1,8 @@
 import { create } from 'zustand';
+import { hexSize } from '../geometry/grid';
 import { hexToPixel, type Axial } from '../geometry/hex';
+import { KATO_N } from '../systems/katoN';
+import type { TrackSystem } from '../systems/types';
 import type { Point } from '../geometry/pose';
 import { DEFAULT_VIEW, fitView, zoomAt, type Size, type View } from './view';
 import { cleanName, emptyDoc, readDoc, type LayoutDoc } from './document';
@@ -38,6 +41,8 @@ export interface ContextMenu {
 }
 
 export interface EditorState {
+  /** The track system the layout is built from: its grid, pieces and tiles. KATO N, the only one so far. */
+  system: TrackSystem;
   /** The user's work: name, tiles and build options. Everything else here is screen state. */
   doc: LayoutDoc;
   /** Earlier and undone versions of `doc`. */
@@ -163,6 +168,7 @@ export const useEditor = create<EditorState>((set, get) => {
   };
 
   return {
+    system: KATO_N,
     doc: emptyDoc,
     history: emptyHistory(),
     selectedIds: [],
@@ -291,7 +297,8 @@ export const useEditor = create<EditorState>((set, get) => {
 
     fitToLayout: () => {
       const { doc, canvasSize } = get();
-      set({ view: fitView(doc.tiles.map(hexToPixel), canvasSize) });
+      const { grid } = get().system;
+      set({ view: fitView(doc.tiles.map((t) => hexToPixel(grid, t)), canvasSize, 1.5 * hexSize(grid)) });
     },
 
     makeRamp: () => {

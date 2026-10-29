@@ -1,5 +1,6 @@
 import { tileAssembly, tileType, type TileType } from '../catalog/tiles';
-import { APOTHEM, HEX_SIZE, hexToPixel, type Axial, type Bounds } from '../geometry/hex';
+import { apothem, hexSize, type Grid } from '../geometry/grid';
+import { hexToPixel, type Axial, type Bounds } from '../geometry/hex';
 import { assemblyPaths, hexOutlinePath, jointPoses, jointTick } from '../geometry/svg';
 import { aboveIds, drawingOrder, type PlacedTile } from '../state/layout';
 
@@ -18,17 +19,17 @@ export function tileDrawing(tile: TileType, rotation = 0): TileDrawing {
 }
 
 /**
- * The rectangle the hexes cover, in mm. Pointy-top hexes are 248 mm wide (across the flats)
- * and 286.4 mm tall (corner to corner). Null for no hexes.
+ * The rectangle the hexes cover, in mm. Pointy-top hexes are the across-flats wide and two edges (corner to corner)
+ * tall. Null for no hexes.
  */
-export function layoutBounds(hexes: readonly Axial[]): Bounds | null {
+export function layoutBounds(g: Grid, hexes: readonly Axial[]): Bounds | null {
   if (hexes.length === 0) return null;
-  const centres = hexes.map(hexToPixel);
+  const centres = hexes.map((h) => hexToPixel(g, h));
   return {
-    minX: Math.min(...centres.map((c) => c.x)) - APOTHEM,
-    maxX: Math.max(...centres.map((c) => c.x)) + APOTHEM,
-    minY: Math.min(...centres.map((c) => c.y)) - HEX_SIZE,
-    maxY: Math.max(...centres.map((c) => c.y)) + HEX_SIZE,
+    minX: Math.min(...centres.map((c) => c.x)) - apothem(g),
+    maxX: Math.max(...centres.map((c) => c.x)) + apothem(g),
+    minY: Math.min(...centres.map((c) => c.y)) - hexSize(g),
+    maxY: Math.max(...centres.map((c) => c.y)) + hexSize(g),
   };
 }
 
@@ -57,22 +58,23 @@ const n = (v: number) => +v.toFixed(2);
  * tiles, by tile id (the ramp tile numbers, A1, A2…, which the parts list uses). Null for no tiles.
  */
 export function layoutSvg(
+  g: Grid,
   tiles: readonly PlacedTile[],
   labels: ReadonlyMap<string, string> = new Map(),
 ): { svg: string; width: number; height: number } | null {
-  const b = layoutBounds(tiles);
+  const b = layoutBounds(g, tiles);
   if (!b) return null;
   const x = b.minX - PADDING;
   const y = b.minY - PADDING;
   const width = b.maxX - b.minX + 2 * PADDING;
   const height = b.maxY - b.minY + 2 * PADDING;
-  const outline = hexOutlinePath();
+  const outline = hexOutlinePath(g);
 
   const above = aboveIds(tiles);
   const groups = drawingOrder(tiles).map((t) => {
     const type = tileType(t.typeId);
     const { tracks, joints } = tileDrawing(type, t.rotation);
-    const c = hexToPixel(t);
+    const c = hexToPixel(g, t);
     return [
       `<g transform="translate(${n(c.x)} ${n(c.y)})">`,
       `<path d="${outline}" ${STYLE.hex[t.level] ?? STYLE.hex[0]}${above.has(t.id) ? ` ${STYLE.aboveBase}` : ''}/>`,

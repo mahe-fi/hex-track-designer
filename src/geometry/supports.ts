@@ -1,3 +1,4 @@
+import type { Grid } from './grid';
 import { hexCorners } from './hex';
 import type { Point } from './pose';
 
@@ -18,8 +19,8 @@ export const TRACK_HALF_WIDTH = 17;
  * Where the posts of a tile stand: the centres of hexagons of side `side` tucked into its six corners, in mm around the
  * hex centre. Each centre is `side` in from its corner, towards the hex centre.
  */
-export function postCentres(side = POST_SIDE): Point[] {
-  return hexCorners().map((c) => {
+export function postCentres(g: Grid, side = POST_SIDE): Point[] {
+  return hexCorners(g).map((c) => {
     const k = (Math.hypot(c.x, c.y) - side) / Math.hypot(c.x, c.y);
     return { x: c.x * k, y: c.y * k };
   });

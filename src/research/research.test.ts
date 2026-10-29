@@ -5,8 +5,9 @@ import { allConnections, topologyKey } from './connections';
 import { STRAIGHTS } from './lineup';
 import { catalogKeys } from './report';
 import { makeContext, PHASE1_RULES, routesFrom, runTable } from './search';
+import { gridOf, KATO_N } from '../testing/systems';
 
-const fromWest = (offset: number) => ({ ...portPose({ edge: 3, offset }), heading: 0 });
+const fromWest = (offset: number) => ({ ...portPose(gridOf(KATO_N), { edge: 3, offset }), heading: 0 });
 
 describe('straight runs, KATO N', () => {
   const table = runTable(STRAIGHTS, 300);

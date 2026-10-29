@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { portPose, snapToPort } from './ports';
 import { assemblyPorts, curveRadius, primitiveAssembly, type Primitive } from './primitives';
 import { distance } from './pose';
+import { gridOf, KATO_N } from '../testing/systems';
 
+const g = gridOf(KATO_N);
 const ports = (p: Primitive) => assemblyPorts(primitiveAssembly(p));
 
 describe('primitives, KATO N', () => {
@@ -32,7 +34,7 @@ describe('primitives, KATO N', () => {
     const a = primitiveAssembly({ kind: 'curve60', dir: 'L', offset: 0 });
     expect(a.pieces.map((p) => p.code)).toEqual(['R216-45', 'R216-15']);
     // 216 mm vs. the ideal 214.8 mm radius: about 1 mm off.
-    expect(distance(a.endpoints[1], portPose({ edge: 5, offset: 0 }))).toBeLessThan(1.5);
+    expect(distance(a.endpoints[1], portPose(g, { edge: 5, offset: 0 }))).toBeLessThan(1.5);
   });
 
   it('puts the outer track of a double curve on R249, concentric with R216', () => {
@@ -58,8 +60,8 @@ describe('primitives, KATO N', () => {
       { edge: 5, offset: 0 },
     ]);
     // The straight route totals exactly 248 mm; the diverging one misses the port by ~2 mm (see PLAN.md §1).
-    expect(distance(a.endpoints[1], portPose({ edge: 0, offset: 0 }))).toBeLessThan(1e-9);
-    expect(distance(a.endpoints[2], portPose({ edge: 5, offset: 0 }))).toBeCloseTo(2.0, 0);
+    expect(distance(a.endpoints[1], portPose(g, { edge: 0, offset: 0 }))).toBeLessThan(1e-9);
+    expect(distance(a.endpoints[2], portPose(g, { edge: 5, offset: 0 }))).toBeCloseTo(2.0, 0);
   });
 
   it('mirrors the right-hand compact turnout', () => {
@@ -79,7 +81,7 @@ describe('primitives, KATO N', () => {
       { edge: 0, offset: -1 },
     ]);
     // 249 mm long and 32.8 mm across instead of 248 and 33: about 1 mm off.
-    expect(distance(a.endpoints[1], portPose({ edge: 0, offset: -1 }))).toBeLessThan(1.1);
+    expect(distance(a.endpoints[1], portPose(g, { edge: 0, offset: -1 }))).toBeLessThan(1.1);
     expect(ports({ kind: 'sTrack', dir: 'R', offset: 1 })).toEqual([
       { edge: 3, offset: 1 },
       { edge: 0, offset: 0 },
@@ -99,7 +101,7 @@ describe('primitives, KATO N', () => {
       { edge: 0, offset: 0 },
       { edge: 0, offset: -1 },
     ]);
-    expect(distance(a.endpoints[1], portPose({ edge: 0, offset: 0 }))).toBeLessThan(1e-9);
+    expect(distance(a.endpoints[1], portPose(g, { edge: 0, offset: 0 }))).toBeLessThan(1e-9);
     expect(ports({ kind: 'turnout4', hand: 'R', offset: 0 })[2]).toEqual({ edge: 0, offset: 1 });
     expect(() => ports({ kind: 'turnout4', hand: 'L', offset: 1 })).toThrow(/not on a port/);
   });
@@ -125,7 +127,7 @@ describe('primitives, KATO N', () => {
       { edge: 3, offset: 1 },
     ]);
     for (const [e, port] of a.endpoints.map((e, i) => [e, assemblyPorts(a)[i]] as const)) {
-      expect(distance(e, portPose(port))).toBeLessThan(1e-9);
+      expect(distance(e, portPose(g, port))).toBeLessThan(1e-9);
     }
     expect(ports({ kind: 'crossover', hand: 'R', offset: 0 })[3]).toEqual({ edge: 3, offset: -1 });
   });
@@ -137,7 +139,7 @@ describe('primitives, KATO N', () => {
       { edge: 3, offset: -1 },
       { edge: 0, offset: -1 },
     ]);
-    expect(distance(a.endpoints[1], portPose({ edge: 0, offset: -1 }))).toBeLessThan(1.3);
+    expect(distance(a.endpoints[1], portPose(g, { edge: 0, offset: -1 }))).toBeLessThan(1.3);
   });
 
   it('builds the #6 turnout from EP718-15 + S62, its diverging route brought parallel with R249-15', () => {
@@ -149,8 +151,8 @@ describe('primitives, KATO N', () => {
       { edge: 0, offset: -1 },
     ]);
     // 186 + 62 mm straight route is exact; the diverging route ends 2.3 mm off (see docs/research).
-    expect(distance(a.endpoints[1], portPose({ edge: 0, offset: 0 }))).toBeLessThan(1e-9);
-    expect(distance(a.endpoints[2], portPose({ edge: 0, offset: -1 }))).toBeCloseTo(2.3, 1);
+    expect(distance(a.endpoints[1], portPose(g, { edge: 0, offset: 0 }))).toBeLessThan(1e-9);
+    expect(distance(a.endpoints[2], portPose(g, { edge: 0, offset: -1 }))).toBeCloseTo(2.3, 1);
   });
 
   it('runs the wye legs into #4 turnouts on both outer tracks (deck slide 12)', () => {
@@ -159,6 +161,6 @@ describe('primitives, KATO N', () => {
       ['EP481-15L', 'EP481-15R', 'EP481-15Y', 'S60L', 'S60R', 'S62', 'S62'].sort(),
     );
     expect(assemblyPorts(a).map((p) => `${p.edge}:${p.offset}`).sort()).toEqual(['0:-1', '0:1', '3:-1', '3:0', '3:1']);
-    for (const e of a.endpoints) expect(distance(e, portPose(snapToPort(e)!))).toBeLessThan(1.1);
+    for (const e of a.endpoints) expect(distance(e, portPose(g, snapToPort(g, e)!))).toBeLessThan(1.1);
   });
 });

@@ -2,6 +2,7 @@ import { memo, useMemo } from 'react';
 import type { TileType } from '../catalog/tiles';
 import { tileDrawing } from '../export/drawing';
 import { hexOutlinePath } from '../geometry/svg';
+import { useEditor } from '../state/editorStore';
 
 interface Props {
   tile: TileType;
@@ -9,14 +10,14 @@ interface Props {
   className?: string;
 }
 
-const OUTLINE = hexOutlinePath();
-
 /** One HEX TRAK module, drawn in mm around the origin. Place it with a parent <g transform>. */
 export const HexTile = memo(function HexTile({ tile, rotation = 0, className }: Props) {
+  const grid = useEditor((s) => s.system.grid);
+  const outline = useMemo(() => hexOutlinePath(grid), [grid]);
   const { tracks: paths, joints } = useMemo(() => tileDrawing(tile, rotation), [tile, rotation]);
   return (
     <g className={className ? `hex-tile ${className}` : 'hex-tile'}>
-      <path className="hex-base" d={OUTLINE} />
+      <path className="hex-base" d={outline} />
       {paths.map((d, i) => (
         <path key={`b${i}`} className="track-bed" d={d} />
       ))}

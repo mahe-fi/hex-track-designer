@@ -19,8 +19,6 @@ const DRAG_THRESHOLD = 4;
 /** Above this many hexes on screen, the grid is not drawn. */
 const MAX_GRID_HEXES = 6000;
 
-const OUTLINE = hexOutlinePath();
-
 /** A point in client pixels as layout mm, or null when it's off the canvas. */
 function clientToWorld(svg: SVGSVGElement | null, clientX: number, clientY: number): Point | null {
   const rect = svg?.getBoundingClientRect();
@@ -34,7 +32,7 @@ function clientToWorld(svg: SVGSVGElement | null, clientX: number, clientY: numb
 /** The hex under a point in client pixels, or null when it's off the canvas. */
 function clientToHex(svg: SVGSVGElement | null, clientX: number, clientY: number): Axial | null {
   const p = clientToWorld(svg, clientX, clientY);
-  return p && pixelToHex(p);
+  return p && pixelToHex(useEditor.getState().system.grid, p);
 }
 
 /** Keep the store's canvasSize in step with an element's size on screen. */
@@ -62,6 +60,8 @@ export function Canvas() {
   const drag = useEditor((s) => s.drag);
   const selectedIds = useEditor((s) => s.selectedIds);
   const activeLevel = useEditor((s) => s.activeLevel);
+  const hexGrid = useEditor((s) => s.system.grid);
+  const outline = useMemo(() => hexOutlinePath(hexGrid), [hexGrid]);
 
   // Panning the view (drag on empty space, or middle button anywhere).
   const panRef = useRef<{ x: number; y: number; moved: boolean } | null>(null);
@@ -178,8 +178,8 @@ export function Canvas() {
     const w = size.width / view.scale;
     const h = size.height / view.scale;
     const bounds = { minX: view.cx - w / 2, minY: view.cy - h / 2, maxX: view.cx + w / 2, maxY: view.cy + h / 2 };
-    return gridPath(visibleHexes(bounds, MAX_GRID_HEXES));
-  }, [view, size]);
+    return gridPath(hexGrid, visibleHexes(hexGrid, bounds, MAX_GRID_HEXES));
+  }, [view, size, hexGrid]);
 
   const ramps = useMemo(() => rampStates(layout), [layout]);
   const rampTiles = useMemo(() => rampTilesById(ramps), [ramps]);
@@ -221,7 +221,7 @@ export function Canvas() {
       >
         <path className="grid" d={grid} />
         {shown.map((t, i) => {
-          const c = hexToPixel(t);
+          const c = hexToPixel(hexGrid, t);
           const passThrough = t.level !== activeLevel && activeHexes.has(`${t.q},${t.r}`);
           // Ramp tiles shade from the lower level's tint to the upper one's by the height of their middle.
           const ramp = rampTiles.get(t.id);
@@ -238,8 +238,8 @@ export function Canvas() {
           return (
             <Fragment key={t.id}>
               {shadows.map((u) => {
-                const s = hexToPixel(u);
-                return <path key={`shadow:${u.id}`} className="level-shadow" transform={`translate(${s.x + 8} ${s.y + 10})`} d={OUTLINE} />;
+                const s = hexToPixel(hexGrid, u);
+                return <path key={`shadow:${u.id}`} className="level-shadow" transform={`translate(${s.x + 8} ${s.y + 10})`} d={outline} />;
               })}
               <g
                 transform={`translate(${c.x} ${c.y})`}
@@ -257,14 +257,14 @@ export function Canvas() {
         <RampMarks ramps={ramps} tiles={layout.tiles} selectedIds={drag ? [] : selectedIds} moving={moving} />
         {!drag &&
           selected.map((t) => {
-            const c = hexToPixel(t);
-            return <path key={t.id} className="selection" transform={`translate(${c.x} ${c.y})`} d={OUTLINE} />;
+            const c = hexToPixel(hexGrid, t);
+            return <path key={t.id} className="selection" transform={`translate(${c.x} ${c.y})`} d={outline} />;
           })}
         {/* Drawn over the selection outline so ends on a selected tile stay visible. */}
         <g pointerEvents="none">
           {looseEnds.map((e) => {
-            const c = hexToPixel(e.hex);
-            const p = portPose(e.port);
+            const c = hexToPixel(hexGrid, e.hex);
+            const p = portPose(hexGrid, e.port);
             return (
               <path
                 key={`${e.tileId}:${e.port.edge}:${e.port.offset}`}
@@ -276,7 +276,7 @@ export function Canvas() {
         </g>
         {drag?.hex &&
           drag.tiles.map((t, i) => {
-            const c = hexToPixel(landing(t, drag.hex!));
+            const c = hexToPixel(hexGrid, landing(t, drag.hex!));
             return (
               <g key={i} transform={`translate(${c.x} ${c.y})`} pointerEvents="none">
                 <HexTile

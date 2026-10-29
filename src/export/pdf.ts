@@ -7,6 +7,7 @@ import { rampStates } from '../state/ramps';
 import { localDate } from '../state/persistence';
 import type { LayoutDoc } from '../state/document';
 import { layoutBounds, layoutSvg } from './drawing';
+import type { TrackSystem } from '../systems/types';
 import {
   A4,
   chooseScale,
@@ -35,11 +36,11 @@ const COLUMNS = { qty: MARGIN + 10, code: MARGIN + 15, item: MARGIN + 42, descri
  * hex count and scale bar, and ramp tiles numbered A1, A2…), then the parts list, with the ramp parts and level
  * supports, on A4 portrait pages. The layout must have at least one tile.
  */
-export async function layoutPdf(doc: LayoutDoc, date: Date): Promise<Blob> {
+export async function layoutPdf(system: TrackSystem, doc: LayoutDoc, date: Date): Promise<Blob> {
   const ramps = rampStates(doc);
   const numbers = new Map(ramps.flatMap((r) => r.tiles.map((t) => [t.tileId, `${r.letter}${t.index + 1}`] as const)));
-  const drawing = layoutSvg(doc.tiles, numbers);
-  const bounds = layoutBounds(doc.tiles);
+  const drawing = layoutSvg(system.grid, doc.tiles, numbers);
+  const bounds = layoutBounds(system.grid, doc.tiles);
   if (!drawing || !bounds) throw new Error('The layout has no tiles.');
   const footprint = footprintLabel({ width: bounds.maxX - bounds.minX, height: bounds.maxY - bounds.minY });
   const bom = billOfMaterials(doc.tiles, doc.bomPrefs);

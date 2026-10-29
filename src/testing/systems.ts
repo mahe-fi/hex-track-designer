@@ -4,7 +4,11 @@
 // own constants would pass whatever they were. Rules that hold for any track system run once per entry in
 // TEST_SYSTEMS (describe.each); tests of one system's pieces and values name that system in their title.
 
+import type { Grid } from '../geometry/grid';
+
 export interface TestSystem {
+  /** The app's id for the system (TrackSystem.id). */
+  id: string;
   /** Shown in test titles. */
   name: string;
   /** Hex size across the flats: the length a straight track crosses. */
@@ -39,6 +43,7 @@ export interface TestSystem {
  * 10 mm tiles, curve drag 4.445 ÷ R), docs/multi-level.md (8 mm posts, 5% grade limit).
  */
 export const KATO_N: TestSystem = {
+  id: 'kato-n',
   name: 'KATO N',
   acrossFlats: 248,
   hexEdge: 143.18, // 248 ÷ √3 = 143.1830
@@ -56,3 +61,8 @@ export const KATO_N: TestSystem = {
 
 /** Every system the system-independent rules run against. */
 export const TEST_SYSTEMS: readonly TestSystem[] = [KATO_N];
+
+/** A system's grid from these reference figures, to call the geometry functions with values independent of the app. */
+export function gridOf(s: TestSystem): Grid {
+  return { acrossFlats: s.acrossFlats, laneSpacing: s.laneSpacing, maxOffset: Math.max(...s.laneOffsets), snapTolerance: s.snapTolerance };
+}

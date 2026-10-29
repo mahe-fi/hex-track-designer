@@ -48,7 +48,7 @@ export function Toolbar() {
       const { layoutPdf } = await import('../export/pdf');
       const date = new Date();
       const { doc } = useEditor.getState();
-      downloadBlob(layoutFileName(date, 'pdf', doc.name), await layoutPdf(doc, date));
+      downloadBlob(layoutFileName(date, 'pdf', doc.name), await layoutPdf(useEditor.getState().system, doc, date));
       const warning = overlapWarning(doc, 'pdf');
       if (warning) useEditor.getState().showNotice(warning);
     } catch (err) {

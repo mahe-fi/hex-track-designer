@@ -1,12 +1,7 @@
+import { hexSize, type Grid } from './grid';
 import type { Point } from './pose';
 
-// Pointy-top hexes in axial coordinates (q, r).
-// A HEX TRAK module measures one S248 straight across the flats.
-
-export const ACROSS_FLATS = 248;
-export const APOTHEM = ACROSS_FLATS / 2;
-/** Circumradius, which equals the edge length (~143.2 mm). */
-export const HEX_SIZE = (2 * APOTHEM) / Math.sqrt(3);
+// Pointy-top hexes in axial coordinates (q, r). Sizes come from the track system's grid.
 
 /** Edge e faces outward at e * 60°, clockwise from east: 0 E, 1 SE, 2 SW, 3 W, 4 NW, 5 NE. */
 export type Edge = 0 | 1 | 2 | 3 | 4 | 5;
@@ -68,18 +63,25 @@ export function hexKey(h: Axial): string {
   return `${h.q},${h.r}`;
 }
 
+/**
+ * Centre of a hex in across-flats units (one hex to the next is 1). Shapes made of hexes look the same at every
+ * size, so code that only compares positions can work in these units and needs no grid.
+ */
+export function hexToUnit(h: Axial): Point {
+  return { x: h.q + h.r / 2, y: (Math.sqrt(3) / 2) * h.r };
+}
+
 /** Centre of a hex in mm. */
-export function hexToPixel(h: Axial): Point {
-  return {
-    x: HEX_SIZE * Math.sqrt(3) * (h.q + h.r / 2),
-    y: HEX_SIZE * 1.5 * h.r,
-  };
+export function hexToPixel(g: Grid, h: Axial): Point {
+  const u = hexToUnit(h);
+  return { x: g.acrossFlats * u.x, y: g.acrossFlats * u.y };
 }
 
 /** The hex containing a point in mm. */
-export function pixelToHex(p: Point): Axial {
-  const q = ((Math.sqrt(3) / 3) * p.x - p.y / 3) / HEX_SIZE;
-  const r = ((2 / 3) * p.y) / HEX_SIZE;
+export function pixelToHex(g: Grid, p: Point): Axial {
+  const size = hexSize(g);
+  const q = ((Math.sqrt(3) / 3) * p.x - p.y / 3) / size;
+  const r = ((2 / 3) * p.y) / size;
   return roundAxial(q, r);
 }
 
@@ -97,11 +99,12 @@ function roundAxial(q: number, r: number): Axial {
   return { q: rq + 0, r: rr + 0 };
 }
 
-/** Corners of a hex centred on the origin, starting at the top and going clockwise. */
-export function hexCorners(): Point[] {
+/** Corners of a hex centred on the origin, in mm, starting at the top and going clockwise. */
+export function hexCorners(g: Grid): Point[] {
+  const size = hexSize(g);
   return EDGES.map((i) => {
     const a = (Math.PI / 3) * i - Math.PI / 2;
-    return { x: HEX_SIZE * Math.cos(a), y: HEX_SIZE * Math.sin(a) };
+    return { x: size * Math.cos(a), y: size * Math.sin(a) };
   });
 }
 
@@ -117,9 +120,9 @@ export interface Bounds {
  * Every hex that overlaps the rectangle (with a margin of one hex), row by row.
  * Returns an empty list when that would be more than `max` hexes, e.g. when zoomed far out.
  */
-export function visibleHexes(b: Bounds, max: number): Axial[] {
-  const rowH = HEX_SIZE * 1.5;
-  const colW = HEX_SIZE * Math.sqrt(3);
+export function visibleHexes(g: Grid, b: Bounds, max: number): Axial[] {
+  const rowH = hexSize(g) * 1.5;
+  const colW = g.acrossFlats;
   const r0 = Math.floor(b.minY / rowH) - 1;
   const r1 = Math.ceil(b.maxY / rowH) + 1;
   const qRange = (r: number) => [Math.floor(b.minX / colW - r / 2) - 1, Math.ceil(b.maxX / colW - r / 2) + 1];

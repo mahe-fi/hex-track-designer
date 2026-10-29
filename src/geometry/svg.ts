@@ -1,5 +1,6 @@
 import { deg, type Pose, type Segment, advance } from './pose';
 import { pieceRoutes, type Assembly, type PlacedPiece } from './track';
+import type { Grid } from './grid';
 import { hexCorners, hexToPixel, type Axial } from './hex';
 
 const n = (v: number) => +v.toFixed(2);
@@ -32,8 +33,9 @@ export function jointPoses(a: Assembly): Pose[] {
   return a.pieces.map((p) => p.pose).filter((p) => !edge(p));
 }
 
-export function hexOutlinePath(): string {
-  const c = hexCorners();
+/** Outline of one hex centred on the origin. */
+export function hexOutlinePath(g: Grid): string {
+  const c = hexCorners(g);
   return `M${c.map((p) => `${n(p.x)} ${n(p.y)}`).join(' L')} Z`;
 }
 
@@ -46,11 +48,11 @@ export function jointTick(p: Pose, half = 8): string {
 }
 
 /** One SVG path outlining all the given hexes (shared edges are drawn twice, which doesn't show). */
-export function gridPath(hexes: Axial[]): string {
-  const corners = hexCorners();
+export function gridPath(g: Grid, hexes: Axial[]): string {
+  const corners = hexCorners(g);
   return hexes
     .map((h) => {
-      const c = hexToPixel(h);
+      const c = hexToPixel(g, h);
       return `M${corners.map((p) => `${(p.x + c.x).toFixed(1)} ${(p.y + c.y).toFixed(1)}`).join('L')}Z`;
     })
     .join('');
