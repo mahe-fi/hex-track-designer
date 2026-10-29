@@ -413,5 +413,9 @@ at most 3 parallel tracks, no R183 in phase 1. Triple-track sections turn by usi
 A study of whether the same hex system works for Z scale with Rokuhan track (2026-10-29): it does, with 25 mm lanes, in
 three ways: a 275 mm hex from stock track (R195 curves); a 220 mm hex where only the curves are flex track on a printed
 guide (R190.5); or a 190 mm hex with printed curves and S-tracks (R164.5), the smallest. Findings, figures, open checks and
-the proposed milestones Z.1–Z.6 are in [`rokuhan-z-scale.md`](rokuhan-z-scale.md); the piece data is in
+the proposed milestones Z.0–Z.5 are in [`rokuhan-z-scale.md`](rokuhan-z-scale.md); the piece data is in
 [`background/rokuhan-track-lineup.md`](background/rokuhan-track-lineup.md).
+
+**Z.0, the first step,** is a refactor of this app: the hex size, lane spacing, pieces, recipes and other KATO figures move
+out of the tile-building and parts-list logic into a track system description, with KATO N as the only system and no
+change in behaviour. That opens the way to Rokuhan Z, and later to other scales such as H0 after a similar study.

@@ -297,20 +297,38 @@ printed pieces blue, joints white. Regenerate with
 
 ## 11. Proposed plan
 
-Milestones numbered **Z.n**, separate from the HEX TRAK phases.
+Milestones numbered **Z.n**, separate from the HEX TRAK phases. Z.0 can start now; it doesn't depend on the test fit
+or on which option is chosen.
 
+- **Z.0 Track systems in the code (refactor).** Separate a track system's dimensions and pieces from the logic that builds
+  tiles and parts lists, so that KATO N, Rokuhan Z and later others (H0, after a feasibility study like this one) are data,
+  not code. KATO N stays the only system in this milestone and the app behaves exactly as before: the existing unit tests,
+  the research search's reproduction of the catalog, and the e2e tests must all pass unchanged. Where KATO is hard-coded today:
+  - **Grid:** hex size 248 mm (`geometry/hex.ts`), lane spacing 33 mm, lane limit and snap tolerance (`geometry/ports.ts`).
+  - **Tile primitives:** `geometry/primitives.ts` mixes generic shapes with KATO recipes, for example `curveRadius()`
+    returns 216 − 33 · offset, and the S-track is 2 × R481-15. Split into generic primitives (straight, 60° curve,
+    S-track, turnout to the next lane, junction, crossover) and per-system recipes that say which pieces build them.
+    Kinds only one system has (KATO's compact turnout, wye and wye ladder) stay with that system.
+  - **Pieces and parts list:** `catalog/pieces.ts` (KATO part numbers and geometry), `bom/recipes.ts` (alternative ways to
+    buy a piece), and the tile catalog `catalog/tiles.json`, one per system.
+  - **Physical sizes:** track half-width 17 mm and the support posts (`geometry/supports.ts`), level spacing 60 mm and
+    tile thickness 10 mm (`state/layout.ts`), the curve drag constant, an N scale rule of thumb, and the default grade limit
+    (`state/ramps.ts`).
+  - **Research search:** the KATO lineup and wording in `research/lineup.ts`, `connections.ts`, `search.ts`, `report.ts`.
+  - **Wording:** "KATO" column, pack note and "HEX TRAK" titles in the parts panel, PDF and toolbar.
+  - **Files:** a layout records its track system (file version 3); version 1 and 2 files load as KATO N.
+
+  Pure functions take the system as a parameter rather than reading a global, so they stay testable. Besides the
+  existing tests, a small made-up test system (other hex size, lane spacing and pieces) proves that no KATO figure is
+  left in the shared logic. A track system picker in the UI waits for a second system (Z.4).
 - **Z.1 Feasibility.** ✔ This document and the lineup file.
 - **Z.2 Test fit.** The checks in §9 on printed hex templates; for options B and C, a first printed curve guide and an R016
   flex track. Record the results here.
-- **Z.3 Track systems in the code.** The hex size (248 mm), lane spacing (33 mm), lane limit and snap tolerance are module
-  constants today (`geometry/hex.ts`, `geometry/ports.ts`). Move them into a track system description, with KATO as the
-  only system at first and all tests still passing. This is the largest change and touches most of `geometry/`, `catalog/`
-  and `research/`.
-- **Z.4 Rokuhan lineup and tile search.** Add the Rokuhan pieces to the research search, plus printed curves of any radius
+- **Z.3 Rokuhan lineup and tile search.** Add the Rokuhan pieces to the research search, plus printed curves of any radius
   for options B and C, run it for the chosen hex size and write the findings in `docs/research/`, as milestone 1.4 did for
   KATO.
-- **Z.5 Rokuhan catalog and parts list.** Tiles from the search (picked by you), Rokuhan part numbers in the parts list
+- **Z.4 Rokuhan catalog and parts list.** Tiles from the search (picked by you), Rokuhan part numbers in the parts list
   (Classic or PC), joiners per tile joint, R016 flex tracks and printed curve guides, a track system choice for new
-  layouts, stored in the layout file.
-- **Z.6 Z tile and track design.** Tile size, wire notches and level supports in [`tile-design.md`](tile-design.md) for the
+  layouts (the system is already stored in the layout file from Z.0).
+- **Z.5 Z tile and track design.** Tile size, wire notches and level supports in [`tile-design.md`](tile-design.md) for the
   Z hex, Z level height and ramp grades, and the parametric printed curve guide.
