@@ -31,7 +31,7 @@ turnouts and the crossings are Classic only. Roadbed width is **16 mm** (product
 | 220 | R009 | R050 | 4 | **has a power feed point** (給電部 有) |
 | 440 | R083 | R084 | 2 | |
 | 100–120 | R031 | — | 1 | adjustable track |
-| — | R016 | — | — | flexible track |
+| 330 | R016 | — | 1 | flexible track: rail with Rokuhan end sections at both ends and loose roadbed pieces (fixed by pin or 1.4 mm screw); cut to length; minimum bend not published |
 
 ## Curves
 
@@ -65,6 +65,19 @@ There are **no 15° curves**. A 60° turn can only be made from 2 × 30°, which
 | Double slip L / R | R034 / R035 | R068 / R069 | angle not published; probably 13°, since it comes with the same 53.6 mm straights as the 13° crossing | slip + 2 × 53.6 mm straight |
 | 13° crossing | R020 | — | 112.8 mm long (from the manual's layouts: 55 + 53.6 + crossing + 53.6 + 55 = 3 × 110) | crossing + 2 × 53.6 mm straight |
 | 90° crossing | R025 | — | 25 × 25 mm | 1 |
+
+## Joiners
+
+Each track end carries a metal rail joiner on each rail and a plastic roadbed joiner, or is bare. Both come off.
+
+| Item | Contents | Notes |
+|---|---|---|
+| A012 | 10 metal + 10 plastic joiners | spares; for track without roadbed only the metal ones are used |
+| A013 | insulating joiners | |
+| A014 | 2 conversion joiners | join Rokuhan track to other makers' track without roadbed (Rokuhan's counterpart to KATO 20-045) |
+
+Sources: [A012](https://rokuhan.com/2026/07/7196/), [A013](https://rokuhan.com/2026/07/7212/), [A014](https://rokuhan.com/2026/07/7215/),
+[R016 manual](https://rokuhan.com/2026/09/15610/), retrieved 2026-10-29.
 
 The turnouts are electric (point motor built in) and can be thrown by hand; screws switch them between power routing and
 non-power routing (for DCC).
