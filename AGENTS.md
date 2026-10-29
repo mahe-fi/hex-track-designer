@@ -5,6 +5,10 @@
 - The repository is on GitHub: https://github.com/mahe-fi/hex-trak-planner (remote `origin`). The default branch is
   **`main`** (renamed from `master` on 2026-10-22).
 - **Work on a branch, never directly on `main`.** Name it after the work, e.g. `m6-persistence`.
+- **Give each branch its own worktree** in `../hex-trak-planner-worktrees/<branch>`, e.g.
+  `git worktree add -b m6-persistence ../hex-trak-planner-worktrees/m6-persistence main`. The main checkout stays on
+  `main` for the user. Run `pnpm install` in a new worktree before testing. After the branch is merged, remove it with
+  `git worktree remove ../hex-trak-planner-worktrees/<branch>`.
 - **Merge into `main` only after the user explicitly says to.** Finished work, passing tests, or permission
   given for an earlier merge do not count. Ask, then wait.
 - Commit in meaningful, self-contained steps. Each commit should typecheck and pass the tests on its own.
