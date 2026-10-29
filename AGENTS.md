@@ -53,7 +53,10 @@
 - **Track systems in tests:** reference figures for each track system (hex size, lane spacing, clearances and so on) live
   in `src/testing/systems.ts`, written down from the sources, never imported from the app code. Rules that hold for any
   system run once per system with `describe.each(TEST_SYSTEMS)`; tests of one system's pieces and values name the system
-  in their title (for example "bill of materials, KATO N").
+  in their title (for example "bill of materials, KATO N"). `TEST_SYSTEMS` includes a made-up system
+  (`src/testing/madeUpSystem.ts`) with every figure different from KATO's, so a KATO number left in shared code fails a
+  test. `appSystem(sys)` (`src/testing/appSystems.ts`) gives the system object to test; `systems.ts` imports no app code,
+  so the e2e helpers can load it.
 - Check UI behaviour that matters (drag and drop, panels, layout at phone width) in a real browser before
   calling the work done. See "Browser checks" below.
 

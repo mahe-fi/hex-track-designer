@@ -59,8 +59,29 @@ export const KATO_N: TestSystem = {
   curveDrag: 4.445,
 };
 
+/**
+ * A system made up for the tests (src/testing/madeUpSystem.ts), with every figure different from KATO N's. The hex is
+ * 200 mm across the flats; its edge is 200 ÷ √3 = 115.47 mm.
+ */
+export const MADE_UP: TestSystem = {
+  id: 'made-up',
+  name: 'made-up system',
+  acrossFlats: 200,
+  hexEdge: 115.47,
+  laneSpacing: 25,
+  laneOffsets: [-1, 0, 1],
+  snapTolerance: 2,
+  minClearance: 20,
+  trackHalfWidth: 13,
+  postSide: 6,
+  levelSpacing: 50,
+  tileThickness: 8,
+  defaultGradeLimit: 4,
+  curveDrag: 3,
+};
+
 /** Every system the system-independent rules run against. */
-export const TEST_SYSTEMS: readonly TestSystem[] = [KATO_N];
+export const TEST_SYSTEMS: readonly TestSystem[] = [KATO_N, MADE_UP];
 
 /** A system's grid from these reference figures, to call the geometry functions with values independent of the app. */
 export function gridOf(s: TestSystem): Grid {
