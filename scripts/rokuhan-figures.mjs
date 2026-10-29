@@ -1,5 +1,5 @@
-// Draws the figures for docs/rokuhan-z-scale.md: hex tiles from Rokuhan Z track (stock 275 mm hex and 190 mm hex with
-// printed curves), an example layout, and smallest loops compared with HEX TRAK. Run with `node scripts/rokuhan-figures.mjs`
+// Draws the figures for docs/rokuhan-z-scale.md: hex tiles from Rokuhan Z track (stock 275 mm hex, and 220 mm and 190 mm
+// hexes with printed curves), an example layout, and smallest loops compared with HEX TRAK. Run with `node scripts/rokuhan-figures.mjs`
 // (see AGENTS.md for the LD_LIBRARY_PATH Firefox needs); writes PNGs to docs/rokuhan-z-scale/.
 // Units are mm and degrees. Geometry uses y up; the SVG flips it. Every track end that doesn't meet another end within
 // 3 mm is marked red on the drawing and listed on the console, so a drawn layout is also a fit check.
@@ -58,7 +58,27 @@ const HEX190 = {
   turnout: { straight: s(110, 55, 25), diverging: [arc(490, 13), custom({ s: ret190.s }), custom(arc(ret190.R, 13, 'R'))] },
   turnoutLabel: `110 mm turnout + printed S${ret190.s.toFixed(0)} + R${ret190.R.toFixed(0)}-13°`,
 };
-for (const t of [HEX275, HEX190]) t.a = t.D / 2;
+const HEX220 = {
+  name: 'Hex 220 mm, printed curves only', D: 220, sys: Z,
+  straight: s(220),
+  curveR: 220 * Math.sqrt(3) / 2, curve: customCurve, curveLabel: '60° curve: printed R190.5',
+  sTrack: [arc(490, 13), arc(490, 13, 'R')], sLabel: 'S-track: 2 × R490-13°',
+  turnout: { straight: s(110, 110), diverging: [arc(490, 13), arc(490, 13, 'R')] },
+  turnoutLabel: '110 mm turnout + R490-13°',
+  extraCells: (dr, set) => [
+    ['Triple curve R165.5 / R190.5 / R215.5', (cx, cy) => [1, 0, -1].forEach((k) => addTrack(dr, cx, cy, set.a, 180, k, set.curve(set, k, 'L')))],
+    ['Double crossover (schematic)', (cx, cy) => {
+      [0, 1].forEach((k) => addTrack(dr, cx, cy, set.a, 180, k, s(220)));
+      // the piece's inner geometry isn't published, so the crossing routes are straight lines between the tracks
+      const len = Math.hypot(220, 25), ang = (Math.atan2(25, 220) * 180) / Math.PI;
+      for (const [y0, h] of [[0, ang], [25, -ang]]) {
+        const start = { x: cx - set.a, y: cy + y0, h };
+        dr.tracks.push({ ...walk(start, s(len)), start });
+      }
+    }],
+  ],
+};
+for (const t of [HEX275, HEX190, HEX220]) t.a = t.D / 2;
 
 // ---------- turtle ----------
 
@@ -180,7 +200,8 @@ function catalog(set) {
       addTrack(dr, cx, cy, a, 0, 0, set.curve(set, 0, 'L'));
     }],
   ];
-  const cols = 4, pitchX = D + 120, pitchY = D * 1.15 + 70;
+  if (set.extraCells) cells.push(...set.extraCells(dr, set));
+  const cols = cells.length > 8 ? 5 : 4, pitchX = D + 120, pitchY = D * 1.15 + 70;
   cells.forEach(([label, fn], i) => {
     const cx = (i % cols) * pitchX, cy = -Math.floor(i / cols) * pitchY;
     addHex(dr, D, cx, cy);
@@ -264,13 +285,13 @@ async function main() {
   mkdirSync(OUT, { recursive: true });
   const figures = [];
 
-  for (const [set, file, scale] of [[HEX190, 'tiles-190.png', 1.7], [HEX275, 'tiles-275.png', 1.3]]) {
+  for (const [set, file, scale] of [[HEX190, 'tiles-190.png', 1.7], [HEX220, 'tiles-220.png', 1.4], [HEX275, 'tiles-275.png', 1.3]]) {
     const dr = catalog(set);
     report(`tiles ${set.name}`, dr);
     figures.push([file, `${set.name}: tiles`, [{ svg: svg(dr, { scale }) }]]);
   }
 
-  for (const [set, file, scale] of [[HEX190, 'layout-190.png', 1.0], [HEX275, 'layout-275.png', 0.75]]) {
+  for (const [set, file, scale] of [[HEX190, 'layout-190.png', 1.0], [HEX220, 'layout-220.png', 0.9], [HEX275, 'layout-275.png', 0.75]]) {
     const ex = exampleOval(set);
     report(`layout ${set.name}`, ex.dr, ex.buffers);
     figures.push([file, `${set.name}: oval with a passing loop and a branch to a siding`, [{ svg: svg(ex.dr, { scale, buffers: ex.buffers }) }]]);
@@ -279,7 +300,8 @@ async function main() {
   const loops = [
     ['HEX TRAK (KATO N)<br>hex 248 mm, R216<br>744 × 716 mm', KATO248],
     ['Rokuhan Z, stock track<br>hex 275 mm, R195<br>825 × 794 mm', HEX275],
-    ['Rokuhan Z, printed curves<br>hex 190 mm, R164.5<br>570 × 549 mm', HEX190],
+    ['Rokuhan Z, printed curves only<br>hex 220 mm, R190.5<br>660 × 635 mm', HEX220],
+    ['Rokuhan Z, printed curves and S-tracks<br>hex 190 mm, R164.5<br>570 × 549 mm', HEX190],
   ].map(([caption, set]) => {
     const dr = ring(set);
     report(`ring ${caption.replaceAll('<br>', ', ')}`, dr);
