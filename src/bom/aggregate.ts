@@ -1,4 +1,5 @@
-import { piece, type PieceDef } from '../catalog/pieces';
+import { pieceIn, type PieceDef } from '../catalog/pieces';
+import { KATO_N_PIECES } from '../systems/katoN/pieces';
 import { tileAssembly, tileType } from '../catalog/tiles';
 import { levelSupportsText, type LevelSupports } from './levelSupports';
 import { rampPartsText, type RampParts } from './rampParts';
@@ -57,7 +58,7 @@ export function billOfMaterials(tiles: readonly { typeId: string }[], prefs: Bom
   }
 
   const all = [...totals].map(([code, qty]) => {
-    const def = piece(code);
+    const def = pieceIn(KATO_N_PIECES, code);
     return { code, item: def.item, description: def.description, qty, group: GROUP_LABELS[def.group], includedWith: def.includedWith };
   });
   const lines: BomLine[] = all

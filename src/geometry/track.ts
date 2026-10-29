@@ -1,9 +1,13 @@
-import { piece } from '../catalog/pieces';
+import { pieceIn, type PieceTable } from '../catalog/pieces';
 import { advance, advanceAll, rotatePose, type Point, type Pose, type Segment } from './pose';
 
-/** A KATO piece laid at `pose` (its start). `mirrored` flips curves to turn left. */
+/**
+ * A piece laid at `pose` (its start). `routes` are the piece's own routes, as its table defines them (curves turning
+ * right); `mirrored` flips curves to turn left.
+ */
 export interface PlacedPiece {
   code: string;
+  routes: Segment[][];
   pose: Pose;
   mirrored: boolean;
 }
@@ -14,8 +18,9 @@ export interface Assembly {
   endpoints: Pose[];
 }
 
+/** The routes a placed piece lays, turned the way it was laid. */
 export function pieceRoutes(p: PlacedPiece): Segment[][] {
-  const { routes } = piece(p.code);
+  const { routes } = p;
   if (!p.mirrored) return routes;
   return routes.map((segs) => segs.map((s) => (s.kind === 'arc' ? { ...s, angle: -s.angle } : s)));
 }
@@ -40,7 +45,7 @@ export class TrackChain {
 
   /** Lay a turnout; the chain continues on the straight route, `branch` builds on the diverging one. */
   turnout(code: string, branch: (diverging: TrackChain) => void): this {
-    const placed = { code, pose: this.pose, mirrored: false };
+    const placed = this.assembly.place(code, this.pose, false);
     const [main, diverging] = pieceRoutes(placed);
     this.assembly.pieces.push(placed);
     branch(this.assembly.chain(advanceAll(this.pose, diverging)));
@@ -53,12 +58,12 @@ export class TrackChain {
    * The chain continues out of the turnout's points end; `other` builds from the far end of its other route.
    */
   trailingTurnout(code: string, via: 0 | 1, other: (c: TrackChain) => void): this {
-    const { routes } = piece(code);
+    const { routes } = pieceIn(this.assembly.table, code);
     // Trace the route backwards: reverse the segment order and turn the other way.
     const back = [...routes[via]].reverse().map((s) => (s.kind === 'arc' ? { ...s, angle: -s.angle } : s));
     const out = advanceAll(this.pose, back);
     const pose = { ...out, heading: out.heading + Math.PI };
-    this.assembly.pieces.push({ code, pose, mirrored: false });
+    this.assembly.pieces.push({ code, routes, pose, mirrored: false });
     other(this.assembly.chain(advanceAll(pose, routes[1 - via])));
     this.pose = out;
     return this;
@@ -69,7 +74,7 @@ export class TrackChain {
    * further routes are drawn only. The chain continues on route 0.
    */
   doubleTrack(code: string): this {
-    const placed = { code, pose: this.pose, mirrored: false };
+    const placed = this.assembly.place(code, this.pose, false);
     const [main, second] = pieceRoutes(placed);
     this.assembly.pieces.push(placed);
     const secondStart = advance(this.pose, second[0]);
@@ -80,7 +85,7 @@ export class TrackChain {
   }
 
   private lay(code: string, mirrored: boolean): this {
-    const placed = { code, pose: this.pose, mirrored };
+    const placed = this.assembly.place(code, this.pose, mirrored);
     this.assembly.pieces.push(placed);
     this.pose = advanceAll(this.pose, pieceRoutes(placed)[0]);
     return this;
@@ -88,10 +93,21 @@ export class TrackChain {
 }
 
 class AssemblyBuilder {
+  /** Where the pieces' geometry comes from. */
+  readonly table: PieceTable;
   pieces: PlacedPiece[] = [];
   chains: TrackChain[] = [];
   /** Loose ends that are not chain ends, such as the start of a double-track piece's second track. */
   loose: Pose[] = [];
+
+  constructor(table: PieceTable) {
+    this.table = table;
+  }
+
+  /** A piece from the table at `pose`, not yet added to the assembly. */
+  place(code: string, pose: Pose, mirrored: boolean): PlacedPiece {
+    return { code, routes: pieceIn(this.table, code).routes, pose, mirrored };
+  }
 
   chain(pose: Pose): TrackChain {
     const c = new TrackChain(this, pose);
@@ -100,9 +116,9 @@ class AssemblyBuilder {
   }
 }
 
-/** Build track from `start` (heading into the tile). */
-export function buildAssembly(start: Pose, build: (chain: TrackChain) => void): Assembly {
-  const b = new AssemblyBuilder();
+/** Build track from `start` (heading into the tile), with pieces from `table`. */
+export function buildAssembly(table: PieceTable, start: Pose, build: (chain: TrackChain) => void): Assembly {
+  const b = new AssemblyBuilder(table);
   build(b.chain(start));
   return {
     pieces: b.pieces,

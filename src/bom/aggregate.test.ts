@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { billOfMaterials, bomText } from './aggregate';
 import { expandPiece, RECIPES } from './recipes';
-import { piece } from '../catalog/pieces';
+import { pieceIn } from '../catalog/pieces';
+import { KATO_N_PIECES } from '../systems/katoN/pieces';
 
 const tiles = (...typeIds: string[]) => typeIds.map((typeId) => ({ typeId }));
 const qty = (bom: ReturnType<typeof billOfMaterials>) => Object.fromEntries(bom.lines.map((l) => [l.code, l.qty]));
@@ -10,7 +11,7 @@ describe('recipes, KATO N', () => {
   it('only offers pieces that exist, with the laid piece itself as the default', () => {
     for (const r of RECIPES) {
       expect(r.options[0].parts).toEqual([{ code: r.code, qty: 1 }]);
-      for (const o of r.options) for (const p of o.parts) expect(() => piece(p.code)).not.toThrow();
+      for (const o of r.options) for (const p of o.parts) expect(() => pieceIn(KATO_N_PIECES, p.code)).not.toThrow();
     }
   });
 

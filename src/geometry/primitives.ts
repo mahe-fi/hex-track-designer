@@ -1,5 +1,6 @@
 import { portPose, snapToPort, type Port } from './ports';
 import { KATO_N_GRID } from '../systems/katoN';
+import { KATO_N_PIECES } from '../systems/katoN/pieces';
 import type { Pose } from './pose';
 import { buildAssembly, type Assembly, type TrackChain } from './track';
 
@@ -111,7 +112,7 @@ function startOffset(p: Primitive): number {
 
 export function primitiveAssembly(p: Primitive): Assembly {
   const build = builders[p.kind] as (p: Primitive, t: TrackChain) => void;
-  return buildAssembly(startPose(startOffset(p)), (t) => build(p, t));
+  return buildAssembly(KATO_N_PIECES, startPose(startOffset(p)), (t) => build(p, t));
 }
 
 /** The ports an assembly's loose ends sit on. Throws if an end misses every port. */

@@ -1,3 +1,4 @@
+import type { PieceTable } from '../catalog/pieces';
 import type { Grid } from '../geometry/grid';
 
 /**
@@ -10,4 +11,6 @@ export interface TrackSystem {
   /** Shown to the user, e.g. "KATO N". */
   name: string;
   grid: Grid;
+  /** Every piece of track the system's tiles are built from, by code. */
+  pieces: PieceTable;
 }
