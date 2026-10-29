@@ -3,6 +3,10 @@ import { billOfMaterials, bomText } from './aggregate';
 import { levelSupports, levelSupportsText } from './levelSupports';
 import { partsRows } from '../export/pages';
 import type { PlacedTile } from '../state/layout';
+import { KATO_N } from '../testing/systems';
+import { appSystem } from '../testing/appSystems';
+
+const system = appSystem(KATO_N);
 
 const tile = (id: string, q: number, level = 0, typeId = 'straight'): PlacedTile => ({ id, typeId, q, r: 0, rotation: 0, level });
 
@@ -28,7 +32,7 @@ describe('level supports, KATO N', () => {
 
   it('adds the supports to the copied parts list and the printed one', () => {
     const supports = levelSupports({ tiles: [tile('a', 0), tile('up', 0, 1)], ramps: [] });
-    const bom = billOfMaterials([tile('a', 0), tile('up', 0, 1)]);
+    const bom = billOfMaterials(system, [tile('a', 0), tile('up', 0, 1)]);
     expect(bomText(bom, { supports }).split('\n').slice(-2)).toEqual([
       '',
       'Level supports: 6 hexagonal posts, 50 mm high with 8 mm sides (6 per raised tile, in its corner sockets)',

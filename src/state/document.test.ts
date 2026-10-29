@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { cleanName, emptyDoc, NAME_MAX, readDoc } from './document';
+import { KATO_N } from '../testing/systems';
+import { appSystem } from '../testing/appSystems';
+
+const system = appSystem(KATO_N);
 
 const tile = (over: Record<string, unknown> = {}) => ({ id: 'a', typeId: 'straight', q: 0, r: 0, rotation: 0, level: 0, ...over });
 
@@ -12,18 +16,18 @@ describe('reading a layout document', () => {
       bomPrefs: { S248: '2xS124' },
       gradeLimit: 4.5,
     };
-    expect(readDoc(data)).toEqual({ doc: data, dropped: [] });
+    expect(readDoc(system, data)).toEqual({ doc: data, dropped: [] });
   });
 
   it('turns anything that is not a document into an empty one', () => {
     for (const bad of [null, 'tiles', 42, []]) {
-      expect(readDoc(bad)).toEqual({ doc: emptyDoc, dropped: ['not a layout document'] });
+      expect(readDoc(system, bad)).toEqual({ doc: emptyDoc, dropped: ['not a layout document'] });
     }
-    expect(readDoc({})).toEqual({ doc: emptyDoc, dropped: ['no tile list'] });
+    expect(readDoc(system, {})).toEqual({ doc: emptyDoc, dropped: ['no tile list'] });
   });
 
   it('drops tiles it cannot place, saying which and why', () => {
-    const { doc, dropped } = readDoc({
+    const { doc, dropped } = readDoc(system, {
       tiles: [
         tile(),
         tile({ id: 'b', typeId: 'monorail' }),
@@ -46,7 +50,7 @@ describe('reading a layout document', () => {
   });
 
   it('keeps tiles on the same hex, in file order, so overlapping work in progress survives saving', () => {
-    const { doc, dropped } = readDoc({ tiles: [tile(), tile({ id: 'e', typeId: 'curve-r216' })] });
+    const { doc, dropped } = readDoc(system, { tiles: [tile(), tile({ id: 'e', typeId: 'curve-r216' })] });
     expect(doc.tiles.map((t) => [t.id, t.q, t.r])).toEqual([
       ['a', 0, 0],
       ['e', 0, 0],
@@ -56,13 +60,13 @@ describe('reading a layout document', () => {
 
   it('puts tiles from files without levels on level 0, and drops tiles on a level that does not exist', () => {
     const noLevel = { id: 'a', typeId: 'straight', q: 0, r: 0, rotation: 0 };
-    const { doc, dropped } = readDoc({ tiles: [noLevel, tile({ id: 'b', level: 2 }), tile({ id: 'c', level: -1 }), tile({ id: 'd', level: 0.5 })] });
+    const { doc, dropped } = readDoc(system, { tiles: [noLevel, tile({ id: 'b', level: 2 }), tile({ id: 'c', level: -1 }), tile({ id: 'd', level: 0.5 })] });
     expect(doc.tiles.map((t) => [t.id, t.level])).toEqual([['a', 0]]);
     expect(dropped).toEqual(['tile 2: bad level', 'tile 3: bad level', 'tile 4: bad level']);
   });
 
   it('keeps ramps, even ones with tiles missing, but drops ones with none left, malformed ones and ones sharing tiles', () => {
-    const { doc, dropped } = readDoc({
+    const { doc, dropped } = readDoc(system, {
       tiles: [tile(), tile({ id: 'b', q: 1 }), tile({ id: 'c', q: 2 })],
       ramps: [
         { id: 'r1', tileIds: ['a', 'b'] },
@@ -88,27 +92,27 @@ describe('reading a layout document', () => {
   });
 
   it('uses the default grade limit when a file has none, or one that is no use', () => {
-    expect(readDoc({ tiles: [] }).doc.gradeLimit).toBe(5);
-    expect(readDoc({ tiles: [], gradeLimit: 3.5 }).doc.gradeLimit).toBe(3.5);
+    expect(readDoc(system, { tiles: [] }).doc.gradeLimit).toBe(5);
+    expect(readDoc(system, { tiles: [], gradeLimit: 3.5 }).doc.gradeLimit).toBe(3.5);
     for (const bad of [0, -2, 25, '4']) {
-      const { doc, dropped } = readDoc({ tiles: [], gradeLimit: bad });
+      const { doc, dropped } = readDoc(system, { tiles: [], gradeLimit: bad });
       expect(doc.gradeLimit).toBe(5);
       expect(dropped).toEqual([`grade limit "${bad}" isn't a usable percentage; using 5%`]);
     }
   });
 
   it('reads a missing or non-text name as no name, and tidies a text one', () => {
-    expect(readDoc({ tiles: [] }).doc.name).toBe('');
-    expect(readDoc({ tiles: [], name: 42 }).doc.name).toBe('');
-    expect(readDoc({ tiles: [], name: '  Kitchen\n loop ' }).doc.name).toBe('Kitchen loop');
+    expect(readDoc(system, { tiles: [] }).doc.name).toBe('');
+    expect(readDoc(system, { tiles: [], name: 42 }).doc.name).toBe('');
+    expect(readDoc(system, { tiles: [], name: '  Kitchen\n loop ' }).doc.name).toBe('Kitchen loop');
   });
 
   it('stores rotations in their canonical form (a straight turned 180° is the same straight)', () => {
-    expect(readDoc({ tiles: [tile({ rotation: 4 })] }).doc.tiles[0].rotation).toBe(1);
+    expect(readDoc(system, { tiles: [tile({ rotation: 4 })] }).doc.tiles[0].rotation).toBe(1);
   });
 
   it('keeps only build options that still exist', () => {
-    const { doc, dropped } = readDoc({
+    const { doc, dropped } = readDoc(system, {
       tiles: [],
       bomPrefs: { S248: '4xS62', 'R216-45': 'gold-plated', R999: 'x' },
     });

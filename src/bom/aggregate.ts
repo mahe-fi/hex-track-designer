@@ -1,9 +1,9 @@
 import { pieceIn, type PieceDef } from '../catalog/pieces';
-import { KATO_N_PIECES } from '../systems/katoN/pieces';
 import { tileAssembly, tileType } from '../catalog/tiles';
 import { levelSupportsText, type LevelSupports } from './levelSupports';
 import { rampPartsText, type RampParts } from './rampParts';
 import { expandPiece, recipeFor, type BomPrefs, type Recipe } from './recipes';
+import type { TrackSystem } from '../systems/types';
 
 export type BomGroup = 'Straight track' | 'Curved track' | 'Turnouts';
 
@@ -35,21 +35,22 @@ const GROUP_ORDER: BomGroup[] = Object.values(GROUP_LABELS);
 const piecesCache = new Map<string, Map<string, number>>();
 
 /** Pieces one tile of this type lays, by code (independent of rotation). */
-function tilePieces(typeId: string): Map<string, number> {
-  let counts = piecesCache.get(typeId);
+function tilePieces(system: TrackSystem, typeId: string): Map<string, number> {
+  const key = `${system.id}:${typeId}`;
+  let counts = piecesCache.get(key);
   if (!counts) {
     counts = new Map();
-    for (const p of tileAssembly(tileType(typeId)).pieces) counts.set(p.code, (counts.get(p.code) ?? 0) + 1);
-    piecesCache.set(typeId, counts);
+    for (const p of tileAssembly(system, tileType(system, typeId)).pieces) counts.set(p.code, (counts.get(p.code) ?? 0) + 1);
+    piecesCache.set(key, counts);
   }
   return counts;
 }
 
 /** KATO pieces to buy for a set of placed tiles, as individual pieces (not packs). */
-export function billOfMaterials(tiles: readonly { typeId: string }[], prefs: BomPrefs = {}): Bom {
+export function billOfMaterials(system: TrackSystem, tiles: readonly { typeId: string }[], prefs: BomPrefs = {}): Bom {
   const laid = new Map<string, number>();
   for (const t of tiles) {
-    for (const [code, n] of tilePieces(t.typeId)) laid.set(code, (laid.get(code) ?? 0) + n);
+    for (const [code, n] of tilePieces(system, t.typeId)) laid.set(code, (laid.get(code) ?? 0) + n);
   }
 
   const totals = new Map<string, number>();
@@ -58,7 +59,7 @@ export function billOfMaterials(tiles: readonly { typeId: string }[], prefs: Bom
   }
 
   const all = [...totals].map(([code, qty]) => {
-    const def = pieceIn(KATO_N_PIECES, code);
+    const def = pieceIn(system.pieces, code);
     return { code, item: def.item, description: def.description, qty, group: GROUP_LABELS[def.group], includedWith: def.includedWith };
   });
   const lines: BomLine[] = all

@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import type { PlacedTile } from './layout';
 import { canDrop, drop, dropOverlaps, onLevel, layoutDrag, mirrorDrag, movingIds, paletteDrag, rotateDrag, type DragState } from './drag';
+import { KATO_N } from '../testing/systems';
+import { appSystem } from '../testing/appSystems';
+
+const system = appSystem(KATO_N);
 
 const tile = (id: string, q: number, r: number, typeId = 'curve-r216', rotation = 0, level = 0) => ({ id, typeId, q, r, rotation, level });
 const pointer = { x: 0, y: 0 };
@@ -29,7 +33,7 @@ describe('dragging tiles', () => {
 
   it('turns a dragged group about the anchor, turning each tile', () => {
     const a = tile('a', 0, 0);
-    const turned = rotateDrag(layoutDrag([a, tile('b', 1, 0)], a, false), 1);
+    const turned = rotateDrag(system, layoutDrag([a, tile('b', 1, 0)], a, false), 1);
     expect(turned.map((t) => [t.offset, t.rotation])).toEqual([
       [{ q: 0, r: 0 }, 1],
       [{ q: 0, r: 1 }, 1], // east → south-east
@@ -37,7 +41,7 @@ describe('dragging tiles', () => {
   });
 
   it('mirrors dragged tiles that have a companion', () => {
-    expect(mirrorDrag([...paletteDrag('turnout4-L', 0), ...paletteDrag('wye', 0)]).map((t) => t.typeId)).toEqual(['turnout4-R', 'wye']);
+    expect(mirrorDrag(system, [...paletteDrag('turnout4-L', 0), ...paletteDrag('wye', 0)]).map((t) => t.typeId)).toEqual(['turnout4-R', 'wye']);
   });
 });
 
@@ -47,11 +51,11 @@ describe('dropping', () => {
 
   it('is refused off the canvas', () => {
     expect(canDrop({ tiles: group, pointer, hex: null })).toBe(false);
-    expect(drop(layout, null)).toBeNull();
+    expect(drop(system, layout, null)).toBeNull();
   });
 
   it('moves a group one hex along, onto hexes it is leaving itself', () => {
-    const result = drop(layout, dragAt(group, 1, 0))!;
+    const result = drop(system, layout, dragAt(group, 1, 0))!;
     expect(dropOverlaps(layout, dragAt(group, 1, 0))).toBe(false);
     // The dropped tiles go to the end of the list, so they're drawn on top.
     expect(result.layout.tiles.map((t) => [t.id, t.q, t.r])).toEqual([
@@ -64,7 +68,7 @@ describe('dropping', () => {
 
   it('drops onto a tile outside the group, on top of it', () => {
     expect(dropOverlaps(layout, dragAt(group, 2, 0))).toBe(true); // b would land on x
-    const result = drop(layout, dragAt(group, 2, 0))!;
+    const result = drop(system, layout, dragAt(group, 2, 0))!;
     expect(result.layout.tiles.map((t) => [t.id, t.q, t.r])).toEqual([
       ['x', 3, 0],
       ['a', 2, 0],
@@ -75,7 +79,7 @@ describe('dropping', () => {
   it('adds copies with new ids, leaving the originals', () => {
     const copies = layoutDrag([layout.tiles[0], layout.tiles[1]], layout.tiles[0], true);
     expect(dropOverlaps(layout, dragAt(copies, 1, 0))).toBe(true); // the originals are still there
-    const result = drop(layout, dragAt(copies, 0, 1))!;
+    const result = drop(system, layout, dragAt(copies, 0, 1))!;
     expect(result.layout.tiles.map((t) => [t.q, t.r])).toEqual([
       [0, 0],
       [1, 0],
@@ -92,25 +96,25 @@ describe('dropping', () => {
     const ground = paletteDrag('straight', 0);
     expect(dropOverlaps(upper, dragAt(ground, 5, 0))).toBe(false); // under the level 1 tile
     expect(dropOverlaps(upper, dragAt(onLevel(ground, 1), 5, 0))).toBe(true);
-    expect(drop(upper, dragAt(onLevel(ground, 1), 6, 0))!.layout.tiles[1].level).toBe(1);
+    expect(drop(system, upper, dragAt(onLevel(ground, 1), 6, 0))!.layout.tiles[1].level).toBe(1);
   });
 
   it('copies a whole ramp as a new ramp, in its order, but not part of one', () => {
     const tiles = [tile('a', 0, 0, 'straight'), tile('b', 1, 0, 'straight'), tile('c', 2, 0, 'straight')];
     const ramps = [{ id: 'r', tileIds: ['b', 'a'] }];
-    const whole = drop({ tiles }, dragAt(layoutDrag(tiles.slice(0, 2), tiles[0], true, ramps), 0, 2))!;
+    const whole = drop(system, { tiles }, dragAt(layoutDrag(tiles.slice(0, 2), tiles[0], true, ramps), 0, 2))!;
     expect(whole.ramps).toHaveLength(1);
     expect(whole.ramps[0].id).not.toBe('r');
     // b came second in the drag (a is the anchor), but is the ramp's low end, so it comes first.
     expect(whole.ramps[0].tileIds).toEqual([whole.ids[1], whole.ids[0]]);
-    const part = drop({ tiles }, dragAt(layoutDrag(tiles.slice(1), tiles[1], true, ramps), 0, 2))!;
+    const part = drop(system, { tiles }, dragAt(layoutDrag(tiles.slice(1), tiles[1], true, ramps), 0, 2))!;
     expect(part.ramps).toEqual([]);
-    const moved = drop({ tiles }, dragAt(layoutDrag(tiles.slice(0, 2), tiles[0], false, ramps), 0, 2))!;
+    const moved = drop(system, { tiles }, dragAt(layoutDrag(tiles.slice(0, 2), tiles[0], false, ramps), 0, 2))!;
     expect(moved.ramps).toEqual([]); // a moved ramp keeps its own record
   });
 
   it('stores rotations in canonical form', () => {
-    const straight = rotateDrag(rotateDrag(rotateDrag(paletteDrag('straight', 0), 1), 1), 1); // 180°
-    expect(drop({ tiles: [] as PlacedTile[] }, dragAt(straight, 0, 0))!.layout.tiles[0].rotation).toBe(0);
+    const straight = rotateDrag(system, rotateDrag(system, rotateDrag(system, paletteDrag('straight', 0), 1), 1), 1); // 180°
+    expect(drop(system, { tiles: [] as PlacedTile[] }, dragAt(straight, 0, 0))!.layout.tiles[0].rotation).toBe(0);
   });
 });

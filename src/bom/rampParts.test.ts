@@ -4,6 +4,10 @@ import { rampParts, rampPartsText, spacerName, type RampParts } from './rampPart
 import { partsRows } from '../export/pages';
 import { rampStates, type RampSpacer } from '../state/ramps';
 import type { PlacedTile } from '../state/layout';
+import { KATO_N } from '../testing/systems';
+import { appSystem } from '../testing/appSystems';
+
+const system = appSystem(KATO_N);
 
 const tile = (id: string, q: number, typeId = 'straight', level = 0, rotation = 0): PlacedTile => ({ id, typeId, q, r: 0, rotation, level });
 const spacer = (over: Partial<RampSpacer>): RampSpacer => ({
@@ -19,7 +23,7 @@ const spacer = (over: Partial<RampSpacer>): RampSpacer => ({
 /** Ground (level 0) at q = −1, two straights at 0 and 1 made a ramp, the level 1 straight at 2. */
 const twoTileRamp = () => {
   const tiles = [tile('ground', -1), tile('a', 0), tile('b', 1), tile('upper', 2, 'straight', 1)];
-  return rampParts(rampStates({ tiles, ramps: [{ id: 'r', tileIds: ['a', 'b'] }], gradeLimit: 5 }));
+  return rampParts(rampStates(system, { tiles, ramps: [{ id: 'r', tileIds: ['a', 'b'] }], gradeLimit: 5 }));
 };
 
 describe('spacer names, KATO N', () => {
@@ -51,7 +55,7 @@ describe('ramp parts, KATO N', () => {
 
   it("says why a ramp doesn't work, without counting its parts", () => {
     const tiles = [tile('a', 0), tile('b', 1)]; // nothing at either end
-    const parts = rampParts(rampStates({ tiles, ramps: [{ id: 'r', tileIds: ['a', 'b'] }], gradeLimit: 5 }));
+    const parts = rampParts(rampStates(system, { tiles, ramps: [{ id: 'r', tileIds: ['a', 'b'] }], gradeLimit: 5 }));
     expect(parts.baseTiles).toBe(0);
     expect(parts.ramps[0]).toMatchObject({ letter: 'A', problem: expect.stringContaining("doesn't run into another tile") });
   });
@@ -68,7 +72,7 @@ describe('ramp parts, KATO N', () => {
 
   it('adds the ramp parts to the copied parts list and the printed one', () => {
     const parts = twoTileRamp();
-    const bom = billOfMaterials([tile('a', 0), tile('b', 1)]);
+    const bom = billOfMaterials(system, [tile('a', 0), tile('b', 1)]);
     expect(bomText(bom, { ramps: parts })).toContain('\n\nRamp parts: 2 base tiles');
     const rows = partsRows(bom, {}, { ramps: parts });
     expect(rows.slice(-5)).toEqual([

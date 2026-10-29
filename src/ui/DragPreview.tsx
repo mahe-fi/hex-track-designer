@@ -8,11 +8,12 @@ import { TileThumbnail } from './HexTile';
  */
 export function DragPreview() {
   const drag = useEditor((s) => s.drag);
+  const system = useEditor((s) => s.system);
   if (!drag || drag.hex) return null;
   const [anchor] = drag.tiles;
   return (
     <div className="drag-preview" style={{ left: drag.pointer.x, top: drag.pointer.y }}>
-      <TileThumbnail tile={tileType(anchor.typeId)} rotation={anchor.rotation} />
+      <TileThumbnail tile={tileType(system, anchor.typeId)} rotation={anchor.rotation} />
       {drag.tiles.length > 1 && <span className="drag-count">{drag.tiles.length}</span>}
     </div>
   );

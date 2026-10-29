@@ -12,9 +12,9 @@ interface Props {
 
 /** One HEX TRAK module, drawn in mm around the origin. Place it with a parent <g transform>. */
 export const HexTile = memo(function HexTile({ tile, rotation = 0, className }: Props) {
-  const grid = useEditor((s) => s.system.grid);
-  const outline = useMemo(() => hexOutlinePath(grid), [grid]);
-  const { tracks: paths, joints } = useMemo(() => tileDrawing(tile, rotation), [tile, rotation]);
+  const system = useEditor((s) => s.system);
+  const outline = useMemo(() => hexOutlinePath(system.grid), [system]);
+  const { tracks: paths, joints } = useMemo(() => tileDrawing(system, tile, rotation), [system, tile, rotation]);
   return (
     <g className={className ? `hex-tile ${className}` : 'hex-tile'}>
       <path className="hex-base" d={outline} />

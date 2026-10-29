@@ -60,7 +60,8 @@ export function Canvas() {
   const drag = useEditor((s) => s.drag);
   const selectedIds = useEditor((s) => s.selectedIds);
   const activeLevel = useEditor((s) => s.activeLevel);
-  const hexGrid = useEditor((s) => s.system.grid);
+  const system = useEditor((s) => s.system);
+  const hexGrid = system.grid;
   const outline = useMemo(() => hexOutlinePath(hexGrid), [hexGrid]);
 
   // Panning the view (drag on empty space, or middle button anywhere).
@@ -181,13 +182,13 @@ export function Canvas() {
     return gridPath(hexGrid, visibleHexes(hexGrid, bounds, MAX_GRID_HEXES));
   }, [view, size, hexGrid]);
 
-  const ramps = useMemo(() => rampStates(layout), [layout]);
+  const ramps = useMemo(() => rampStates(system, layout), [system, layout]);
   const rampTiles = useMemo(() => rampTilesById(ramps), [ramps]);
   // Track ends that don't connect; tiles being moved are checked where they land, not where they were.
   const moving = useMemo(() => movingIds(drag), [drag]);
   const looseEnds = useMemo(
-    () => checkConnections(layout.tiles.filter((t) => !moving.has(t.id)), rampTiles).filter((e) => e.status !== 'connected'),
-    [layout.tiles, moving, rampTiles],
+    () => checkConnections(system, layout.tiles.filter((t) => !moving.has(t.id)), rampTiles).filter((e) => e.status !== 'connected'),
+    [system, layout.tiles, moving, rampTiles],
   );
 
   // Tiles lying on other tiles, or above or below a ramp, are drawn red, judged without the tiles being dragged away.
@@ -248,7 +249,7 @@ export function Canvas() {
                 className={`placed level-${t.level}${ramp ? ' ramp' : ''}${above.has(t.id) ? ' above' : ''}${overlapping.has(t.id) ? ' overlapping' : ''}`}
                 style={ramp ? ({ '--ramp-mix': `${mix!.toFixed(1)}%` } as React.CSSProperties) : undefined}
               >
-                <HexTile tile={tileType(t.typeId)} rotation={t.rotation} />
+                <HexTile tile={tileType(system, t.typeId)} rotation={t.rotation} />
               </g>
             </Fragment>
           );
@@ -280,7 +281,7 @@ export function Canvas() {
             return (
               <g key={i} transform={`translate(${c.x} ${c.y})`} pointerEvents="none">
                 <HexTile
-                  tile={tileType(t.typeId)}
+                  tile={tileType(system, t.typeId)}
                   rotation={t.rotation}
                   className={`level-${t.level} ${ghostOverlaps ? 'ghost blocked' : 'ghost'}`}
                 />

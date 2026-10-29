@@ -102,12 +102,13 @@ function LevelSupportsList({ supports }: { supports: LevelSupports }) {
 /** Live list of KATO pieces to buy for the current layout, and the parts to make for its ramps and raised tiles. */
 export function BomPanel() {
   const doc = useEditor((s) => s.doc);
+  const system = useEditor((s) => s.system);
   const { tiles, bomPrefs: prefs } = doc;
   const hasRamps = doc.ramps.length > 0;
   const open = useEditor((s) => s.partsOpen);
   const { setBomPref, toggleParts } = useEditor.getState();
-  const bom = useMemo(() => billOfMaterials(tiles, prefs), [tiles, prefs]);
-  const ramps = useMemo(() => rampParts(rampStates(doc)), [doc]);
+  const bom = useMemo(() => billOfMaterials(system, tiles, prefs), [system, tiles, prefs]);
+  const ramps = useMemo(() => rampParts(rampStates(system, doc)), [system, doc]);
   const supports = useMemo(() => levelSupports(doc), [doc]);
   const [copied, setCopied] = useState<'ok' | 'failed' | null>(null);
 

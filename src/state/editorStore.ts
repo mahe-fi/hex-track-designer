@@ -254,7 +254,7 @@ export const useEditor = create<EditorState>((set, get) => {
     },
 
     endDrag: () => {
-      const dropped = drop(get().doc, get().drag);
+      const dropped = drop(get().system, get().doc, get().drag);
       if (dropped) {
         const { layout, ids, ramps } = dropped;
         commit({ ...layout, ramps: [...layout.ramps, ...ramps] }, { drag: null, selectedIds: ids });
@@ -266,19 +266,19 @@ export const useEditor = create<EditorState>((set, get) => {
     rotate: (step) => {
       const { drag, selectedIds, doc } = get();
       if (drag) {
-        set({ drag: { ...drag, tiles: rotateDrag(drag.tiles, step) } });
+        set({ drag: { ...drag, tiles: rotateDrag(get().system, drag.tiles, step) } });
         return;
       }
-      commit(rotateGroup(doc, selectedIds, step));
+      commit(rotateGroup(get().system, doc, selectedIds, step));
     },
 
     mirror: () => {
       const { drag, selectedIds, doc } = get();
       if (drag) {
-        set({ drag: { ...drag, tiles: mirrorDrag(drag.tiles) } });
+        set({ drag: { ...drag, tiles: mirrorDrag(get().system, drag.tiles) } });
         return;
       }
-      commit(mirrorGroup(doc, selectedIds));
+      commit(mirrorGroup(get().system, doc, selectedIds));
     },
 
     deleteSelected: () => {
@@ -302,7 +302,7 @@ export const useEditor = create<EditorState>((set, get) => {
     },
 
     makeRamp: () => {
-      const result = makeRamp(get().doc, get().selectedIds);
+      const result = makeRamp(get().system, get().doc, get().selectedIds);
       if ('layout' in result) commit(result.layout);
       else set({ notice: { title: "The selection can't be a ramp", lines: [result.problem] } });
     },
@@ -329,7 +329,7 @@ export const useEditor = create<EditorState>((set, get) => {
     },
 
     loadDoc: (data) => {
-      const { doc, dropped } = readDoc(data);
+      const { doc, dropped } = readDoc(get().system, data);
       commit(doc, { selectedIds: [], drag: null });
       return dropped;
     },

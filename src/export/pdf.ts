@@ -37,13 +37,13 @@ const COLUMNS = { qty: MARGIN + 10, code: MARGIN + 15, item: MARGIN + 42, descri
  * supports, on A4 portrait pages. The layout must have at least one tile.
  */
 export async function layoutPdf(system: TrackSystem, doc: LayoutDoc, date: Date): Promise<Blob> {
-  const ramps = rampStates(doc);
+  const ramps = rampStates(system, doc);
   const numbers = new Map(ramps.flatMap((r) => r.tiles.map((t) => [t.tileId, `${r.letter}${t.index + 1}`] as const)));
-  const drawing = layoutSvg(system.grid, doc.tiles, numbers);
+  const drawing = layoutSvg(system, doc.tiles, numbers);
   const bounds = layoutBounds(system.grid, doc.tiles);
   if (!drawing || !bounds) throw new Error('The layout has no tiles.');
   const footprint = footprintLabel({ width: bounds.maxX - bounds.minX, height: bounds.maxY - bounds.minY });
-  const bom = billOfMaterials(doc.tiles, doc.bomPrefs);
+  const bom = billOfMaterials(system, doc.tiles, doc.bomPrefs);
   const hexes = `${bom.hexes} ${bom.hexes === 1 ? 'hex' : 'hexes'}`;
   const dated = localDate(date);
   const title = doc.name || DEFAULT_TITLE;

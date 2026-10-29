@@ -5,6 +5,7 @@ import type { Point } from '../geometry/pose';
 import { portPose } from '../geometry/ports';
 import { hexOutlinePath } from '../geometry/svg';
 import { useEditor } from '../state/editorStore';
+import type { TrackSystem } from '../systems/types';
 import type { PlacedTile } from '../state/layout';
 import type { RampState, RampTile } from '../state/ramps';
 import { formatGrade, formatMm } from '../bom/rampParts';
@@ -37,8 +38,8 @@ function nearEdge(g: Grid, e: Edge): Point {
 }
 
 /** Chevrons pointing uphill along each track of a ramp tile, as path data in mm around the hex centre. */
-function chevrons(tile: PlacedTile, ramp: RampTile): string {
-  const tracks = tileTracks(tileType(tile.typeId), tile.rotation) ?? [];
+function chevrons(system: TrackSystem, tile: PlacedTile, ramp: RampTile): string {
+  const tracks = tileTracks(system, tileType(system, tile.typeId), tile.rotation) ?? [];
   return tracks
     .flatMap((track) => {
       const path = track.ends[0].edge === ramp.entryEdge ? track.path : [...track.path].reverse();
@@ -73,7 +74,8 @@ interface Props {
  * tiles; it takes no clicks.
  */
 export function RampMarks({ ramps, tiles, selectedIds, moving }: Props) {
-  const grid = useEditor((s) => s.system.grid);
+  const system = useEditor((s) => s.system);
+  const { grid } = system;
   const outline = hexOutlinePath(grid);
   const byId = new Map(tiles.map((t) => [t.id, t]));
   return (
@@ -104,7 +106,7 @@ export function RampMarks({ ramps, tiles, selectedIds, moving }: Props) {
           return (
             <g key={`ramp:${t.id}`} transform={`translate(${c.x} ${c.y})`} className={rt.steep ? 'ramp-tile steep' : 'ramp-tile'}>
               {rt.steep && <path className="ramp-steep" d={outline} />}
-              <path className="ramp-chevron" d={chevrons(t, rt)} />
+              <path className="ramp-chevron" d={chevrons(system, t, rt)} />
               <text className="ramp-label ramp-grade" y={GRADE_Y} textAnchor="middle" dominantBaseline="middle">
                 {rt.steep ? `⚠ ${formatGrade(rt.effectiveGrade)}` : formatGrade(rt.effectiveGrade)}
               </text>

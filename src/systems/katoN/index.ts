@@ -1,12 +1,32 @@
-import type { Grid } from '../../geometry/grid';
-import type { TrackSystem } from '../types';
+import { checkCatalog } from '../../catalog/tiles';
+import type { TrackSystem, TrackSystemParts } from '../types';
+import { KATO_N_GRID } from './grid';
 import { KATO_N_PIECES } from './pieces';
+import { KATO_N_PRIMITIVES } from './primitives';
+import tileData from './tiles.json';
 
-/**
- * HEX TRAK's grid: a module is one KATO S248 straight across the flats, with up to three tracks at KATO's 33 mm
- * double-track spacing. KATO geometry isn't exact, so a track end may miss its port by up to 3 mm.
- */
-export const KATO_N_GRID: Grid = { acrossFlats: 248, laneSpacing: 33, maxOffset: 1, snapTolerance: 3 };
+export { KATO_N_GRID } from './grid';
+
+const parts: TrackSystemParts = {
+  id: 'kato-n',
+  name: 'KATO N',
+  grid: KATO_N_GRID,
+  pieces: KATO_N_PIECES,
+  primitives: KATO_N_PRIMITIVES,
+  categories: [
+    { id: 'straight', label: 'Straight' },
+    { id: 'curve', label: 'Curves' },
+    { id: 'turnout', label: 'Compact' },
+    { id: 's-track', label: 'S-track' },
+    { id: 'wide-s', label: 'Wide S' },
+    { id: 'turnout4', label: '#4' },
+    { id: 'turnout4-combo', label: '#4 combos' },
+    { id: 'turnout6', label: '#6' },
+    { id: 'turnout6-combo', label: '#6 combos' },
+    { id: 'crossover', label: 'Crossover' },
+    { id: 'scenery', label: 'Scenery' },
+  ],
+};
 
 /** KATO Unitrack in N scale: the HEX TRAK system. */
-export const KATO_N: TrackSystem = { id: 'kato-n', name: 'KATO N', grid: KATO_N_GRID, pieces: KATO_N_PIECES };
+export const KATO_N: TrackSystem = { ...parts, tiles: checkCatalog(parts, tileData) };

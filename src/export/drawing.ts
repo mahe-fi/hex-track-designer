@@ -3,6 +3,7 @@ import { apothem, hexSize, type Grid } from '../geometry/grid';
 import { hexToPixel, type Axial, type Bounds } from '../geometry/hex';
 import { assemblyPaths, hexOutlinePath, jointPoses, jointTick } from '../geometry/svg';
 import { aboveIds, drawingOrder, type PlacedTile } from '../state/layout';
+import type { TrackSystem } from '../systems/types';
 
 /** The track of one tile as SVG path data, in mm around the hex centre. */
 export interface TileDrawing {
@@ -13,8 +14,8 @@ export interface TileDrawing {
 }
 
 /** What a tile type looks like at a rotation (in 60° steps clockwise). */
-export function tileDrawing(tile: TileType, rotation = 0): TileDrawing {
-  const asm = tileAssembly(tile, rotation);
+export function tileDrawing(system: TrackSystem, tile: TileType, rotation = 0): TileDrawing {
+  const asm = tileAssembly(system, tile, rotation);
   return { tracks: assemblyPaths(asm), joints: jointPoses(asm).map((p) => jointTick(p)) };
 }
 
@@ -58,10 +59,11 @@ const n = (v: number) => +v.toFixed(2);
  * tiles, by tile id (the ramp tile numbers, A1, A2…, which the parts list uses). Null for no tiles.
  */
 export function layoutSvg(
-  g: Grid,
+  system: TrackSystem,
   tiles: readonly PlacedTile[],
   labels: ReadonlyMap<string, string> = new Map(),
 ): { svg: string; width: number; height: number } | null {
+  const g = system.grid;
   const b = layoutBounds(g, tiles);
   if (!b) return null;
   const x = b.minX - PADDING;
@@ -72,8 +74,8 @@ export function layoutSvg(
 
   const above = aboveIds(tiles);
   const groups = drawingOrder(tiles).map((t) => {
-    const type = tileType(t.typeId);
-    const { tracks, joints } = tileDrawing(type, t.rotation);
+    const type = tileType(system, t.typeId);
+    const { tracks, joints } = tileDrawing(system, type, t.rotation);
     const c = hexToPixel(g, t);
     return [
       `<g transform="translate(${n(c.x)} ${n(c.y)})">`,

@@ -66,3 +66,4 @@ export const TEST_SYSTEMS: readonly TestSystem[] = [KATO_N];
 export function gridOf(s: TestSystem): Grid {
   return { acrossFlats: s.acrossFlats, laneSpacing: s.laneSpacing, maxOffset: Math.max(...s.laneOffsets), snapTolerance: s.snapTolerance };
 }
+

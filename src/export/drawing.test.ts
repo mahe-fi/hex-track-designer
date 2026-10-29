@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { layoutBounds, layoutSvg } from './drawing';
 import { TEST_SYSTEMS, gridOf, KATO_N } from '../testing/systems';
+import { appSystem } from '../testing/appSystems';
+
+const system = appSystem(KATO_N);
 
 const tile = (id: string, typeId: string, q: number, r: number, rotation = 0, level = 0) => ({ id, typeId, q, r, rotation, level });
 
@@ -38,14 +41,14 @@ describe.each(TEST_SYSTEMS)('layout bounds, $name', (sys) => {
 
 describe('layout drawing, KATO N', () => {
   it('sizes the drawing to the tiles plus a 2 mm margin, in mm', () => {
-    const drawing = layoutSvg(gridOf(KATO_N), [tile('a', 'straight', 0, 0), tile('b', 'straight', 1, 0)])!;
+    const drawing = layoutSvg(system, [tile('a', 'straight', 0, 0), tile('b', 'straight', 1, 0)])!;
     expect(drawing.width).toBeCloseTo(496 + 4, 6);
     expect(drawing.height).toBeCloseTo(286.37 + 4, 2);
     expect(drawing.svg).toMatch(/^<svg xmlns="http:\/\/www.w3.org\/2000\/svg" viewBox="-126 -145.18 500 290.37" width="500mm" height="290.37mm">/);
   });
 
   it('draws each tile at its hex, with its track as bed and rail', () => {
-    const { svg } = layoutSvg(gridOf(KATO_N), [tile('a', 'straight', 0, 0), tile('b', 'straight', 1, 0)])!;
+    const { svg } = layoutSvg(system, [tile('a', 'straight', 0, 0), tile('b', 'straight', 1, 0)])!;
     // A straight runs from the W edge midpoint to the E one, 124 mm either side of the centre.
     expect(svg.match(/<g transform/g)).toHaveLength(2);
     expect(svg).toContain('<g transform="translate(0 0)">');
@@ -54,7 +57,7 @@ describe('layout drawing, KATO N', () => {
   });
 
   it('draws level 1 over level 0, tinted, whatever the list order', () => {
-    const { svg } = layoutSvg(gridOf(KATO_N), [tile('up', 'straight', 0, 0, 0, 1), tile('down', 'straight', 0, 0)])!;
+    const { svg } = layoutSvg(system, [tile('up', 'straight', 0, 0, 0, 1), tile('down', 'straight', 0, 0)])!;
     const ground = svg.indexOf('fill="#fdc690"');
     const upper = svg.indexOf('fill="#c9c3ef"');
     expect(ground).toBeGreaterThan(-1);
@@ -62,32 +65,32 @@ describe('layout drawing, KATO N', () => {
   });
 
   it('makes the base of a tile over another see-through, but not of a level 1 tile with nothing below', () => {
-    const { svg } = layoutSvg(gridOf(KATO_N), [tile('down', 'straight', 0, 0), tile('up', 'straight', 0, 0, 0, 1), tile('alone', 'straight', 1, 0, 0, 1)])!;
+    const { svg } = layoutSvg(system, [tile('down', 'straight', 0, 0), tile('up', 'straight', 0, 0, 0, 1), tile('alone', 'straight', 1, 0, 0, 1)])!;
     expect(svg.match(/fill-opacity="0.45"/g)).toHaveLength(1);
     expect(svg).toMatch(/<g transform="translate\(0 0\)"><path d="[^"]+" fill="#c9c3ef"[^>]*fill-opacity="0.45"\/>/);
   });
 
   it('labels the tiles it is given labels for, e.g. ramp tile numbers', () => {
-    const { svg } = layoutSvg(gridOf(KATO_N), [tile('a', 'straight', 0, 0), tile('b', 'straight', 1, 0)], new Map([['b', 'A1']]))!;
+    const { svg } = layoutSvg(system, [tile('a', 'straight', 0, 0), tile('b', 'straight', 1, 0)], new Map([['b', 'A1']]))!;
     expect(svg.match(/<text/g)).toHaveLength(1);
     expect(svg).toMatch(/<g transform="translate\(248 0\)">.*<text y="-40"[^>]*>A1<\/text><\/g>/);
   });
 
     it('follows the tile rotation', () => {
     // Turned twice (120°), a straight runs from the NE edge midpoint to the SW one.
-    const { svg } = layoutSvg(gridOf(KATO_N), [tile('a', 'straight', 0, 0, 2)])!;
+    const { svg } = layoutSvg(system, [tile('a', 'straight', 0, 0, 2)])!;
     expect(svg).toContain('d="M62 -107.39 L-62 107.39"');
   });
 
   it('marks the joints between pieces, but not at the hex edges', () => {
     // The compact turnout's straight route is S29 + EP150-45 + S62 + S33 from the W edge (x = -124),
     // so pieces meet at x = -95, 29 and 91; a tick is 8 mm either side of the track.
-    const { svg } = layoutSvg(gridOf(KATO_N), [tile('a', 'turnout-compact-L', 0, 0)])!;
+    const { svg } = layoutSvg(system, [tile('a', 'turnout-compact-L', 0, 0)])!;
     for (const x of [-95, 29, 91]) expect(svg).toContain(`<path d="M${x} -8 L${x} 8"`);
     expect(svg).not.toContain('<path d="M-124 -8 L-124 8"');
   });
 
   it('draws nothing for an empty layout', () => {
-    expect(layoutSvg(gridOf(KATO_N), [])).toBeNull();
+    expect(layoutSvg(system, [])).toBeNull();
   });
 });

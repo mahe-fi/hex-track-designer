@@ -1,11 +1,27 @@
 import type { PieceTable } from '../catalog/pieces';
+import type { TileType } from '../catalog/tiles';
 import type { Grid } from '../geometry/grid';
+import type { Primitive } from '../geometry/primitives';
+import type { Assembly } from '../geometry/track';
 
-/**
- * A track system: one scale and one maker's sectional track (KATO N, later Rokuhan Z), with everything the planner
- * needs to know about it. Shared code takes a system (or the part of it it needs) as a parameter.
- */
-export interface TrackSystem {
+/** The kinds of trackwork a system's tiles are made of, and how its pieces build each one. */
+export interface PrimitiveSet {
+  /** Every kind a tile may use. */
+  kinds: readonly string[];
+  /** The kinds that are one plain track from edge to edge; the others have junctions (turnouts, crossovers, wyes). */
+  plainTrack: readonly string[];
+  /** The track laid for a primitive, from the west edge, in the tile's own frame. */
+  assembly(p: Primitive): Assembly;
+}
+
+/** A palette tab: a category id used in the tile catalog and its label. */
+export interface TileCategoryDef {
+  id: string;
+  label: string;
+}
+
+/** Everything about a track system except its tile catalog, which is checked against these (see checkCatalog). */
+export interface TrackSystemParts {
   /** Stored in layout files. */
   id: string;
   /** Shown to the user, e.g. "KATO N". */
@@ -13,4 +29,16 @@ export interface TrackSystem {
   grid: Grid;
   /** Every piece of track the system's tiles are built from, by code. */
   pieces: PieceTable;
+  primitives: PrimitiveSet;
+  /** Palette tabs in tab order. Tiles in the category 'scenery' have no track. */
+  categories: readonly TileCategoryDef[];
+}
+
+/**
+ * A track system: one scale and one maker's sectional track (KATO N, later Rokuhan Z), with everything the planner
+ * needs to know about it. Shared code takes a system (or the part of it it needs) as a parameter.
+ */
+export interface TrackSystem extends TrackSystemParts {
+  /** The tile catalog, checked. */
+  tiles: readonly TileType[];
 }

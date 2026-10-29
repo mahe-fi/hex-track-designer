@@ -2,6 +2,7 @@ import { recipeFor, type BomPrefs } from '../bom/recipes';
 import { canonicalRotation, findTileType } from '../catalog/tiles';
 import { LEVELS, type PlacedTile } from './layout';
 import { DEFAULT_GRADE_LIMIT, type Ramp } from './ramps';
+import type { TrackSystem } from '../systems/types';
 
 /**
  * Everything the user has made, and what gets saved: the name, the tiles, the ramps, the parts-list build options and
@@ -41,7 +42,7 @@ const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'obj
  * overlappingIds), and so are ramps with some tiles missing or that no longer form a ramp: they show as broken. A missing name (files from before names existed) is an empty
  * one, a missing level (files from before levels) is level 0, and missing ramps or grade limit are none and the default.
  */
-export function readDoc(data: unknown): { doc: LayoutDoc; dropped: string[] } {
+export function readDoc(system: TrackSystem, data: unknown): { doc: LayoutDoc; dropped: string[] } {
   const dropped: string[] = [];
   if (!isRecord(data)) return { doc: emptyDoc, dropped: ['not a layout document'] };
 
@@ -53,7 +54,7 @@ export function readDoc(data: unknown): { doc: LayoutDoc; dropped: string[] } {
     if (!isRecord(t)) return drop('not a tile');
     const { id, typeId, q, r, rotation } = t;
     const level = t.level ?? 0;
-    const type = typeof typeId === 'string' ? findTileType(typeId) : undefined;
+    const type = typeof typeId === 'string' ? findTileType(system, typeId) : undefined;
     if (typeof id !== 'string' || !id) return drop('missing id');
     if (!type) return drop(`unknown tile type "${String(typeId)}"`);
     if (!Number.isInteger(q) || !Number.isInteger(r)) return drop('bad position');
@@ -65,7 +66,7 @@ export function readDoc(data: unknown): { doc: LayoutDoc; dropped: string[] } {
       typeId: type.id,
       q: q as number,
       r: r as number,
-      rotation: canonicalRotation(type, rotation as number),
+      rotation: canonicalRotation(system, type, rotation as number),
       level: level as number,
     });
   });

@@ -11,9 +11,10 @@ import { formatGrade } from '../bom/rampParts';
 
 export function Toolbar() {
   const doc = useEditor((s) => s.doc);
+  const system = useEditor((s) => s.system);
   const count = doc.tiles.length;
-  const ramps = useMemo(() => rampStates(doc), [doc]);
-  const ends = useMemo(() => countEnds(checkConnections(doc.tiles, rampTilesById(ramps))), [doc.tiles, ramps]);
+  const ramps = useMemo(() => rampStates(system, doc), [system, doc]);
+  const ends = useMemo(() => countEnds(checkConnections(system, doc.tiles, rampTilesById(ramps))), [system, doc.tiles, ramps]);
   const overlapping = useMemo(() => conflictIds(doc).size, [doc]);
   const rampTiles = ramps.flatMap((r) => r.tiles);
   const steep = rampTiles.filter((t) => t.steep);
