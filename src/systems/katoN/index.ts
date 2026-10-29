@@ -34,6 +34,8 @@ const parts: TrackSystemParts = {
   recipes: KATO_N_RECIPES,
   vendor: 'KATO',
   packNote: 'Most KATO track is sold in packs of 4',
+  // As in the HEX TRAK deck's drawings.
+  look: { bedWidth: 12, railWidth: 7 },
 };
 
 /** KATO Unitrack in N scale: the HEX TRAK system. */

@@ -40,8 +40,8 @@ const STYLE = {
   hex: ['fill="#fdc690" stroke="#222" stroke-width="1.5"', 'fill="#c9c3ef" stroke="#222" stroke-width="1.5"'],
   /** Added to the hex base of a tile over another, so the track below shows (as on the canvas). */
   aboveBase: 'fill-opacity="0.45"',
-  bed: 'fill="none" stroke="#8f8a88" stroke-width="12"',
-  rail: 'fill="none" stroke="#c9bfbc" stroke-width="7"',
+  bed: 'fill="none" stroke="#8f8a88"',
+  rail: 'fill="none" stroke="#c9bfbc"',
   joint: 'fill="none" stroke="#222" stroke-width="1.5"',
   label: 'font-family="helvetica" font-weight="bold" font-size="22" fill="#1a1a1a" text-anchor="middle"',
 };
@@ -80,8 +80,8 @@ export function layoutSvg(
     return [
       `<g transform="translate(${n(c.x)} ${n(c.y)})">`,
       `<path d="${outline}" ${STYLE.hex[t.level] ?? STYLE.hex[0]}${above.has(t.id) ? ` ${STYLE.aboveBase}` : ''}/>`,
-      ...tracks.map((d) => `<path d="${d}" ${STYLE.bed}/>`),
-      ...tracks.map((d) => `<path d="${d}" ${STYLE.rail}/>`),
+      ...tracks.map((d) => `<path d="${d}" ${STYLE.bed} stroke-width="${system.look.bedWidth}"/>`),
+      ...tracks.map((d) => `<path d="${d}" ${STYLE.rail} stroke-width="${system.look.railWidth}"/>`),
       ...joints.map((d) => `<path d="${d}" ${STYLE.joint}/>`),
       type.label ? `<text y="-30" ${STYLE.label}>${escapeXml(type.label)}</text>` : '',
       labels.has(t.id) ? `<text y="-40" ${STYLE.label}>${escapeXml(labels.get(t.id)!)}</text>` : '',

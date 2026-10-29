@@ -26,8 +26,10 @@ function useKeyboardShortcuts() {
 export default function App() {
   useKeyboardShortcuts();
   const dragging = useEditor((s) => s.drag !== null);
+  const look = useEditor((s) => s.system.look);
+  const trackLook = { '--bed-width': look.bedWidth, '--rail-width': look.railWidth } as React.CSSProperties;
   return (
-    <div className={dragging ? 'app dragging' : 'app'}>
+    <div className={dragging ? 'app dragging' : 'app'} style={trackLook}>
       <Toolbar />
       <Palette />
       <Canvas />

@@ -37,6 +37,14 @@ export interface Sizes {
   defaultGradeLimit: number;
 }
 
+/** How the system's track is drawn, in mm: a drawing convention, not the real track's width. */
+export interface TrackLook {
+  /** Width of the grey bed under the rails. */
+  bedWidth: number;
+  /** Width of the light band for the rails, drawn over the bed. */
+  railWidth: number;
+}
+
 /** Everything about a track system except its tile catalog, which is checked against these (see checkCatalog). */
 export interface TrackSystemParts {
   /** Stored in layout files. */
@@ -56,6 +64,7 @@ export interface TrackSystemParts {
   vendor: string;
   /** A sentence on how the pieces are sold, for the parts panel, without a full stop. */
   packNote: string;
+  look: TrackLook;
 }
 
 /**

@@ -1,6 +1,7 @@
 import { memo, useMemo } from 'react';
 import type { TileType } from '../catalog/tiles';
 import { tileDrawing } from '../export/drawing';
+import { apothem, hexSize } from '../geometry/grid';
 import { hexOutlinePath } from '../geometry/svg';
 import { useEditor } from '../state/editorStore';
 
@@ -36,10 +37,13 @@ export const HexTile = memo(function HexTile({ tile, rotation = 0, className }: 
   );
 });
 
-/** A tile drawn on its own, scaled to fit its container. */
+/** A tile drawn on its own, scaled to fit its container, with a little room for the outline. */
 export function TileThumbnail({ tile, rotation = 0 }: { tile: TileType; rotation?: number }) {
+  const grid = useEditor((s) => s.system.grid);
+  const w = apothem(grid) + 6;
+  const h = hexSize(grid) + 3;
   return (
-    <svg className="tile-thumb" viewBox="-130 -146 260 292" aria-hidden="true">
+    <svg className="tile-thumb" viewBox={`${-w} ${-h} ${2 * w} ${2 * h}`} aria-hidden="true">
       <HexTile tile={tile} rotation={rotation} />
     </svg>
   );

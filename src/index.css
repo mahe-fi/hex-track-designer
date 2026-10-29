@@ -679,13 +679,14 @@ body {
 .track-bed {
   fill: none;
   stroke: var(--bed);
-  stroke-width: 12;
+  /* Set from the track system (TrackSystem.look) on the app root. */
+  stroke-width: var(--bed-width);
 }
 
 .track-rail {
   fill: none;
   stroke: var(--rail);
-  stroke-width: 7;
+  stroke-width: var(--rail-width);
 }
 
 .track-joint {
