@@ -418,4 +418,5 @@ the proposed milestones Z.0–Z.5 are in [`rokuhan-z-scale.md`](rokuhan-z-scale.
 
 **Z.0, the first step,** is a refactor of this app: the hex size, lane spacing, pieces, recipes and other KATO figures move
 out of the tile-building and parts-list logic into a track system description, with KATO N as the only system and no
-change in behaviour. That opens the way to Rokuhan Z, and later to other scales such as H0 after a similar study.
+change in behaviour. It starts with the tests (Z.0.1): the suite is made system-aware and must pass against today's
+code before any application code moves (Z.0.2). That opens the way to Rokuhan Z, and later to other scales such as H0 after a similar study.

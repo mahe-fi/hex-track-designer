@@ -318,9 +318,28 @@ or on which option is chosen.
   - **Wording:** "KATO" column, pack note and "HEX TRAK" titles in the parts panel, PDF and toolbar.
   - **Files:** a layout records its track system (file version 3); version 1 and 2 files load as KATO N.
 
-  Pure functions take the system as a parameter rather than reading a global, so they stay testable. Besides the
-  existing tests, a small made-up test system (other hex size, lane spacing and pieces) proves that no KATO figure is
-  left in the shared logic. A track system picker in the UI waits for a second system (Z.4).
+  Pure functions take the system as a parameter rather than reading a global, so they stay testable. A track system
+  picker in the UI waits for a second system (Z.4).
+
+  **Order of work: tests first, then code.**
+  1. **Z.0.1 Scale-independent tests, against today's code.** Rework the test suite so that each test states which track
+     system it is about and takes that system's dimensions from one KATO N test fixture, instead of repeating 248, 33,
+     R216 and so on throughout. The application code doesn't change in this step, and every test must pass against it.
+     Tests fall into two kinds:
+     - *Rules that hold for any system*, such as: a 60° curve ends on its port within the snap tolerance; turning a tile
+       six times gives it back; mirroring twice gives it back; every catalog tile's tracks keep clear of the support posts;
+       connected ports face each other. These are written once and later run for every system.
+     - *Values for one system*, such as the KATO part counts for a tile or a layout, the deck's geometry checks (§1 of
+       PLAN.md) and ramp heights. Their expected values stay independent: from the HEX TRAK deck, KATO specifications or
+       a hand calculation written in the test, per AGENTS.md. A test never derives its expected value from the system's
+       dimensions with the same formula the code uses; scale-independence means the test knows which system it checks,
+       not that it recomputes the answer.
+
+     Where a test can't be made system-aware without touching the code, note it and leave it for step 2.
+  2. **Z.0.2 Refactor the code**, in small commits, each passing the full suite: grid and ports first, then primitives and
+     recipes, pieces and catalog, physical sizes, research, wording, and the file format. Then add the made-up test system
+     (other hex size, lane spacing and pieces, with hand-calculated expected values) and run the system-independent rules
+     against it, to show no KATO figure is left in the shared logic.
 - **Z.1 Feasibility.** ✔ This document and the lineup file.
 - **Z.2 Test fit.** The checks in §9 on printed hex templates; for options B and C, a first printed curve guide and an R016
   flex track. Record the results here.
