@@ -410,8 +410,8 @@ at most 3 parallel tracks, no R183 in phase 1. Triple-track sections turn by usi
 
 ## 9. Z scale with Rokuhan track
 
-A study of whether the same hex system works for Z scale with Rokuhan track (2026-10-29): it does, with a 275 mm hex,
-25 mm lanes and R195 curves. Findings, open checks and the proposed milestones Z.1–Z.6 are in
-[`rokuhan-z-scale.md`](rokuhan-z-scale.md); the piece data is in
-[`background/rokuhan-track-lineup.md`](background/rokuhan-track-lineup.md). An octagon + square tiling (8 directions) works
-too, but makes loops larger; see [`rokuhan-octagon-tiling.md`](rokuhan-octagon-tiling.md).
+A study of whether the same hex system works for Z scale with Rokuhan track (2026-10-29): it does, with 25 mm lanes, in
+two ways: a 275 mm hex from stock track (R195 curves), or a 190 mm hex whose curves are flex rail on 3D-printed roadbed
+(R164.5), which makes layouts smaller than HEX TRAK's. Findings, figures, open checks and the proposed milestones Z.1–Z.6
+are in [`rokuhan-z-scale.md`](rokuhan-z-scale.md); the piece data is in
+[`background/rokuhan-track-lineup.md`](background/rokuhan-track-lineup.md).
