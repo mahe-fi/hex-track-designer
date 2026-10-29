@@ -5,7 +5,7 @@ import { distance } from './pose';
 
 const ports = (p: Primitive) => assemblyPorts(primitiveAssembly(p));
 
-describe('primitives', () => {
+describe('primitives, KATO N', () => {
   it('runs a straight across the hex, flipping the offset sign on the far edge', () => {
     expect(ports({ kind: 'straight', offset: 0 })).toEqual([
       { edge: 3, offset: 0 },

@@ -1,19 +1,20 @@
 import { describe, expect, it } from 'vitest';
-import { ACROSS_FLATS, DIRECTIONS, EDGES, HEX_SIZE, hexCorners, hexKey, hexToPixel, neighbor, oppositeEdge, pixelToHex, mirrorAcross, rotateAround, visibleHexes } from './hex';
+import { DIRECTIONS, EDGES, HEX_SIZE, hexCorners, hexKey, hexToPixel, neighbor, oppositeEdge, pixelToHex, mirrorAcross, rotateAround, visibleHexes } from './hex';
 import { distance } from './pose';
+import { TEST_SYSTEMS } from '../testing/systems';
 
-describe('hex grid', () => {
-  it('has a 143.2 mm edge for a 248 mm across-flats module', () => {
-    expect(HEX_SIZE).toBeCloseTo(143.2, 1);
+describe.each(TEST_SYSTEMS)('hex grid, $name', (sys) => {
+  it('has edges of across-flats ÷ √3, corner to corner', () => {
+    expect(HEX_SIZE).toBeCloseTo(sys.hexEdge, 2);
     const c = hexCorners();
-    expect(distance(c[0], c[1])).toBeCloseTo(HEX_SIZE, 6);
+    for (let i = 0; i < 6; i++) expect(distance(c[i], c[(i + 1) % 6])).toBeCloseTo(sys.hexEdge, 2);
   });
 
-  it('places every neighbour one S248 away, in the direction of its edge', () => {
+  it('places every neighbour one across-flats away, in the direction of its edge', () => {
     const origin = hexToPixel({ q: 0, r: 0 });
     for (const e of EDGES) {
       const p = hexToPixel(neighbor({ q: 0, r: 0 }, e));
-      expect(distance(origin, p)).toBeCloseTo(ACROSS_FLATS, 6);
+      expect(distance(origin, p)).toBeCloseTo(sys.acrossFlats, 6);
       expect(Math.atan2(p.y, p.x)).toBeCloseTo(Math.atan2(Math.sin((e * Math.PI) / 3), Math.cos((e * Math.PI) / 3)), 6);
     }
   });
@@ -30,8 +31,8 @@ describe('hex grid', () => {
       for (let r = -3; r <= 3; r++) {
         const c = hexToPixel({ q, r });
         expect(pixelToHex(c)).toEqual({ q, r });
-        // A point well inside the hex, but off-centre.
-        expect(pixelToHex({ x: c.x + 60, y: c.y - 50 })).toEqual({ q, r });
+        // A point well inside the hex (the apothem is half the across-flats), but off-centre.
+        expect(pixelToHex({ x: c.x + 0.25 * sys.acrossFlats, y: c.y - 0.2 * sys.acrossFlats })).toEqual({ q, r });
       }
     }
   });
@@ -79,7 +80,7 @@ describe('mirroring about a pivot', () => {
   });
 
   it('mirrors a far hex about another pivot, and back again', () => {
-    // From pivot (1,1), (3,0) is offset (2,−1): x = 248 · 1.5 mm east, one row up. Across the E-W line: one row
+    // From pivot (1,1), (3,0) is offset (2,−1): 1.5 hexes east, one row up. Across the E-W line: one row
     // down at the same x, offset (1, 1), so (2, 2).
     expect(mirrorAcross({ q: 3, r: 0 }, { q: 1, r: 1 }, 0)).toEqual({ q: 2, r: 2 });
     const h = { q: -2, r: 3 };
@@ -87,7 +88,7 @@ describe('mirroring about a pivot', () => {
   });
 });
 
-describe('visible hexes', () => {
+describe.each(TEST_SYSTEMS)('visible hexes, $name', (sys) => {
   const bounds = { minX: -700, minY: -350, maxX: 1300, maxY: 900 };
 
   it('covers every point of the rectangle, each hex once', () => {
@@ -104,10 +105,10 @@ describe('visible hexes', () => {
   it("doesn't wander far outside the rectangle", () => {
     for (const h of visibleHexes(bounds, 10_000)) {
       const c = hexToPixel(h);
-      expect(c.x).toBeGreaterThan(bounds.minX - 3 * ACROSS_FLATS);
-      expect(c.x).toBeLessThan(bounds.maxX + 3 * ACROSS_FLATS);
-      expect(c.y).toBeGreaterThan(bounds.minY - 3 * ACROSS_FLATS);
-      expect(c.y).toBeLessThan(bounds.maxY + 3 * ACROSS_FLATS);
+      expect(c.x).toBeGreaterThan(bounds.minX - 3 * sys.acrossFlats);
+      expect(c.x).toBeLessThan(bounds.maxX + 3 * sys.acrossFlats);
+      expect(c.y).toBeGreaterThan(bounds.minY - 3 * sys.acrossFlats);
+      expect(c.y).toBeLessThan(bounds.maxY + 3 * sys.acrossFlats);
     }
   });
 

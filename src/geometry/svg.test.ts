@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { HEX_SIZE, hexToPixel } from './hex';
+import { hexToPixel } from './hex';
 import { gridPath } from './svg';
+import { TEST_SYSTEMS } from '../testing/systems';
 
-describe('grid path', () => {
+describe.each(TEST_SYSTEMS)('grid path, $name', (sys) => {
   it('draws one closed outline per hex, starting at its top corner', () => {
     const hexes = [
       { q: 0, r: 0 },
@@ -11,9 +12,12 @@ describe('grid path', () => {
     const d = gridPath(hexes);
     expect(d.match(/M/g)).toHaveLength(2);
     expect(d.match(/Z/g)).toHaveLength(2);
-    // The top corner of a pointy-top hex is one circumradius above its centre.
+    // The top corner of a pointy-top hex is one circumradius (the edge length) above its centre.
     const c = hexToPixel(hexes[1]);
-    expect(d).toContain(`M${c.x.toFixed(1)} ${(c.y - HEX_SIZE).toFixed(1)}`);
+    const starts = [...d.matchAll(/M(-?[\d.]+) (-?[\d.]+)/g)].map((m) => ({ x: Number(m[1]), y: Number(m[2]) }));
+    // The path is written to 0.1 mm.
+    expect(Math.abs(starts[1].x - c.x)).toBeLessThan(0.1);
+    expect(Math.abs(starts[1].y - (c.y - sys.hexEdge))).toBeLessThan(0.1);
   });
 
   it('is empty for no hexes', () => {
