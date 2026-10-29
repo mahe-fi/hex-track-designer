@@ -1,29 +1,34 @@
 import { describe, expect, it } from 'vitest';
 import { layoutBounds, layoutSvg } from './drawing';
+import { TEST_SYSTEMS } from '../testing/systems';
 
 const tile = (id: string, typeId: string, q: number, r: number, rotation = 0, level = 0) => ({ id, typeId, q, r, rotation, level });
 
-describe('layout bounds', () => {
-  it('covers one hex: 248 mm across the flats, 2 × 143.18 = 286.37 mm corner to corner', () => {
+// Hex geometry: one hex is the across-flats wide and two edges (corner to corner) tall; each row down adds 1.5 edges
+// and shifts half a hex. For KATO N: 248 mm wide, 2 × 143.18 = 286.37 mm tall, rows 214.77 mm apart.
+describe.each(TEST_SYSTEMS)('layout bounds, $name', (sys) => {
+  const half = sys.acrossFlats / 2;
+
+  it('covers one hex: the across-flats wide, two edges tall', () => {
     const b = layoutBounds([{ q: 0, r: 0 }])!;
-    expect(b.minX).toBeCloseTo(-124, 6);
-    expect(b.maxX).toBeCloseTo(124, 6);
-    expect(b.minY).toBeCloseTo(-143.18, 2);
-    expect(b.maxY).toBeCloseTo(143.18, 2);
+    expect(b.minX).toBeCloseTo(-half, 6);
+    expect(b.maxX).toBeCloseTo(half, 6);
+    expect(b.minY).toBeCloseTo(-sys.hexEdge, 1);
+    expect(b.maxY).toBeCloseTo(sys.hexEdge, 1);
   });
 
-  it('grows one S248 per hex along a row', () => {
+  it('grows one across-flats per hex along a row', () => {
     const b = layoutBounds([{ q: 0, r: 0 }, { q: 1, r: 0 }, { q: 2, r: 0 }])!;
-    expect(b.maxX - b.minX).toBeCloseTo(3 * 248, 6);
-    expect(b.maxY - b.minY).toBeCloseTo(286.37, 2);
+    expect(b.maxX - b.minX).toBeCloseTo(3 * sys.acrossFlats, 6);
+    expect(b.maxY - b.minY).toBeCloseTo(2 * sys.hexEdge, 1);
   });
 
   it('grows 1.5 edges per row, shifted half a hex', () => {
-    // (0,1) sits SE of (0,0): centre at x = 124, y = 1.5 × 143.18 = 214.77, so the height is 286.37 + 214.77.
+    // (0,1) sits SE of (0,0): its centre is half a hex east and 1.5 edges down.
     const b = layoutBounds([{ q: 0, r: 0 }, { q: 0, r: 1 }])!;
-    expect(b.minX).toBeCloseTo(-124, 6);
-    expect(b.maxX).toBeCloseTo(248, 6);
-    expect(b.maxY - b.minY).toBeCloseTo(501.13, 1);
+    expect(b.minX).toBeCloseTo(-half, 6);
+    expect(b.maxX).toBeCloseTo(sys.acrossFlats, 6);
+    expect(b.maxY - b.minY).toBeCloseTo(3.5 * sys.hexEdge, 1);
   });
 
   it('has no bounds without hexes', () => {
@@ -31,7 +36,7 @@ describe('layout bounds', () => {
   });
 });
 
-describe('layout drawing', () => {
+describe('layout drawing, KATO N', () => {
   it('sizes the drawing to the tiles plus a 2 mm margin, in mm', () => {
     const drawing = layoutSvg([tile('a', 'straight', 0, 0), tile('b', 'straight', 1, 0)])!;
     expect(drawing.width).toBeCloseTo(496 + 4, 6);

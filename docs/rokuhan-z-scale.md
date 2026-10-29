@@ -322,7 +322,8 @@ or on which option is chosen.
   picker in the UI waits for a second system (Z.4).
 
   **Order of work: tests first, then code.**
-  1. **Z.0.1 Scale-independent tests, against today's code.** Rework the test suite so that each test states which track
+  1. **Z.0.1 Scale-independent tests, against today's code.** ✔ Done 2026-10-29: fixture `src/testing/systems.ts`, rules
+     per system in the geometry, catalog and layout-bounds tests, KATO-only tests named. Rework the test suite so that each test states which track
      system it is about and takes that system's dimensions from one KATO N test fixture, instead of repeating 248, 33,
      R216 and so on throughout. The application code doesn't change in this step, and every test must pass against it.
      Tests fall into two kinds:

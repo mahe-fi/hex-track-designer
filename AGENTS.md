@@ -41,6 +41,10 @@
   result inside the test itself and assert on that, as if it tested the app. Expected values come from an
   independent source: the HEX TRAK deck, KATO specifications, or a hand calculation written down in the test.
 - Name tests after the behaviour they check, so a failure explains itself.
+- **Track systems in tests:** reference figures for each track system (hex size, lane spacing, clearances and so on) live
+  in `src/testing/systems.ts`, written down from the sources, never imported from the app code. Rules that hold for any
+  system run once per system with `describe.each(TEST_SYSTEMS)`; tests of one system's pieces and values name the system
+  in their title (for example "bill of materials, KATO N").
 - Check UI behaviour that matters (drag and drop, panels, layout at phone width) in a real browser before
   calling the work done. See "Browser checks" below.
 

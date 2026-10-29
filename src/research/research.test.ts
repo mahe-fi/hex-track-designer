@@ -8,7 +8,7 @@ import { makeContext, PHASE1_RULES, routesFrom, runTable } from './search';
 
 const fromWest = (offset: number) => ({ ...portPose({ edge: 3, offset }), heading: 0 });
 
-describe('straight runs', () => {
+describe('straight runs, KATO N', () => {
   const table = runTable(STRAIGHTS, 300);
   const run = (l: number) => table.find((r) => r.length === l)?.pieces;
 
@@ -21,7 +21,7 @@ describe('straight runs', () => {
   });
 });
 
-describe('route search', () => {
+describe('route search, KATO N', () => {
   const ctx = makeContext(PHASE1_RULES);
   const routes = routesFrom(ctx, fromWest(0), 0, PHASE1_RULES.maxArcs, true);
   const to = (edge: number, offset: number) => routes.filter((r) => r.port.edge === edge && r.port.offset === offset);
@@ -46,7 +46,7 @@ describe('route search', () => {
  */
 const OUTSIDE_SEARCH = ['wye-ladder', 'scenery'];
 
-describe('full search', () => {
+describe('full search, KATO N', () => {
   let conns: ReturnType<typeof allConnections>;
   let tiles: Tile[];
   beforeAll(() => {

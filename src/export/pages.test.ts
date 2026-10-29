@@ -71,7 +71,7 @@ describe('labels', () => {
   });
 });
 
-describe('printed parts list', () => {
+describe('printed parts list, KATO N', () => {
   it('lists pieces by group, then pieces included in packs, then the build options in use', () => {
     // Two straights built as 2 × S124 each; each #4 turnout tile adds an S62 and its turnout,
     // whose pack also holds an R481-15 and an S60 (left or right).
