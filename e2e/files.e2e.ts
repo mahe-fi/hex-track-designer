@@ -35,7 +35,8 @@ test('exports the layout as a file named after it, and imports it again', async 
   const text = await readFile(await file.path(), 'utf8');
   expect(JSON.parse(text)).toEqual({
     format: 'hex-trak-layout',
-    version: 2,
+    version: 3,
+    system: 'kato-n',
     name: 'Kitchen loop',
     tiles: [straight],
     ramps: [],

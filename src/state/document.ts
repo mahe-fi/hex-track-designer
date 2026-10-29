@@ -2,13 +2,16 @@ import { recipeFor, type BomPrefs } from '../bom/recipes';
 import { canonicalRotation, findTileType } from '../catalog/tiles';
 import { LEVELS, type PlacedTile } from './layout';
 import type { Ramp } from './ramps';
+import { findTrackSystem } from '../systems';
 import type { TrackSystem } from '../systems/types';
 
 /**
- * Everything the user has made, and what gets saved: the name, the tiles, the ramps, the parts-list build options and
- * the ramp grade limit.
+ * Everything the user has made, and what gets saved: the track system, the name, the tiles, the ramps, the parts-list
+ * build options and the ramp grade limit.
  */
 export interface LayoutDoc {
+  /** The id of the track system the layout is built from (see systemOf). */
+  systemId: string;
   /** The user's name for the layout; empty when it has none. */
   name: string;
   tiles: PlacedTile[];
@@ -21,7 +24,17 @@ export interface LayoutDoc {
 
 /** A new, empty layout for a track system: no name, no tiles, and the system's default grade limit. */
 export function emptyDoc(system: TrackSystem): LayoutDoc {
-  return { name: '', tiles: [], ramps: [], bomPrefs: {}, gradeLimit: system.sizes.defaultGradeLimit };
+  return { systemId: system.id, name: '', tiles: [], ramps: [], bomPrefs: {}, gradeLimit: system.sizes.defaultGradeLimit };
+}
+
+/** Layouts saved before track systems existed (file versions 1 and 2) are HEX TRAK layouts, in KATO N. */
+export const LEGACY_SYSTEM_ID = 'kato-n';
+
+/** The track system a layout is built from. Throws for an unknown id, which readDoc never lets into a layout. */
+export function systemOf(doc: Pick<LayoutDoc, 'systemId'>): TrackSystem {
+  const system = findTrackSystem(doc.systemId);
+  if (!system) throw new Error(`Unknown track system ${doc.systemId}`);
+  return system;
 }
 
 /** Largest grade limit accepted, in percent: well beyond anything a train climbs. */
@@ -44,10 +57,16 @@ const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'obj
  * grade limit, and ramps none of whose tiles are in the layout. Tiles on the same hex are kept, in file order (see
  * overlappingIds), and so are ramps with some tiles missing or that no longer form a ramp: they show as broken. A missing name (files from before names existed) is an empty
  * one, a missing level (files from before levels) is level 0, and missing ramps or grade limit are none and the default.
+ * The track system comes from `system`; files from before systems are KATO N (LEGACY_SYSTEM_ID). An unknown system
+ * leaves nothing usable, so the result is an empty KATO N layout (parseDocText refuses such files first).
  */
-export function readDoc(system: TrackSystem, data: unknown): { doc: LayoutDoc; dropped: string[] } {
+export function readDoc(data: unknown): { doc: LayoutDoc; dropped: string[] } {
   const dropped: string[] = [];
-  if (!isRecord(data)) return { doc: emptyDoc(system), dropped: ['not a layout document'] };
+  const legacy = systemOf({ systemId: LEGACY_SYSTEM_ID });
+  if (!isRecord(data)) return { doc: emptyDoc(legacy), dropped: ['not a layout document'] };
+  const systemId = typeof data.system === 'string' ? data.system : LEGACY_SYSTEM_ID;
+  const system = findTrackSystem(systemId);
+  if (!system) return { doc: emptyDoc(legacy), dropped: [`unknown track system "${systemId}"`] };
 
   const doc: LayoutDoc = { ...emptyDoc(system), name: typeof data.name === 'string' ? cleanName(data.name) : '', tiles: [], ramps: [], bomPrefs: {} };
   const tiles = Array.isArray(data.tiles) ? data.tiles : [];

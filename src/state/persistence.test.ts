@@ -41,6 +41,7 @@ function memoryStorage(initial: Record<string, string> = {}) {
 const s = () => useEditor.getState();
 const pointer = { x: 0, y: 0 };
 const doc = {
+  systemId: KATO_N.id,
   name: 'Kitchen loop',
   tiles: [{ id: 'a', typeId: 'curve-r216', q: 1, r: -1, rotation: 2, level: 1 }],
   ramps: [{ id: 'r1', tileIds: ['a'] }],
@@ -84,15 +85,31 @@ describe('layout files', () => {
     expect(s().doc.tiles).toEqual([{ ...tiles[0], level: 0 }]);
   });
 
-  it('labels the file with its format and version', () => {
-    expect(JSON.parse(serializeDoc(doc))).toMatchObject({ format: FILE_FORMAT, version: 2 });
+  it('labels the file with its format, version and track system', () => {
+    expect(JSON.parse(serializeDoc(doc))).toMatchObject({ format: FILE_FORMAT, version: 3, system: 'kato-n' });
+  });
+
+  it('reads version 2 files, saved before track systems, as KATO N layouts', () => {
+    const tiles = [{ id: 'a', typeId: 'curve-r216', q: 1, r: -1, rotation: 2, level: 0 }];
+    const parsed = parseDocText(JSON.stringify({ format: FILE_FORMAT, version: 2, name: 'Old', tiles, bomPrefs: {} }));
+    expect('data' in parsed && s().loadDoc(parsed.data)).toEqual([]);
+    expect(s().doc).toMatchObject({ systemId: 'kato-n', name: 'Old', tiles });
+  });
+
+  it('refuses a layout for a track system this version does not know', () => {
+    expect(parseDocText(JSON.stringify({ format: FILE_FORMAT, version: 3, system: 'marklin-z', tiles: [] }))).toEqual({
+      error: 'This layout is for a track system this version doesn\'t know ("marklin-z").',
+    });
+    expect(parseDocText(JSON.stringify({ format: FILE_FORMAT, version: 3, system: 7, tiles: [] }))).toEqual({
+      error: 'This layout is for a track system this version doesn\'t know ("7").',
+    });
   });
 
   it('refuses text that is not a layout this version can read', () => {
     expect(parseDocText('{ tiles: [')).toEqual({ error: "This file isn't a layout file (it isn't valid JSON)." });
     expect(parseDocText('{"tiles": []}')).toEqual({ error: "This file isn't a HEX TRAK layout." });
     expect(parseDocText('null')).toEqual({ error: "This file isn't a HEX TRAK layout." });
-    expect(parseDocText(JSON.stringify({ format: FILE_FORMAT, version: 3, tiles: [] }))).toEqual({
+    expect(parseDocText(JSON.stringify({ format: FILE_FORMAT, version: 4, tiles: [] }))).toEqual({
       error: 'This layout was saved by a newer version of the planner.',
     });
   });
@@ -214,14 +231,14 @@ describe('importing a file', () => {
 });
 
 describe('new layout', () => {
-  it('clears the tiles, ramps and name but keeps the build options and grade limit', () => {
+  it('clears the tiles, ramps and name but keeps the track system, build options and grade limit', () => {
     dropNew('straight', 0, 0);
     useEditor.setState({ doc: { ...s().doc, ramps: [{ id: 'r', tileIds: [s().doc.tiles[0].id] }] } });
     s().setBomPref('S248', '2xS124');
     s().setGradeLimit(4);
     s().setName('Kitchen loop');
     s().newLayout();
-    expect(s().doc).toEqual({ name: '', tiles: [], ramps: [], bomPrefs: { S248: '2xS124' }, gradeLimit: 4 });
+    expect(s().doc).toEqual({ systemId: 'kato-n', name: '', tiles: [], ramps: [], bomPrefs: { S248: '2xS124' }, gradeLimit: 4 });
     expect(s().selectedIds).toEqual([]);
   });
 });

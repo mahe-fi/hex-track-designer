@@ -9,6 +9,7 @@ import type { TrackSystem } from '../systems/types';
 import type { PlacedTile } from '../state/layout';
 import type { RampState, RampTile } from '../state/ramps';
 import { formatGrade, formatMm } from '../bom/rampParts';
+import { systemOf } from '../state/document';
 
 /** How far inside the hex edge (mm) height labels sit, and how far along it, clear of a middle-lane track. */
 const LABEL_INSET = 26;
@@ -74,7 +75,7 @@ interface Props {
  * tiles; it takes no clicks.
  */
 export function RampMarks({ ramps, tiles, selectedIds, moving }: Props) {
-  const system = useEditor((s) => s.system);
+  const system = useEditor((s) => systemOf(s.doc));
   const { grid } = system;
   const outline = hexOutlinePath(grid);
   const byId = new Map(tiles.map((t) => [t.id, t]));

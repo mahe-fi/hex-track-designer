@@ -4,6 +4,7 @@ import { tileDrawing } from '../export/drawing';
 import { apothem, hexSize } from '../geometry/grid';
 import { hexOutlinePath } from '../geometry/svg';
 import { useEditor } from '../state/editorStore';
+import { systemOf } from '../state/document';
 
 interface Props {
   tile: TileType;
@@ -13,7 +14,7 @@ interface Props {
 
 /** One HEX TRAK module, drawn in mm around the origin. Place it with a parent <g transform>. */
 export const HexTile = memo(function HexTile({ tile, rotation = 0, className }: Props) {
-  const system = useEditor((s) => s.system);
+  const system = useEditor((s) => systemOf(s.doc));
   const outline = useMemo(() => hexOutlinePath(system.grid), [system]);
   const { tracks: paths, joints } = useMemo(() => tileDrawing(system, tile, rotation), [system, tile, rotation]);
   return (
@@ -39,7 +40,7 @@ export const HexTile = memo(function HexTile({ tile, rotation = 0, className }: 
 
 /** A tile drawn on its own, scaled to fit its container, with a little room for the outline. */
 export function TileThumbnail({ tile, rotation = 0 }: { tile: TileType; rotation?: number }) {
-  const grid = useEditor((s) => s.system.grid);
+  const grid = useEditor((s) => systemOf(s.doc).grid);
   const w = apothem(grid) + 6;
   const h = hexSize(grid) + 3;
   return (

@@ -2,10 +2,11 @@ import { useMemo, useState } from 'react';
 import { paletteTabs } from '../catalog/tiles';
 import { useEditor } from '../state/editorStore';
 import { TileThumbnail } from './HexTile';
+import { systemOf } from '../state/document';
 
 export function Palette() {
   const startPaletteDrag = useEditor((s) => s.startPaletteDrag);
-  const system = useEditor((s) => s.system);
+  const system = useEditor((s) => systemOf(s.doc));
   const tabs = useMemo(() => paletteTabs(system), [system]);
   const [active, setActive] = useState(tabs[0].category);
   const tiles = tabs.find((tab) => tab.category === active)?.tiles ?? [];

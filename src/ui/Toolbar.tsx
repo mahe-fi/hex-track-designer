@@ -8,10 +8,11 @@ import { importLayout, layoutFileName, overlapWarning, serializeDoc } from '../s
 import { downloadBlob, downloadText } from './download';
 import { LayoutName } from './LayoutName';
 import { formatGrade } from '../bom/rampParts';
+import { systemOf } from '../state/document';
 
 export function Toolbar() {
   const doc = useEditor((s) => s.doc);
-  const system = useEditor((s) => s.system);
+  const system = useEditor((s) => systemOf(s.doc));
   const count = doc.tiles.length;
   const ramps = useMemo(() => rampStates(system, doc), [system, doc]);
   const ends = useMemo(() => countEnds(checkConnections(system, doc.tiles, rampTilesById(ramps))), [system, doc.tiles, ramps]);
@@ -49,7 +50,7 @@ export function Toolbar() {
       const { layoutPdf } = await import('../export/pdf');
       const date = new Date();
       const { doc } = useEditor.getState();
-      downloadBlob(layoutFileName(date, 'pdf', doc.name), await layoutPdf(useEditor.getState().system, doc, date));
+      downloadBlob(layoutFileName(date, 'pdf', doc.name), await layoutPdf(systemOf(useEditor.getState().doc), doc, date));
       const warning = overlapWarning(doc, 'pdf');
       if (warning) useEditor.getState().showNotice(warning);
     } catch (err) {

@@ -2,10 +2,9 @@ import { create } from 'zustand';
 import { hexSize } from '../geometry/grid';
 import { hexToPixel, type Axial } from '../geometry/hex';
 import { KATO_N } from '../systems/katoN';
-import type { TrackSystem } from '../systems/types';
 import type { Point } from '../geometry/pose';
 import { DEFAULT_VIEW, fitView, zoomAt, type Size, type View } from './view';
-import { cleanName, emptyDoc, readDoc, type LayoutDoc } from './document';
+import { cleanName, emptyDoc, readDoc, systemOf, type LayoutDoc } from './document';
 import { drop, layoutDrag, mirrorDrag, onLevel, paletteDrag, rotateDrag, type DraggedTile, type DragState } from './drag';
 import { emptyHistory, record, redo, undo, type History } from './history';
 import { LEVELS } from './layout';
@@ -41,8 +40,6 @@ export interface ContextMenu {
 }
 
 export interface EditorState {
-  /** The track system the layout is built from: its grid, pieces and tiles. KATO N, the only one so far. */
-  system: TrackSystem;
   /** The user's work: name, tiles and build options. Everything else here is screen state. */
   doc: LayoutDoc;
   /** Earlier and undone versions of `doc`. */
@@ -168,7 +165,7 @@ export const useEditor = create<EditorState>((set, get) => {
   };
 
   return {
-    system: KATO_N,
+    // New layouts are KATO N, the only track system so far.
     doc: emptyDoc(KATO_N),
     history: emptyHistory(),
     selectedIds: [],
@@ -254,7 +251,7 @@ export const useEditor = create<EditorState>((set, get) => {
     },
 
     endDrag: () => {
-      const dropped = drop(get().system, get().doc, get().drag);
+      const dropped = drop(systemOf(get().doc), get().doc, get().drag);
       if (dropped) {
         const { layout, ids, ramps } = dropped;
         commit({ ...layout, ramps: [...layout.ramps, ...ramps] }, { drag: null, selectedIds: ids });
@@ -266,19 +263,19 @@ export const useEditor = create<EditorState>((set, get) => {
     rotate: (step) => {
       const { drag, selectedIds, doc } = get();
       if (drag) {
-        set({ drag: { ...drag, tiles: rotateDrag(get().system, drag.tiles, step) } });
+        set({ drag: { ...drag, tiles: rotateDrag(systemOf(get().doc), drag.tiles, step) } });
         return;
       }
-      commit(rotateGroup(get().system, doc, selectedIds, step));
+      commit(rotateGroup(systemOf(get().doc), doc, selectedIds, step));
     },
 
     mirror: () => {
       const { drag, selectedIds, doc } = get();
       if (drag) {
-        set({ drag: { ...drag, tiles: mirrorDrag(get().system, drag.tiles) } });
+        set({ drag: { ...drag, tiles: mirrorDrag(systemOf(get().doc), drag.tiles) } });
         return;
       }
-      commit(mirrorGroup(get().system, doc, selectedIds));
+      commit(mirrorGroup(systemOf(get().doc), doc, selectedIds));
     },
 
     deleteSelected: () => {
@@ -297,12 +294,12 @@ export const useEditor = create<EditorState>((set, get) => {
 
     fitToLayout: () => {
       const { doc, canvasSize } = get();
-      const { grid } = get().system;
+      const { grid } = systemOf(get().doc);
       set({ view: fitView(doc.tiles.map((t) => hexToPixel(grid, t)), canvasSize, 1.5 * hexSize(grid)) });
     },
 
     makeRamp: () => {
-      const result = makeRamp(get().system, get().doc, get().selectedIds);
+      const result = makeRamp(systemOf(get().doc), get().doc, get().selectedIds);
       if ('layout' in result) commit(result.layout);
       else set({ notice: { title: "The selection can't be a ramp", lines: [result.problem] } });
     },
@@ -329,7 +326,7 @@ export const useEditor = create<EditorState>((set, get) => {
     },
 
     loadDoc: (data) => {
-      const { doc, dropped } = readDoc(get().system, data);
+      const { doc, dropped } = readDoc(data);
       commit(doc, { selectedIds: [], drag: null });
       return dropped;
     },

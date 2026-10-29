@@ -169,6 +169,7 @@ describe('editor store', () => {
     });
     expect(dropped).toEqual(['tile 2: unknown tile type "nope"']);
     expect(s().doc).toEqual({
+      systemId: 'kato-n', // a document without a system is a KATO N layout
       name: '',
       tiles: [{ id: 'x', typeId: 'curve-r216', q: 2, r: 0, rotation: 1, level: 0 }],
       ramps: [],

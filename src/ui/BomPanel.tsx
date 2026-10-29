@@ -5,6 +5,7 @@ import { formatGrade, formatMm, rampParts, type RampParts } from '../bom/rampPar
 import { MAX_GRADE_LIMIT } from '../state/document';
 import { useEditor } from '../state/editorStore';
 import { rampStates } from '../state/ramps';
+import { systemOf } from '../state/document';
 
 /**
  * The ramp grade limit, in percent. Stored when the field loses focus or on Enter, so typing "4.5" is one undo step;
@@ -102,7 +103,7 @@ function LevelSupportsList({ supports }: { supports: LevelSupports }) {
 /** Live list of the track system's pieces to buy for the current layout, and the parts to make for its ramps and raised tiles. */
 export function BomPanel() {
   const doc = useEditor((s) => s.doc);
-  const system = useEditor((s) => s.system);
+  const system = useEditor((s) => systemOf(s.doc));
   const { tiles, bomPrefs: prefs } = doc;
   const hasRamps = doc.ramps.length > 0;
   const open = useEditor((s) => s.partsOpen);

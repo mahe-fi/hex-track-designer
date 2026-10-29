@@ -8,6 +8,7 @@ import { DragPreview } from './ui/DragPreview';
 import { Notice } from './ui/Notice';
 import { Palette } from './ui/Palette';
 import { Toolbar } from './ui/Toolbar';
+import { systemOf } from './state/document';
 
 function useKeyboardShortcuts() {
   useEffect(() => {
@@ -26,7 +27,7 @@ function useKeyboardShortcuts() {
 export default function App() {
   useKeyboardShortcuts();
   const dragging = useEditor((s) => s.drag !== null);
-  const look = useEditor((s) => s.system.look);
+  const look = useEditor((s) => systemOf(s.doc).look);
   const trackLook = { '--bed-width': look.bedWidth, '--rail-width': look.railWidth } as React.CSSProperties;
   return (
     <div className={dragging ? 'app dragging' : 'app'} style={trackLook}>

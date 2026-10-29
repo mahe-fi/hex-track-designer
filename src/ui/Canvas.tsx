@@ -13,6 +13,7 @@ import { RampMarks } from './RampMarks';
 import { HexTile } from './HexTile';
 import { pan, screenToWorld, viewBox } from '../state/view';
 import { rotationFromWheel, wheelAction, wheelPixels } from '../state/wheel';
+import { systemOf } from '../state/document';
 
 /** Pointer travel (px) before a press on a tile turns into a drag. */
 const DRAG_THRESHOLD = 4;
@@ -32,7 +33,7 @@ function clientToWorld(svg: SVGSVGElement | null, clientX: number, clientY: numb
 /** The hex under a point in client pixels, or null when it's off the canvas. */
 function clientToHex(svg: SVGSVGElement | null, clientX: number, clientY: number): Axial | null {
   const p = clientToWorld(svg, clientX, clientY);
-  return p && pixelToHex(useEditor.getState().system.grid, p);
+  return p && pixelToHex(systemOf(useEditor.getState().doc).grid, p);
 }
 
 /** Keep the store's canvasSize in step with an element's size on screen. */
@@ -60,7 +61,7 @@ export function Canvas() {
   const drag = useEditor((s) => s.drag);
   const selectedIds = useEditor((s) => s.selectedIds);
   const activeLevel = useEditor((s) => s.activeLevel);
-  const system = useEditor((s) => s.system);
+  const system = useEditor((s) => systemOf(s.doc));
   const hexGrid = system.grid;
   const outline = useMemo(() => hexOutlinePath(hexGrid), [hexGrid]);
 
