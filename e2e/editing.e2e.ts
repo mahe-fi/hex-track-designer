@@ -10,7 +10,10 @@ test('places a tile dragged from the palette and lists its pieces', async ({ pag
 
   // A straight is one S248 (KATO 20-000) with the default build options.
   const parts = page.getByRole('complementary', { name: 'Parts list' });
-  await expect(parts.locator('tbody tr:not(.group-row)')).toHaveText([/^1\s*S248.*20-000$/]);
+  await expect(parts.getByRole('table', { name: 'Pieces used' }).locator('tbody tr:not(.group-row)')).toHaveText([/^1\s*S248.*20-000$/]);
+  // Bought as one pack of four, leaving three spare.
+  await expect(parts.getByRole('table', { name: 'Packs to buy' }).locator('tbody tr')).toHaveText([/^1\s*Straight 248 mm\s*4 × S248\s*20-000$/]);
+  await expect(parts).toContainText('Spare pieces: 3 × S248');
 });
 
 test('places tiles from another palette tab', async ({ page }) => {

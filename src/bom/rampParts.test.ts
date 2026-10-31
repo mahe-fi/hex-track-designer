@@ -83,7 +83,9 @@ describe('ramp parts, KATO N', () => {
       { kind: 'note', text: 'A2  base tile + spacer Straight 248 mm: 30 mm to 60 mm' },
     ]);
     // The PDF's built-in fonts show Latin-1 only; anything else prints garbled.
-    for (const row of rows) expect('text' in row ? row.text : row.description).toMatch(/^[\x20-\x7E\xA0-\xFF]*$/);
+    for (const row of rows) {
+      for (const text of Object.values(row).filter((v) => typeof v === 'string')) expect(text).toMatch(/^[\x20-\x7E\xA0-\xFF]*$/);
+    }
     const noRamps: RampParts = { ramps: [], baseTiles: 0, spacers: 0 };
     expect(partsRows(bom, {}, { ramps: noRamps }).some((r) => r.kind === 'heading' && r.text === 'Ramp parts')).toBe(false);
   });
