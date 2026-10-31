@@ -3,8 +3,11 @@
  */
 import { deg, rotatePoint, type Point } from '../../geometry/pose';
 import { portKey, type Port } from '../../geometry/ports';
-import { score, topologyKey, trackPoints, type Connection, type Family } from './connections';
-import { addPieces, type Pieces, type Rules } from './search';
+import { score, trackPoints, type Connection, type Family } from './connections';
+import type { Rules } from './search';
+import { addPieces, type Pieces } from '../shared/pieces';
+import { PointGrid } from '../shared/pointGrid';
+import { rotPort, tileKey as sharedTileKey, topologyKey } from '../shared/tileKey';
 
 interface Variant {
   conn: Connection;
@@ -37,54 +40,11 @@ export interface Tile {
   score: number;
 }
 
-const rotPort = (p: Port, r: number): Port => ({ edge: (((p.edge + r) % 6) + 6) % 6 as Port['edge'], offset: p.offset });
-const mirrorPort = (p: Port): Port => ({ edge: ((6 - p.edge) % 6) as Port['edge'], offset: -p.offset + 0 });
 const mirrorKind = (k: string) => k.replace(/ L$/, ' R_').replace(/ R$/, ' L').replace(/ R_$/, ' R').replace(/^X15L$/, 'X15R_').replace(/^X15R$/, 'X15L').replace(/^X15R_$/, 'X15R');
 
-function canonicalKey(items: { kind: string; ports: Port[] }[]): string {
-  let best = '';
-  for (let r = 0; r < 6; r++) {
-    const k = items
-      .map((i) => topologyKey(i.kind, i.ports.map((p) => rotPort(p, r))))
-      .sort()
-      .join(' + ');
-    if (!best || k < best) best = k;
-  }
-  return best;
-}
-
+/** A tile's key and its mirror image's key, with KATO's hands: L ↔ R, and X15L ↔ X15R. */
 export function tileKey(items: { kind: string; ports: Port[] }[]): { key: string; mirrorKey: string } {
-  return {
-    key: canonicalKey(items),
-    mirrorKey: canonicalKey(items.map((i) => ({ kind: mirrorKind(i.kind), ports: i.ports.map(mirrorPort) }))),
-  };
-}
-
-/** Spatial hash for fast "any point closer than d" checks. */
-class Grid {
-  private cells = new Map<string, Point[]>();
-  private readonly size: number;
-  constructor(points: Point[], size: number) {
-    this.size = size;
-    for (const p of points) {
-      const k = `${Math.floor(p.x / size)},${Math.floor(p.y / size)}`;
-      const c = this.cells.get(k);
-      if (c) c.push(p);
-      else this.cells.set(k, [p]);
-    }
-  }
-  anyCloser(points: Point[], d: number): boolean {
-    for (const p of points) {
-      const cx = Math.floor(p.x / this.size);
-      const cy = Math.floor(p.y / this.size);
-      for (let i = -1; i <= 1; i++) {
-        for (let j = -1; j <= 1; j++) {
-          for (const q of this.cells.get(`${cx + i},${cy + j}`) ?? []) if (Math.hypot(p.x - q.x, p.y - q.y) < d) return true;
-        }
-      }
-    }
-    return false;
-  }
+  return sharedTileKey(items, mirrorKind);
 }
 
 export function placements(conns: Connection[], variantsPerTopology = 3): Placement[] {
@@ -121,7 +81,7 @@ export function placements(conns: Connection[], variantsPerTopology = 3): Placem
  */
 export function combine(all: Placement[], rules: Rules, maxConnections: number): Tile[] {
   const n = all.length;
-  const grids = all.map((p) => p.variants.map((v) => new Grid(v.points, rules.clearance)));
+  const grids = all.map((p) => p.variants.map((v) => new PointGrid(v.points, rules.clearance)));
   const portSets = all.map((p) => new Set(p.ports.map(portKey)));
   // ok[i][j]: variant pairs (vi, vj) that keep clear of each other; empty if the placements clash.
   const ok: Map<number, [number, number][]>[] = all.map(() => new Map());

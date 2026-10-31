@@ -7,13 +7,15 @@
  * straights, and the result is kept if it still lands within the snap tolerance and stays inside the hex.
  */
 import { advance, deg, type Point, type Pose, type Segment } from '../../geometry/pose';
-import { apothem } from '../../geometry/grid';
 import { portPose, type Port } from '../../geometry/ports';
 import { KATO_N_GRID } from '../../systems/katoN';
 
 const MAX_OFFSET = KATO_N_GRID.maxOffset;
 import { sampleRoute } from '../../geometry/track';
 import { CURVES, EXPANSION, STRAIGHTS, type StraightDef } from './lineup';
+import { insideDistance } from '../shared/hexFit';
+import { addPieces, pieceCount, type Pieces } from '../shared/pieces';
+import { nearestRun, nearRuns, runTable, type RunOption } from '../shared/runs';
 
 /** Spacing (mm) of the points used to check clearance and the hex edge. */
 export const SAMPLE_STEP = 4;
@@ -50,64 +52,8 @@ export const PHASE1_RULES: Rules = {
   expansion: false,
 };
 
-export type Pieces = Record<string, number>;
-
-export function addPieces(...all: Pieces[]): Pieces {
-  const out: Pieces = {};
-  for (const p of all) for (const [k, n] of Object.entries(p)) out[k] = (out[k] ?? 0) + n;
-  return out;
-}
-
-export const pieceCount = (p: Pieces) => Object.values(p).reduce((a, b) => a + b, 0);
-
 // ---------------------------------------------------------------------------------------------------------------
 // Straight runs
-
-export interface RunOption {
-  length: number;
-  pieces: Pieces;
-}
-
-/** Every straight length up to `max` buildable from the pieces, each with its fewest-pieces combination. */
-export function runTable(straights: readonly StraightDef[], max: number): RunOption[] {
-  const units = (l: number) => Math.round(l * 2);
-  const size = units(max);
-  const best: (Pieces | null)[] = new Array(size + 1).fill(null);
-  const count: number[] = new Array(size + 1).fill(Infinity);
-  best[0] = {};
-  count[0] = 0;
-  // Larger pieces first, so ties go to the combination with bigger pieces.
-  const sorted = [...straights].sort((a, b) => b.length - a.length);
-  for (let i = 1; i <= size; i++) {
-    for (const s of sorted) {
-      const j = i - units(s.length);
-      if (j >= 0 && count[j] + 1 < count[i]) {
-        count[i] = count[j] + 1;
-        best[i] = addPieces(best[j]!, { [s.code]: 1 });
-      }
-    }
-  }
-  return best.flatMap((p, i) => (p ? [{ length: i / 2, pieces: p }] : []));
-}
-
-/** The buildable runs just below and above `r` (negative r counts as 0). */
-function nearRuns(table: RunOption[], r: number): RunOption[] {
-  const x = Math.max(0, r);
-  let lo = 0;
-  let hi = table.length - 1;
-  while (lo < hi) {
-    const mid = (lo + hi) >> 1;
-    if (table[mid].length < x) lo = mid + 1;
-    else hi = mid;
-  }
-  return lo > 0 && table[lo].length !== x ? [table[lo - 1], table[lo]] : [table[lo]];
-}
-
-/** The buildable run closest to `r`. */
-function nearestRun(table: RunOption[], r: number): RunOption {
-  const [a, b] = nearRuns(table, r);
-  return !b || Math.abs(a.length - r) <= Math.abs(b.length - r) ? a : b;
-}
 
 /** A run of exactly `r` mm using one expansion track plus fixed pieces, or null. */
 function expansionRun(table: RunOption[], r: number): RunOption | null {
@@ -232,18 +178,10 @@ const wrap = (d: number) => {
   return t > 180 ? t - 360 : t;
 };
 
-/** Distance from a point to the hex boundary (negative outside). */
-export function insideDistance(p: Point): number {
-  let max = -Infinity;
-  for (let e = 0; e < 6; e++) max = Math.max(max, p.x * Math.cos(deg(60 * e)) + p.y * Math.sin(deg(60 * e)));
-  return apothem(KATO_N_GRID) - max;
-}
-
-
 /** Track stays inside the hex, and clear of its edges except near the ports at either end. */
 function fitsInHex(points: Point[], ends: Point[], rules: Rules): boolean {
   return points.every((p) => {
-    const d = insideDistance(p);
+    const d = insideDistance(KATO_N_GRID, p);
     if (d >= rules.bedMargin) return true;
     // Near a port the track meets the edge; it may overshoot by as much as the snap tolerance.
     return d >= -rules.tolerance && ends.some((e) => Math.hypot(e.x - p.x, e.y - p.y) < 20);
@@ -265,7 +203,7 @@ export interface SearchContext {
 }
 
 export function makeContext(rules: Rules, extraStraights: StraightDef[] = []): SearchContext {
-  const runs = runTable([...STRAIGHTS, ...extraStraights], rules.maxPath);
+  const runs = runTable([...STRAIGHTS, ...extraStraights], rules.maxPath, 2);
   // Gaps between arcs: fixed pieces only.
   return { rules, runs, shapes: buildShapes(rules, runs, Math.max(rules.maxArcs, rules.maxBranchArcs)) };
 }

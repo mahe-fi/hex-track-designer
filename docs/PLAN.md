@@ -276,7 +276,8 @@ src/
              view.ts (pan/zoom maths), wheel.ts (wheel: rotate or zoom),
              shortcuts.ts (keyboard), connections.ts (open/mismatched track ends), persistence.ts (file format, autosave, import)
   export/    drawing.ts (print SVG, layout bounds), pages.ts (scale, page plan, parts rows), pdf.ts (jsPDF glue, browser only)
-  research/kato/  KATO N tile-variant search behind docs/research (run with `pnpm research`, tested by `pnpm test:research`)
+  research/  tile-variant searches: kato/ (KATO N, behind docs/research; `pnpm research`), shared/ (piece counts,
+             straight runs, tile keys), tested by `pnpm test:research`
   testing/   reference figures for each track system (systems.ts), the app's systems for them (appSystems.ts), and a
              made-up test system (madeUpSystem.ts)
   ui/        Canvas, HexTile, RampMarks, Palette, BomPanel, Toolbar, LayoutName, ContextMenu, DragPreview, Notice,

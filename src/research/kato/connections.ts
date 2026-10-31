@@ -10,17 +10,9 @@ import { KATO_N_GRID } from '../../systems/katoN';
 const MAX_OFFSET = KATO_N_GRID.maxOffset;
 import { sampleRoute } from '../../geometry/track';
 import { CROSSINGS, CROSSOVER, TURNOUTS, WYE } from './lineup';
-import {
-  addPieces,
-  makeContext,
-  pieceCount,
-  routesFrom,
-  SAMPLE_STEP,
-  type Pieces,
-  type Route,
-  type Rules,
-  type SearchContext,
-} from './search';
+import { makeContext, routesFrom, SAMPLE_STEP, type Route, type Rules, type SearchContext } from './search';
+import { addPieces, pieceCount, type Pieces } from '../shared/pieces';
+import { topologyKey } from '../shared/tileKey';
 
 export interface Track {
   start: Pose;
@@ -47,10 +39,6 @@ export interface Connection {
 /** Lower is better: plain pieces, large radii, few pieces, small misfit. */
 export function score(c: Pick<Connection, 'expansion' | 'minRadius' | 'pieces' | 'error'>): number {
   return (c.expansion ? 1e6 : 0) + (isFinite(c.minRadius) ? 1e5 / c.minRadius : 0) + pieceCount(c.pieces) * 10 + c.error * 5;
-}
-
-export function topologyKey(kind: string, ports: Port[]): string {
-  return `${kind}|${ports.map(portKey).sort().join(',')}`;
 }
 
 function startPose(offset: number): Pose {

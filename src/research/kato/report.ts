@@ -9,9 +9,11 @@ import { assemblyPorts } from '../../geometry/primitives';
 import { rotatePort, type Port } from '../../geometry/ports';
 import { KATO_N } from '../../systems/katoN';
 import { tileKey, type Placement, type Tile } from './combine';
-import { score, topologyKey, type Connection } from './connections';
+import { score, type Connection } from './connections';
+import { topologyKey } from '../shared/tileKey';
 import { CROSSINGS, CROSSOVER, CURVES, S60, STRAIGHTS, TURNOUTS, WYE } from './lineup';
-import type { Pieces, Rules } from './search';
+import type { Rules } from './search';
+import type { Pieces } from '../shared/pieces';
 
 // The research covers KATO N only (milestone 1.4).
 const HEX_SIZE = hexSize(KATO_N.grid);
