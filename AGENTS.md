@@ -2,14 +2,14 @@
 
 ## Git workflow
 
-- The repository is on GitHub: https://github.com/mahe-fi/hex-trak-planner (remote `origin`). The default branch is
+- The repository is on GitHub: https://github.com/mahe-fi/hex-trak-designer (remote `origin`). The default branch is
   **`main`** (renamed from `master` on 2026-10-22).
 - **Work on a branch, never directly on `main`.** Name it after the work, e.g. `m6-persistence`.
-- **Give each branch its own worktree** in `~/projects/claude-worktrees/hex-trak-planner/<branch>`, e.g.
-  `git worktree add -b m6-persistence ~/projects/claude-worktrees/hex-trak-planner/m6-persistence main`. Keep worktrees
+- **Give each branch its own worktree** in `~/projects/claude-worktrees/hex-trak-designer/<branch>`, e.g.
+  `git worktree add -b m6-persistence ~/projects/claude-worktrees/hex-trak-designer/m6-persistence main`. Keep worktrees
   there, not in `~/projects` itself, which holds only repository clones. The main checkout stays on `main` for the
   user. Run `pnpm install` in a new worktree before testing. After the branch is merged, remove it with
-  `git worktree remove ~/projects/claude-worktrees/hex-trak-planner/<branch>`.
+  `git worktree remove ~/projects/claude-worktrees/hex-trak-designer/<branch>`.
 - **Merge into `main` only after the user explicitly says to.** Finished work, passing tests, or permission
   given for an earlier merge do not count. Ask, then wait.
 - Commit in meaningful, self-contained steps. Each commit should typecheck and pass the tests on its own.
@@ -67,7 +67,7 @@
 - On this machine (WSL) Firefox needs `libasound.so.2`, which isn't installed system-wide. Run with
   `LD_LIBRARY_PATH=$HOME/.local/lib/libasound/root/usr/lib/x86_64-linux-gnu pnpm test:e2e`. Chromium lacks more libraries
   (they need sudo), so the tests use Firefox only.
-- A layout can be set up quickly by writing the autosave key `hex-trak-planner/layout` in localStorage (the export file
+- A layout can be set up quickly by writing the autosave key `hex-trak-designer/layout` in localStorage (the export file
   format) and reloading; `openWithLayout` in `e2e/helpers.ts` does this.
 - Check for console errors (the e2e tests fail on them), and look at screenshots, not just DOM state.
 

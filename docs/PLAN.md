@@ -1,4 +1,4 @@
-# HEX TRAK Planner — Plan
+# HEX TRAK Designer — Plan
 
 A browser app for designing HEX TRAK layouts: drag tiles from a palette onto a hex grid,
 rotate and mirror them, and get a live bill of materials (BOM) of KATO Unitrack parts to buy.

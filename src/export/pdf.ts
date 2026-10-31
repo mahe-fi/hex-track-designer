@@ -52,7 +52,7 @@ export async function layoutPdf(system: TrackSystem, doc: LayoutDoc, date: Date)
   const { orientation, page, area } = drawingPage(drawing);
   const scale = chooseScale(drawing, area);
   const pdf = new jsPDF({ orientation, unit: 'mm', format: 'a4' });
-  pdf.setProperties({ title: `${title} ${dated}`, creator: 'HEX TRAK Planner' });
+  pdf.setProperties({ title: `${title} ${dated}`, creator: 'HEX TRAK Designer' });
 
   // The title stops short of the scale bar.
   const titleWidth = page.width - MARGIN - scaleBarLength(scale) / scale - 8 - MARGIN;
