@@ -72,12 +72,23 @@ describe('bill of materials, KATO N', () => {
   });
 
   it('is empty for an empty layout', () => {
-    expect(billOfMaterials(system, [])).toEqual({ hexes: 0, lines: [], included: [], recipes: [], vendor: 'KATO' });
+    expect(billOfMaterials(system, [])).toEqual({ hexes: 0, lines: [], included: [], recipes: [], vendor: 'KATO', packs: [], spares: [] });
   });
 
   it('formats a plain-text list', () => {
     expect(bomText(billOfMaterials(system, tiles('straight', 's-track-L')))).toBe(
-      ['HEX TRAK layout: 2 hexes', '', '1 × S248       KATO 20-000  Straight 248 mm', '2 × R481-15    KATO 20-160  Curve R481 15°'].join('\n'),
+      [
+        'HEX TRAK layout: 2 hexes',
+        '',
+        'Packs to buy:',
+        '1 × KATO 20-000  Straight 248 mm (4 × S248)',
+        '1 × KATO 20-160  Curve R481 15° (4 × R481-15)',
+        'Spare pieces: 3 × S248, 2 × R481-15',
+        '',
+        'Pieces used:',
+        '1 × S248       KATO 20-000  Straight 248 mm',
+        '2 × R481-15    KATO 20-160  Curve R481 15°',
+      ].join('\n'),
     );
   });
 
@@ -90,6 +101,24 @@ describe('bill of materials, KATO N', () => {
       ['S60R', 1],
     ]);
     expect(bomText(bom)).toContain('Included in the packs above, no need to buy:');
+  });
+
+  it("rounds up to packs: the #4 turnouts' packs bring their own extra track, and spares are counted", () => {
+    // Each #4 tile: a turnout, its S60 and R481-15 (in the turnout's pack) and an S62 (a pack of 4).
+    // Both packs hold S60L, S60R and 2 × S64, so one of each S60 and all four S64 are left over.
+    const bom = billOfMaterials(system, tiles('turnout4-L', 'turnout4-R'));
+    expect(bom.packs.map((p) => [p.item, p.packs])).toEqual([
+      ['20-040', 1],
+      ['20-220', 1],
+      ['20-221', 1],
+    ]);
+    // In catalog order: S64 (20-030), S62 (20-040), then the turnouts' S60s.
+    expect(bom.spares.map((s) => [s.code, s.qty])).toEqual([
+      ['S64', 4],
+      ['S62', 2],
+      ['S60L', 1],
+      ['S60R', 1],
+    ]);
   });
 
   it('lists crossovers under turnouts, as KATO does (SX248 is a single crossover turnout)', () => {

@@ -1,6 +1,7 @@
 import type { Bom } from '../bom/aggregate';
 import type { OtherParts } from '../bom/aggregate';
 import { levelSupportsLines } from '../bom/levelSupports';
+import { contentsText, sparesText } from '../bom/packs';
 import { formatGrade, rampTileText } from '../bom/rampParts';
 import type { BomPrefs } from '../bom/recipes';
 
@@ -65,20 +66,25 @@ export type PartsRow =
   | { kind: 'heading'; text: string }
   | { kind: 'group'; text: string }
   | { kind: 'part'; qty: number; code: string; item: string; description: string }
+  | { kind: 'pack'; qty: number; item: string; name: string; contents: string }
   | { kind: 'note'; text: string };
 
 /**
- * The printed parts list: pieces to buy by group, pieces that come in other packs, the build options in use (the
- * recipe option chosen for each piece that has alternatives), and the ramp parts and level supports when the layout has
- * them.
+ * The printed parts list: the packs to buy and the spare pieces they leave, the pieces used by group, pieces that come
+ * in other packs, the build options in use (the recipe option chosen for each piece that has alternatives), and the
+ * ramp parts and level supports when the layout has them.
  */
 export function partsRows(bom: Bom, prefs: BomPrefs, { ramps, supports }: OtherParts = {}): PartsRow[] {
-  const rows: PartsRow[] = [{ kind: 'heading', text: 'Track pieces to buy' }];
+  const rows: PartsRow[] = [{ kind: 'heading', text: 'Packs to buy' }];
+  for (const p of bom.packs) rows.push({ kind: 'pack', qty: p.packs, item: p.item, name: p.name, contents: contentsText(p.contents) });
+  if (bom.packs.length === 0) rows.push({ kind: 'note', text: 'No track.' });
+  if (bom.spares.length > 0) rows.push({ kind: 'note', text: `Spare pieces: ${sparesText(bom.spares)}` });
+
+  if (bom.lines.length > 0) rows.push({ kind: 'heading', text: 'Pieces used' });
   bom.lines.forEach((l, i) => {
     if (i === 0 || bom.lines[i - 1].group !== l.group) rows.push({ kind: 'group', text: l.group });
     rows.push({ kind: 'part', qty: l.qty, code: l.code, item: l.item, description: l.description });
   });
-  if (bom.lines.length === 0) rows.push({ kind: 'note', text: 'No track.' });
 
   if (bom.included.length > 0) {
     rows.push({ kind: 'heading', text: 'Included in the packs above, no need to buy' });
@@ -93,7 +99,9 @@ export function partsRows(bom: Bom, prefs: BomPrefs, { ramps, supports }: OtherP
     }
   }
 
-  rows.push({ kind: 'note', text: `Counts are individual pieces; most ${bom.vendor} track is sold in packs.` });
+  if (bom.packs.length > 0) {
+    rows.push({ kind: 'note', text: 'Packs are rounded up from the pieces used; the spares are what is left over.' });
+  }
 
   if (ramps && ramps.ramps.length > 0) {
     rows.push({ kind: 'heading', text: 'Ramp parts' });

@@ -1,9 +1,11 @@
-# HEX TRAK Planner — Plan
+# HEX TRAK Designer — Plan
 
 A browser app for designing HEX TRAK layouts: drag tiles from a palette onto a hex grid,
 rotate and mirror them, and get a live bill of materials (BOM) of KATO Unitrack parts to buy.
 
-Source: [`background/HEX TRAK_240903_095724.pdf`](background/HEX%20TRAK_240903_095724.pdf) ("HEX TRAK Expanded", 28 slides, scanned, no text layer).
+Source: the HEX TRAK deck, Terry Moore's *Hex-TRAK Introduction* ("HEX TRAK Expanded", 28 slides, scanned, no text layer),
+published by NTRAK as [HEX-TRAK_240903_095724.pdf](https://ntrak.org/resources/Documents/HEX-TRAK_240903_095724.pdf).
+All outside sources, and where they were downloaded from, are listed in [`background/README.md`](background/README.md).
 
 ## 0. Scope decisions
 
@@ -11,9 +13,9 @@ Source: [`background/HEX TRAK_240903_095724.pdf`](background/HEX%20TRAK_240903_0
 |---|---|---|---|---|
 | Editing | Place, move, rotate, mirror, delete | Undo/redo, copy, multi-select, layout names | — | Tile editor |
 | Levels | One level | — | Two levels with ramp tiles (draft first, then build) | — |
-| BOM | Quantities of individual KATO pieces | — | — | Rounding up to packs, prices, shop links |
-| Storage | Local only: browser autosave + JSON import/export | — | — | Share links, server-side layouts |
-| Export | **PDF**: layout image, list of track pieces, hex count | — | — | PNG/SVG export |
+| BOM | Quantities of individual KATO pieces | — | — | Rounding up to packs (no prices or shop links) |
+| Storage | Local only: browser autosave + JSON import/export | — | — | — (no sharing tools) |
+| Export | **PDF**: layout image, list of track pieces, hex count | — | — | — (PDF only; no PNG/SVG export) |
 | Parallel tracks | **At most 3 per hex** (port offsets −1, 0, +1) | — | — | — |
 | R183 | **Not included** | — | — | R183 curves (cut-track tiles and/or the uncut 3-module 180° set) |
 | Part data | Part numbers in §1, checked against KATO lineup | — | — | Pack contents in §1 |
@@ -165,7 +167,7 @@ The catalog is stored as JSON (`catalog/tiles.json`), so adding a tile means add
 ## 4. BOM
 
 **Phase 1 pipeline:** layout tiles → primitives → part lines → add up by part number → **quantities of individual pieces**.
-Phase 4 adds rounding up to pack sizes and prices.
+Phase 4 adds rounding up to pack sizes.
 
 - **Recipes with alternatives.** The document gives several ways to build some primitives. A
   `BomPrefs` setting picks the default for each, and the user can change it in the BOM panel:
@@ -174,8 +176,8 @@ Phase 4 adds rounding up to pack sizes and prices.
   - Feeder: `20-010 + 20-041` | `2× 20-020 + 24-818`
 - **Output:** a live side panel showing part no., description and quantity, grouped by category,
   with a total hex count. It can be copied as text and is included in the PDF export.
-- **Phase 4:** `packQty`, price and supplier fields on the pieces in `catalog/pieces.ts`; the panel shows *packs to buy*,
-  spares and cost. The data model leaves room for these fields from the start.
+- **Packs (milestone 4.1):** each item's pack contents are part of its track system (KATO N's in
+  `systems/katoN/packs.ts`); the panel shows the *packs to buy* and the spare pieces they leave, above the pieces used. No prices or shop links (decided 2026-10-26).
 - **Per-tile breakdown:** hover a BOM line to highlight the tiles that use it.
 
 ---
@@ -227,7 +229,7 @@ Phase 4 adds rounding up to pack sizes and prices.
   used as the PDF title and for file names (`kitchen-loop-2026-10-21.json`; unnamed layouts are `hex-trak-layout-…`).
 - **Connection check:** after each change, mark mismatched or dangling ports (a red tick at the edge),
   plus a status line such as "3 open track ends". This is advice only, because open ends are normal for stub sidings.
-- **Info:** layout footprint (bounding box in metres), tile count, minimum radius used (milestone 4.4).
+- **Info:** layout footprint (bounding box in metres), tile count, minimum radius used (milestone 4.3).
 - **Persistence (local only):** autosave to localStorage, plus JSON file import and export.
 - **PDF export:** a page showing the layout drawing (vector, at the largest standard scale from 1:5 to 1:200 that fits A4,
   with date, hex count, footprint and a scale bar), followed by the track-piece list (part no., KATO number, description,
@@ -251,18 +253,20 @@ Client-only single-page app with no backend.
 
 ```
 src/
-  systems/   types.ts (TrackSystem: grid, pieces, primitive set, palette categories, sizes, build options, vendor,
+  systems/   types.ts (TrackSystem: grid, pieces, packs, primitive set, palette categories, sizes, build options, vendor,
              track look, tile catalog), index.ts (every system, by id),
-             katoN/ (KATO N: grid, pieces, primitives (kinds and the pieces that build them), recipes, tiles.json with
+             katoN/ (KATO N: grid, pieces, packs (what each item's pack holds), primitives (kinds and the pieces that
+             build them), recipes, tiles.json with
              68 tiles including a trackless scenery tile and right-hand variants as mirrorOf)
   geometry/  grid.ts (a system's hex size, lane spacing, lane limit, snap tolerance), hex.ts (axial coords, pixel <-> hex,
              rotation about a hex, bounds), pose.ts (poses, line/arc/shift segments), ports.ts (edge + lane offset),
              track.ts (turtle builder from a piece table, sampling), primitives.ts (placements, mirroring, start pose,
              matching ends to ports), svg.ts (path data), supports.ts (level support posts in the tile corners)
-  catalog/   pieces.ts (the piece type and table lookup),
+  catalog/   pieces.ts (the piece type and table lookup), packs.ts (the pack type and table lookup),
              tiles.ts (checking a system's catalog, palette tabs, rotations, mirror images, tracks through a tile)
   bom/       recipes.ts (alternative ways to buy a piece), aggregate.ts (bill of materials, plain-text list),
-             rampParts.ts (ramp base tiles and spacers), levelSupports.ts (posts under raised tiles)
+             packs.ts (rounding up to packs, spares), rampParts.ts (ramp base tiles and spacers),
+             levelSupports.ts (posts under raised tiles)
   state/     layout.ts (placed tiles, levels, overlap, drawing order),
              document.ts (LayoutDoc: name, tiles, ramps, build options, grade limit; readDoc),
              editorStore.ts (Zustand store: doc via commit(), undo history, selection, drag, view, notices),
@@ -390,11 +394,16 @@ primitives lay, so new tiles need no BOM changes.
 
 **Phase 4**
 
-- **4.1** Pack sizes, prices and shop links.
+- **4.1 Pack sizes.** ✔ Done 2026-10-26. Pack contents are in `systems/katoN/packs.ts` (from the KATO lineup: packs of 4, 2 or 1,
+  the two short-track assortments, and the #4 turnouts' extra track). The parts list (panel, copied text, PDF) starts
+  with the packs to buy and the spare pieces they leave, then the pieces used. Packs are bought for the piece they're
+  sold for first, so track that comes with another pack (the S64s and S60s in #4 turnout packs) isn't bought twice.
+  No prices or shop links.
 - **4.2** Tile editor (compose custom tiles from primitives and save them to a user catalog).
-- **4.3** Share links, PNG/SVG export.
-- **4.4** Tight-radius info: show the tightest radius in a layout, and possibly warn below KATO's R249 (see §8).
-- **4.5** R183 curves, which enable triple-track curves.
+- **4.3** Tight-radius info: show the tightest radius in a layout, and possibly warn below KATO's R249 (see §8).
+- **4.4** R183 curves, which enable triple-track curves.
+
+Dropped 2026-10-26: share links and other sharing tools, and PNG/SVG export (the PDF export is enough).
 
 ---
 
@@ -411,10 +420,10 @@ for level support posts, ramp spacers) is collected in [`tile-design.md`](tile-d
 - **Rolling stock on tight curves:** KATO's catalog says Unitrack Compact (R150 compact turnouts, R183 and tighter curves) isn't suitable for
   standard N-gauge vehicles, and that **R249 is the minimum radius for any vehicle that doesn't state its own**. HEX TRAK's standard R216 curve
   is tighter than that, and its compact turnouts use R150. The deck acknowledges this ("sharp curves will limit the locomotives and rolling stock").
-  Should the planner show the tightest radius in a layout, or warn about it? (Deferred to milestone 4.4.)
+  Should the planner show the tightest radius in a layout, or warn about it? (Deferred to milestone 4.3.)
 - **Module base size:** is the physical base exactly 248 mm across flats, or larger? This only affects the footprint figure.
 
-Decided: individual pieces only (packs, prices and links in phase 4), local storage only, PDF export in phase 1,
+Decided: individual pieces only (rounding up to packs in phase 4; no prices, shop links, sharing tools or image export), local storage only, PDF export in phase 1,
 at most 3 parallel tracks, no R183 in phase 1. Triple-track sections turn by using S-tracks to merge onto the inner positions.
 
 ## 9. Z scale with Rokuhan track

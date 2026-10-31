@@ -1,4 +1,5 @@
 import type { Recipe } from '../bom/recipes';
+import type { PackTable } from '../catalog/packs';
 import type { PieceTable } from '../catalog/pieces';
 import type { TileType } from '../catalog/tiles';
 import type { Grid } from '../geometry/grid';
@@ -62,8 +63,8 @@ export interface TrackSystemParts {
   recipes: readonly Recipe[];
   /** The maker, as shown before catalog numbers in the parts list, e.g. "KATO". */
   vendor: string;
-  /** A sentence on how the pieces are sold, for the parts panel, without a full stop. */
-  packNote: string;
+  /** What each piece is sold in: every piece's item (PieceDef.item) is here and holds it. */
+  packs: PackTable;
   look: TrackLook;
 }
 

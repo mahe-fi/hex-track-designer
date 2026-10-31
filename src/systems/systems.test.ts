@@ -22,4 +22,20 @@ describe.each(TEST_SYSTEMS)('track system, $name', (sys) => {
     const piece = system.primitives.assembly(straight.primitives[0].prim).pieces[0];
     expect(piece.routes[0]).toEqual([{ kind: 'line', length: sys.acrossFlats }]);
   });
+
+  it('sells every piece in the pack of its own catalog number, which holds it', () => {
+    for (const p of Object.values(system.pieces)) {
+      expect(system.packs[p.item]?.contents.map((c) => c.code), p.code).toContain(p.code);
+    }
+  });
+
+  it('has packs of known pieces, each listed once, filed under their own catalog number', () => {
+    for (const [item, p] of Object.entries(system.packs)) {
+      expect(p.item).toBe(item);
+      const codes = p.contents.map((c) => c.code);
+      expect(new Set(codes).size, item).toBe(codes.length);
+      for (const code of codes) expect(system.pieces[code], `${item}: ${code}`).toBeDefined();
+      for (const c of p.contents) expect(c.qty, `${item}: ${c.code}`).toBeGreaterThan(0);
+    }
+  });
 });

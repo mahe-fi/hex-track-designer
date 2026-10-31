@@ -1,6 +1,6 @@
 # KATO Unitrack lineup (N scale)
 
-Compiled 2026-10-20 for the HEX TRAK planner. Item numbers, names and pack sizes are copied from KATO's pages, not paraphrased.
+Compiled 2026-10-20 for HEX TRAK Designer. Item numbers, names and pack sizes are copied from KATO's pages, not paraphrased.
 
 **Sources**
 
@@ -17,7 +17,7 @@ Compiled 2026-10-20 for the HEX TRAK planner. Item numbers, names and pack sizes
 
 - *Code* is KATO's geometry code: `S` straight + length (mm), `R` curve + radius-angle, `EP` electric turnout, `X` crossing, `W` double track, `V` viaduct, `T` bridge.
 - *Pack* is how many pieces come in one package. A dash means the page doesn't state a count (single item).
-- **HT** marks pieces the HEX TRAK planner uses in phase 1.
+- **HT** marks pieces HEX TRAK Designer uses in phase 1.
 - Prices are left out: the website's prices are Japanese yen, and the catalog's are from 2019.
 
 ---

@@ -27,3 +27,6 @@ playwright-report
 
 # Track layout exports
 hex-trak-layout-*.json
+
+# Local copies of third-party documents (see docs/background/README.md)
+docs/background/*.pdf

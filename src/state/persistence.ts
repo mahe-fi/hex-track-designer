@@ -11,7 +11,7 @@ export const FILE_FORMAT = 'hex-trak-layout';
  */
 export const FILE_VERSION = 3;
 /** Where autosave keeps the current layout in the browser. */
-export const STORAGE_KEY = 'hex-trak-planner/layout';
+export const STORAGE_KEY = 'hex-trak-designer/layout';
 
 /** The parts of the Web Storage API persistence uses; tests pass an in-memory version. */
 export type KeyValueStore = Pick<Storage, 'getItem' | 'setItem'>;

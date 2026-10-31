@@ -1,5 +1,5 @@
 {
-  "name": "hex-trak-planner",
+  "name": "hex-trak-designer",
   "private": true,
   "version": "0.0.0",
   "type": "module",
@@ -20,24 +20,24 @@
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
     "svg2pdf.js": "^2.8.1",
-    "zustand": "^5.0.15"
+    "zustand": "^5.0.16"
   },
   "devDependencies": {
     "@eslint/js": "^9.25.0",
     "@playwright/test": "1.64.1",
-    "@types/node": "^24.19.2",
+    "@types/node": "^26.6.5",
     "@types/react": "^19.1.2",
     "@types/react-dom": "^19.1.2",
     "@vitejs/plugin-react": "^4.4.1",
-    "eslint": "^9.25.0",
+    "eslint": "^10.13.0",
     "eslint-plugin-react-hooks": "^7.1.1",
-    "eslint-plugin-react-refresh": "^0.4.19",
+    "eslint-plugin-react-refresh": "^0.5.7",
     "globals": "^17.13.0",
     "tsx": "4.23.15",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.72.1",
     "vite": "^6.3.5",
-    "vitest": "^3.2.4"
+    "vitest": "^5.0.5"
   },
   "packageManager": "pnpm@10.34.7+sha512.ba98abc585539933375b5971f4bc6d6c73a1b4b7edc4a879e7d102fe5423d1e02309d67c60a11f04955093a96e521ad9c3b138cdd654ca5be563f378b3ae48bd",
   "pnpm": {
