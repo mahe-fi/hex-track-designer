@@ -360,6 +360,8 @@ and `z-scale` goes into `main` once all the Z work is done (AGENTS.md, Git workf
 - **Z.1 Feasibility.** ✔ This document and the lineup file.
 - **Z.2 Test fit.** The checks in §9 on printed hex templates; for options B and C, a first printed curve guide and an R016
   flex track. Record the results here.
+  Kit in [`test-fit/`](../test-fit/README.md): full-size template sheets (A3, or A4 in two pieces) with every check's
+  track drawn on them, printable curve guides for R164.5, R190.5 and R215.5, and a results table.
 - **Z.3 Rokuhan lineup and tile search.** Add the Rokuhan pieces to the research search, plus printed curves of any radius
   for options B and C, run it for the chosen hex size and write the findings in `docs/research/`, as milestone 1.4 did for
   KATO.
