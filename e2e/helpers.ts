@@ -20,7 +20,7 @@ export const test = base.extend<{ pageErrors: string[] }>({
 export { expect };
 
 /** The autosave key and file format the app uses (see src/state/persistence.ts). */
-export const STORAGE_KEY = 'hex-trak-planner/layout';
+export const STORAGE_KEY = 'hex-trak-designer/layout';
 
 export interface SavedTile {
   id: string;

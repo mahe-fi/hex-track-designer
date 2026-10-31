@@ -71,7 +71,7 @@ export function Toolbar() {
 
   return (
     <header className="toolbar">
-      <h1>HEX TRAK Planner</h1>
+      <h1>HEX TRAK Designer</h1>
       <LayoutName />
       <div className="toolbar-group" role="group" aria-label="Layout">
         <button onClick={startNew} title="Start a new, empty layout">
