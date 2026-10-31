@@ -3,7 +3,9 @@
 A browser app for designing HEX TRAK layouts: drag tiles from a palette onto a hex grid,
 rotate and mirror them, and get a live bill of materials (BOM) of KATO Unitrack parts to buy.
 
-Source: [`background/HEX TRAK_240903_095724.pdf`](background/HEX%20TRAK_240903_095724.pdf) ("HEX TRAK Expanded", 28 slides, scanned, no text layer).
+Source: the HEX TRAK deck, Terry Moore's *Hex-TRAK Introduction* ("HEX TRAK Expanded", 28 slides, scanned, no text layer),
+published by NTRAK as [HEX-TRAK_240903_095724.pdf](https://ntrak.org/resources/Documents/HEX-TRAK_240903_095724.pdf).
+All outside sources, and where they were downloaded from, are listed in [`background/README.md`](background/README.md).
 
 ## 0. Scope decisions
 

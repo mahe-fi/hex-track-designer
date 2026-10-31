@@ -80,3 +80,5 @@
   that it passes (`gh run list`, `gh run watch`) before asking for a merge.
 - `docs/PLAN.md` is the plan and milestone list; keep it up to date when work changes it.
   Background material is in `docs/background/`, research results in `docs/research/` (regenerate with `pnpm research`).
+- **Don't commit third-party documents** (PDFs, scans, catalog pages). Link to where they are published and list them,
+  with the download location, in `docs/background/README.md`.
