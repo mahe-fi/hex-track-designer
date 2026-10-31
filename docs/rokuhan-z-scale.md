@@ -276,7 +276,7 @@ Option A, 1650 × 1032 mm:
 
 **Decisions for you:**
 
-- **Which option.** B is the balanced choice: the only printed parts are curve guides, it keeps the 220 mm power-feed
+- **Which option.** ✔ Decided 2026-10-31: **option B**, the 220 mm hex. B is the balanced choice: the only printed parts are curve guides, it keeps the 220 mm power-feed
   straight, the double crossover and triple curves, and its curve is close to Rokuhan's R195. C gives the smallest footprint
   with more printed parts and a tighter curve. A needs no printed track at all but is larger than HEX TRAK. All are hex
   grids, so the planner can support more than one at little extra cost.
@@ -365,6 +365,12 @@ and `z-scale` goes into `main` once all the Z work is done (AGENTS.md, Git workf
 - **Z.3 Rokuhan lineup and tile search.** Add the Rokuhan pieces to the research search, plus printed curves of any radius
   for options B and C, run it for the chosen hex size and write the findings in `docs/research/`, as milestone 1.4 did for
   KATO.
+  ✔ Done 2026-10-31 for option B: findings in [`research/rokuhan/README.md`](research/rokuhan/README.md), data for three
+  and five lanes beside it (`pnpm research:rokuhan`). The search is its own code in `src/research/rokuhan/`, beside the
+  KATO search (now `src/research/kato/`), with the maker-independent parts in `src/research/shared/`. It finds every option
+  B tile listed in §4 with the fits calculated there, plus a 60° curve that changes lane (one R016 bent to R165.5 after
+  43.3 mm of straight). Before Z.4: the minimum radius (R165.5 is in 107 of the 153 three-lane tiles), the lane count, and
+  the double crossover's spacing.
 - **Z.4 Rokuhan catalog and parts list.** Tiles from the search (picked by you), Rokuhan part numbers in the parts list
   (Classic or PC), joiners per tile joint, R016 flex tracks and printed curve guides, a track system choice for new
   layouts (the system is already stored in the layout file from Z.0).
