@@ -5,6 +5,8 @@
     "lib": ["ES2023"],
     "module": "ESNext",
     "skipLibCheck": true,
+    /* Node built-ins (node:fs, Buffer); TypeScript 6 no longer includes @types packages unless listed */
+    "types": ["node"],
 
     /* Bundler mode */
     "moduleResolution": "bundler",
