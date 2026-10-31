@@ -6,13 +6,13 @@
  * outer runs are solved exactly so the end lands on a port; they are then snapped to lengths buildable from KATO
  * straights, and the result is kept if it still lands within the snap tolerance and stays inside the hex.
  */
-import { advance, deg, type Point, type Pose, type Segment } from '../geometry/pose';
-import { apothem } from '../geometry/grid';
-import { portPose, type Port } from '../geometry/ports';
-import { KATO_N_GRID } from '../systems/katoN';
+import { advance, deg, type Point, type Pose, type Segment } from '../../geometry/pose';
+import { apothem } from '../../geometry/grid';
+import { portPose, type Port } from '../../geometry/ports';
+import { KATO_N_GRID } from '../../systems/katoN';
 
 const MAX_OFFSET = KATO_N_GRID.maxOffset;
-import { sampleRoute } from '../geometry/track';
+import { sampleRoute } from '../../geometry/track';
 import { CURVES, EXPANSION, STRAIGHTS, type StraightDef } from './lineup';
 
 /** Spacing (mm) of the points used to check clearance and the hex edge. */

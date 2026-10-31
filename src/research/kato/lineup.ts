@@ -5,11 +5,11 @@
  * Viaduct, bridge and other decorated versions share the plain pieces' geometry and are left out; double-track pieces
  * (33 mm spacing, R282/R315 and larger) can't fit a hex.
  */
-import { pieceIn, type PieceDef } from '../catalog/pieces';
-import { KATO_N_PIECES } from '../systems/katoN/pieces';
+import { pieceIn, type PieceDef } from '../../catalog/pieces';
+import { KATO_N_PIECES } from '../../systems/katoN/pieces';
 
 const piece = (code: string) => pieceIn(KATO_N_PIECES, code);
-import type { Segment } from '../geometry/pose';
+import type { Segment } from '../../geometry/pose';
 
 /** The single segment of a one-route, one-segment piece (a plain straight or curve), if it is one. */
 function onlySegment(d: PieceDef): Segment | undefined {

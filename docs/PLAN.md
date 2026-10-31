@@ -276,7 +276,7 @@ src/
              view.ts (pan/zoom maths), wheel.ts (wheel: rotate or zoom),
              shortcuts.ts (keyboard), connections.ts (open/mismatched track ends), persistence.ts (file format, autosave, import)
   export/    drawing.ts (print SVG, layout bounds), pages.ts (scale, page plan, parts rows), pdf.ts (jsPDF glue, browser only)
-  research/  KATO N tile-variant search behind docs/research (run with `pnpm research`, tested by `pnpm test:research`)
+  research/kato/  KATO N tile-variant search behind docs/research (run with `pnpm research`, tested by `pnpm test:research`)
   testing/   reference figures for each track system (systems.ts), the app's systems for them (appSystems.ts), and a
              made-up test system (madeUpSystem.ts)
   ui/        Canvas, HexTile, RampMarks, Palette, BomPanel, Toolbar, LayoutName, ContextMenu, DragPreview, Notice,
@@ -321,7 +321,7 @@ primitives lay, so new tiles need no BOM changes.
     (a turnout on another turnout's branch) are not searched.
   - *Result:* 76 tiles (12 symmetric + 32 L/R pairs). All 19 catalog tiles and all 11 tiles on the `m5-full-catalog` branch are among
     them; 46 are new, in four groups (A plain track, B #4 variants, C #6 turnout, D compact turnout variants). No crossing fits.
-  - The search is code (`src/research/`), so it can be rerun when the rules change, for example when R183 arrives in phase 4.
+  - The search is code (`src/research/kato/`), so it can be rerun when the rules change, for example when R183 arrives in phase 4.
 - **1.5 Full catalog.** ✔ Done in two passes on branch `m5-full-catalog`:
   - *First pass:* 11 tiles (#4 turnouts plain / with a parallel straight / with an outer straight, wye, crossovers plain / with a
     parallel straight) plus in-place mirroring (F key / Mirror button), all confirmed by milestone 1.4.

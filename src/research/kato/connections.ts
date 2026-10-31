@@ -3,12 +3,12 @@
  * start at the west edge (edge 3): a plain route, or a route through one turnout, wye, crossing or crossover with
  * every branch continued on to a port.
  */
-import { advance, deg, type Point, type Pose, type Segment } from '../geometry/pose';
-import { portKey, portPose, type Port } from '../geometry/ports';
-import { KATO_N_GRID } from '../systems/katoN';
+import { advance, deg, type Point, type Pose, type Segment } from '../../geometry/pose';
+import { portKey, portPose, type Port } from '../../geometry/ports';
+import { KATO_N_GRID } from '../../systems/katoN';
 
 const MAX_OFFSET = KATO_N_GRID.maxOffset;
-import { sampleRoute } from '../geometry/track';
+import { sampleRoute } from '../../geometry/track';
 import { CROSSINGS, CROSSOVER, TURNOUTS, WYE } from './lineup';
 import {
   addPieces,
