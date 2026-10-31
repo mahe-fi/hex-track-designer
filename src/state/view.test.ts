@@ -30,11 +30,12 @@ describe('view', () => {
   });
 
   it('fits all tiles, centred, never zooming in past 1 px/mm', () => {
-    expect(fitView([], size)).toEqual(DEFAULT_VIEW);
-    const v = fitView([{ x: 0, y: 0 }, { x: 2000, y: 1000 }], size);
+    const margin = 200;
+    expect(fitView([], size, margin)).toEqual(DEFAULT_VIEW);
+    const v = fitView([{ x: 0, y: 0 }, { x: 2000, y: 1000 }], size, margin);
     expect(v.cx).toBeCloseTo(1000, 9);
     expect(v.cy).toBeCloseTo(500, 9);
     expect(v.scale).toBeLessThan(1);
-    expect(fitView([{ x: 0, y: 0 }], size).scale).toBe(1);
+    expect(fitView([{ x: 0, y: 0 }], size, margin).scale).toBe(1);
   });
 });

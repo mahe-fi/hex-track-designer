@@ -1,0 +1,90 @@
+// Reference figures for the track systems the tests check, in mm (grades in percent).
+//
+// These are written down from the sources, never imported from the app code: a test that compared the app against its
+// own constants would pass whatever they were. Rules that hold for any track system run once per entry in
+// TEST_SYSTEMS (describe.each); tests of one system's pieces and values name that system in their title.
+
+import type { Grid } from '../geometry/grid';
+
+export interface TestSystem {
+  /** The app's id for the system (TrackSystem.id). */
+  id: string;
+  /** Shown in test titles. */
+  name: string;
+  /** Hex size across the flats: the length a straight track crosses. */
+  acrossFlats: number;
+  /** Hex edge length, which is also the centre-to-corner distance: acrossFlats ÷ √3. */
+  hexEdge: number;
+  /** Distance between parallel tracks (lanes), centre to centre. */
+  laneSpacing: number;
+  /** Lane offsets a port can have, in lane spacings from the edge midpoint. */
+  laneOffsets: readonly number[];
+  /** How far a track end may miss its port and still count as on it. */
+  snapTolerance: number;
+  /** Separate tracks on one tile stay at least this far apart, centre to centre. */
+  minClearance: number;
+  /** Half the width a train needs beside its track centreline. */
+  trackHalfWidth: number;
+  /** Side of a level support post's hexagon. */
+  postSide: number;
+  /** Height between levels, tile top to tile top. */
+  levelSpacing: number;
+  /** Thickness of a tile. */
+  tileThickness: number;
+  /** Default ramp grade limit, in percent. */
+  defaultGradeLimit: number;
+  /** Curve drag: a curve of radius R pulls like an extra grade of curveDrag ÷ R. */
+  curveDrag: number;
+}
+
+/**
+ * KATO Unitrack, N scale (HEX TRAK). Sources: the HEX TRAK deck (248 mm module, 33 mm track spacing, three tracks),
+ * docs/research (3 mm fit, 30 mm between tracks), docs/background/clearances.md (34 mm clearance outline, 60 mm levels,
+ * 10 mm tiles, curve drag 4.445 ÷ R), docs/multi-level.md (8 mm posts, 5% grade limit).
+ */
+export const KATO_N: TestSystem = {
+  id: 'kato-n',
+  name: 'KATO N',
+  acrossFlats: 248,
+  hexEdge: 143.18, // 248 ÷ √3 = 143.1830
+  laneSpacing: 33,
+  laneOffsets: [-1, 0, 1],
+  snapTolerance: 3,
+  minClearance: 30,
+  trackHalfWidth: 17,
+  postSide: 8,
+  levelSpacing: 60,
+  tileThickness: 10,
+  defaultGradeLimit: 5,
+  curveDrag: 4.445,
+};
+
+/**
+ * A system made up for the tests (src/testing/madeUpSystem.ts), with every figure different from KATO N's. The hex is
+ * 200 mm across the flats; its edge is 200 ÷ √3 = 115.47 mm.
+ */
+export const MADE_UP: TestSystem = {
+  id: 'made-up',
+  name: 'made-up system',
+  acrossFlats: 200,
+  hexEdge: 115.47,
+  laneSpacing: 25,
+  laneOffsets: [-1, 0, 1],
+  snapTolerance: 2,
+  minClearance: 20,
+  trackHalfWidth: 13,
+  postSide: 6,
+  levelSpacing: 50,
+  tileThickness: 8,
+  defaultGradeLimit: 4,
+  curveDrag: 3,
+};
+
+/** Every system the system-independent rules run against. */
+export const TEST_SYSTEMS: readonly TestSystem[] = [KATO_N, MADE_UP];
+
+/** A system's grid from these reference figures, to call the geometry functions with values independent of the app. */
+export function gridOf(s: TestSystem): Grid {
+  return { acrossFlats: s.acrossFlats, laneSpacing: s.laneSpacing, maxOffset: Math.max(...s.laneOffsets), snapTolerance: s.snapTolerance };
+}
+

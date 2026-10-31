@@ -1,0 +1,10 @@
+import { KATO_N } from './katoN';
+import type { TrackSystem } from './types';
+
+/** Every track system the planner knows. */
+export const TRACK_SYSTEMS: readonly TrackSystem[] = [KATO_N];
+
+/** The track system with this id, or undefined. */
+export function findTrackSystem(id: string): TrackSystem | undefined {
+  return TRACK_SYSTEMS.find((s) => s.id === id);
+}

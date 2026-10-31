@@ -1,6 +1,7 @@
 import { canonicalRotation, mirrorAxis, mirroredTile, tileType } from '../catalog/tiles';
-import { DIRECTIONS, hexKey, hexToPixel, mirrorAcross, rotateAround, type Axial } from '../geometry/hex';
+import { DIRECTIONS, hexKey, hexToUnit, mirrorAcross, rotateAround, type Axial } from '../geometry/hex';
 import type { Layout, PlacedTile } from './layout';
+import type { TrackSystem } from '../systems/types';
 
 // The selection is a connected group of tiles: each selected tile borders another selected tile (shares an edge, on any
 // level, or lies on the same hex), unless it's the only one. So a run of track that changes level, like a ramp being
@@ -69,7 +70,8 @@ export function connectedPiece(layout: Layout, ids: string[]): string[] {
  */
 export function groupPivot(tiles: PlacedTile[]): PlacedTile | undefined {
   if (tiles.length === 0) return undefined;
-  const centres = tiles.map(hexToPixel);
+  // Positions in hex units: which tile is nearest the middle doesn't depend on the hex size.
+  const centres = tiles.map(hexToUnit);
   const mid = {
     x: centres.reduce((sum, c) => sum + c.x, 0) / tiles.length,
     y: centres.reduce((sum, c) => sum + c.y, 0) / tiles.length,
@@ -81,8 +83,8 @@ export function groupPivot(tiles: PlacedTile[]): PlacedTile | undefined {
 }
 
 /** A tile's rotation after turning it `step` × 60° clockwise, in canonical form. */
-export function turnedRotation(typeId: string, rotation: number, step: number): number {
-  return canonicalRotation(tileType(typeId), rotation + step);
+export function turnedRotation(system: TrackSystem, typeId: string, rotation: number, step: number): number {
+  return canonicalRotation(system, tileType(system, typeId), rotation + step);
 }
 
 /**
@@ -101,13 +103,13 @@ function moveGroup<L extends Layout>(layout: L, ids: string[], change: (t: Place
  * Turn the selected tiles together by one 60° step (1 clockwise, −1 anticlockwise) about the group's pivot:
  * each moves to its turned hex and turns with it. Tiles may end up on top of other tiles (see overlappingIds).
  */
-export function rotateGroup<L extends Layout>(layout: L, ids: string[], step: 1 | -1): L {
+export function rotateGroup<L extends Layout>(system: TrackSystem, layout: L, ids: string[], step: 1 | -1): L {
   const pivot = groupPivot(selected(layout, ids));
   if (!pivot) return layout;
   return moveGroup(layout, ids, (t) => ({
     ...t,
     ...rotateAround(t, pivot, step),
-    rotation: turnedRotation(t.typeId, t.rotation, step),
+    rotation: turnedRotation(system, t.typeId, t.rotation, step),
   }));
 }
 
@@ -117,14 +119,14 @@ export function rotateGroup<L extends Layout>(layout: L, ids: string[], step: 1 
  * that's its own mirror image, in place: a turnout swaps hands, a curve stays as it is.
  * Tiles may end up on top of other tiles (see overlappingIds).
  */
-export function mirrorGroup<L extends Layout>(layout: L, ids: string[]): L {
+export function mirrorGroup<L extends Layout>(system: TrackSystem, layout: L, ids: string[]): L {
   const pivot = groupPivot(selected(layout, ids));
   if (!pivot) return layout;
-  const axis = mirrorAxis(pivot.typeId, pivot.rotation);
+  const axis = mirrorAxis(system, pivot.typeId, pivot.rotation);
   return moveGroup(layout, ids, (t) => ({
     ...t,
     ...mirrorAcross(t, pivot, axis),
-    ...mirroredTile(t.typeId, t.rotation, axis),
+    ...mirroredTile(system, t.typeId, t.rotation, axis),
   }));
 }
 

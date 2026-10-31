@@ -300,6 +300,11 @@ printed pieces blue, joints white. Regenerate with
 Milestones numbered **Z.n**, separate from the HEX TRAK phases. Z.0 can start now; it doesn't depend on the test fit
 or on which option is chosen.
 
+**Branches.** Z.0 is a refactor of the shared code and goes straight to `main`. After it is merged, a long-lived
+**`z-scale`** branch is made from `main`; every later Z milestone is branched from it and merged back into it by pull
+request, while N scale work continues on `main`. `main` is merged into `z-scale` from time to time to keep them in step,
+and `z-scale` goes into `main` once all the Z work is done (AGENTS.md, Git workflow).
+
 - **Z.0 Track systems in the code (refactor).** Separate a track system's dimensions and pieces from the logic that builds
   tiles and parts lists, so that KATO N, Rokuhan Z and later others (H0, after a feasibility study like this one) are data,
   not code. KATO N stays the only system in this milestone and the app behaves exactly as before: the existing unit tests,
@@ -322,7 +327,8 @@ or on which option is chosen.
   picker in the UI waits for a second system (Z.4).
 
   **Order of work: tests first, then code.**
-  1. **Z.0.1 Scale-independent tests, against today's code.** Rework the test suite so that each test states which track
+  1. **Z.0.1 Scale-independent tests, against today's code.** ✔ Done 2026-10-29: fixture `src/testing/systems.ts`, rules
+     per system in the geometry, catalog and layout-bounds tests, KATO-only tests named. Rework the test suite so that each test states which track
      system it is about and takes that system's dimensions from one KATO N test fixture, instead of repeating 248, 33,
      R216 and so on throughout. The application code doesn't change in this step, and every test must pass against it.
      Tests fall into two kinds:
@@ -340,6 +346,17 @@ or on which option is chosen.
      recipes, pieces and catalog, physical sizes, research, wording, and the file format. Then add the made-up test system
      (other hex size, lane spacing and pieces, with hand-calculated expected values) and run the system-independent rules
      against it, to show no KATO figure is left in the shared logic.
+     ✔ Done 2026-10-29: `src/systems/` holds the TrackSystem type and KATO N (grid, pieces, primitive set, tile catalog,
+     palette categories, sizes, build options, vendor wording, track look); shared code takes the system as a parameter;
+     layouts record their system (file version 3; versions 1 and 2 load as KATO N). The made-up system runs 42 rule
+     tests; planting a 248 mm hex size back into the shared code makes 7 of them fail. Decisions on the way:
+     - Each system defines its own primitive kinds and how its pieces build them. A shared vocabulary of kinds
+       (straight, curve, S-track, turnout…) is left until Rokuhan's recipes exist (Z.3) to show what is really common.
+     - The research search (`src/research/`) stays KATO N's, now reading everything from the KATO system. Making it
+       search any system's lineup belongs to Z.3, where the Rokuhan lineup is added.
+     - Decorative drawing sizes (label offsets, ticks, outline widths) stay in mm; they work for hexes from about
+       150 mm up and are tuned once a Z system can be seen (Z.4). The track's bed and rail widths are per system.
+     - "HEX TRAK" stays in titles and file names: it is the planner's name, not KATO's.
 - **Z.1 Feasibility.** ✔ This document and the lineup file.
 - **Z.2 Test fit.** The checks in §9 on printed hex templates; for options B and C, a first printed curve guide and an R016
   flex track. Record the results here.

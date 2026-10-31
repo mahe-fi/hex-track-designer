@@ -1,11 +1,15 @@
 import type { LayoutDoc } from './document';
+import { findTrackSystem } from '../systems';
 import type { EditorState, Notice } from './editorStore';
 import { conflictIds } from './ramps';
 
 /** What a layout file says it is. Files from other apps, or from newer versions of this one, are refused. */
 export const FILE_FORMAT = 'hex-trak-layout';
-/** Version 2 added tile levels, ramps and the grade limit; version 1 files load with every tile on level 0. */
-export const FILE_VERSION = 2;
+/**
+ * Version 3 added the track system; versions 1 and 2 are KATO N layouts. Version 2 added tile levels, ramps and the
+ * grade limit; version 1 files load with every tile on level 0.
+ */
+export const FILE_VERSION = 3;
 /** Where autosave keeps the current layout in the browser. */
 export const STORAGE_KEY = 'hex-trak-planner/layout';
 
@@ -17,8 +21,12 @@ type Editor = Pick<EditorState, 'doc' | 'loadDoc' | 'showNotice'>;
 
 /** The layout as file text: pretty-printed JSON with a format name and version. */
 export function serializeDoc(doc: LayoutDoc): string {
-  const { name, tiles, ramps, bomPrefs, gradeLimit } = doc;
-  return JSON.stringify({ format: FILE_FORMAT, version: FILE_VERSION, name, tiles, ramps, bomPrefs, gradeLimit }, null, 2);
+  const { systemId, name, tiles, ramps, bomPrefs, gradeLimit } = doc;
+  return JSON.stringify(
+    { format: FILE_FORMAT, version: FILE_VERSION, system: systemId, name, tiles, ramps, bomPrefs, gradeLimit },
+    null,
+    2,
+  );
 }
 
 /**
@@ -32,10 +40,13 @@ export function parseDocText(text: string): { data: unknown } | { error: string 
   } catch {
     return { error: "This file isn't a layout file (it isn't valid JSON)." };
   }
-  const meta = (typeof data === 'object' && data !== null ? data : {}) as { format?: unknown; version?: unknown };
+  const meta = (typeof data === 'object' && data !== null ? data : {}) as { format?: unknown; version?: unknown; system?: unknown };
   if (meta.format !== FILE_FORMAT) return { error: "This file isn't a HEX TRAK layout." };
   if (typeof meta.version !== 'number' || meta.version > FILE_VERSION) {
     return { error: 'This layout was saved by a newer version of the planner.' };
+  }
+  if (meta.system !== undefined && (typeof meta.system !== 'string' || !findTrackSystem(meta.system))) {
+    return { error: `This layout is for a track system this version doesn't know ("${String(meta.system)}").` };
   }
   return { data };
 }

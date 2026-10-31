@@ -1,25 +1,39 @@
 import { describe, expect, it } from 'vitest';
 import { cleanName, emptyDoc, NAME_MAX, readDoc } from './document';
+import { KATO_N } from '../testing/systems';
+import { appSystem } from '../testing/appSystems';
+
+const system = appSystem(KATO_N);
 
 const tile = (over: Record<string, unknown> = {}) => ({ id: 'a', typeId: 'straight', q: 0, r: 0, rotation: 0, level: 0, ...over });
 
 describe('reading a layout document', () => {
-  it('keeps a valid document as it is', () => {
-    const data = {
+  it('keeps a valid document as it is, with the track system the file names', () => {
+    const layout = {
       name: 'Kitchen loop',
       tiles: [tile(), tile({ id: 'b', typeId: 'curve-r216', q: 1, r: -1, rotation: 4, level: 1 })],
       ramps: [{ id: 'r', tileIds: ['a', 'b'] }],
       bomPrefs: { S248: '2xS124' },
       gradeLimit: 4.5,
     };
-    expect(readDoc(data)).toEqual({ doc: data, dropped: [] });
+    expect(readDoc({ system: 'kato-n', ...layout })).toEqual({ doc: { systemId: 'kato-n', ...layout }, dropped: [] });
+  });
+
+  it('reads a document without a track system (saved before there were any) as KATO N', () => {
+    expect(readDoc({ name: '', tiles: [tile()] }).doc.systemId).toBe('kato-n');
+  });
+
+  it('leaves nothing of a document for an unknown track system, saying why', () => {
+    const { doc, dropped } = readDoc({ system: 'marklin-z', name: 'Z', tiles: [tile()] });
+    expect(doc.tiles).toEqual([]);
+    expect(dropped).toEqual(['unknown track system "marklin-z"']);
   });
 
   it('turns anything that is not a document into an empty one', () => {
     for (const bad of [null, 'tiles', 42, []]) {
-      expect(readDoc(bad)).toEqual({ doc: emptyDoc, dropped: ['not a layout document'] });
+      expect(readDoc(bad)).toEqual({ doc: emptyDoc(system), dropped: ['not a layout document'] });
     }
-    expect(readDoc({})).toEqual({ doc: emptyDoc, dropped: ['no tile list'] });
+    expect(readDoc({})).toEqual({ doc: emptyDoc(system), dropped: ['no tile list'] });
   });
 
   it('drops tiles it cannot place, saying which and why', () => {

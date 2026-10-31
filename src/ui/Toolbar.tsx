@@ -8,18 +8,20 @@ import { importLayout, layoutFileName, overlapWarning, serializeDoc } from '../s
 import { downloadBlob, downloadText } from './download';
 import { LayoutName } from './LayoutName';
 import { formatGrade } from '../bom/rampParts';
+import { systemOf } from '../state/document';
 
 export function Toolbar() {
   const doc = useEditor((s) => s.doc);
+  const system = useEditor((s) => systemOf(s.doc));
   const count = doc.tiles.length;
-  const ramps = useMemo(() => rampStates(doc), [doc]);
-  const ends = useMemo(() => countEnds(checkConnections(doc.tiles, rampTilesById(ramps))), [doc.tiles, ramps]);
+  const ramps = useMemo(() => rampStates(system, doc), [system, doc]);
+  const ends = useMemo(() => countEnds(checkConnections(system, doc.tiles, rampTilesById(ramps))), [system, doc.tiles, ramps]);
   const overlapping = useMemo(() => conflictIds(doc).size, [doc]);
   const rampTiles = ramps.flatMap((r) => r.tiles);
   const steep = rampTiles.filter((t) => t.steep);
   const steepest = Math.max(0, ...rampTiles.map((t) => t.effectiveGrade));
   const broken = ramps.filter((r) => r.problem);
-  const unsupported = useMemo(() => levelSupports(doc).unsupported.length, [doc]);
+  const unsupported = useMemo(() => levelSupports(system, doc).unsupported.length, [system, doc]);
   const selectedCount = useEditor((s) => s.selectedIds.length);
   const hasSelection = selectedCount > 0;
 
@@ -48,7 +50,7 @@ export function Toolbar() {
       const { layoutPdf } = await import('../export/pdf');
       const date = new Date();
       const { doc } = useEditor.getState();
-      downloadBlob(layoutFileName(date, 'pdf', doc.name), await layoutPdf(doc, date));
+      downloadBlob(layoutFileName(date, 'pdf', doc.name), await layoutPdf(systemOf(useEditor.getState().doc), doc, date));
       const warning = overlapWarning(doc, 'pdf');
       if (warning) useEditor.getState().showNotice(warning);
     } catch (err) {

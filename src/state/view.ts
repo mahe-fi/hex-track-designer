@@ -1,4 +1,3 @@
-import { HEX_SIZE } from '../geometry/hex';
 import type { Point } from '../geometry/pose';
 
 /** What part of the layout is on screen: the mm point at the canvas centre, and pixels per mm. */
@@ -47,10 +46,9 @@ export function zoomAt(view: View, size: Size, p: Point, factor: number): View {
   return { scale, cx: view.cx + before.x - after.x, cy: view.cy + before.y - after.y };
 }
 
-/** A view showing all the given hex centres with a margin; the default view if there are none. */
-export function fitView(centres: Point[], size: Size): View {
+/** A view showing all the given hex centres with `margin` mm round them; the default view if there are none. */
+export function fitView(centres: Point[], size: Size, margin: number): View {
   if (centres.length === 0) return DEFAULT_VIEW;
-  const margin = HEX_SIZE * 1.5;
   const xs = centres.map((c) => c.x);
   const ys = centres.map((c) => c.y);
   const minX = Math.min(...xs) - margin;

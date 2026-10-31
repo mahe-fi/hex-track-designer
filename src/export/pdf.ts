@@ -7,6 +7,7 @@ import { rampStates } from '../state/ramps';
 import { localDate } from '../state/persistence';
 import type { LayoutDoc } from '../state/document';
 import { layoutBounds, layoutSvg } from './drawing';
+import type { TrackSystem } from '../systems/types';
 import {
   A4,
   chooseScale,
@@ -27,7 +28,7 @@ import {
 const DEFAULT_TITLE = 'HEX TRAK layout';
 /** Height of one parts-list row, in mm. */
 const ROW = 7;
-/** Parts-list columns: right edge of the quantity, then the left edges of part, KATO number and description (mm). */
+/** Parts-list columns: right edge of the quantity, then the left edges of part, catalog number and description (mm). */
 const COLUMNS = { qty: MARGIN + 10, code: MARGIN + 15, item: MARGIN + 42, description: MARGIN + 68 };
 
 /**
@@ -35,14 +36,14 @@ const COLUMNS = { qty: MARGIN + 10, code: MARGIN + 15, item: MARGIN + 42, descri
  * hex count and scale bar, and ramp tiles numbered A1, A2…), then the parts list, with the ramp parts and level
  * supports, on A4 portrait pages. The layout must have at least one tile.
  */
-export async function layoutPdf(doc: LayoutDoc, date: Date): Promise<Blob> {
-  const ramps = rampStates(doc);
+export async function layoutPdf(system: TrackSystem, doc: LayoutDoc, date: Date): Promise<Blob> {
+  const ramps = rampStates(system, doc);
   const numbers = new Map(ramps.flatMap((r) => r.tiles.map((t) => [t.tileId, `${r.letter}${t.index + 1}`] as const)));
-  const drawing = layoutSvg(doc.tiles, numbers);
-  const bounds = layoutBounds(doc.tiles);
+  const drawing = layoutSvg(system, doc.tiles, numbers);
+  const bounds = layoutBounds(system.grid, doc.tiles);
   if (!drawing || !bounds) throw new Error('The layout has no tiles.');
   const footprint = footprintLabel({ width: bounds.maxX - bounds.minX, height: bounds.maxY - bounds.minY });
-  const bom = billOfMaterials(doc.tiles, doc.bomPrefs);
+  const bom = billOfMaterials(system, doc.tiles, doc.bomPrefs);
   const hexes = `${bom.hexes} ${bom.hexes === 1 ? 'hex' : 'hexes'}`;
   const dated = localDate(date);
   const title = doc.name || DEFAULT_TITLE;
@@ -72,14 +73,14 @@ export async function layoutPdf(doc: LayoutDoc, date: Date): Promise<Blob> {
 
   // Then the parts list.
   const perPage = Math.floor((A4.height - 2 * MARGIN - HEADER) / ROW);
-  const pages = paginate(partsRows(bom, doc.bomPrefs, { ramps: rampParts(ramps), supports: levelSupports(doc) }), perPage);
+  const pages = paginate(partsRows(bom, doc.bomPrefs, { ramps: rampParts(ramps), supports: levelSupports(system, doc) }), perPage);
   pages.forEach((rows, i) => {
     pdf.addPage('a4', 'portrait');
     pdf.setFont('helvetica', 'bold').setFontSize(16).text('Parts list', MARGIN, MARGIN + 6);
     pdf.setFont('helvetica', 'normal').setFontSize(10);
     pdf.text(`${title} · ${dated} · ${hexes}`, MARGIN, MARGIN + 13);
     if (pages.length > 1) pdf.text(`${i + 1} / ${pages.length}`, A4.width - MARGIN, MARGIN + 6, { align: 'right' });
-    rows.forEach((row, j) => drawRow(pdf, row, MARGIN + HEADER + (j + 1) * ROW - 2));
+    rows.forEach((row, j) => drawRow(pdf, system.vendor, row, MARGIN + HEADER + (j + 1) * ROW - 2));
   });
 
   return pdf.output('blob');
@@ -105,7 +106,7 @@ function drawScaleBar(pdf: jsPDF, scale: number, right: number, y: number) {
 }
 
 /** One parts-list row with its text baseline at y (mm). */
-function drawRow(pdf: jsPDF, row: PartsRow, y: number) {
+function drawRow(pdf: jsPDF, vendor: string, row: PartsRow, y: number) {
   switch (row.kind) {
     case 'heading':
       pdf.setFont('helvetica', 'bold').setFontSize(12).text(row.text, MARGIN, y);
@@ -117,7 +118,7 @@ function drawRow(pdf: jsPDF, row: PartsRow, y: number) {
       pdf.setFont('helvetica', 'normal').setFontSize(10);
       pdf.text(String(row.qty), COLUMNS.qty, y, { align: 'right' });
       pdf.text(row.code, COLUMNS.code, y);
-      pdf.text(`KATO ${row.item}`, COLUMNS.item, y);
+      pdf.text(`${vendor} ${row.item}`, COLUMNS.item, y);
       pdf.text(row.description, COLUMNS.description, y);
       break;
     case 'note':

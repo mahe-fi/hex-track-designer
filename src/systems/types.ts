@@ -1,0 +1,77 @@
+import type { Recipe } from '../bom/recipes';
+import type { PieceTable } from '../catalog/pieces';
+import type { TileType } from '../catalog/tiles';
+import type { Grid } from '../geometry/grid';
+import type { Primitive } from '../geometry/primitives';
+import type { Assembly } from '../geometry/track';
+
+/** The kinds of trackwork a system's tiles are made of, and how its pieces build each one. */
+export interface PrimitiveSet {
+  /** Every kind a tile may use. */
+  kinds: readonly string[];
+  /** The kinds that are one plain track from edge to edge; the others have junctions (turnouts, crossovers, wyes). */
+  plainTrack: readonly string[];
+  /** The track laid for a primitive, from the west edge, in the tile's own frame. */
+  assembly(p: Primitive): Assembly;
+}
+
+/** A palette tab: a category id used in the tile catalog and its label. */
+export interface TileCategoryDef {
+  id: string;
+  label: string;
+}
+
+/** Physical sizes of a system's tiles and layouts, in mm (grades in percent). */
+export interface Sizes {
+  /** Height between levels, tile top to tile top. */
+  levelSpacing: number;
+  /** Thickness of a tile. */
+  tileThickness: number;
+  /** Side of a level support post's hexagon (posts stand in the tile corners). */
+  postSide: number;
+  /** Half the width a train needs beside its track centreline (track keeps this far from the posts). */
+  trackHalfWidth: number;
+  /** Curve drag: a curve of radius R pulls like an extra grade of curveDrag ÷ R (a fraction). */
+  curveDrag: number;
+  /** The ramp grade limit a new layout starts with, in percent. */
+  defaultGradeLimit: number;
+}
+
+/** How the system's track is drawn, in mm: a drawing convention, not the real track's width. */
+export interface TrackLook {
+  /** Width of the grey bed under the rails. */
+  bedWidth: number;
+  /** Width of the light band for the rails, drawn over the bed. */
+  railWidth: number;
+}
+
+/** Everything about a track system except its tile catalog, which is checked against these (see checkCatalog). */
+export interface TrackSystemParts {
+  /** Stored in layout files. */
+  id: string;
+  /** Shown to the user, e.g. "KATO N". */
+  name: string;
+  grid: Grid;
+  /** Every piece of track the system's tiles are built from, by code. */
+  pieces: PieceTable;
+  primitives: PrimitiveSet;
+  /** Palette tabs in tab order. Tiles in the category 'scenery' have no track. */
+  categories: readonly TileCategoryDef[];
+  sizes: Sizes;
+  /** Alternative ways to buy some pieces, offered in the parts list. */
+  recipes: readonly Recipe[];
+  /** The maker, as shown before catalog numbers in the parts list, e.g. "KATO". */
+  vendor: string;
+  /** A sentence on how the pieces are sold, for the parts panel, without a full stop. */
+  packNote: string;
+  look: TrackLook;
+}
+
+/**
+ * A track system: one scale and one maker's sectional track (KATO N, later Rokuhan Z), with everything the planner
+ * needs to know about it. Shared code takes a system (or the part of it it needs) as a parameter.
+ */
+export interface TrackSystem extends TrackSystemParts {
+  /** The tile catalog, checked. */
+  tiles: readonly TileType[];
+}

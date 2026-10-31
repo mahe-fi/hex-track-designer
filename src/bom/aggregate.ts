@@ -1,8 +1,9 @@
-import { piece, type PieceDef } from '../catalog/pieces';
+import { pieceIn, type PieceDef } from '../catalog/pieces';
 import { tileAssembly, tileType } from '../catalog/tiles';
 import { levelSupportsText, type LevelSupports } from './levelSupports';
 import { rampPartsText, type RampParts } from './rampParts';
 import { expandPiece, recipeFor, type BomPrefs, type Recipe } from './recipes';
+import type { TrackSystem } from '../systems/types';
 
 export type BomGroup = 'Straight track' | 'Curved track' | 'Turnouts';
 
@@ -21,6 +22,8 @@ export interface Bom {
   included: (BomLine & { includedWith: string })[];
   /** Recipes that apply to pieces in this layout, in recipe order. */
   recipes: Recipe[];
+  /** The maker of the pieces, shown before their catalog numbers (the track system's vendor). */
+  vendor: string;
 }
 
 /** Parts list heading for each piece group, in display order. */
@@ -34,30 +37,31 @@ const GROUP_ORDER: BomGroup[] = Object.values(GROUP_LABELS);
 const piecesCache = new Map<string, Map<string, number>>();
 
 /** Pieces one tile of this type lays, by code (independent of rotation). */
-function tilePieces(typeId: string): Map<string, number> {
-  let counts = piecesCache.get(typeId);
+function tilePieces(system: TrackSystem, typeId: string): Map<string, number> {
+  const key = `${system.id}:${typeId}`;
+  let counts = piecesCache.get(key);
   if (!counts) {
     counts = new Map();
-    for (const p of tileAssembly(tileType(typeId)).pieces) counts.set(p.code, (counts.get(p.code) ?? 0) + 1);
-    piecesCache.set(typeId, counts);
+    for (const p of tileAssembly(system, tileType(system, typeId)).pieces) counts.set(p.code, (counts.get(p.code) ?? 0) + 1);
+    piecesCache.set(key, counts);
   }
   return counts;
 }
 
-/** KATO pieces to buy for a set of placed tiles, as individual pieces (not packs). */
-export function billOfMaterials(tiles: readonly { typeId: string }[], prefs: BomPrefs = {}): Bom {
+/** Pieces to buy for a set of placed tiles, as individual pieces (not packs). */
+export function billOfMaterials(system: TrackSystem, tiles: readonly { typeId: string }[], prefs: BomPrefs = {}): Bom {
   const laid = new Map<string, number>();
   for (const t of tiles) {
-    for (const [code, n] of tilePieces(t.typeId)) laid.set(code, (laid.get(code) ?? 0) + n);
+    for (const [code, n] of tilePieces(system, t.typeId)) laid.set(code, (laid.get(code) ?? 0) + n);
   }
 
   const totals = new Map<string, number>();
   for (const [code, n] of laid) {
-    for (const p of expandPiece(code, prefs)) totals.set(p.code, (totals.get(p.code) ?? 0) + p.qty * n);
+    for (const p of expandPiece(system.recipes, code, prefs)) totals.set(p.code, (totals.get(p.code) ?? 0) + p.qty * n);
   }
 
   const all = [...totals].map(([code, qty]) => {
-    const def = piece(code);
+    const def = pieceIn(system.pieces, code);
     return { code, item: def.item, description: def.description, qty, group: GROUP_LABELS[def.group], includedWith: def.includedWith };
   });
   const lines: BomLine[] = all
@@ -71,11 +75,11 @@ export function billOfMaterials(tiles: readonly { typeId: string }[], prefs: Bom
       a.code.localeCompare(b.code),
   );
 
-  const recipes = [...laid.keys()].map(recipeFor).filter((r): r is Recipe => !!r);
-  return { hexes: tiles.length, lines, included, recipes };
+  const recipes = [...laid.keys()].map((code) => recipeFor(system.recipes, code)).filter((r): r is Recipe => !!r);
+  return { hexes: tiles.length, lines, included, recipes, vendor: system.vendor };
 }
 
-/** Parts beyond KATO track that the parts list can include. */
+/** Parts beyond the track pieces that the parts list can include. */
 export interface OtherParts {
   ramps?: RampParts;
   supports?: LevelSupports;
@@ -91,7 +95,7 @@ export function bomText(bom: Bom, { ramps, supports }: OtherParts = {}): string 
   if (bom.lines.length === 0) return [`HEX TRAK layout: ${bom.hexes} hexes, no track.`, ...rampSection].join('\n');
   const width = Math.max(...bom.lines.map((l) => String(l.qty).length));
   const rows = bom.lines.map(
-    (l) => `${String(l.qty).padStart(width)} × ${l.code.padEnd(10)} KATO ${l.item.padEnd(7)} ${l.description}`,
+    (l) => `${String(l.qty).padStart(width)} × ${l.code.padEnd(10)} ${bom.vendor} ${l.item.padEnd(7)} ${l.description}`,
   );
   const included = bom.included.map((l) => `  ${l.qty} × ${l.code} (comes with ${l.includedWith})`);
   return [

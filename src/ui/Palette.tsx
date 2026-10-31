@@ -1,19 +1,20 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { paletteTabs } from '../catalog/tiles';
 import { useEditor } from '../state/editorStore';
 import { TileThumbnail } from './HexTile';
-
-const TABS = paletteTabs();
+import { systemOf } from '../state/document';
 
 export function Palette() {
   const startPaletteDrag = useEditor((s) => s.startPaletteDrag);
-  const [active, setActive] = useState(TABS[0].category);
-  const tiles = TABS.find((tab) => tab.category === active)?.tiles ?? [];
+  const system = useEditor((s) => systemOf(s.doc));
+  const tabs = useMemo(() => paletteTabs(system), [system]);
+  const [active, setActive] = useState(tabs[0].category);
+  const tiles = tabs.find((tab) => tab.category === active)?.tiles ?? [];
 
   return (
     <nav className="palette" aria-label="Tile palette">
       <div className="palette-tabs" role="tablist">
-        {TABS.map((tab) => (
+        {tabs.map((tab) => (
           <button
             key={tab.category}
             role="tab"

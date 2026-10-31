@@ -1,16 +1,20 @@
 /**
  * Milestone 1.4, step 3: the review document and galleries.
  */
-import { HEX_SIZE, hexCorners } from '../geometry/hex';
+import { hexSize } from '../geometry/grid';
+import { hexCorners } from '../geometry/hex';
 import { deg, rotatePose } from '../geometry/pose';
 import { routePath } from '../geometry/svg';
-import { assemblyPorts, primitiveAssembly } from '../geometry/primitives';
+import { assemblyPorts } from '../geometry/primitives';
 import { rotatePort, type Port } from '../geometry/ports';
-import { TILE_TYPES } from '../catalog/tiles';
+import { KATO_N } from '../systems/katoN';
 import { tileKey, type Placement, type Tile } from './combine';
 import { score, topologyKey, type Connection } from './connections';
 import { CROSSINGS, CROSSOVER, CURVES, S60, STRAIGHTS, TURNOUTS, WYE } from './lineup';
 import type { Pieces, Rules } from './search';
+
+// The research covers KATO N only (milestone 1.4).
+const HEX_SIZE = hexSize(KATO_N.grid);
 
 const EDGE_NAMES = ['E', 'SE', 'SW', 'W', 'NW', 'NE'];
 const fmtPort = (p: Port) => `${EDGE_NAMES[p.edge]}${p.offset > 0 ? '+1' : p.offset < 0 ? '−1' : '0'}`;
@@ -50,7 +54,7 @@ function describe(p: { kind: string; ports: Port[] }): string {
 // ---------------------------------------------------------------------------------------------------------------
 // SVG
 
-const HEX = `M${hexCorners().map((c) => `${c.x.toFixed(1)} ${c.y.toFixed(1)}`).join(' L')} Z`;
+const HEX = `M${hexCorners(KATO_N.grid).map((c) => `${c.x.toFixed(1)} ${c.y.toFixed(1)}`).join(' L')} Z`;
 
 function tileSvg(t: Tile): string {
   const paths: string[] = [];
@@ -101,12 +105,12 @@ function junctionKind(codes: string[]): string {
 
 export function catalogKeys(): Map<string, string> {
   const out = new Map<string, string>();
-  for (const t of TILE_TYPES) {
+  for (const t of KATO_N.tiles) {
     const items = t.primitives.map(({ prim, rotation }) => {
-      const a = primitiveAssembly(prim);
+      const a = KATO_N.primitives.assembly(prim);
       return {
         kind: junctionKind(a.pieces.map((p) => p.code)),
-        ports: assemblyPorts(a).map((p) => rotatePort(p, rotation)),
+        ports: assemblyPorts(KATO_N.grid, a).map((p) => rotatePort(p, rotation)),
       };
     });
     out.set(tileKey(items).key, t.id);

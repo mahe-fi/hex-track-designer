@@ -93,7 +93,7 @@ export function partsRows(bom: Bom, prefs: BomPrefs, { ramps, supports }: OtherP
     }
   }
 
-  rows.push({ kind: 'note', text: 'Counts are individual pieces; most KATO track is sold in packs.' });
+  rows.push({ kind: 'note', text: `Counts are individual pieces; most ${bom.vendor} track is sold in packs.` });
 
   if (ramps && ramps.ramps.length > 0) {
     rows.push({ kind: 'heading', text: 'Ramp parts' });

@@ -1,16 +1,26 @@
 import { describe, expect, it } from 'vitest';
-import { HEX_SIZE, hexCorners } from './hex';
-import { postCentres, POST_SIDE } from './supports';
+import { hexCorners } from './hex';
+import { postCentres } from './supports';
+import { TEST_SYSTEMS, gridOf, KATO_N } from '../testing/systems';
 
-describe('level support posts', () => {
+describe.each(TEST_SYSTEMS)('level support posts, $name', (sys) => {
+  const g = gridOf(sys);
   it('stand one post side in from each corner, towards the hex centre', () => {
-    // Corner to centre is HEX_SIZE = 248 / √3 = 143.18 mm, so a post with 8 mm sides is centred 135.18 mm out.
-    const centres = postCentres();
+    const centres = postCentres(g, sys.postSide);
     expect(centres).toHaveLength(6);
     centres.forEach((c, i) => {
-      expect(Math.hypot(c.x, c.y)).toBeCloseTo(HEX_SIZE - POST_SIDE, 6);
-      const corner = hexCorners()[i];
-      expect(Math.hypot(c.x - corner.x, c.y - corner.y)).toBeCloseTo(POST_SIDE, 6);
+      expect(Math.hypot(c.x, c.y)).toBeCloseTo(sys.hexEdge - sys.postSide, 2);
+      const corner = hexCorners(g)[i];
+      expect(Math.hypot(c.x - corner.x, c.y - corner.y)).toBeCloseTo(sys.postSide, 6);
     });
+  });
+});
+
+describe('level support posts, KATO N', () => {
+  const g = gridOf(KATO_N);
+  it('stand 135.18 mm out from the centre', () => {
+    // Corner to centre is 248 / √3 = 143.18 mm; a post with 8 mm sides is centred 8 mm in from the corner.
+    const [c] = postCentres(g, 8);
+    expect(Math.hypot(c.x, c.y)).toBeCloseTo(135.18, 2);
   });
 });

@@ -4,7 +4,10 @@
  * every branch continued on to a port.
  */
 import { advance, deg, type Point, type Pose, type Segment } from '../geometry/pose';
-import { MAX_OFFSET, portKey, portPose, type Port } from '../geometry/ports';
+import { portKey, portPose, type Port } from '../geometry/ports';
+import { KATO_N_GRID } from '../systems/katoN';
+
+const MAX_OFFSET = KATO_N_GRID.maxOffset;
 import { sampleRoute } from '../geometry/track';
 import { CROSSINGS, CROSSOVER, TURNOUTS, WYE } from './lineup';
 import {
@@ -51,7 +54,7 @@ export function topologyKey(kind: string, ports: Port[]): string {
 }
 
 function startPose(offset: number): Pose {
-  const p = portPose({ edge: 3, offset });
+  const p = portPose(KATO_N_GRID, { edge: 3, offset });
   return { ...p, heading: 0 };
 }
 

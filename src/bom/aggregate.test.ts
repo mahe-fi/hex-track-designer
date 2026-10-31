@@ -1,22 +1,26 @@
 import { describe, expect, it } from 'vitest';
 import { billOfMaterials, bomText } from './aggregate';
-import { expandPiece, RECIPES } from './recipes';
-import { piece } from '../catalog/pieces';
+import { expandPiece } from './recipes';
+import { pieceIn } from '../catalog/pieces';
+import { KATO_N } from '../testing/systems';
+import { appSystem } from '../testing/appSystems';
+
+const system = appSystem(KATO_N);
 
 const tiles = (...typeIds: string[]) => typeIds.map((typeId) => ({ typeId }));
 const qty = (bom: ReturnType<typeof billOfMaterials>) => Object.fromEntries(bom.lines.map((l) => [l.code, l.qty]));
 
-describe('recipes', () => {
+describe('recipes, KATO N', () => {
   it('only offers pieces that exist, with the laid piece itself as the default', () => {
-    for (const r of RECIPES) {
+    for (const r of system.recipes) {
       expect(r.options[0].parts).toEqual([{ code: r.code, qty: 1 }]);
-      for (const o of r.options) for (const p of o.parts) expect(() => piece(p.code)).not.toThrow();
+      for (const o of r.options) for (const p of o.parts) expect(() => pieceIn(system.pieces, p.code)).not.toThrow();
     }
   });
 
   it('keeps the same total length or angle in every option', () => {
     const extent = (code: string) => Number(code.match(/^S(\d+)/)?.[1] ?? code.match(/-(\d+)$/)?.[1]);
-    for (const r of RECIPES) {
+    for (const r of system.recipes) {
       for (const o of r.options) {
         expect(o.parts.reduce((sum, p) => sum + extent(p.code) * p.qty, 0)).toBe(extent(r.code));
       }
@@ -24,15 +28,15 @@ describe('recipes', () => {
   });
 
   it('expands a piece by preference, falling back to the default', () => {
-    expect(expandPiece('S248', { S248: '2xS124' })).toEqual([{ code: 'S124', qty: 2 }]);
-    expect(expandPiece('S248', { S248: 'nonsense' })).toEqual([{ code: 'S248', qty: 1 }]);
-    expect(expandPiece('S29', {})).toEqual([{ code: 'S29', qty: 1 }]);
+    expect(expandPiece(system.recipes, 'S248', { S248: '2xS124' })).toEqual([{ code: 'S124', qty: 2 }]);
+    expect(expandPiece(system.recipes, 'S248', { S248: 'nonsense' })).toEqual([{ code: 'S248', qty: 1 }]);
+    expect(expandPiece(system.recipes, 'S29', {})).toEqual([{ code: 'S29', qty: 1 }]);
   });
 });
 
-describe('bill of materials', () => {
+describe('bill of materials, KATO N', () => {
   it('counts individual KATO pieces, grouped and sorted by catalog number', () => {
-    const bom = billOfMaterials(tiles('straight', 'straight-double', 'curve-double', 'turnout-compact-L'));
+    const bom = billOfMaterials(system, tiles('straight', 'straight-double', 'curve-double', 'turnout-compact-L'));
     expect(bom.hexes).toBe(4);
     expect(bom.lines.map((l) => [l.qty, l.code, l.item, l.group])).toEqual([
       [3, 'S248', '20-000', 'Straight track'],
@@ -49,12 +53,12 @@ describe('bill of materials', () => {
   });
 
   it('needs no track pieces for a scenery tile', () => {
-    expect(billOfMaterials(tiles('scenery', 'scenery')).lines).toEqual([]);
-    expect(qty(billOfMaterials(tiles('straight', 'scenery')))).toEqual({ S248: 1 });
+    expect(billOfMaterials(system, tiles('scenery', 'scenery')).lines).toEqual([]);
+    expect(qty(billOfMaterials(system, tiles('straight', 'scenery')))).toEqual({ S248: 1 });
   });
 
   it('applies recipe preferences to every tile', () => {
-    const bom = billOfMaterials(tiles('straight', 'straight-triple', 'curve-r216', 'curve-r216'), {
+    const bom = billOfMaterials(system, tiles('straight', 'straight-triple', 'curve-r216', 'curve-r216'), {
       S248: 'S186+S62',
       'R216-45': '3xR216-15',
     });
@@ -62,23 +66,23 @@ describe('bill of materials', () => {
   });
 
   it('offers only the recipes for pieces in the layout', () => {
-    expect(billOfMaterials(tiles('s-track-L')).recipes).toEqual([]);
-    expect(billOfMaterials(tiles('curve-double')).recipes.map((r) => r.code)).toEqual(['R216-45', 'R249-45']);
-    expect(billOfMaterials(tiles('straight', 'curve-r216')).recipes.map((r) => r.code)).toEqual(['S248', 'R216-45']);
+    expect(billOfMaterials(system, tiles('s-track-L')).recipes).toEqual([]);
+    expect(billOfMaterials(system, tiles('curve-double')).recipes.map((r) => r.code)).toEqual(['R216-45', 'R249-45']);
+    expect(billOfMaterials(system, tiles('straight', 'curve-r216')).recipes.map((r) => r.code)).toEqual(['S248', 'R216-45']);
   });
 
   it('is empty for an empty layout', () => {
-    expect(billOfMaterials([])).toEqual({ hexes: 0, lines: [], included: [], recipes: [] });
+    expect(billOfMaterials(system, [])).toEqual({ hexes: 0, lines: [], included: [], recipes: [], vendor: 'KATO' });
   });
 
   it('formats a plain-text list', () => {
-    expect(bomText(billOfMaterials(tiles('straight', 's-track-L')))).toBe(
+    expect(bomText(billOfMaterials(system, tiles('straight', 's-track-L')))).toBe(
       ['HEX TRAK layout: 2 hexes', '', '1 × S248       KATO 20-000  Straight 248 mm', '2 × R481-15    KATO 20-160  Curve R481 15°'].join('\n'),
     );
   });
 
   it("lists the #4 turnout's own S60 and R481-15 as included, not to buy", () => {
-    const bom = billOfMaterials(tiles('turnout4-L', 'turnout4-R'));
+    const bom = billOfMaterials(system, tiles('turnout4-L', 'turnout4-R'));
     expect(qty(bom)).toEqual({ S62: 2, 'EP481-15L': 1, 'EP481-15R': 1 });
     expect(bom.included.map((l) => [l.code, l.qty])).toEqual([
       ['R481-15-4', 2],
@@ -89,7 +93,7 @@ describe('bill of materials', () => {
   });
 
   it('lists crossovers under turnouts, as KATO does (SX248 is a single crossover turnout)', () => {
-    const groups = Object.fromEntries(billOfMaterials(tiles('crossover-L', 'straight')).lines.map((l) => [l.code, l.group]));
+    const groups = Object.fromEntries(billOfMaterials(system, tiles('crossover-L', 'straight')).lines.map((l) => [l.code, l.group]));
     expect(groups).toEqual({ S248: 'Straight track', SX248L: 'Turnouts' });
   });
 });

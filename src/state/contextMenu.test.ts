@@ -3,6 +3,10 @@ import { contextMenuItems } from './contextMenu';
 import { emptyDoc } from './document';
 import { useEditor } from './editorStore';
 import { emptyHistory } from './history';
+import { appSystem } from '../testing/appSystems';
+import { KATO_N } from '../testing/systems';
+
+const system = appSystem(KATO_N);
 
 const s = () => useEditor.getState();
 const labels = (onTile: boolean) => contextMenuItems(s(), onTile).map((i) => i.label);
@@ -18,7 +22,7 @@ function place(...hexes: [number, number][]) {
 }
 
 describe('context menu items', () => {
-  beforeEach(() => useEditor.setState({ doc: emptyDoc, history: emptyHistory(), selectedIds: [], clipboard: null, drag: null, activeLevel: 0 }));
+  beforeEach(() => useEditor.setState({ doc: emptyDoc(system), history: emptyHistory(), selectedIds: [], clipboard: null, drag: null, activeLevel: 0 }));
 
   it('offers only paste on empty space, enabled once something is copied', () => {
     expect(labels(false)).toEqual(['Paste']);

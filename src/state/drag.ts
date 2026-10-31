@@ -4,6 +4,7 @@ import type { Point } from '../geometry/pose';
 import { newTileId, placeKey, type Layout, type PlacedTile } from './layout';
 import { newRampId, type Ramp } from './ramps';
 import { turnedRotation } from './selection';
+import type { TrackSystem } from '../systems/types';
 
 /** One tile in a drag, placed relative to the tile under the pointer (the anchor, offset 0,0). */
 export interface DraggedTile {
@@ -83,11 +84,11 @@ export function dropOverlaps(layout: Layout, drag: DragState | null): boolean {
 }
 
 /** Turn dragged tiles one 60° step about the anchor (1 clockwise, −1 anticlockwise). */
-export function rotateDrag(tiles: DraggedTile[], step: 1 | -1): DraggedTile[] {
+export function rotateDrag(system: TrackSystem, tiles: DraggedTile[], step: 1 | -1): DraggedTile[] {
   return tiles.map((t) => ({
     ...t,
     offset: rotateAround(t.offset, ORIGIN, step),
-    rotation: turnedRotation(t.typeId, t.rotation, step),
+    rotation: turnedRotation(system, t.typeId, t.rotation, step),
   }));
 }
 
@@ -95,13 +96,13 @@ export function rotateDrag(tiles: DraggedTile[], step: 1 | -1): DraggedTile[] {
  * Mirror dragged tiles as one piece across the mirror axis of the anchor tile (the one under the pointer):
  * offsets are mirrored and each tile becomes its mirror image, as mirrorGroup does on the layout.
  */
-export function mirrorDrag(tiles: DraggedTile[]): DraggedTile[] {
+export function mirrorDrag(system: TrackSystem, tiles: DraggedTile[]): DraggedTile[] {
   if (tiles.length === 0) return tiles;
-  const axis = mirrorAxis(tiles[0].typeId, tiles[0].rotation);
+  const axis = mirrorAxis(system, tiles[0].typeId, tiles[0].rotation);
   return tiles.map((t) => ({
     ...t,
     offset: mirrorAcross(t.offset, ORIGIN, axis),
-    ...mirroredTile(t.typeId, t.rotation, axis),
+    ...mirroredTile(system, t.typeId, t.rotation, axis),
   }));
 }
 
@@ -111,13 +112,13 @@ export function mirrorDrag(tiles: DraggedTile[]): DraggedTile[] {
  * Returns the new layout, the ids of the dropped tiles and new ramps for copied whole ramps (moved ramps keep theirs),
  * or null when the drag is off the canvas.
  */
-export function drop<L extends Layout>(layout: L, drag: DragState | null): { layout: L; ids: string[]; ramps: Ramp[] } | null {
+export function drop<L extends Layout>(system: TrackSystem, layout: L, drag: DragState | null): { layout: L; ids: string[]; ramps: Ramp[] } | null {
   if (!canDrop(drag)) return null;
   const placed = drag.tiles.map((t) => ({
     id: t.id ?? newTileId(),
     typeId: t.typeId,
     ...landing(t, drag.hex),
-    rotation: canonicalRotation(tileType(t.typeId), t.rotation),
+    rotation: canonicalRotation(system, tileType(system, t.typeId), t.rotation),
     level: t.level,
   }));
   const moving = movingIds(drag);

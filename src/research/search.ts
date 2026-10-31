@@ -6,9 +6,12 @@
  * outer runs are solved exactly so the end lands on a port; they are then snapped to lengths buildable from KATO
  * straights, and the result is kept if it still lands within the snap tolerance and stays inside the hex.
  */
-import { APOTHEM } from '../geometry/hex';
 import { advance, deg, type Point, type Pose, type Segment } from '../geometry/pose';
-import { MAX_OFFSET, portPose, SNAP_TOLERANCE, type Port } from '../geometry/ports';
+import { apothem } from '../geometry/grid';
+import { portPose, type Port } from '../geometry/ports';
+import { KATO_N_GRID } from '../systems/katoN';
+
+const MAX_OFFSET = KATO_N_GRID.maxOffset;
 import { sampleRoute } from '../geometry/track';
 import { CURVES, EXPANSION, STRAIGHTS, type StraightDef } from './lineup';
 
@@ -37,7 +40,7 @@ export const PHASE1_RULES: Rules = {
   // R183 waits for phase 4; the other compact curves (R150, R117) are left out as plain pieces.
   // The compact turnouts' own R150 diverging curves are still used.
   excluded: ['R183-45', 'R150-45', 'R117-45'],
-  tolerance: SNAP_TOLERANCE,
+  tolerance: KATO_N_GRID.snapTolerance,
   clearance: 30,
   bedMargin: 12,
   maxPath: 320,
@@ -233,7 +236,7 @@ const wrap = (d: number) => {
 export function insideDistance(p: Point): number {
   let max = -Infinity;
   for (let e = 0; e < 6; e++) max = Math.max(max, p.x * Math.cos(deg(60 * e)) + p.y * Math.sin(deg(60 * e)));
-  return APOTHEM - max;
+  return apothem(KATO_N_GRID) - max;
 }
 
 
@@ -288,7 +291,7 @@ export function routesFrom(ctx: SearchContext, start: Pose, headingDeg: number, 
       const my = shape.dx * u0.y + shape.dy * u0.x;
       for (let offset = -MAX_OFFSET; offset <= MAX_OFFSET; offset++) {
         const port: Port = { edge: edge as Port['edge'], offset };
-        const target = portPose(port);
+        const target = portPose(KATO_N_GRID, port);
         const dx = target.x - start.x - mx;
         const dy = target.y - start.y - my;
         const candidates: [RunOption, RunOption][] = [];

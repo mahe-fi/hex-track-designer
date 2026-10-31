@@ -1,7 +1,9 @@
 import { tileAssembly, tileType, type TileType } from '../catalog/tiles';
-import { APOTHEM, HEX_SIZE, hexToPixel, type Axial, type Bounds } from '../geometry/hex';
+import { apothem, hexSize, type Grid } from '../geometry/grid';
+import { hexToPixel, type Axial, type Bounds } from '../geometry/hex';
 import { assemblyPaths, hexOutlinePath, jointPoses, jointTick } from '../geometry/svg';
 import { aboveIds, drawingOrder, type PlacedTile } from '../state/layout';
+import type { TrackSystem } from '../systems/types';
 
 /** The track of one tile as SVG path data, in mm around the hex centre. */
 export interface TileDrawing {
@@ -12,23 +14,23 @@ export interface TileDrawing {
 }
 
 /** What a tile type looks like at a rotation (in 60° steps clockwise). */
-export function tileDrawing(tile: TileType, rotation = 0): TileDrawing {
-  const asm = tileAssembly(tile, rotation);
+export function tileDrawing(system: TrackSystem, tile: TileType, rotation = 0): TileDrawing {
+  const asm = tileAssembly(system, tile, rotation);
   return { tracks: assemblyPaths(asm), joints: jointPoses(asm).map((p) => jointTick(p)) };
 }
 
 /**
- * The rectangle the hexes cover, in mm. Pointy-top hexes are 248 mm wide (across the flats)
- * and 286.4 mm tall (corner to corner). Null for no hexes.
+ * The rectangle the hexes cover, in mm. Pointy-top hexes are the across-flats wide and two edges (corner to corner)
+ * tall. Null for no hexes.
  */
-export function layoutBounds(hexes: readonly Axial[]): Bounds | null {
+export function layoutBounds(g: Grid, hexes: readonly Axial[]): Bounds | null {
   if (hexes.length === 0) return null;
-  const centres = hexes.map(hexToPixel);
+  const centres = hexes.map((h) => hexToPixel(g, h));
   return {
-    minX: Math.min(...centres.map((c) => c.x)) - APOTHEM,
-    maxX: Math.max(...centres.map((c) => c.x)) + APOTHEM,
-    minY: Math.min(...centres.map((c) => c.y)) - HEX_SIZE,
-    maxY: Math.max(...centres.map((c) => c.y)) + HEX_SIZE,
+    minX: Math.min(...centres.map((c) => c.x)) - apothem(g),
+    maxX: Math.max(...centres.map((c) => c.x)) + apothem(g),
+    minY: Math.min(...centres.map((c) => c.y)) - hexSize(g),
+    maxY: Math.max(...centres.map((c) => c.y)) + hexSize(g),
   };
 }
 
@@ -38,8 +40,8 @@ const STYLE = {
   hex: ['fill="#fdc690" stroke="#222" stroke-width="1.5"', 'fill="#c9c3ef" stroke="#222" stroke-width="1.5"'],
   /** Added to the hex base of a tile over another, so the track below shows (as on the canvas). */
   aboveBase: 'fill-opacity="0.45"',
-  bed: 'fill="none" stroke="#8f8a88" stroke-width="12"',
-  rail: 'fill="none" stroke="#c9bfbc" stroke-width="7"',
+  bed: 'fill="none" stroke="#8f8a88"',
+  rail: 'fill="none" stroke="#c9bfbc"',
   joint: 'fill="none" stroke="#222" stroke-width="1.5"',
   label: 'font-family="helvetica" font-weight="bold" font-size="22" fill="#1a1a1a" text-anchor="middle"',
 };
@@ -57,27 +59,29 @@ const n = (v: number) => +v.toFixed(2);
  * tiles, by tile id (the ramp tile numbers, A1, A2…, which the parts list uses). Null for no tiles.
  */
 export function layoutSvg(
+  system: TrackSystem,
   tiles: readonly PlacedTile[],
   labels: ReadonlyMap<string, string> = new Map(),
 ): { svg: string; width: number; height: number } | null {
-  const b = layoutBounds(tiles);
+  const g = system.grid;
+  const b = layoutBounds(g, tiles);
   if (!b) return null;
   const x = b.minX - PADDING;
   const y = b.minY - PADDING;
   const width = b.maxX - b.minX + 2 * PADDING;
   const height = b.maxY - b.minY + 2 * PADDING;
-  const outline = hexOutlinePath();
+  const outline = hexOutlinePath(g);
 
   const above = aboveIds(tiles);
   const groups = drawingOrder(tiles).map((t) => {
-    const type = tileType(t.typeId);
-    const { tracks, joints } = tileDrawing(type, t.rotation);
-    const c = hexToPixel(t);
+    const type = tileType(system, t.typeId);
+    const { tracks, joints } = tileDrawing(system, type, t.rotation);
+    const c = hexToPixel(g, t);
     return [
       `<g transform="translate(${n(c.x)} ${n(c.y)})">`,
       `<path d="${outline}" ${STYLE.hex[t.level] ?? STYLE.hex[0]}${above.has(t.id) ? ` ${STYLE.aboveBase}` : ''}/>`,
-      ...tracks.map((d) => `<path d="${d}" ${STYLE.bed}/>`),
-      ...tracks.map((d) => `<path d="${d}" ${STYLE.rail}/>`),
+      ...tracks.map((d) => `<path d="${d}" ${STYLE.bed} stroke-width="${system.look.bedWidth}"/>`),
+      ...tracks.map((d) => `<path d="${d}" ${STYLE.rail} stroke-width="${system.look.railWidth}"/>`),
       ...joints.map((d) => `<path d="${d}" ${STYLE.joint}/>`),
       type.label ? `<text y="-30" ${STYLE.label}>${escapeXml(type.label)}</text>` : '',
       labels.has(t.id) ? `<text y="-40" ${STYLE.label}>${escapeXml(labels.get(t.id)!)}</text>` : '',

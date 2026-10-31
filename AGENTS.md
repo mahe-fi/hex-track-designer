@@ -15,6 +15,15 @@
 - Commit in meaningful, self-contained steps. Each commit should typecheck and pass the tests on its own.
 - **Pushing:** feature branches may be pushed to `origin` freely. Push `main` only when the user asks. Never force-push.
   GitHub is reached over SSH (the user's git config rewrites `https://github.com/` to `git@github.com:`).
+- **Z scale work goes through the `z-scale` branch** (see `docs/rokuhan-z-scale.md` §11). It is created from `main` once
+  milestone Z.0 (track systems in the code) is merged there. From then on:
+  - Branch each Z milestone (Z.1 onwards) from `z-scale`, in its own worktree as above, and open its pull request against
+    `z-scale`, not `main`. Merge into `z-scale` only after the user says so, as for `main`.
+  - N scale work carries on in branches from `main`, as before.
+  - Keep the two in step by merging `main` into `z-scale` (a merge commit; never rebase `z-scale`, never force-push it),
+    when the user asks or before a Z pull request that needs the latest `main`.
+  - `z-scale` is merged into `main` only when all the Z work is done, and only when the user says so.
+  - `z-scale` may be pushed like a feature branch.
 
 ## Code
 
@@ -41,6 +50,13 @@
   result inside the test itself and assert on that, as if it tested the app. Expected values come from an
   independent source: the HEX TRAK deck, KATO specifications, or a hand calculation written down in the test.
 - Name tests after the behaviour they check, so a failure explains itself.
+- **Track systems in tests:** reference figures for each track system (hex size, lane spacing, clearances and so on) live
+  in `src/testing/systems.ts`, written down from the sources, never imported from the app code. Rules that hold for any
+  system run once per system with `describe.each(TEST_SYSTEMS)`; tests of one system's pieces and values name the system
+  in their title (for example "bill of materials, KATO N"). `TEST_SYSTEMS` includes a made-up system
+  (`src/testing/madeUpSystem.ts`) with every figure different from KATO's, so a KATO number left in shared code fails a
+  test. `appSystem(sys)` (`src/testing/appSystems.ts`) gives the system object to test; `systems.ts` imports no app code,
+  so the e2e helpers can load it.
 - Check UI behaviour that matters (drag and drop, panels, layout at phone width) in a real browser before
   calling the work done. See "Browser checks" below.
 

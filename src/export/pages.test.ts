@@ -10,6 +10,10 @@ import {
   scaleBarLength,
   type PartsRow,
 } from './pages';
+import { KATO_N } from '../testing/systems';
+import { appSystem } from '../testing/appSystems';
+
+const system = appSystem(KATO_N);
 
 describe('drawing page', () => {
   it('turns A4 to landscape for a wide layout, leaving 12 mm margins and a 22 mm title block', () => {
@@ -71,13 +75,13 @@ describe('labels', () => {
   });
 });
 
-describe('printed parts list', () => {
+describe('printed parts list, KATO N', () => {
   it('lists pieces by group, then pieces included in packs, then the build options in use', () => {
     // Two straights built as 2 × S124 each; each #4 turnout tile adds an S62 and its turnout,
     // whose pack also holds an R481-15 and an S60 (left or right).
     const tiles = ['straight', 'straight', 'turnout4-L', 'turnout4-R'].map((typeId) => ({ typeId }));
     const prefs = { S248: '2xS124' };
-    expect(partsRows(billOfMaterials(tiles, prefs), prefs)).toEqual([
+    expect(partsRows(billOfMaterials(system, tiles, prefs), prefs)).toEqual([
       { kind: 'heading', text: 'Track pieces to buy' },
       { kind: 'group', text: 'Straight track' },
       { kind: 'part', qty: 4, code: 'S124', item: '20-020', description: 'Straight 124 mm' },
@@ -96,12 +100,12 @@ describe('printed parts list', () => {
   });
 
   it('shows the default build option when none was chosen, or the choice is unknown', () => {
-    const rows = partsRows(billOfMaterials([{ typeId: 'straight' }]), { S248: 'nonsense' });
+    const rows = partsRows(billOfMaterials(system, [{ typeId: 'straight' }]), { S248: 'nonsense' });
     expect(rows).toContainEqual({ kind: 'note', text: '248 mm straights: 1× S248 (20-000)' });
   });
 
   it('says so when there is no track', () => {
-    expect(partsRows(billOfMaterials([]), {})).toEqual([
+    expect(partsRows(billOfMaterials(system, []), {})).toEqual([
       { kind: 'heading', text: 'Track pieces to buy' },
       { kind: 'note', text: 'No track.' },
       { kind: 'note', text: 'Counts are individual pieces; most KATO track is sold in packs.' },

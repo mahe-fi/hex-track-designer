@@ -7,19 +7,18 @@ import { gridPath, hexOutlinePath, jointTick } from '../geometry/svg';
 import { checkConnections } from '../state/connections';
 import { dropOverlaps, landing, movingIds } from '../state/drag';
 import { useEditor } from '../state/editorStore';
-import { aboveIds, drawingOrder, LEVEL_SPACING, tileAt } from '../state/layout';
+import { aboveIds, drawingOrder, tileAt } from '../state/layout';
 import { conflictIds, rampStates, rampTilesById } from '../state/ramps';
 import { RampMarks } from './RampMarks';
 import { HexTile } from './HexTile';
 import { pan, screenToWorld, viewBox } from '../state/view';
 import { rotationFromWheel, wheelAction, wheelPixels } from '../state/wheel';
+import { systemOf } from '../state/document';
 
 /** Pointer travel (px) before a press on a tile turns into a drag. */
 const DRAG_THRESHOLD = 4;
 /** Above this many hexes on screen, the grid is not drawn. */
 const MAX_GRID_HEXES = 6000;
-
-const OUTLINE = hexOutlinePath();
 
 /** A point in client pixels as layout mm, or null when it's off the canvas. */
 function clientToWorld(svg: SVGSVGElement | null, clientX: number, clientY: number): Point | null {
@@ -34,7 +33,7 @@ function clientToWorld(svg: SVGSVGElement | null, clientX: number, clientY: numb
 /** The hex under a point in client pixels, or null when it's off the canvas. */
 function clientToHex(svg: SVGSVGElement | null, clientX: number, clientY: number): Axial | null {
   const p = clientToWorld(svg, clientX, clientY);
-  return p && pixelToHex(p);
+  return p && pixelToHex(systemOf(useEditor.getState().doc).grid, p);
 }
 
 /** Keep the store's canvasSize in step with an element's size on screen. */
@@ -62,6 +61,9 @@ export function Canvas() {
   const drag = useEditor((s) => s.drag);
   const selectedIds = useEditor((s) => s.selectedIds);
   const activeLevel = useEditor((s) => s.activeLevel);
+  const system = useEditor((s) => systemOf(s.doc));
+  const hexGrid = system.grid;
+  const outline = useMemo(() => hexOutlinePath(hexGrid), [hexGrid]);
 
   // Panning the view (drag on empty space, or middle button anywhere).
   const panRef = useRef<{ x: number; y: number; moved: boolean } | null>(null);
@@ -178,16 +180,16 @@ export function Canvas() {
     const w = size.width / view.scale;
     const h = size.height / view.scale;
     const bounds = { minX: view.cx - w / 2, minY: view.cy - h / 2, maxX: view.cx + w / 2, maxY: view.cy + h / 2 };
-    return gridPath(visibleHexes(bounds, MAX_GRID_HEXES));
-  }, [view, size]);
+    return gridPath(hexGrid, visibleHexes(hexGrid, bounds, MAX_GRID_HEXES));
+  }, [view, size, hexGrid]);
 
-  const ramps = useMemo(() => rampStates(layout), [layout]);
+  const ramps = useMemo(() => rampStates(system, layout), [system, layout]);
   const rampTiles = useMemo(() => rampTilesById(ramps), [ramps]);
   // Track ends that don't connect; tiles being moved are checked where they land, not where they were.
   const moving = useMemo(() => movingIds(drag), [drag]);
   const looseEnds = useMemo(
-    () => checkConnections(layout.tiles.filter((t) => !moving.has(t.id)), rampTiles).filter((e) => e.status !== 'connected'),
-    [layout.tiles, moving, rampTiles],
+    () => checkConnections(system, layout.tiles.filter((t) => !moving.has(t.id)), rampTiles).filter((e) => e.status !== 'connected'),
+    [system, layout.tiles, moving, rampTiles],
   );
 
   // Tiles lying on other tiles, or above or below a ramp, are drawn red, judged without the tiles being dragged away.
@@ -221,13 +223,13 @@ export function Canvas() {
       >
         <path className="grid" d={grid} />
         {shown.map((t, i) => {
-          const c = hexToPixel(t);
+          const c = hexToPixel(hexGrid, t);
           const passThrough = t.level !== activeLevel && activeHexes.has(`${t.q},${t.r}`);
           // Ramp tiles shade from the lower level's tint to the upper one's by the height of their middle.
           const ramp = rampTiles.get(t.id);
           const mix =
             ramp &&
-            (((ramp.entryHeight + ramp.exitHeight) / 2 / LEVEL_SPACING - ramp.lowLevel) / (ramp.highLevel - ramp.lowLevel)) * 100;
+            (((ramp.entryHeight + ramp.exitHeight) / 2 / system.sizes.levelSpacing - ramp.lowLevel) / (ramp.highLevel - ramp.lowLevel)) * 100;
           // Upper-level tiles cast a shadow on what's below; drawn with the first tile of each level above the ground.
           // Ramp tiles don't: they come down to the level below. Nor do tiles over another tile, whose see-through base
           // would show the shadow as a dark patch on the tile below.
@@ -238,8 +240,8 @@ export function Canvas() {
           return (
             <Fragment key={t.id}>
               {shadows.map((u) => {
-                const s = hexToPixel(u);
-                return <path key={`shadow:${u.id}`} className="level-shadow" transform={`translate(${s.x + 8} ${s.y + 10})`} d={OUTLINE} />;
+                const s = hexToPixel(hexGrid, u);
+                return <path key={`shadow:${u.id}`} className="level-shadow" transform={`translate(${s.x + 8} ${s.y + 10})`} d={outline} />;
               })}
               <g
                 transform={`translate(${c.x} ${c.y})`}
@@ -248,7 +250,7 @@ export function Canvas() {
                 className={`placed level-${t.level}${ramp ? ' ramp' : ''}${above.has(t.id) ? ' above' : ''}${overlapping.has(t.id) ? ' overlapping' : ''}`}
                 style={ramp ? ({ '--ramp-mix': `${mix!.toFixed(1)}%` } as React.CSSProperties) : undefined}
               >
-                <HexTile tile={tileType(t.typeId)} rotation={t.rotation} />
+                <HexTile tile={tileType(system, t.typeId)} rotation={t.rotation} />
               </g>
             </Fragment>
           );
@@ -257,14 +259,14 @@ export function Canvas() {
         <RampMarks ramps={ramps} tiles={layout.tiles} selectedIds={drag ? [] : selectedIds} moving={moving} />
         {!drag &&
           selected.map((t) => {
-            const c = hexToPixel(t);
-            return <path key={t.id} className="selection" transform={`translate(${c.x} ${c.y})`} d={OUTLINE} />;
+            const c = hexToPixel(hexGrid, t);
+            return <path key={t.id} className="selection" transform={`translate(${c.x} ${c.y})`} d={outline} />;
           })}
         {/* Drawn over the selection outline so ends on a selected tile stay visible. */}
         <g pointerEvents="none">
           {looseEnds.map((e) => {
-            const c = hexToPixel(e.hex);
-            const p = portPose(e.port);
+            const c = hexToPixel(hexGrid, e.hex);
+            const p = portPose(hexGrid, e.port);
             return (
               <path
                 key={`${e.tileId}:${e.port.edge}:${e.port.offset}`}
@@ -276,11 +278,11 @@ export function Canvas() {
         </g>
         {drag?.hex &&
           drag.tiles.map((t, i) => {
-            const c = hexToPixel(landing(t, drag.hex!));
+            const c = hexToPixel(hexGrid, landing(t, drag.hex!));
             return (
               <g key={i} transform={`translate(${c.x} ${c.y})`} pointerEvents="none">
                 <HexTile
-                  tile={tileType(t.typeId)}
+                  tile={tileType(system, t.typeId)}
                   rotation={t.rotation}
                   className={`level-${t.level} ${ghostOverlaps ? 'ghost blocked' : 'ghost'}`}
                 />

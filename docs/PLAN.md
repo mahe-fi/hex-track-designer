@@ -251,12 +251,16 @@ Client-only single-page app with no backend.
 
 ```
 src/
-  geometry/  hex.ts (axial coords, pixel <-> hex, rotation about a hex, bounds), pose.ts (poses, line/arc/shift segments),
-             ports.ts (edge + lane offset), track.ts (turtle builder, sampling), primitives.ts (track primitives,
-             mirroring), svg.ts (path data), supports.ts (level support posts in the tile corners)
-  catalog/   pieces.ts (KATO pieces: code, item no., group, routes, pack membership),
-             tiles.json (68 tiles, including a trackless scenery tile; right-hand variants as mirrorOf),
-             tiles.ts (loader, checks, palette tabs, rotations, mirror images, tracks through a tile)
+  systems/   types.ts (TrackSystem: grid, pieces, primitive set, palette categories, sizes, build options, vendor,
+             track look, tile catalog), index.ts (every system, by id),
+             katoN/ (KATO N: grid, pieces, primitives (kinds and the pieces that build them), recipes, tiles.json with
+             68 tiles including a trackless scenery tile and right-hand variants as mirrorOf)
+  geometry/  grid.ts (a system's hex size, lane spacing, lane limit, snap tolerance), hex.ts (axial coords, pixel <-> hex,
+             rotation about a hex, bounds), pose.ts (poses, line/arc/shift segments), ports.ts (edge + lane offset),
+             track.ts (turtle builder from a piece table, sampling), primitives.ts (placements, mirroring, start pose,
+             matching ends to ports), svg.ts (path data), supports.ts (level support posts in the tile corners)
+  catalog/   pieces.ts (the piece type and table lookup),
+             tiles.ts (checking a system's catalog, palette tabs, rotations, mirror images, tracks through a tile)
   bom/       recipes.ts (alternative ways to buy a piece), aggregate.ts (bill of materials, plain-text list),
              rampParts.ts (ramp base tiles and spacers), levelSupports.ts (posts under raised tiles)
   state/     layout.ts (placed tiles, levels, overlap, drawing order),
@@ -268,7 +272,9 @@ src/
              view.ts (pan/zoom maths), wheel.ts (wheel: rotate or zoom),
              shortcuts.ts (keyboard), connections.ts (open/mismatched track ends), persistence.ts (file format, autosave, import)
   export/    drawing.ts (print SVG, layout bounds), pages.ts (scale, page plan, parts rows), pdf.ts (jsPDF glue, browser only)
-  research/  tile-variant search behind docs/research (run with `pnpm research`, tested by `pnpm test:research`)
+  research/  KATO N tile-variant search behind docs/research (run with `pnpm research`, tested by `pnpm test:research`)
+  testing/   reference figures for each track system (systems.ts), the app's systems for them (appSystems.ts), and a
+             made-up test system (madeUpSystem.ts)
   ui/        Canvas, HexTile, RampMarks, Palette, BomPanel, Toolbar, LayoutName, ContextMenu, DragPreview, Notice,
              download.ts
 scripts/     research.ts (regenerates docs/research)
@@ -277,6 +283,9 @@ e2e/         Playwright smoke tests (*.e2e.ts) and helpers
 
 Everything outside `ui/` (and `export/pdf.ts`) is plain TypeScript with no React or DOM dependency and has unit tests
 next to it (`*.test.ts`), including the geometry checks in §1 as regression tests.
+
+Shared code takes the track system (or its grid) as a parameter; nothing outside `systems/` holds a system's figures.
+A layout records its system (`LayoutDoc.systemId`, file version 3), and the editor works with `systemOf(doc)`.
 
 ---
 

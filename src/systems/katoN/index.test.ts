@@ -1,0 +1,15 @@
+import { describe, expect, it } from 'vitest';
+import { KATO_N } from '.';
+import { KATO_N as REFERENCE } from '../../testing/systems';
+
+describe('KATO N track system', () => {
+  it('has the reference id and name', () => {
+    expect(KATO_N.id).toBe(REFERENCE.id);
+    expect(KATO_N.name).toBe(REFERENCE.name);
+  });
+
+
+  it('has the S248 straight that sets the hex size (the deck: one S248 across the flats)', () => {
+    expect(KATO_N.pieces.S248.routes).toEqual([[{ kind: 'line', length: REFERENCE.acrossFlats }]]);
+  });
+});

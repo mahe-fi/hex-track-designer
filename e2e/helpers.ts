@@ -1,4 +1,5 @@
 import { test as base, expect, type Page } from '@playwright/test';
+import { KATO_N } from '../src/testing/systems';
 
 /** Playwright's test, failing any test that logs a console error or throws an uncaught exception in the page. */
 export const test = base.extend<{ pageErrors: string[] }>({
@@ -71,11 +72,12 @@ export async function savedTiles(page: Page): Promise<Omit<SavedTile, 'id'>[]> {
 }
 
 /**
- * Screen position (CSS px) of a hex centre. Hand calculation for pointy-top hexes 248 mm across the flats:
- * x = 248 (q + r/2) mm, y = 248 · √3/2 · r ≈ 214.8 r mm. The SVG's own transform maps mm to the screen.
+ * Screen position (CSS px) of a hex centre. The app runs KATO N, whose hexes are D = 248 mm across the flats; for
+ * pointy-top hexes x = D (q + r/2), y = D · √3/2 · r (≈ 214.8 r mm). The SVG's own transform maps mm to the screen.
  */
 export async function hexOnScreen(page: Page, q: number, r: number): Promise<{ x: number; y: number }> {
-  const mm = { x: 248 * (q + r / 2), y: ((248 * Math.sqrt(3)) / 2) * r };
+  const d = KATO_N.acrossFlats;
+  const mm = { x: d * (q + r / 2), y: ((d * Math.sqrt(3)) / 2) * r };
   return page.evaluate(({ x, y }) => {
     const svg = document.querySelector<SVGSVGElement>('svg[aria-label="Layout canvas"]')!;
     const p = new DOMPoint(x, y).matrixTransform(svg.getScreenCTM()!);
