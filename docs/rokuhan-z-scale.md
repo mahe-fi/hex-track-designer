@@ -443,3 +443,16 @@ conflicts resolved in `z-scale` first (AGENTS.md, Git workflow).
     switch still applies, since it says whether the layout uses flex track at all. Clearing the selection brings back
     the tabs and filters. Plain logic on ports, from the connection check (milestone 1.6 of PLAN.md), tested without
     the UI.
+
+  ✔ Done 2026-11-01:
+  - The Rokuhan catalog has every three-lane tile of the research, 154 with the scenery tile (97 palette entries). The
+    101 it lacked were generated once from the research data and are kept by hand; their ids are the research's
+    (z014 for Z014) and a test checks each against its research row.
+  - Tabs come from what each system says its primitive kinds are (`features` in its primitive set; KATO's turnouts
+    carry sections #4, #6, Compact, Wye), in `src/catalog/palette.ts`. Tiles have no category any more.
+  - Track count: a turnout counts as one track that divides, a crossover as two. Scenery shows whatever the filter.
+  - Flex track is teal-green on the canvas and in the thumbnails, in light and dark mode; the PDF keeps one colour.
+  - *Fits here* (`src/state/fitsHere.ts`): a click on an empty hex picks it when open track ends on the active level
+    face it (a ramp counts at its height at that edge). Every such end must be met, and no track may run into a
+    neighbour with none there. Each fitting rotation is its own entry, turned to fit; a click puts it on the hex.
+    Show all, a click elsewhere, selecting tiles or changing level drops the pick.
