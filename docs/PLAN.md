@@ -438,29 +438,22 @@ possible. Whether to use flex track is the user's choice; the switch for it come
 
 **Phase 6**: publication (added 2026-11-01)
 
-The repository goes public, with a GitHub Pages site. It comes before the OpenSCAD customizer (phase 7), which needs both.
+The repository goes public. It comes before the OpenSCAD customizer (phase 7), which needs a public repository with
+GitHub Pages. The plan, with where things stand and who does what, is [`publication.md`](publication.md):
 
-- **6.1 Prepare the repository for publication and set up GitHub Pages.** On 2026-11-01 the repository is
-  **private**, has **no `LICENSE`** file, and **GitHub Pages is not enabled**; the customizer plan (phase 7) assumes all
-  three are done.
-  - *Licences:* a root `LICENSE` for the code (MIT, as the customizer plan says) and a README section on which licence
-    covers what; models get theirs (CC BY-NC-SA 4.0) in 7.1.
-  - *Review what becomes public:* the whole history, not just the latest commit. No third-party documents (PDFs, scans,
-    catalog pages: AGENTS.md already forbids them, so check that none ever slipped in), no secrets, no personal data
-    beyond what the owner chooses to show, no machine-specific paths. Check how the HEX TRAK name and deck, and KATO's and
-    Rokuhan's names, are used and credited.
-  - *Dependencies:* clear the Dependabot alerts on `main` (GitHub reported 9 on 2026-11-01).
-  - *README for outside readers:* what the app is, how to run it, the licence, how to contribute (or that it doesn't take
-    contributions).
-  - *Pages:* a `pages.yml` workflow that deploys from `main` after the CI checks pass, with Vite's `base` set to
-    `/hex-trak-designer/`. *To decide:* what the site serves: the designer app at the site root and the customizer under
-    a subpath, or the other way round (the customizer plan puts its gallery at the root).
-  - *The owner, not an agent,* makes the repository public, enables Pages with GitHub Actions as the source and changes
-    any other repository setting. An agent prepares everything else and stops at those steps.
-  - Done when the repository is public and the designer app runs from its Pages URL.
+- **6.1 Contact HEX TRAK's creators** about the name, credit and use of the deck, before anything else.
+- **6.2 History and branches:** everything on GitHub becomes public; merged branches, refs holding the old deck PDF,
+  the commit email, and a final scan.
+- **6.3 Licences and notices:** MIT for the code, CC BY-NC-SA for the models, a dependency licence check in CI, notices
+  in the published site, a trademark disclaimer.
+- **6.4 Security review and hardening:** untrusted layout files, no unsafe HTML, a Content Security Policy, dependency
+  alerts, workflow permissions, CodeQL, `SECURITY.md`.
+- **6.5 Documentation for outside readers:** README, contribution policy, a review of every document.
+- **6.6 Repository settings and going public:** the owner's checklist.
+
 **Phase 7**: parametric models in the browser (added 2026-11-01)
 
-A static customizer site on the Pages of phase 6: anyone can open a model page, set its OpenSCAD Customizer parameters,
+A static customizer site on GitHub Pages, once the repository is public (phase 6): anyone can open a model page, set its OpenSCAD Customizer parameters,
 preview it in 3D and download an STL, with OpenSCAD running in the browser as WebAssembly. Each model is also published
 on Printables with default STLs and a link back. The plan, with its technical decisions, repo layout, CI and risks, is
 [`openscad-customizer.md`](openscad-customizer.md); its phases become milestones 7.1–7.6.
@@ -482,7 +475,7 @@ on Printables with default STLs and a link back. The plan, with its technical de
   (AGENTS.md).
 - The designer app already sits at the repo root with its own Vite config, `e2e/` and `ci.yml`. The customizer goes in
   its own folder (`app/`, as the plan says) with its own Vite config and tests, and the existing CI is extended, not
-  replaced. `pages.yml` from 6.1 is extended to build both.
+  replaced. The Pages workflow builds both sites. *To decide:* which one is at the site root (the customizer plan puts its gallery there).
 - *Likely first models:* the printed parts in [`tile-design.md`](tile-design.md), such as ramp spacers and the Rokuhan
   curve guides (Z.5).
 
