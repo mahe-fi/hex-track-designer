@@ -59,17 +59,17 @@ The same three steps as the KATO search (milestone 1.4), in its own code:
 
   | Tile | ID | Pieces | Fit |
   |---|---|---|---|
-  | Straight | Z009 | S220 | exact |
-  | 60° curve | Z008 | F(R190.5-60) | 0.03 mm (radius rounded to 0.1 mm) |
-  | Double curve, outside / inside | Z023 / Z049 | R190.5 + R215.5 / R165.5 + R190.5 | 0.03 mm |
-  | Triple curve | Z068 | R165.5 + R190.5 + R215.5 | 0.03 mm |
-  | S-track | Z004/Z005 | 2 × R490-13 | 0.47 mm |
+  | Straight | Z002 | S220 | exact |
+  | 60° curve | Z007 | F(R190.5-60) | 0.03 mm (radius rounded to 0.1 mm) |
+  | Double curve, outside / inside | Z009 / Z022 | R190.5 + R215.5 / R165.5 + R190.5 | 0.03 mm |
+  | Triple curve | Z027 | R165.5 + R190.5 + R215.5 | 0.03 mm |
+  | S-track | Z054/Z055 | 2 × R490-13 | 0.47 mm |
   | Turnout to the next lane | Z116/Z117 | turnout + S110; turnout + R490-13 | 0.47 mm |
-  | Turnout and curve | Z136/Z137 | turnout tile plus F(R190.5-60) on the other lane | 0.47 mm |
-  | Curves in opposite corners | Z053 | 2 × F(R190.5-60) | 0.03 mm |
+  | Turnout and curve | Z124/Z125 | turnout tile plus F(R190.5-60) on the other lane | 0.47 mm |
+  | Curves in opposite corners | Z013 | 2 × F(R190.5-60) | 0.03 mm |
   | Double crossover | Z150 | DX220 | exact, if its spacing is 25 mm |
 
-- **New: a 60° curve that changes lane** (Z001/Z002), from one R016: 43.3 mm of straight flex and an R165.5 arc,
+- **New: a 60° curve that changes lane** (Z052/Z053), from one R016: 43.3 mm of straight flex and an R165.5 arc,
   216.6 mm of flex track in all. The lane change always takes the tighter radius: the arc has to fit the shorter of the
   two distances to where the track lines meet, and the straight takes the rest (25 · √3 = 43.3 mm). With five lanes there
   is also an R190.5 version.
@@ -82,7 +82,7 @@ The same three steps as the KATO search (milestone 1.4), in its own code:
 - **The R165.5 inner curve is everywhere:** 107 of the 153 tiles use it. If the test fit puts the minimum radius at
   R190.5 (check 7 in §9 of the study), 37 tiles remain (477 of the 837 with five lanes).
 - **Five lanes** add mostly parallel-track combinations: 432 of the 837 are turnout tiles, against 34 with three lanes.
-  What only five lanes give: a triple curve with R190.5 as its tightest curve (Z161 in the five-lane file:
+  What only five lanes give: a triple curve with R190.5 as its tightest curve (Z051 in the five-lane file:
   R190.5 + R215.5 + R240.5), four-track curves, and more turnout combinations (114 tiles with two turnouts or more,
   against 2).
 - **Printed curves needed** (the guides for milestone Z.5): with three lanes, R165.5, R190.5 and R215.5 for 60° curves,
@@ -100,24 +100,24 @@ option B doesn't arise.
 
   | Tile | ID | Pieces | Fit |
   |---|---|---|---|
-  | Straight | ZA008 | S220 + S55 | exact |
+  | Straight | ZA002 | S220 + S55 | exact |
   | 60° curve | ZA007 | S25 + 2 × R195-30 + S25 | 0.14 mm |
-  | Double curve | ZA020 | as above, plus S25 + 2 × R220-30 + S25 on the outer lane | 0.14 mm |
-  | S-track | ZA004/ZA005 | 2 × R490-13 + S55 | 0.47 mm |
+  | Double curve | ZA010 | as above, plus S25 + 2 × R220-30 + S25 on the outer lane | 0.14 mm |
+  | S-track | ZA014/ZA015 | 2 × R490-13 + S55 | 0.47 mm |
   | Turnout to the next lane | ZA037/ZA038 | turnout + S110 + S55; turnout + R490-13 + S55 | 0.47 mm |
-  | Junction: straight and a curve turning away | ZA028/ZA029 | S220 + S55; S25 + 2 × R195-30 + S25 | 0.14 mm |
-  | Turnout and curve | ZA049/ZA050 | turnout tile plus the 60° curve on the other lane | 0.47 mm |
+  | Junction: straight and a curve turning away | ZA008/ZA009 | S220 + S55; S25 + 2 × R195-30 + S25 | 0.14 mm |
+  | Turnout and curve | ZA051/ZA052 | turnout tile plus the 60° curve on the other lane | 0.47 mm |
   | Double crossover | ZA053 | DX220 + S55 on both tracks | exact, if its spacing is 25 mm |
-  | Triple curve R195 / R220 / R245 (five lanes) | ZA110 in the five-lane file | S25 + 2 × R…-30 + S25 per track | 0.14 mm |
+  | Triple curve R195 / R220 / R245 (five lanes) | ZA038 in the five-lane file | S25 + 2 × R…-30 + S25 per track | 0.14 mm |
 
-- **New: a 60° curve that changes lane, from stock** (ZA001/ZA002): two S25, then R195-30 and R220-30, ending one lane
+- **New: a 60° curve that changes lane, from stock** (ZA016/ZA017): two S25, then R195-30 and R220-30, ending one lane
   out, 0.14 mm off. The study didn't list it. It is option A's counterpart of option B's printed lane-change curve, and
   it makes curves possible on the lane where a plain curve can't go (below).
 - **No curve on the inside lane.** The lane inside R195 would need R170, which Rokuhan makes in 45° pieces only, and no
   other stock combination fits. So each lane pattern curves only one way: lane 0 and the outer lanes, never the inner
   ones. With three lanes a 60° curve fits on 2 of the 3 lanes (option B: all 3, the inner one at R165.5). This is why
   option A has fewer tiles: 54 against 153.
-- **Two turnouts facing each other** (ZA051/ZA052), as in option B.
+- **Two turnouts facing each other** (ZA047/ZA048), as in option B.
 - **No turnout branch reaches a 60° edge**, and **no crossing fits**, as in option B: the bigger hex doesn't change
   either.
 - **Fits come in three steps:** exact (straights and the double crossover), 0.14 mm (anything with a curve) and 0.47 mm
@@ -133,18 +133,18 @@ printed curve (checked in the tests). The worst fit is 0.6 mm, on one crossing t
 
 What printed curves add to option A:
 
-- **A curve on the inside lane** (ZAF011): F(R213.2-60), a pure arc of 137.5 · √3 − 25 = 213.2 mm. Stock track can't, as it
+- **A curve on the inside lane** (ZAF006): F(R213.2-60), a pure arc of 137.5 · √3 − 25 = 213.2 mm. Stock track can't, as it
   would need R170 in 30° pieces. It is in 276 tiles, the biggest single gain, and gives a **triple curve within three
-  lanes** (ZAF271): printed R213.2 inside, stock R195 in the middle, stock R220 outside. The inside curve has the larger
+  lanes** (ZAF039): printed R213.2 inside, stock R195 in the middle, stock R220 outside. The inside curve has the larger
   radius of the two because the stock curves start 25 mm in from the edge; by hand the tracks are 25 mm apart at the ends
   and 31.6 mm in the middle.
-- **Lane-change curves both ways:** stock track changes lane outwards only (ZAF003/ZAF004); printed curves change lane
-  inwards, F(S43.3+R188.2-60) (ZAF009/ZAF010), and two lanes over, F(S86.6+R163.2-60) (ZAF001/ZAF002).
+- **Lane-change curves both ways:** stock track changes lane outwards only (ZAF058/ZAF059); printed curves change lane
+  inwards, F(S43.3+R188.2-60) (ZAF052/ZAF053), and two lanes over, F(S86.6+R163.2-60) (ZAF054/ZAF055).
 - **A turnout branch to a 60° edge** (ZAF422/ZAF423): the turnout, then F(R172.6-47+S14.0), a printed curve of
   60° − 13° = 47°. Neither stock track nor option B can do this: in option B's smaller hex the 13° branch leaves no room.
   32 tiles use it.
-- **The 90° crossing fits** (ZAF560–ZAF566, 29 tiles): the crossing track's ends turn 30° or 60° to a port on printed
-  curves. The tightest is R149.6 (ZAF565/ZAF566), close to the R145 minimum. The 13° crossing still doesn't fit.
+- **The 90° crossing fits** (ZAF553–ZAF559, 29 tiles): the crossing track's ends turn 30° or 60° to a port on printed
+  curves. The tightest is R149.6 (ZAF553/ZAF554), close to the R145 minimum. The 13° crossing still doesn't fit.
 - **Printed curves needed:** the ones above plus the crossing curves, 12 in all (listed at the end of the data file). Every
   one fits in one 330 mm R016.
 
@@ -168,7 +168,7 @@ stock tiles and adds the most of the three: inside-lane curves, turnout branches
 neither of the others has. Its cost is option A's larger hex, and ten times as many tiles to choose from.
 
 Option B doesn't cover everything option A does: **8 three-lane tiles exist only in option A** (34 with five lanes),
-compared by their ports: ZA011/ZA012, ZA015/ZA016, ZA033/ZA034 and ZA041/ZA042. All of them, and all 34 with five lanes,
+compared by their ports: ZA024/ZA025, ZA030/ZA031, ZA035/ZA036 and ZA049/ZA050. All of them, and all 34 with five lanes,
 put a lane-change curve beside another track (an S-track, a curve or a turnout) that option B's printed lane-change curve
 can't keep 22 mm clear of. None of them is in the study's list or the proposed first catalog.
 
@@ -177,8 +177,8 @@ can't keep 22 mm clear of. None of them is in the study's list or the proposed f
 - **Three lanes** (✔ decided 2026-11-01), as in HEX TRAK: the planner's lane rules carry over unchanged, and the catalog
   stays reviewable. Five lanes are ruled out: the tile count explodes (837 in option B, 19,315 in option A with printed
   curves).
-- **A first catalog** like HEX TRAK's, from the three-lane file: Z009 straight, Z006 off-centre straight, Z008 curve,
-  Z023 and Z049 double curves, Z068 triple curve, Z004/Z005 S-track, Z116–Z119 turnouts, Z136/Z137 turnout and curve,
-  Z053 opposite-corner curves, Z001/Z002 lane-change curves, Z138/Z139 facing turnouts and Z150 double crossover.
+- **A first catalog** like HEX TRAK's, from the three-lane file: Z002 straight, Z001 off-centre straight, Z007 curve,
+  Z009 and Z022 double curves, Z027 triple curve, Z054/Z055 S-track, Z116–Z119 turnouts, Z124/Z125 turnout and curve,
+  Z013 opposite-corner curves, Z052/Z053 lane-change curves, Z138/Z139 facing turnouts and Z150 double crossover.
   Which tiles to take is your call.
 - **Settle before Z.4:** the minimum radius (R165.5 or R190.5), and the double crossover's track spacing.

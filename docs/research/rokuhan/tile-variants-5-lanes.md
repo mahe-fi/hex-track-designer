@@ -28,10 +28,11 @@ R190.5, F(S43.3+R165.5-60) the same with 43.3 mm of straight flex track before t
 | Junction connections | 12 |
 | Crossings that fit | 0 |
 | Tiles (rotations merged) | 837: 93 symmetric + 372 L/R pairs |
-| Plain track tiles | 353 |
-| Turnouts tiles | 432 |
-| Double crossover tiles | 52 |
-| Crossings tiles | 0 |
+| Straight tiles (1 / 2 / 3+ tracks) | 19 (3 / 6 / 10) |
+| Curve tiles (1 / 2 / 3+ tracks) | 86 (4 / 27 / 55) |
+| Lane change tiles (1 / 2 / 3+ tracks) | 248 (8 / 76 / 164) |
+| Turnout tiles (1 / 2 / 3+ tracks) | 400 (8 / 124 / 268) |
+| Crossing tiles (1 / 2 / 3+ tracks) | 84 (2 / 34 / 48) |
 | Tiles with no printed curve | 415 |
 
 ## Step 1: connections
@@ -93,369 +94,421 @@ Best variant per junction and port pattern (up to 3 variants kept per pattern fo
 
 ## Step 2: tiles
 
+Grouped as the planner's palette will be (milestone 5.3 of [PLAN.md](../../PLAN.md)): by the tile's main feature, the
+strongest of its tracks (crossing > turnout > lane change > curve > straight; lane change means S-tracks and curves that
+change lane), then by number of tracks, simplest first. A tile and its mirror image are next to each other.
+
 ![All tiles](gallery-5-lanes.svg)
 
 Stock track grey, printed curves blue.
 
-### Plain track (353)
+### Straight (19)
+
+#### 1 track (3)
 
 | ID | Tracks | Pieces | Fit error | Tightest curve | Printed | Mirror |
 |---|---|---|---|---|---|---|
-| Z001 | 60° curve, 1 lane over W−1–NE0 | 1× F(R165.5-60+S43.3) | 0.0 mm | R165.5 | 1 | Z002 |
-| Z002 | 60° curve, 1 lane over W0–NE+1 | 1× F(S43.3+R165.5-60) | 0.0 mm | R165.5 | 1 | Z001 |
-| Z003 | 60° curve W−1–NE+1 | 1× F(R215.5-60) | 0.0 mm | R215.5 | 1 | symmetric |
-| Z004 | 60° curve, 1 lane over W−1–NE+2 | 1× F(R190.5-60+S43.3) | 0.0 mm | R190.5 | 1 | Z005 |
-| Z005 | 60° curve, 1 lane over W−2–NE+1 | 1× F(R190.5-60+S43.3) | 0.0 mm | R190.5 | 1 | Z004 |
-| Z006 | S-curve, 1 lane W−1–E0 | 2× R490-13 | 0.5 mm | R490 | — | Z007 |
-| Z007 | S-curve, 1 lane W0–E+1 | 2× R490-13 | 0.5 mm | R490 | — | Z006 |
-| Z008 | straight W−1–E+1 | 1× S220 | 0.0 mm | — | — | symmetric |
-| Z009 | S-curve, 1 lane W−1–E+2 | 2× R490-13 | 0.5 mm | R490 | — | Z010 |
-| Z010 | S-curve, 1 lane W−2–E+1 | 2× R490-13 | 0.5 mm | R490 | — | Z009 |
-| Z011 | 60° curve W−1–SE+1 | 1× F(R165.5-60) | 0.0 mm | R165.5 | 1 | symmetric |
-| Z012 | 60° curve W−2–NE+2 | 1× F(R240.5-60) | 0.0 mm | R240.5 | 1 | symmetric |
-| Z013 | straight W−2–E+2 | 1× S220 | 0.0 mm | — | — | symmetric |
-| Z014 | 60° curve W0–SE0 | 1× F(R190.5-60) | 0.0 mm | R190.5 | 1 | symmetric |
-| Z015 | straight W0–E0 | 1× S220 | 0.0 mm | — | — | symmetric |
-| Z016 | 60° curve, 1 lane over W−2–NE+1<br>60° curve, 1 lane over W−1–NE0 | 1× F(R165.5-60+S43.3), 1× F(R190.5-60+S43.3) | 0.0 mm | R165.5 | 2 | Z017 |
-| Z017 | 60° curve, 1 lane over W−1–NE+2<br>60° curve, 1 lane over W0–NE+1 | 1× F(S43.3+R165.5-60), 1× F(S43.3+R190.5-60) | 0.0 mm | R165.5 | 2 | Z016 |
-| Z018 | 60° curve W−2–NE+2<br>60° curve, 1 lane over W−1–NE0 | 1× F(R165.5-60+S43.3), 1× F(R240.5-60) | 0.0 mm | R165.5 | 2 | Z019 |
-| Z019 | 60° curve W−2–NE+2<br>60° curve, 1 lane over W0–NE+1 | 1× F(R240.5-60), 1× F(S43.3+R165.5-60) | 0.0 mm | R165.5 | 2 | Z018 |
-| Z020 | S-curve, 1 lane W−2–E+1<br>60° curve, 1 lane over W−1–NE0 | 2× R490-13, 1× F(R165.5-60+S43.3) | 0.5 mm | R165.5 | 1 | Z021 |
-| Z021 | S-curve, 1 lane W−1–E+2<br>60° curve, 1 lane over NW0–E+1 | 2× R490-13, 1× F(S43.3+R165.5-60) | 0.5 mm | R165.5 | 1 | Z020 |
-| Z022 | straight W−2–E+2<br>60° curve, 1 lane over W−1–NE0 | 1× S220, 1× F(R165.5-60+S43.3) | 0.0 mm | R165.5 | 1 | Z023 |
-| Z023 | straight W−2–E+2<br>60° curve, 1 lane over NW0–E+1 | 1× S220, 1× F(S43.3+R165.5-60) | 0.0 mm | R165.5 | 1 | Z022 |
-| Z024 | 60° curve W−1–SE+1<br>60° curve, 1 lane over SE−1–W0 | 1× F(R165.5-60), 1× F(R165.5-60+S43.3) | 0.0 mm | R165.5 | 2 | Z025 |
-| Z025 | 60° curve W−1–SE+1<br>60° curve, 1 lane over SE0–W+1 | 1× F(R165.5-60), 1× F(S43.3+R165.5-60) | 0.0 mm | R165.5 | 2 | Z024 |
-| Z026 | 60° curve W−1–SE+1<br>60° curve, 1 lane over NE−1–SE0 | 1× F(R165.5-60), 1× F(R165.5-60+S43.3) | 0.0 mm | R165.5 | 2 | Z027 |
-| Z027 | 60° curve W−1–SE+1<br>60° curve, 1 lane over W0–NE+1 | 1× F(R165.5-60), 1× F(S43.3+R165.5-60) | 0.0 mm | R165.5 | 2 | Z026 |
-| Z028 | straight W−1–E+1<br>60° curve, 1 lane over NW−1–E0 | 1× S220, 1× F(R165.5-60+S43.3) | 0.0 mm | R165.5 | 1 | Z029 |
-| Z029 | straight W−1–E+1<br>60° curve, 1 lane over W0–NE+1 | 1× S220, 1× F(S43.3+R165.5-60) | 0.0 mm | R165.5 | 1 | Z028 |
-| Z030 | S-curve, 1 lane W−2–E+1<br>60° curve, 1 lane over NW−1–E0 | 2× R490-13, 1× F(R165.5-60+S43.3) | 0.5 mm | R165.5 | 1 | Z031 |
-| Z031 | S-curve, 1 lane W−1–E+2<br>60° curve, 1 lane over W0–NE+1 | 2× R490-13, 1× F(S43.3+R165.5-60) | 0.5 mm | R165.5 | 1 | Z030 |
-| Z032 | S-curve, 1 lane W−1–E+2<br>60° curve, 1 lane over NW−1–E0 | 2× R490-13, 1× F(R165.5-60+S43.3) | 0.5 mm | R165.5 | 1 | Z033 |
-| Z033 | S-curve, 1 lane W−2–E+1<br>60° curve, 1 lane over W0–NE+1 | 2× R490-13, 1× F(S43.3+R165.5-60) | 0.5 mm | R165.5 | 1 | Z032 |
-| Z034 | straight W−2–E+2<br>60° curve, 1 lane over NW−1–E0 | 1× S220, 1× F(R165.5-60+S43.3) | 0.0 mm | R165.5 | 1 | Z035 |
-| Z035 | straight W−2–E+2<br>60° curve, 1 lane over W0–NE+1 | 1× S220, 1× F(S43.3+R165.5-60) | 0.0 mm | R165.5 | 1 | Z034 |
-| Z036 | 60° curve, 1 lane over W−1–NE0<br>60° curve, 1 lane over E−1–SW0 | 2× F(R165.5-60+S43.3) | 0.0 mm | R165.5 | 2 | Z037 |
-| Z037 | 60° curve, 1 lane over W0–NE+1<br>60° curve, 1 lane over E0–SW+1 | 2× F(S43.3+R165.5-60) | 0.0 mm | R165.5 | 2 | Z036 |
-| Z038 | 60° curve, 1 lane over W−1–NE0<br>60° curve SW0–E0 | 1× F(R165.5-60+S43.3), 1× F(R190.5-60) | 0.0 mm | R165.5 | 2 | Z039 |
-| Z039 | 60° curve W0–SE0<br>60° curve, 1 lane over NW0–E+1 | 1× F(R190.5-60), 1× F(S43.3+R165.5-60) | 0.0 mm | R165.5 | 2 | Z038 |
-| Z040 | 60° curve, 1 lane over W−1–NE0<br>60° curve, 1 lane over E0–SW+1 | 1× F(R165.5-60+S43.3), 1× F(S43.3+R165.5-60) | 0.0 mm | R165.5 | 2 | symmetric |
-| Z041 | 60° curve W−1–SE+1<br>60° curve, 1 lane over NW−1–E0 | 1× F(R165.5-60), 1× F(R165.5-60+S43.3) | 0.0 mm | R165.5 | 2 | Z042 |
-| Z042 | 60° curve W−1–SE+1<br>60° curve, 1 lane over NW0–E+1 | 1× F(R165.5-60), 1× F(S43.3+R165.5-60) | 0.0 mm | R165.5 | 2 | Z041 |
-| Z043 | 60° curve W−2–NE+2<br>60° curve W−1–NE+1 | 1× F(R215.5-60), 1× F(R240.5-60) | 0.0 mm | R215.5 | 2 | symmetric |
-| Z044 | S-curve, 1 lane W−2–E+1<br>60° curve W−1–NE+1 | 2× R490-13, 1× F(R215.5-60) | 0.5 mm | R215.5 | 1 | Z045 |
-| Z045 | S-curve, 1 lane W−1–E+2<br>60° curve NW−1–E+1 | 2× R490-13, 1× F(R215.5-60) | 0.5 mm | R215.5 | 1 | Z044 |
-| Z046 | straight W−2–E+2<br>60° curve W−1–NE+1 | 1× S220, 1× F(R215.5-60) | 0.0 mm | R215.5 | 1 | Z047 |
-| Z047 | straight W−2–E+2<br>60° curve NW−1–E+1 | 1× S220, 1× F(R215.5-60) | 0.0 mm | R215.5 | 1 | Z046 |
-| Z048 | 60° curve W−1–NE+1<br>60° curve NE0–W0 | 1× F(R190.5-60), 1× F(R215.5-60) | 0.0 mm | R190.5 | 2 | symmetric |
-| Z049 | 60° curve W−1–SE+1<br>60° curve SE−1–W+1 | 1× F(R165.5-60), 1× F(R215.5-60) | 0.0 mm | R165.5 | 2 | symmetric |
-| Z050 | 60° curve W−1–NE+1<br>60° curve SW0–E0 | 1× F(R190.5-60), 1× F(R215.5-60) | 0.0 mm | R190.5 | 2 | symmetric |
-| Z051 | 60° curve W−1–SE+1<br>60° curve NW−1–E+1 | 1× F(R165.5-60), 1× F(R215.5-60) | 0.0 mm | R165.5 | 2 | symmetric |
-| Z052 | straight W−2–E+2<br>60° curve, 1 lane over W−1–NE+2 | 1× S220, 1× F(R190.5-60+S43.3) | 0.0 mm | R190.5 | 1 | Z053 |
-| Z053 | straight W−2–E+2<br>60° curve, 1 lane over NW−2–E+1 | 1× S220, 1× F(R190.5-60+S43.3) | 0.0 mm | R190.5 | 1 | Z052 |
-| Z054 | 60° curve, 1 lane over W−1–NE+2<br>60° curve NE0–W0 | 1× F(R190.5-60), 1× F(R190.5-60+S43.3) | 0.0 mm | R190.5 | 2 | Z055 |
-| Z055 | 60° curve, 1 lane over W−2–NE+1<br>60° curve NE0–W0 | 1× F(R190.5-60), 1× F(R190.5-60+S43.3) | 0.0 mm | R190.5 | 2 | Z054 |
-| Z056 | 60° curve W−1–SE+1<br>60° curve, 1 lane over SE−1–W+2 | 1× F(R165.5-60), 1× F(R190.5-60+S43.3) | 0.0 mm | R165.5 | 2 | Z057 |
-| Z057 | 60° curve, 1 lane over W−2–NE+1<br>60° curve NE−1–W+1 | 1× F(R165.5-60), 1× F(R190.5-60+S43.3) | 0.0 mm | R165.5 | 2 | Z056 |
-| Z058 | 60° curve W−1–SE+1<br>60° curve, 1 lane over NW−1–E+2 | 1× F(R165.5-60), 1× F(R190.5-60+S43.3) | 0.0 mm | R165.5 | 2 | Z059 |
-| Z059 | 60° curve, 1 lane over W−2–NE+1<br>60° curve SW−1–E+1 | 1× F(R165.5-60), 1× F(R190.5-60+S43.3) | 0.0 mm | R165.5 | 2 | Z058 |
-| Z060 | S-curve, 1 lane W−2–E+1<br>S-curve, 1 lane W−1–E0 | 4× R490-13 | 0.5 mm | R490 | — | Z061 |
-| Z061 | S-curve, 1 lane W−1–E+2<br>S-curve, 1 lane W0–E+1 | 4× R490-13 | 0.5 mm | R490 | — | Z060 |
-| Z062 | straight W−2–E+2<br>S-curve, 1 lane W−1–E0 | 1× S220, 2× R490-13 | 0.5 mm | R490 | — | Z063 |
-| Z063 | straight W−2–E+2<br>S-curve, 1 lane W0–E+1 | 1× S220, 2× R490-13 | 0.5 mm | R490 | — | Z062 |
-| Z064 | S-curve, 1 lane W−1–E0<br>60° curve NE0–W0 | 2× R490-13, 1× F(R190.5-60) | 0.5 mm | R190.5 | 1 | Z065 |
-| Z065 | S-curve, 1 lane W0–E+1<br>60° curve E0–NW0 | 2× R490-13, 1× F(R190.5-60) | 0.5 mm | R190.5 | 1 | Z064 |
-| Z066 | S-curve, 1 lane W−1–E0<br>S-curve, 1 lane E−1–W0 | 4× R490-13 | 0.5 mm | R490 | — | Z067 |
-| Z067 | S-curve, 1 lane W0–E+1<br>S-curve, 1 lane E0–W+1 | 4× R490-13 | 0.5 mm | R490 | — | Z066 |
-| Z068 | S-curve, 1 lane W−1–E0<br>60° curve NE−1–W+1 | 2× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z069 |
-| Z069 | 60° curve W−1–SE+1<br>S-curve, 1 lane E0–W+1 | 2× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z068 |
-| Z070 | S-curve, 1 lane W−1–E0<br>straight E−1–W+1 | 1× S220, 2× R490-13 | 0.5 mm | R490 | — | Z071 |
-| Z071 | straight W−1–E+1<br>S-curve, 1 lane E0–W+1 | 1× S220, 2× R490-13 | 0.5 mm | R490 | — | Z070 |
-| Z072 | S-curve, 1 lane W−2–E+1<br>S-curve, 1 lane E−1–W0 | 4× R490-13 | 0.5 mm | R490 | — | Z073 |
-| Z073 | S-curve, 1 lane W−1–E+2<br>S-curve, 1 lane E0–W+1 | 4× R490-13 | 0.5 mm | R490 | — | Z072 |
-| Z074 | S-curve, 1 lane W−1–E0<br>S-curve, 1 lane E−1–W+2 | 4× R490-13 | 0.5 mm | R490 | — | Z075 |
-| Z075 | S-curve, 1 lane W−2–E+1<br>S-curve, 1 lane E0–W+1 | 4× R490-13 | 0.5 mm | R490 | — | Z074 |
-| Z076 | straight W−2–E+2<br>S-curve, 1 lane E−1–W0 | 1× S220, 2× R490-13 | 0.5 mm | R490 | — | Z077 |
-| Z077 | straight W−2–E+2<br>S-curve, 1 lane E0–W+1 | 1× S220, 2× R490-13 | 0.5 mm | R490 | — | Z076 |
-| Z078 | S-curve, 1 lane W−1–E0<br>60° curve E−1–NW+1 | 2× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z079 |
-| Z079 | 60° curve W−1–SE+1<br>S-curve, 1 lane SE0–NW+1 | 2× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z078 |
-| Z080 | S-curve, 1 lane W−1–E0<br>60° curve SW−1–E+1 | 2× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z081 |
-| Z081 | 60° curve W−1–SE+1<br>S-curve, 1 lane W0–E+1 | 2× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z080 |
-| Z082 | straight W−2–E+2<br>straight W−1–E+1 | 2× S220 | 0.0 mm | — | — | symmetric |
-| Z083 | straight W−1–E+1<br>60° curve NE0–W0 | 1× S220, 1× F(R190.5-60) | 0.0 mm | R190.5 | 1 | Z084 |
-| Z084 | straight W−1–E+1<br>60° curve E0–NW0 | 1× S220, 1× F(R190.5-60) | 0.0 mm | R190.5 | 1 | Z083 |
-| Z085 | straight W−1–E+1<br>straight W0–E0 | 2× S220 | 0.0 mm | — | — | symmetric |
-| Z086 | straight W−1–E+1<br>60° curve NE−1–W+1 | 1× S220, 1× F(R165.5-60) | 0.0 mm | R165.5 | 1 | Z087 |
-| Z087 | straight W−1–E+1<br>60° curve E−1–NW+1 | 1× S220, 1× F(R165.5-60) | 0.0 mm | R165.5 | 1 | Z086 |
-| Z088 | straight W−1–E+1<br>straight E−1–W+1 | 2× S220 | 0.0 mm | — | — | symmetric |
-| Z089 | S-curve, 1 lane W−2–E+1<br>straight E−1–W+1 | 1× S220, 2× R490-13 | 0.5 mm | R490 | — | Z090 |
-| Z090 | straight W−1–E+1<br>S-curve, 1 lane E−1–W+2 | 1× S220, 2× R490-13 | 0.5 mm | R490 | — | Z089 |
-| Z091 | straight W−2–E+2<br>straight E−1–W+1 | 2× S220 | 0.0 mm | — | — | symmetric |
-| Z092 | S-curve, 1 lane W−1–E+2<br>60° curve NE0–W0 | 2× R490-13, 1× F(R190.5-60) | 0.5 mm | R190.5 | 1 | Z093 |
-| Z093 | S-curve, 1 lane W−2–E+1<br>60° curve E0–NW0 | 2× R490-13, 1× F(R190.5-60) | 0.5 mm | R190.5 | 1 | Z092 |
-| Z094 | S-curve, 1 lane W−1–E+2<br>straight W0–E0 | 1× S220, 2× R490-13 | 0.5 mm | R490 | — | Z095 |
-| Z095 | S-curve, 1 lane W−2–E+1<br>straight W0–E0 | 1× S220, 2× R490-13 | 0.5 mm | R490 | — | Z094 |
-| Z096 | S-curve, 1 lane W−1–E+2<br>60° curve NE−1–W+1 | 2× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z097 |
-| Z097 | S-curve, 1 lane W−2–E+1<br>60° curve E−1–NW+1 | 2× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z096 |
-| Z098 | S-curve, 1 lane W−2–E+1<br>S-curve, 1 lane E−1–W+2 | 4× R490-13 | 0.5 mm | R490 | — | symmetric |
-| Z099 | S-curve, 1 lane W−1–E+2<br>S-curve, 1 lane E−1–W+2 | 4× R490-13 | 0.5 mm | R490 | — | Z100 |
-| Z100 | S-curve, 1 lane W−2–E+1<br>S-curve, 1 lane E−2–W+1 | 4× R490-13 | 0.5 mm | R490 | — | Z099 |
-| Z101 | straight W−2–E+2<br>S-curve, 1 lane E−1–W+2 | 1× S220, 2× R490-13 | 0.5 mm | R490 | — | Z102 |
-| Z102 | S-curve, 1 lane W−2–E+1<br>straight E−2–W+2 | 1× S220, 2× R490-13 | 0.5 mm | R490 | — | Z101 |
-| Z103 | S-curve, 1 lane W−1–E+2<br>60° curve E0–NW0 | 2× R490-13, 1× F(R190.5-60) | 0.5 mm | R190.5 | 1 | Z104 |
-| Z104 | S-curve, 1 lane W−2–E+1<br>60° curve NE0–W0 | 2× R490-13, 1× F(R190.5-60) | 0.5 mm | R190.5 | 1 | Z103 |
-| Z105 | S-curve, 1 lane W−1–E+2<br>60° curve E−1–NW+1 | 2× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z106 |
-| Z106 | S-curve, 1 lane W−2–E+1<br>60° curve NE−1–W+1 | 2× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z105 |
-| Z107 | 60° curve W−1–SE+1<br>60° curve NE0–W0 | 1× F(R165.5-60), 1× F(R190.5-60) | 0.0 mm | R165.5 | 2 | Z108 |
-| Z108 | 60° curve W−1–SE+1<br>60° curve SE0–NE0 | 1× F(R165.5-60), 1× F(R190.5-60) | 0.0 mm | R165.5 | 2 | Z107 |
-| Z109 | 60° curve W−1–SE+1<br>straight W0–E0 | 1× S220, 1× F(R165.5-60) | 0.0 mm | R165.5 | 1 | Z110 |
-| Z110 | 60° curve W−1–SE+1<br>straight NW0–SE0 | 1× S220, 1× F(R165.5-60) | 0.0 mm | R165.5 | 1 | Z109 |
-| Z111 | 60° curve W−1–SE+1<br>60° curve W0–SE0 | 1× F(R165.5-60), 1× F(R190.5-60) | 0.0 mm | R165.5 | 2 | symmetric |
-| Z112 | 60° curve W−1–SE+1<br>60° curve NE−1–W+1 | 2× F(R165.5-60) | 0.0 mm | R165.5 | 2 | symmetric |
-| Z113 | straight W−2–E+2<br>60° curve E−1–NW+1 | 1× S220, 1× F(R165.5-60) | 0.0 mm | R165.5 | 1 | Z114 |
-| Z114 | straight W−2–E+2<br>60° curve NE−1–W+1 | 1× S220, 1× F(R165.5-60) | 0.0 mm | R165.5 | 1 | Z113 |
-| Z115 | 60° curve W−2–NE+2<br>60° curve NE−1–W+1 | 1× F(R165.5-60), 1× F(R240.5-60) | 0.0 mm | R165.5 | 2 | symmetric |
-| Z116 | 60° curve W−2–NE+2<br>60° curve SW−1–E+1 | 1× F(R165.5-60), 1× F(R240.5-60) | 0.0 mm | R165.5 | 2 | symmetric |
-| Z117 | 60° curve W−1–SE+1<br>60° curve E0–NW0 | 1× F(R165.5-60), 1× F(R190.5-60) | 0.0 mm | R165.5 | 2 | symmetric |
-| Z118 | 60° curve W−1–SE+1<br>60° curve E−1–NW+1 | 2× F(R165.5-60) | 0.0 mm | R165.5 | 2 | symmetric |
-| Z119 | 60° curve W−2–NE+2<br>60° curve NE0–W0 | 1× F(R190.5-60), 1× F(R240.5-60) | 0.0 mm | R190.5 | 2 | symmetric |
-| Z120 | straight W−2–E+2<br>60° curve NE0–W0 | 1× S220, 1× F(R190.5-60) | 0.0 mm | R190.5 | 1 | Z121 |
-| Z121 | straight W−2–E+2<br>60° curve E0–NW0 | 1× S220, 1× F(R190.5-60) | 0.0 mm | R190.5 | 1 | Z120 |
-| Z122 | straight W−2–E+2<br>straight W0–E0 | 2× S220 | 0.0 mm | — | — | symmetric |
-| Z123 | straight W−2–E+2<br>straight E−2–W+2 | 2× S220 | 0.0 mm | — | — | symmetric |
-| Z124 | 60° curve W0–SE0<br>60° curve E0–NW0 | 2× F(R190.5-60) | 0.0 mm | R190.5 | 2 | symmetric |
-| Z125 | 60° curve, 1 lane over W−2–NE+1<br>60° curve NE−1–W+1<br>60° curve, 1 lane over W−1–NE0 | 1× F(R165.5-60), 1× F(R165.5-60+S43.3), 1× F(R190.5-60+S43.3) | 0.0 mm | R165.5 | 3 | Z126 |
-| Z126 | 60° curve W−1–SE+1<br>60° curve, 1 lane over SE−1–W+2<br>60° curve, 1 lane over SE0–W+1 | 1× F(R165.5-60), 1× F(R190.5-60+S43.3), 1× F(S43.3+R165.5-60) | 0.0 mm | R165.5 | 3 | Z125 |
-| Z127 | straight W−2–E+2<br>60° curve, 1 lane over NW−2–E+1<br>60° curve, 1 lane over NW−1–E0 | 1× S220, 1× F(R165.5-60+S43.3), 1× F(R190.5-60+S43.3) | 0.0 mm | R165.5 | 2 | Z128 |
-| Z128 | straight W−2–E+2<br>60° curve, 1 lane over W−1–NE+2<br>60° curve, 1 lane over W0–NE+1 | 1× S220, 1× F(R190.5-60+S43.3), 1× F(S43.3+R165.5-60) | 0.0 mm | R165.5 | 2 | Z127 |
-| Z129 | 60° curve, 1 lane over W−2–NE+1<br>60° curve SW−1–E+1<br>60° curve, 1 lane over W−1–NE0 | 1× F(R165.5-60), 1× F(R165.5-60+S43.3), 1× F(R190.5-60+S43.3) | 0.0 mm | R165.5 | 3 | Z130 |
-| Z130 | 60° curve W−1–SE+1<br>60° curve, 1 lane over NW−1–E+2<br>60° curve, 1 lane over NW0–E+1 | 1× F(R165.5-60), 1× F(R190.5-60+S43.3), 1× F(S43.3+R165.5-60) | 0.0 mm | R165.5 | 3 | Z129 |
-| Z131 | 60° curve W−2–NE+2<br>60° curve NE−1–W+1<br>60° curve, 1 lane over W−1–NE0 | 1× F(R165.5-60), 1× F(R165.5-60+S43.3), 1× F(R240.5-60) | 0.0 mm | R165.5 | 3 | Z132 |
-| Z132 | 60° curve W−2–NE+2<br>60° curve NE−1–W+1<br>60° curve, 1 lane over W0–NE+1 | 1× F(R165.5-60), 1× F(R240.5-60), 1× F(S43.3+R165.5-60) | 0.0 mm | R165.5 | 3 | Z131 |
-| Z133 | 60° curve W−2–NE+2<br>60° curve SW−1–E+1<br>60° curve, 1 lane over W−1–NE0 | 1× F(R165.5-60), 1× F(R165.5-60+S43.3), 1× F(R240.5-60) | 0.0 mm | R165.5 | 3 | Z134 |
-| Z134 | 60° curve W−2–NE+2<br>60° curve SW−1–E+1<br>60° curve, 1 lane over W0–NE+1 | 1× F(R165.5-60), 1× F(R240.5-60), 1× F(S43.3+R165.5-60) | 0.0 mm | R165.5 | 3 | Z133 |
-| Z135 | S-curve, 1 lane W−2–E+1<br>60° curve NE−1–W+1<br>60° curve, 1 lane over W−1–NE0 | 2× R490-13, 1× F(R165.5-60), 1× F(R165.5-60+S43.3) | 0.5 mm | R165.5 | 2 | Z136 |
-| Z136 | S-curve, 1 lane W−1–E+2<br>60° curve E−1–NW+1<br>60° curve, 1 lane over NW0–E+1 | 2× R490-13, 1× F(R165.5-60), 1× F(S43.3+R165.5-60) | 0.5 mm | R165.5 | 2 | Z135 |
-| Z137 | straight W−2–E+2<br>60° curve NE−1–W+1<br>60° curve, 1 lane over W−1–NE0 | 1× S220, 1× F(R165.5-60), 1× F(R165.5-60+S43.3) | 0.0 mm | R165.5 | 2 | Z138 |
-| Z138 | straight W−2–E+2<br>60° curve E−1–NW+1<br>60° curve, 1 lane over NW0–E+1 | 1× S220, 1× F(R165.5-60), 1× F(S43.3+R165.5-60) | 0.0 mm | R165.5 | 2 | Z137 |
-| Z139 | 60° curve W−1–SE+1<br>60° curve NE−1–W+1<br>60° curve, 1 lane over SE−1–W0 | 2× F(R165.5-60), 1× F(R165.5-60+S43.3) | 0.0 mm | R165.5 | 3 | Z140 |
-| Z140 | 60° curve W−1–SE+1<br>60° curve NE−1–W+1<br>60° curve, 1 lane over W0–NE+1 | 2× F(R165.5-60), 1× F(S43.3+R165.5-60) | 0.0 mm | R165.5 | 3 | Z139 |
-| Z141 | straight W−1–E+1<br>60° curve E−1–NW+1<br>60° curve, 1 lane over NW−1–E0 | 1× S220, 1× F(R165.5-60), 1× F(R165.5-60+S43.3) | 0.0 mm | R165.5 | 2 | Z142 |
-| Z142 | straight W−1–E+1<br>60° curve NE−1–W+1<br>60° curve, 1 lane over W0–NE+1 | 1× S220, 1× F(R165.5-60), 1× F(S43.3+R165.5-60) | 0.0 mm | R165.5 | 2 | Z141 |
-| Z143 | S-curve, 1 lane W−2–E+1<br>60° curve E−1–NW+1<br>60° curve, 1 lane over NW−1–E0 | 2× R490-13, 1× F(R165.5-60), 1× F(R165.5-60+S43.3) | 0.5 mm | R165.5 | 2 | Z144 |
-| Z144 | S-curve, 1 lane W−1–E+2<br>60° curve NE−1–W+1<br>60° curve, 1 lane over W0–NE+1 | 2× R490-13, 1× F(R165.5-60), 1× F(S43.3+R165.5-60) | 0.5 mm | R165.5 | 2 | Z143 |
-| Z145 | S-curve, 1 lane W−1–E+2<br>60° curve E−1–NW+1<br>60° curve, 1 lane over NW−1–E0 | 2× R490-13, 1× F(R165.5-60), 1× F(R165.5-60+S43.3) | 0.5 mm | R165.5 | 2 | Z146 |
-| Z146 | S-curve, 1 lane W−2–E+1<br>60° curve NE−1–W+1<br>60° curve, 1 lane over W0–NE+1 | 2× R490-13, 1× F(R165.5-60), 1× F(S43.3+R165.5-60) | 0.5 mm | R165.5 | 2 | Z145 |
-| Z147 | straight W−2–E+2<br>60° curve E−1–NW+1<br>60° curve, 1 lane over NW−1–E0 | 1× S220, 1× F(R165.5-60), 1× F(R165.5-60+S43.3) | 0.0 mm | R165.5 | 2 | Z148 |
-| Z148 | straight W−2–E+2<br>60° curve NE−1–W+1<br>60° curve, 1 lane over W0–NE+1 | 1× S220, 1× F(R165.5-60), 1× F(S43.3+R165.5-60) | 0.0 mm | R165.5 | 2 | Z147 |
-| Z149 | 60° curve W−1–SE+1<br>60° curve, 1 lane over NW−1–E0<br>60° curve, 1 lane over SE−1–W0 | 1× F(R165.5-60), 2× F(R165.5-60+S43.3) | 0.0 mm | R165.5 | 3 | Z150 |
-| Z150 | 60° curve W−1–SE+1<br>60° curve, 1 lane over NW0–E+1<br>60° curve, 1 lane over SE0–W+1 | 1× F(R165.5-60), 2× F(S43.3+R165.5-60) | 0.0 mm | R165.5 | 3 | Z149 |
-| Z151 | 60° curve W−1–SE+1<br>60° curve, 1 lane over SE−1–W0<br>60° curve E0–NW0 | 1× F(R165.5-60), 1× F(R165.5-60+S43.3), 1× F(R190.5-60) | 0.0 mm | R165.5 | 3 | Z152 |
-| Z152 | 60° curve W−1–SE+1<br>60° curve E0–NW0<br>60° curve, 1 lane over SE0–W+1 | 1× F(R165.5-60), 1× F(R190.5-60), 1× F(S43.3+R165.5-60) | 0.0 mm | R165.5 | 3 | Z151 |
-| Z153 | 60° curve W−1–SE+1<br>60° curve, 1 lane over SE−1–W0<br>60° curve, 1 lane over NW0–E+1 | 1× F(R165.5-60), 1× F(R165.5-60+S43.3), 1× F(S43.3+R165.5-60) | 0.0 mm | R165.5 | 3 | Z154 |
-| Z154 | 60° curve W−1–SE+1<br>60° curve, 1 lane over NW−1–E0<br>60° curve, 1 lane over SE0–W+1 | 1× F(R165.5-60), 1× F(R165.5-60+S43.3), 1× F(S43.3+R165.5-60) | 0.0 mm | R165.5 | 3 | Z153 |
-| Z155 | 60° curve W−1–SE+1<br>60° curve E−1–NW+1<br>60° curve, 1 lane over NW−1–E0 | 2× F(R165.5-60), 1× F(R165.5-60+S43.3) | 0.0 mm | R165.5 | 3 | Z156 |
-| Z156 | 60° curve W−1–SE+1<br>60° curve E−1–NW+1<br>60° curve, 1 lane over NW0–E+1 | 2× F(R165.5-60), 1× F(S43.3+R165.5-60) | 0.0 mm | R165.5 | 3 | Z155 |
-| Z157 | straight W−2–E+2<br>straight W−1–E+1<br>60° curve, 1 lane over NW−1–E0 | 2× S220, 1× F(R165.5-60+S43.3) | 0.0 mm | R165.5 | 1 | Z158 |
-| Z158 | straight W−2–E+2<br>straight W−1–E+1<br>60° curve, 1 lane over W0–NE+1 | 2× S220, 1× F(S43.3+R165.5-60) | 0.0 mm | R165.5 | 1 | Z157 |
-| Z159 | 60° curve W−1–SE+1<br>60° curve, 1 lane over NW−1–E0<br>60° curve W0–SE0 | 1× F(R165.5-60), 1× F(R165.5-60+S43.3), 1× F(R190.5-60) | 0.0 mm | R165.5 | 3 | Z160 |
-| Z160 | 60° curve W−1–SE+1<br>60° curve W0–SE0<br>60° curve, 1 lane over NW0–E+1 | 1× F(R165.5-60), 1× F(R190.5-60), 1× F(S43.3+R165.5-60) | 0.0 mm | R165.5 | 3 | Z159 |
-| Z161 | 60° curve W−2–NE+2<br>60° curve W−1–NE+1<br>60° curve NE0–W0 | 1× F(R190.5-60), 1× F(R215.5-60), 1× F(R240.5-60) | 0.0 mm | R190.5 | 3 | symmetric |
-| Z162 | 60° curve W−2–NE+2<br>60° curve NE−1–W+1<br>60° curve W−1–NE+1 | 1× F(R165.5-60), 1× F(R215.5-60), 1× F(R240.5-60) | 0.0 mm | R165.5 | 3 | symmetric |
-| Z163 | 60° curve W−2–NE+2<br>60° curve SW−1–E+1<br>60° curve W−1–NE+1 | 1× F(R165.5-60), 1× F(R215.5-60), 1× F(R240.5-60) | 0.0 mm | R165.5 | 3 | symmetric |
-| Z164 | S-curve, 1 lane W−2–E+1<br>60° curve W−1–NE+1<br>60° curve NE0–W0 | 2× R490-13, 1× F(R190.5-60), 1× F(R215.5-60) | 0.5 mm | R190.5 | 2 | Z165 |
-| Z165 | S-curve, 1 lane W−1–E+2<br>60° curve NW−1–E+1<br>60° curve E0–NW0 | 2× R490-13, 1× F(R190.5-60), 1× F(R215.5-60) | 0.5 mm | R190.5 | 2 | Z164 |
-| Z166 | S-curve, 1 lane W−2–E+1<br>60° curve NE−1–W+1<br>60° curve W−1–NE+1 | 2× R490-13, 1× F(R165.5-60), 1× F(R215.5-60) | 0.5 mm | R165.5 | 2 | Z167 |
-| Z167 | S-curve, 1 lane W−1–E+2<br>60° curve E−1–NW+1<br>60° curve NW−1–E+1 | 2× R490-13, 1× F(R165.5-60), 1× F(R215.5-60) | 0.5 mm | R165.5 | 2 | Z166 |
-| Z168 | straight W−2–E+2<br>60° curve W−1–NE+1<br>60° curve NE0–W0 | 1× S220, 1× F(R190.5-60), 1× F(R215.5-60) | 0.0 mm | R190.5 | 2 | Z169 |
-| Z169 | straight W−2–E+2<br>60° curve NW−1–E+1<br>60° curve E0–NW0 | 1× S220, 1× F(R190.5-60), 1× F(R215.5-60) | 0.0 mm | R190.5 | 2 | Z168 |
-| Z170 | straight W−2–E+2<br>60° curve NE−1–W+1<br>60° curve W−1–NE+1 | 1× S220, 1× F(R165.5-60), 1× F(R215.5-60) | 0.0 mm | R165.5 | 2 | Z171 |
-| Z171 | straight W−2–E+2<br>60° curve E−1–NW+1<br>60° curve NW−1–E+1 | 1× S220, 1× F(R165.5-60), 1× F(R215.5-60) | 0.0 mm | R165.5 | 2 | Z170 |
-| Z172 | 60° curve W−1–SE+1<br>60° curve SE−1–W+1<br>60° curve W0–SE0 | 1× F(R165.5-60), 1× F(R190.5-60), 1× F(R215.5-60) | 0.0 mm | R165.5 | 3 | symmetric |
-| Z173 | 60° curve W−1–NE+1<br>60° curve NE0–W0<br>60° curve SW0–E0 | 2× F(R190.5-60), 1× F(R215.5-60) | 0.0 mm | R190.5 | 3 | symmetric |
-| Z174 | 60° curve W−1–SE+1<br>60° curve NW−1–E+1<br>60° curve E0–NW0 | 1× F(R165.5-60), 1× F(R190.5-60), 1× F(R215.5-60) | 0.0 mm | R165.5 | 3 | symmetric |
-| Z175 | 60° curve W−1–SE+1<br>60° curve SE−1–W+1<br>60° curve E0–NW0 | 1× F(R165.5-60), 1× F(R190.5-60), 1× F(R215.5-60) | 0.0 mm | R165.5 | 3 | symmetric |
-| Z176 | 60° curve W−1–SE+1<br>60° curve E−1–NW+1<br>60° curve NW−1–E+1 | 2× F(R165.5-60), 1× F(R215.5-60) | 0.0 mm | R165.5 | 3 | symmetric |
-| Z177 | 60° curve W−1–SE+1<br>60° curve NW−1–E+1<br>60° curve W0–SE0 | 1× F(R165.5-60), 1× F(R190.5-60), 1× F(R215.5-60) | 0.0 mm | R165.5 | 3 | symmetric |
-| Z178 | straight W−2–E+2<br>60° curve, 1 lane over W−1–NE+2<br>60° curve NE0–W0 | 1× S220, 1× F(R190.5-60), 1× F(S43.3+R190.5-60) | 0.0 mm | R190.5 | 2 | Z179 |
-| Z179 | straight W−2–E+2<br>60° curve, 1 lane over NW−2–E+1<br>60° curve E0–NW0 | 1× S220, 1× F(R190.5-60), 1× F(R190.5-60+S43.3) | 0.0 mm | R190.5 | 2 | Z178 |
-| Z180 | straight W−2–E+2<br>60° curve NE−1–W+1<br>60° curve, 1 lane over W−1–NE+2 | 1× S220, 1× F(R165.5-60), 1× F(R190.5-60+S43.3) | 0.0 mm | R165.5 | 2 | Z181 |
-| Z181 | straight W−2–E+2<br>60° curve, 1 lane over NW−2–E+1<br>60° curve E−1–NW+1 | 1× S220, 1× F(R165.5-60), 1× F(R190.5-60+S43.3) | 0.0 mm | R165.5 | 2 | Z180 |
-| Z182 | 60° curve W−1–SE+1<br>60° curve, 1 lane over SE−1–W+2<br>60° curve W0–SE0 | 1× F(R165.5-60), 1× F(R190.5-60), 1× F(R190.5-60+S43.3) | 0.0 mm | R165.5 | 3 | Z183 |
-| Z183 | 60° curve, 1 lane over W−2–NE+1<br>60° curve NE−1–W+1<br>60° curve NE0–W0 | 1× F(R165.5-60), 1× F(R190.5-60), 1× F(R190.5-60+S43.3) | 0.0 mm | R165.5 | 3 | Z182 |
-| Z184 | 60° curve W−1–SE+1<br>60° curve, 1 lane over NW−1–E+2<br>60° curve E0–NW0 | 1× F(R165.5-60), 1× F(R190.5-60), 1× F(R190.5-60+S43.3) | 0.0 mm | R165.5 | 3 | Z185 |
-| Z185 | 60° curve, 1 lane over W−2–NE+1<br>60° curve SW−1–E+1<br>60° curve NE0–W0 | 1× F(R165.5-60), 1× F(R190.5-60), 1× F(R190.5-60+S43.3) | 0.0 mm | R165.5 | 3 | Z184 |
-| Z186 | 60° curve W−1–SE+1<br>60° curve E−1–NW+1<br>60° curve, 1 lane over NW−1–E+2 | 2× F(R165.5-60), 1× F(R190.5-60+S43.3) | 0.0 mm | R165.5 | 3 | Z187 |
-| Z187 | 60° curve, 1 lane over W−2–NE+1<br>60° curve NE−1–W+1<br>60° curve SW−1–E+1 | 2× F(R165.5-60), 1× F(R190.5-60+S43.3) | 0.0 mm | R165.5 | 3 | Z186 |
-| Z188 | S-curve, 1 lane W−2–E+1<br>S-curve, 1 lane W−1–E0<br>60° curve NE0–W0 | 4× R490-13, 1× F(R190.5-60) | 0.5 mm | R190.5 | 1 | Z189 |
-| Z189 | S-curve, 1 lane W−1–E+2<br>S-curve, 1 lane W0–E+1<br>60° curve E0–NW0 | 4× R490-13, 1× F(R190.5-60) | 0.5 mm | R190.5 | 1 | Z188 |
-| Z190 | S-curve, 1 lane W−2–E+1<br>S-curve, 1 lane W−1–E0<br>S-curve, 1 lane E−1–W0 | 6× R490-13 | 0.5 mm | R490 | — | Z191 |
-| Z191 | S-curve, 1 lane W−1–E+2<br>S-curve, 1 lane W0–E+1<br>S-curve, 1 lane E0–W+1 | 6× R490-13 | 0.5 mm | R490 | — | Z190 |
-| Z192 | S-curve, 1 lane W−2–E+1<br>S-curve, 1 lane W−1–E0<br>60° curve NE−1–W+1 | 4× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z193 |
-| Z193 | S-curve, 1 lane W−1–E+2<br>60° curve E−1–NW+1<br>S-curve, 1 lane W0–E+1 | 4× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z192 |
-| Z194 | S-curve, 1 lane W−2–E+1<br>S-curve, 1 lane W−1–E0<br>straight E−1–W+1 | 1× S220, 4× R490-13 | 0.5 mm | R490 | — | Z195 |
-| Z195 | straight W−1–E+1<br>S-curve, 1 lane E−1–W+2<br>S-curve, 1 lane E0–W+1 | 1× S220, 4× R490-13 | 0.5 mm | R490 | — | Z194 |
-| Z196 | S-curve, 1 lane W−2–E+1<br>S-curve, 1 lane E−2–W+1<br>S-curve, 1 lane W−1–E0 | 6× R490-13 | 0.5 mm | R490 | — | Z197 |
-| Z197 | S-curve, 1 lane W−1–E+2<br>S-curve, 1 lane E−1–W+2<br>S-curve, 1 lane W0–E+1 | 6× R490-13 | 0.5 mm | R490 | — | Z196 |
-| Z198 | S-curve, 1 lane W−2–E+1<br>S-curve, 1 lane W−1–E0<br>S-curve, 1 lane E−1–W+2 | 6× R490-13 | 0.5 mm | R490 | — | Z199 |
-| Z199 | S-curve, 1 lane W−2–E+1<br>S-curve, 1 lane E−1–W+2<br>S-curve, 1 lane E0–W+1 | 6× R490-13 | 0.5 mm | R490 | — | Z198 |
-| Z200 | S-curve, 1 lane W−2–E+1<br>straight E−2–W+2<br>S-curve, 1 lane W−1–E0 | 1× S220, 4× R490-13 | 0.5 mm | R490 | — | Z201 |
-| Z201 | straight W−2–E+2<br>S-curve, 1 lane E−1–W+2<br>S-curve, 1 lane E0–W+1 | 1× S220, 4× R490-13 | 0.5 mm | R490 | — | Z200 |
-| Z202 | S-curve, 1 lane W−2–E+1<br>S-curve, 1 lane W−1–E0<br>60° curve E−1–NW+1 | 4× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z203 |
-| Z203 | S-curve, 1 lane W−1–E+2<br>60° curve NE−1–W+1<br>S-curve, 1 lane W0–E+1 | 4× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z202 |
-| Z204 | straight W−2–E+2<br>S-curve, 1 lane W−1–E0<br>60° curve NE0–W0 | 1× S220, 2× R490-13, 1× F(R190.5-60) | 0.5 mm | R190.5 | 1 | Z205 |
-| Z205 | straight W−2–E+2<br>S-curve, 1 lane W0–E+1<br>60° curve E0–NW0 | 1× S220, 2× R490-13, 1× F(R190.5-60) | 0.5 mm | R190.5 | 1 | Z204 |
-| Z206 | straight W−2–E+2<br>S-curve, 1 lane W−1–E0<br>S-curve, 1 lane E−1–W0 | 1× S220, 4× R490-13 | 0.5 mm | R490 | — | Z207 |
-| Z207 | straight W−2–E+2<br>S-curve, 1 lane W0–E+1<br>S-curve, 1 lane E0–W+1 | 1× S220, 4× R490-13 | 0.5 mm | R490 | — | Z206 |
-| Z208 | straight W−2–E+2<br>S-curve, 1 lane W−1–E0<br>60° curve NE−1–W+1 | 1× S220, 2× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z209 |
-| Z209 | straight W−2–E+2<br>60° curve E−1–NW+1<br>S-curve, 1 lane W0–E+1 | 1× S220, 2× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z208 |
-| Z210 | straight W−2–E+2<br>S-curve, 1 lane W−1–E0<br>straight E−1–W+1 | 2× S220, 2× R490-13 | 0.5 mm | R490 | — | Z211 |
-| Z211 | straight W−2–E+2<br>straight E−1–W+1<br>S-curve, 1 lane W0–E+1 | 2× S220, 2× R490-13 | 0.5 mm | R490 | — | Z210 |
-| Z212 | S-curve, 1 lane W−2–E+1<br>straight E−2–W+2<br>S-curve, 1 lane E−1–W0 | 1× S220, 4× R490-13 | 0.5 mm | R490 | — | Z213 |
-| Z213 | straight W−2–E+2<br>S-curve, 1 lane E−1–W+2<br>S-curve, 1 lane W0–E+1 | 1× S220, 4× R490-13 | 0.5 mm | R490 | — | Z212 |
-| Z214 | straight W−2–E+2<br>S-curve, 1 lane W−1–E0<br>S-curve, 1 lane E−1–W+2 | 1× S220, 4× R490-13 | 0.5 mm | R490 | — | Z215 |
-| Z215 | S-curve, 1 lane W−2–E+1<br>straight E−2–W+2<br>S-curve, 1 lane E0–W+1 | 1× S220, 4× R490-13 | 0.5 mm | R490 | — | Z214 |
-| Z216 | straight W−2–E+2<br>straight E−2–W+2<br>S-curve, 1 lane W−1–E0 | 2× S220, 2× R490-13 | 0.5 mm | R490 | — | Z217 |
-| Z217 | straight W−2–E+2<br>straight E−2–W+2<br>S-curve, 1 lane W0–E+1 | 2× S220, 2× R490-13 | 0.5 mm | R490 | — | Z216 |
-| Z218 | straight W−2–E+2<br>S-curve, 1 lane W−1–E0<br>60° curve E−1–NW+1 | 1× S220, 2× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z219 |
-| Z219 | straight W−2–E+2<br>60° curve NE−1–W+1<br>S-curve, 1 lane W0–E+1 | 1× S220, 2× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z218 |
-| Z220 | S-curve, 1 lane W−1–E0<br>60° curve NE−1–W+1<br>60° curve NE0–W0 | 2× R490-13, 1× F(R165.5-60), 1× F(R190.5-60) | 0.5 mm | R165.5 | 2 | Z221 |
-| Z221 | 60° curve W−1–SE+1<br>S-curve, 1 lane E0–W+1<br>60° curve W0–SE0 | 2× R490-13, 1× F(R165.5-60), 1× F(R190.5-60) | 0.5 mm | R165.5 | 2 | Z220 |
-| Z222 | S-curve, 1 lane W−1–E0<br>60° curve SW−1–E+1<br>60° curve NE0–W0 | 2× R490-13, 1× F(R165.5-60), 1× F(R190.5-60) | 0.5 mm | R165.5 | 2 | Z223 |
-| Z223 | 60° curve W−1–SE+1<br>S-curve, 1 lane W0–E+1<br>60° curve E0–NW0 | 2× R490-13, 1× F(R165.5-60), 1× F(R190.5-60) | 0.5 mm | R165.5 | 2 | Z222 |
-| Z224 | S-curve, 1 lane W−1–E0<br>S-curve, 1 lane E−1–W0<br>60° curve NE−1–W+1 | 4× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z225 |
-| Z225 | 60° curve W−1–SE+1<br>S-curve, 1 lane W0–E+1<br>S-curve, 1 lane E0–W+1 | 4× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z224 |
-| Z226 | S-curve, 1 lane W−1–E0<br>60° curve NE−1–W+1<br>60° curve SW−1–E+1 | 2× R490-13, 2× F(R165.5-60) | 0.5 mm | R165.5 | 2 | Z227 |
-| Z227 | 60° curve W−1–SE+1<br>60° curve E−1–NW+1<br>S-curve, 1 lane W0–E+1 | 2× R490-13, 2× F(R165.5-60) | 0.5 mm | R165.5 | 2 | Z226 |
-| Z228 | straight W−2–E+2<br>S-curve, 1 lane E−1–W0<br>straight W−1–E+1 | 2× S220, 2× R490-13 | 0.5 mm | R490 | — | Z229 |
-| Z229 | straight W−2–E+2<br>straight W−1–E+1<br>S-curve, 1 lane E0–W+1 | 2× S220, 2× R490-13 | 0.5 mm | R490 | — | Z228 |
-| Z230 | S-curve, 1 lane W−1–E0<br>straight E−1–W+1<br>60° curve SW−1–E+1 | 1× S220, 2× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z231 |
-| Z231 | straight W−1–E+1<br>60° curve E−1–NW+1<br>S-curve, 1 lane E0–W+1 | 1× S220, 2× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z230 |
-| Z232 | S-curve, 1 lane W−2–E+1<br>S-curve, 1 lane E−1–W0<br>60° curve NE−1–W+1 | 4× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z233 |
-| Z233 | S-curve, 1 lane W−1–E+2<br>60° curve E−1–NW+1<br>S-curve, 1 lane E0–W+1 | 4× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z232 |
-| Z234 | S-curve, 1 lane W−1–E0<br>S-curve, 1 lane E−1–W+2<br>60° curve SW−1–E+1 | 4× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z235 |
-| Z235 | S-curve, 1 lane W−2–E+1<br>60° curve E−1–NW+1<br>S-curve, 1 lane E0–W+1 | 4× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z234 |
-| Z236 | straight W−2–E+2<br>S-curve, 1 lane E−1–W0<br>60° curve NE−1–W+1 | 1× S220, 2× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z237 |
-| Z237 | straight W−2–E+2<br>60° curve E−1–NW+1<br>S-curve, 1 lane E0–W+1 | 1× S220, 2× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z236 |
-| Z238 | S-curve, 1 lane W−1–E0<br>60° curve E−1–NW+1<br>60° curve SW−1–E+1 | 2× R490-13, 2× F(R165.5-60) | 0.5 mm | R165.5 | 2 | Z239 |
-| Z239 | 60° curve W−1–SE+1<br>60° curve NE−1–W+1<br>S-curve, 1 lane W0–E+1 | 2× R490-13, 2× F(R165.5-60) | 0.5 mm | R165.5 | 2 | Z238 |
-| Z240 | straight W−2–E+2<br>straight W−1–E+1<br>60° curve NE0–W0 | 2× S220, 1× F(R190.5-60) | 0.0 mm | R190.5 | 1 | Z241 |
-| Z241 | straight W−2–E+2<br>straight W−1–E+1<br>60° curve E0–NW0 | 2× S220, 1× F(R190.5-60) | 0.0 mm | R190.5 | 1 | Z240 |
-| Z242 | straight W−2–E+2<br>straight W−1–E+1<br>straight W0–E0 | 3× S220 | 0.0 mm | — | — | symmetric |
-| Z243 | straight W−2–E+2<br>straight W−1–E+1<br>60° curve NE−1–W+1 | 2× S220, 1× F(R165.5-60) | 0.0 mm | R165.5 | 1 | Z244 |
-| Z244 | straight W−2–E+2<br>straight W−1–E+1<br>60° curve E−1–NW+1 | 2× S220, 1× F(R165.5-60) | 0.0 mm | R165.5 | 1 | Z243 |
-| Z245 | straight W−2–E+2<br>straight W−1–E+1<br>straight E−1–W+1 | 3× S220 | 0.0 mm | — | — | symmetric |
-| Z246 | S-curve, 1 lane W−2–E+1<br>straight E−2–W+2<br>straight E−1–W+1 | 2× S220, 2× R490-13 | 0.5 mm | R490 | — | Z247 |
-| Z247 | straight W−2–E+2<br>straight W−1–E+1<br>S-curve, 1 lane E−1–W+2 | 2× S220, 2× R490-13 | 0.5 mm | R490 | — | Z246 |
-| Z248 | straight W−2–E+2<br>straight E−2–W+2<br>straight W−1–E+1 | 3× S220 | 0.0 mm | — | — | symmetric |
-| Z249 | straight W−1–E+1<br>60° curve NE−1–W+1<br>60° curve NE0–W0 | 1× S220, 1× F(R165.5-60), 1× F(R190.5-60) | 0.0 mm | R165.5 | 2 | Z250 |
-| Z250 | straight W−1–E+1<br>60° curve E−1–NW+1<br>60° curve E0–NW0 | 1× S220, 1× F(R165.5-60), 1× F(R190.5-60) | 0.0 mm | R165.5 | 2 | Z249 |
-| Z251 | straight W−1–E+1<br>60° curve NE−1–W+1<br>straight W0–E0 | 2× S220, 1× F(R165.5-60) | 0.0 mm | R165.5 | 1 | Z252 |
-| Z252 | straight W−1–E+1<br>60° curve E−1–NW+1<br>straight W0–E0 | 2× S220, 1× F(R165.5-60) | 0.0 mm | R165.5 | 1 | Z251 |
-| Z253 | straight W−1–E+1<br>straight E−1–W+1<br>straight W0–E0 | 3× S220 | 0.0 mm | — | — | symmetric |
-| Z254 | S-curve, 1 lane W−2–E+1<br>straight E−1–W+1<br>straight W0–E0 | 2× S220, 2× R490-13 | 0.5 mm | R490 | — | Z255 |
-| Z255 | straight W−1–E+1<br>S-curve, 1 lane E−1–W+2<br>straight W0–E0 | 2× S220, 2× R490-13 | 0.5 mm | R490 | — | Z254 |
-| Z256 | straight W−2–E+2<br>straight E−1–W+1<br>straight W0–E0 | 3× S220 | 0.0 mm | — | — | symmetric |
-| Z257 | S-curve, 1 lane W−1–E+2<br>60° curve NE−1–W+1<br>60° curve NE0–W0 | 2× R490-13, 1× F(R165.5-60), 1× F(R190.5-60) | 0.5 mm | R165.5 | 2 | Z258 |
-| Z258 | S-curve, 1 lane W−2–E+1<br>60° curve E−1–NW+1<br>60° curve E0–NW0 | 2× R490-13, 1× F(R165.5-60), 1× F(R190.5-60) | 0.5 mm | R165.5 | 2 | Z257 |
-| Z259 | S-curve, 1 lane W−1–E+2<br>60° curve NE−1–W+1<br>straight W0–E0 | 1× S220, 2× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z260 |
-| Z260 | S-curve, 1 lane W−2–E+1<br>60° curve E−1–NW+1<br>straight W0–E0 | 1× S220, 2× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z259 |
-| Z261 | S-curve, 1 lane W−2–E+1<br>S-curve, 1 lane E−1–W+2<br>straight W0–E0 | 1× S220, 4× R490-13 | 0.5 mm | R490 | — | symmetric |
-| Z262 | S-curve, 1 lane W−1–E+2<br>S-curve, 1 lane E−1–W+2<br>straight W0–E0 | 1× S220, 4× R490-13 | 0.5 mm | R490 | — | Z263 |
-| Z263 | S-curve, 1 lane W−2–E+1<br>S-curve, 1 lane E−2–W+1<br>straight W0–E0 | 1× S220, 4× R490-13 | 0.5 mm | R490 | — | Z262 |
-| Z264 | straight W−2–E+2<br>S-curve, 1 lane E−1–W+2<br>straight W0–E0 | 2× S220, 2× R490-13 | 0.5 mm | R490 | — | Z265 |
-| Z265 | S-curve, 1 lane W−2–E+1<br>straight E−2–W+2<br>straight W0–E0 | 2× S220, 2× R490-13 | 0.5 mm | R490 | — | Z264 |
-| Z266 | S-curve, 1 lane W−1–E+2<br>60° curve E−1–NW+1<br>straight W0–E0 | 1× S220, 2× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z267 |
-| Z267 | S-curve, 1 lane W−2–E+1<br>60° curve NE−1–W+1<br>straight W0–E0 | 1× S220, 2× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z266 |
-| Z268 | S-curve, 1 lane W−1–E+2<br>60° curve E−1–NW+1<br>60° curve E0–NW0 | 2× R490-13, 1× F(R165.5-60), 1× F(R190.5-60) | 0.5 mm | R165.5 | 2 | Z269 |
-| Z269 | S-curve, 1 lane W−2–E+1<br>60° curve NE−1–W+1<br>60° curve NE0–W0 | 2× R490-13, 1× F(R165.5-60), 1× F(R190.5-60) | 0.5 mm | R165.5 | 2 | Z268 |
-| Z270 | 60° curve W−1–SE+1<br>60° curve NE−1–W+1<br>60° curve NE0–W0 | 2× F(R165.5-60), 1× F(R190.5-60) | 0.0 mm | R165.5 | 3 | Z271 |
-| Z271 | 60° curve W−1–SE+1<br>60° curve NE−1–W+1<br>60° curve W0–SE0 | 2× F(R165.5-60), 1× F(R190.5-60) | 0.0 mm | R165.5 | 3 | Z270 |
-| Z272 | 60° curve W−1–SE+1<br>60° curve NE−1–W+1<br>60° curve SE0–NE0 | 2× F(R165.5-60), 1× F(R190.5-60) | 0.0 mm | R165.5 | 3 | symmetric |
-| Z273 | 60° curve W−1–SE+1<br>60° curve NE−1–W+1<br>straight W0–E0 | 1× S220, 2× F(R165.5-60) | 0.0 mm | R165.5 | 2 | symmetric |
-| Z274 | straight W−2–E+2<br>60° curve E−1–NW+1<br>straight W0–E0 | 2× S220, 1× F(R165.5-60) | 0.0 mm | R165.5 | 1 | Z275 |
-| Z275 | straight W−2–E+2<br>60° curve NE−1–W+1<br>straight W0–E0 | 2× S220, 1× F(R165.5-60) | 0.0 mm | R165.5 | 1 | Z274 |
-| Z276 | 60° curve W−1–SE+1<br>60° curve E−1–NW+1<br>straight W0–E0 | 1× S220, 2× F(R165.5-60) | 0.0 mm | R165.5 | 2 | Z277 |
-| Z277 | 60° curve W−1–SE+1<br>60° curve E−1–NW+1<br>straight NW0–SE0 | 1× S220, 2× F(R165.5-60) | 0.0 mm | R165.5 | 2 | Z276 |
-| Z278 | straight W−2–E+2<br>60° curve E−1–NW+1<br>60° curve E0–NW0 | 1× S220, 1× F(R165.5-60), 1× F(R190.5-60) | 0.0 mm | R165.5 | 2 | Z279 |
-| Z279 | straight W−2–E+2<br>60° curve NE−1–W+1<br>60° curve NE0–W0 | 1× S220, 1× F(R165.5-60), 1× F(R190.5-60) | 0.0 mm | R165.5 | 2 | Z278 |
-| Z280 | 60° curve W−2–NE+2<br>60° curve NE−1–W+1<br>60° curve NE0–W0 | 1× F(R165.5-60), 1× F(R190.5-60), 1× F(R240.5-60) | 0.0 mm | R165.5 | 3 | symmetric |
-| Z281 | 60° curve W−1–SE+1<br>60° curve W0–SE0<br>60° curve E0–NW0 | 1× F(R165.5-60), 2× F(R190.5-60) | 0.0 mm | R165.5 | 3 | symmetric |
-| Z282 | 60° curve W−1–SE+1<br>60° curve E−1–NW+1<br>60° curve W0–SE0 | 2× F(R165.5-60), 1× F(R190.5-60) | 0.0 mm | R165.5 | 3 | symmetric |
-| Z283 | 60° curve W−1–SE+1<br>60° curve NE−1–W+1<br>60° curve SE−1–NE+1 | 3× F(R165.5-60) | 0.0 mm | R165.5 | 3 | symmetric |
-| Z284 | 60° curve W−2–NE+2<br>60° curve NE−1–W+1<br>60° curve SW−1–E+1 | 2× F(R165.5-60), 1× F(R240.5-60) | 0.0 mm | R165.5 | 3 | symmetric |
-| Z285 | 60° curve W−2–NE+2<br>60° curve SW−1–E+1<br>60° curve NE0–W0 | 1× F(R165.5-60), 1× F(R190.5-60), 1× F(R240.5-60) | 0.0 mm | R165.5 | 3 | symmetric |
-| Z286 | straight W−2–E+2<br>straight E−2–W+2<br>straight W0–E0 | 3× S220 | 0.0 mm | — | — | symmetric |
-| Z287 | straight W−2–E+2<br>60° curve, 1 lane over NW−2–E+1<br>60° curve E−1–NW+1<br>60° curve, 1 lane over NW−1–E0 | 1× S220, 1× F(R165.5-60), 1× F(R165.5-60+S43.3), 1× F(R190.5-60+S43.3) | 0.0 mm | R165.5 | 3 | Z288 |
-| Z288 | straight W−2–E+2<br>60° curve NE−1–W+1<br>60° curve, 1 lane over W−1–NE+2<br>60° curve, 1 lane over W0–NE+1 | 1× S220, 1× F(R165.5-60), 1× F(R190.5-60+S43.3), 1× F(S43.3+R165.5-60) | 0.0 mm | R165.5 | 3 | Z287 |
-| Z289 | 60° curve, 1 lane over W−2–NE+1<br>60° curve NE−1–W+1<br>60° curve SW−1–E+1<br>60° curve, 1 lane over W−1–NE0 | 2× F(R165.5-60), 1× F(R165.5-60+S43.3), 1× F(R190.5-60+S43.3) | 0.0 mm | R165.5 | 4 | Z290 |
-| Z290 | 60° curve W−1–SE+1<br>60° curve E−1–NW+1<br>60° curve, 1 lane over NW−1–E+2<br>60° curve, 1 lane over NW0–E+1 | 2× F(R165.5-60), 1× F(R190.5-60+S43.3), 1× F(S43.3+R165.5-60) | 0.0 mm | R165.5 | 4 | Z289 |
-| Z291 | 60° curve W−2–NE+2<br>60° curve NE−1–W+1<br>60° curve SW−1–E+1<br>60° curve, 1 lane over W−1–NE0 | 2× F(R165.5-60), 1× F(R165.5-60+S43.3), 1× F(R240.5-60) | 0.0 mm | R165.5 | 4 | Z292 |
-| Z292 | 60° curve W−2–NE+2<br>60° curve NE−1–W+1<br>60° curve SW−1–E+1<br>60° curve, 1 lane over W0–NE+1 | 2× F(R165.5-60), 1× F(R240.5-60), 1× F(S43.3+R165.5-60) | 0.0 mm | R165.5 | 4 | Z291 |
-| Z293 | straight W−2–E+2<br>straight W−1–E+1<br>60° curve E−1–NW+1<br>60° curve, 1 lane over NW−1–E0 | 2× S220, 1× F(R165.5-60), 1× F(R165.5-60+S43.3) | 0.0 mm | R165.5 | 2 | Z294 |
-| Z294 | straight W−2–E+2<br>straight W−1–E+1<br>60° curve NE−1–W+1<br>60° curve, 1 lane over W0–NE+1 | 2× S220, 1× F(R165.5-60), 1× F(S43.3+R165.5-60) | 0.0 mm | R165.5 | 2 | Z293 |
-| Z295 | 60° curve W−1–SE+1<br>60° curve E−1–NW+1<br>60° curve, 1 lane over NW−1–E0<br>60° curve, 1 lane over SE−1–W0 | 2× F(R165.5-60), 2× F(R165.5-60+S43.3) | 0.0 mm | R165.5 | 4 | Z296 |
-| Z296 | 60° curve W−1–SE+1<br>60° curve E−1–NW+1<br>60° curve, 1 lane over NW0–E+1<br>60° curve, 1 lane over SE0–W+1 | 2× F(R165.5-60), 2× F(S43.3+R165.5-60) | 0.0 mm | R165.5 | 4 | Z295 |
-| Z297 | 60° curve W−1–SE+1<br>60° curve E−1–NW+1<br>60° curve, 1 lane over NW−1–E0<br>60° curve W0–SE0 | 2× F(R165.5-60), 1× F(R165.5-60+S43.3), 1× F(R190.5-60) | 0.0 mm | R165.5 | 4 | Z298 |
-| Z298 | 60° curve W−1–SE+1<br>60° curve E−1–NW+1<br>60° curve W0–SE0<br>60° curve, 1 lane over NW0–E+1 | 2× F(R165.5-60), 1× F(R190.5-60), 1× F(S43.3+R165.5-60) | 0.0 mm | R165.5 | 4 | Z297 |
-| Z299 | 60° curve W−1–SE+1<br>60° curve E−1–NW+1<br>60° curve, 1 lane over NW−1–E0<br>60° curve, 1 lane over SE0–W+1 | 2× F(R165.5-60), 1× F(R165.5-60+S43.3), 1× F(S43.3+R165.5-60) | 0.0 mm | R165.5 | 4 | symmetric |
-| Z300 | 60° curve W−2–NE+2<br>60° curve NE−1–W+1<br>60° curve W−1–NE+1<br>60° curve NE0–W0 | 1× F(R165.5-60), 1× F(R190.5-60), 1× F(R215.5-60), 1× F(R240.5-60) | 0.0 mm | R165.5 | 4 | symmetric |
-| Z301 | 60° curve W−2–NE+2<br>60° curve SW−1–E+1<br>60° curve W−1–NE+1<br>60° curve NE0–W0 | 1× F(R165.5-60), 1× F(R190.5-60), 1× F(R215.5-60), 1× F(R240.5-60) | 0.0 mm | R165.5 | 4 | symmetric |
-| Z302 | 60° curve W−2–NE+2<br>60° curve NE−1–W+1<br>60° curve SW−1–E+1<br>60° curve W−1–NE+1 | 2× F(R165.5-60), 1× F(R215.5-60), 1× F(R240.5-60) | 0.0 mm | R165.5 | 4 | symmetric |
-| Z303 | S-curve, 1 lane W−2–E+1<br>60° curve NE−1–W+1<br>60° curve W−1–NE+1<br>60° curve NE0–W0 | 2× R490-13, 1× F(R165.5-60), 1× F(R190.5-60), 1× F(R215.5-60) | 0.5 mm | R165.5 | 3 | Z304 |
-| Z304 | S-curve, 1 lane W−1–E+2<br>60° curve E−1–NW+1<br>60° curve NW−1–E+1<br>60° curve E0–NW0 | 2× R490-13, 1× F(R165.5-60), 1× F(R190.5-60), 1× F(R215.5-60) | 0.5 mm | R165.5 | 3 | Z303 |
-| Z305 | straight W−2–E+2<br>60° curve NE−1–W+1<br>60° curve W−1–NE+1<br>60° curve NE0–W0 | 1× S220, 1× F(R165.5-60), 1× F(R190.5-60), 1× F(R215.5-60) | 0.0 mm | R165.5 | 3 | Z306 |
-| Z306 | straight W−2–E+2<br>60° curve E−1–NW+1<br>60° curve NW−1–E+1<br>60° curve E0–NW0 | 1× S220, 1× F(R165.5-60), 1× F(R190.5-60), 1× F(R215.5-60) | 0.0 mm | R165.5 | 3 | Z305 |
-| Z307 | 60° curve W−1–SE+1<br>60° curve SE−1–W+1<br>60° curve W0–SE0<br>60° curve E0–NW0 | 1× F(R165.5-60), 2× F(R190.5-60), 1× F(R215.5-60) | 0.0 mm | R165.5 | 4 | symmetric |
-| Z308 | 60° curve W−1–SE+1<br>60° curve E−1–NW+1<br>60° curve NW−1–E+1<br>60° curve E0–NW0 | 2× F(R165.5-60), 1× F(R190.5-60), 1× F(R215.5-60) | 0.0 mm | R165.5 | 4 | symmetric |
-| Z309 | 60° curve W−1–SE+1<br>60° curve NW−1–E+1<br>60° curve W0–SE0<br>60° curve E0–NW0 | 1× F(R165.5-60), 2× F(R190.5-60), 1× F(R215.5-60) | 0.0 mm | R165.5 | 4 | symmetric |
-| Z310 | 60° curve W−1–SE+1<br>60° curve E−1–NW+1<br>60° curve NW−1–E+1<br>60° curve W0–SE0 | 2× F(R165.5-60), 1× F(R190.5-60), 1× F(R215.5-60) | 0.0 mm | R165.5 | 4 | symmetric |
-| Z311 | straight W−2–E+2<br>60° curve NE−1–W+1<br>60° curve, 1 lane over W−1–NE+2<br>60° curve NE0–W0 | 1× S220, 1× F(R165.5-60), 1× F(R190.5-60), 1× F(R190.5-60+S43.3) | 0.0 mm | R165.5 | 3 | Z312 |
-| Z312 | straight W−2–E+2<br>60° curve, 1 lane over NW−2–E+1<br>60° curve E−1–NW+1<br>60° curve E0–NW0 | 1× S220, 1× F(R165.5-60), 1× F(R190.5-60), 1× F(R190.5-60+S43.3) | 0.0 mm | R165.5 | 3 | Z311 |
-| Z313 | 60° curve W−1–SE+1<br>60° curve E−1–NW+1<br>60° curve, 1 lane over NW−1–E+2<br>60° curve E0–NW0 | 2× F(R165.5-60), 1× F(R190.5-60), 1× F(S43.3+R190.5-60) | 0.0 mm | R165.5 | 4 | Z314 |
-| Z314 | 60° curve, 1 lane over W−2–NE+1<br>60° curve NE−1–W+1<br>60° curve SW−1–E+1<br>60° curve NE0–W0 | 2× F(R165.5-60), 1× F(R190.5-60), 1× F(R190.5-60+S43.3) | 0.0 mm | R165.5 | 4 | Z313 |
-| Z315 | S-curve, 1 lane W−2–E+1<br>S-curve, 1 lane W−1–E0<br>60° curve NE−1–W+1<br>60° curve NE0–W0 | 4× R490-13, 1× F(R165.5-60), 1× F(R190.5-60) | 0.5 mm | R165.5 | 2 | Z316 |
-| Z316 | S-curve, 1 lane W−1–E+2<br>60° curve E−1–NW+1<br>S-curve, 1 lane W0–E+1<br>60° curve E0–NW0 | 4× R490-13, 1× F(R165.5-60), 1× F(R190.5-60) | 0.5 mm | R165.5 | 2 | Z315 |
-| Z317 | S-curve, 1 lane W−2–E+1<br>S-curve, 1 lane W−1–E0<br>S-curve, 1 lane E−1–W0<br>60° curve NE−1–W+1 | 6× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z318 |
-| Z318 | S-curve, 1 lane W−1–E+2<br>60° curve E−1–NW+1<br>S-curve, 1 lane W0–E+1<br>S-curve, 1 lane E0–W+1 | 6× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z317 |
-| Z319 | S-curve, 1 lane W−2–E+1<br>S-curve, 1 lane E−2–W+1<br>S-curve, 1 lane W−1–E0<br>S-curve, 1 lane E−1–W0 | 8× R490-13 | 0.5 mm | R490 | — | Z320 |
-| Z320 | S-curve, 1 lane W−1–E+2<br>S-curve, 1 lane E−1–W+2<br>S-curve, 1 lane W0–E+1<br>S-curve, 1 lane E0–W+1 | 8× R490-13 | 0.5 mm | R490 | — | Z319 |
-| Z321 | S-curve, 1 lane W−2–E+1<br>straight E−2–W+2<br>S-curve, 1 lane W−1–E0<br>S-curve, 1 lane E−1–W0 | 1× S220, 6× R490-13 | 0.5 mm | R490 | — | Z322 |
-| Z322 | straight W−2–E+2<br>S-curve, 1 lane E−1–W+2<br>S-curve, 1 lane W0–E+1<br>S-curve, 1 lane E0–W+1 | 1× S220, 6× R490-13 | 0.5 mm | R490 | — | Z321 |
-| Z323 | S-curve, 1 lane W−2–E+1<br>straight E−2–W+2<br>S-curve, 1 lane W−1–E0<br>straight E−1–W+1 | 2× S220, 4× R490-13 | 0.5 mm | R490 | — | Z324 |
-| Z324 | straight W−2–E+2<br>straight W−1–E+1<br>S-curve, 1 lane E−1–W+2<br>S-curve, 1 lane E0–W+1 | 2× S220, 4× R490-13 | 0.5 mm | R490 | — | Z323 |
-| Z325 | straight W−2–E+2<br>S-curve, 1 lane W−1–E0<br>60° curve NE−1–W+1<br>60° curve NE0–W0 | 1× S220, 2× R490-13, 1× F(R165.5-60), 1× F(R190.5-60) | 0.5 mm | R165.5 | 2 | Z326 |
-| Z326 | straight W−2–E+2<br>60° curve E−1–NW+1<br>S-curve, 1 lane W0–E+1<br>60° curve E0–NW0 | 1× S220, 2× R490-13, 1× F(R165.5-60), 1× F(R190.5-60) | 0.5 mm | R165.5 | 2 | Z325 |
-| Z327 | straight W−2–E+2<br>S-curve, 1 lane W−1–E0<br>S-curve, 1 lane E−1–W0<br>60° curve NE−1–W+1 | 1× S220, 4× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z328 |
-| Z328 | straight W−2–E+2<br>60° curve E−1–NW+1<br>S-curve, 1 lane W0–E+1<br>S-curve, 1 lane E0–W+1 | 1× S220, 4× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z327 |
-| Z329 | straight W−2–E+2<br>straight E−2–W+2<br>S-curve, 1 lane W−1–E0<br>S-curve, 1 lane E−1–W0 | 2× S220, 4× R490-13 | 0.5 mm | R490 | — | Z330 |
-| Z330 | straight W−2–E+2<br>straight E−2–W+2<br>S-curve, 1 lane W0–E+1<br>S-curve, 1 lane E0–W+1 | 2× S220, 4× R490-13 | 0.5 mm | R490 | — | Z329 |
-| Z331 | straight W−2–E+2<br>straight E−2–W+2<br>S-curve, 1 lane W−1–E0<br>straight E−1–W+1 | 3× S220, 2× R490-13 | 0.5 mm | R490 | — | Z332 |
-| Z332 | straight W−2–E+2<br>straight E−2–W+2<br>straight W−1–E+1<br>S-curve, 1 lane E0–W+1 | 3× S220, 2× R490-13 | 0.5 mm | R490 | — | Z331 |
-| Z333 | S-curve, 1 lane W−1–E0<br>60° curve NE−1–W+1<br>60° curve SW−1–E+1<br>60° curve NE0–W0 | 2× R490-13, 2× F(R165.5-60), 1× F(R190.5-60) | 0.5 mm | R165.5 | 3 | Z334 |
-| Z334 | 60° curve W−1–SE+1<br>60° curve E−1–NW+1<br>S-curve, 1 lane W0–E+1<br>60° curve E0–NW0 | 2× R490-13, 2× F(R165.5-60), 1× F(R190.5-60) | 0.5 mm | R165.5 | 3 | Z333 |
-| Z335 | S-curve, 1 lane W−1–E0<br>S-curve, 1 lane E−1–W0<br>60° curve NE−1–W+1<br>60° curve SW−1–E+1 | 4× R490-13, 2× F(R165.5-60) | 0.5 mm | R165.5 | 2 | Z336 |
-| Z336 | 60° curve W−1–SE+1<br>60° curve E−1–NW+1<br>S-curve, 1 lane W0–E+1<br>S-curve, 1 lane E0–W+1 | 4× R490-13, 2× F(R165.5-60) | 0.5 mm | R165.5 | 2 | Z335 |
-| Z337 | straight W−2–E+2<br>S-curve, 1 lane E−1–W0<br>straight W−1–E+1<br>60° curve NE−1–W+1 | 2× S220, 2× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z338 |
-| Z338 | straight W−2–E+2<br>straight W−1–E+1<br>60° curve E−1–NW+1<br>S-curve, 1 lane E0–W+1 | 2× S220, 2× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z337 |
-| Z339 | straight W−2–E+2<br>straight W−1–E+1<br>60° curve NE−1–W+1<br>60° curve NE0–W0 | 2× S220, 1× F(R165.5-60), 1× F(R190.5-60) | 0.0 mm | R165.5 | 2 | Z340 |
-| Z340 | straight W−2–E+2<br>straight W−1–E+1<br>60° curve E−1–NW+1<br>60° curve E0–NW0 | 2× S220, 1× F(R165.5-60), 1× F(R190.5-60) | 0.0 mm | R165.5 | 2 | Z339 |
-| Z341 | straight W−2–E+2<br>straight W−1–E+1<br>60° curve NE−1–W+1<br>straight W0–E0 | 3× S220, 1× F(R165.5-60) | 0.0 mm | R165.5 | 1 | Z342 |
-| Z342 | straight W−2–E+2<br>straight W−1–E+1<br>60° curve E−1–NW+1<br>straight W0–E0 | 3× S220, 1× F(R165.5-60) | 0.0 mm | R165.5 | 1 | Z341 |
-| Z343 | straight W−2–E+2<br>straight W−1–E+1<br>straight E−1–W+1<br>straight W0–E0 | 4× S220 | 0.0 mm | — | — | symmetric |
-| Z344 | S-curve, 1 lane W−2–E+1<br>straight E−2–W+2<br>straight E−1–W+1<br>straight W0–E0 | 3× S220, 2× R490-13 | 0.5 mm | R490 | — | Z345 |
-| Z345 | straight W−2–E+2<br>straight W−1–E+1<br>S-curve, 1 lane E−1–W+2<br>straight W0–E0 | 3× S220, 2× R490-13 | 0.5 mm | R490 | — | Z344 |
-| Z346 | straight W−2–E+2<br>straight E−2–W+2<br>straight W−1–E+1<br>straight W0–E0 | 4× S220 | 0.0 mm | — | — | symmetric |
-| Z347 | straight W−2–E+2<br>straight E−2–W+2<br>straight W−1–E+1<br>straight E−1–W+1 | 4× S220 | 0.0 mm | — | — | symmetric |
-| Z348 | 60° curve W−1–SE+1<br>60° curve NE−1–W+1<br>60° curve SE−1–NE+1<br>60° curve W0–SE0 | 3× F(R165.5-60), 1× F(R190.5-60) | 0.0 mm | R165.5 | 4 | symmetric |
-| Z349 | 60° curve W−2–NE+2<br>60° curve NE−1–W+1<br>60° curve SW−1–E+1<br>60° curve NE0–W0 | 2× F(R165.5-60), 1× F(R190.5-60), 1× F(R240.5-60) | 0.0 mm | R165.5 | 4 | symmetric |
-| Z350 | 60° curve W−1–SE+1<br>60° curve E−1–NW+1<br>60° curve W0–SE0<br>60° curve E0–NW0 | 2× F(R165.5-60), 2× F(R190.5-60) | 0.0 mm | R165.5 | 4 | symmetric |
-| Z351 | 60° curve W−2–NE+2<br>60° curve NE−1–W+1<br>60° curve SW−1–E+1<br>60° curve W−1–NE+1<br>60° curve NE0–W0 | 2× F(R165.5-60), 1× F(R190.5-60), 1× F(R215.5-60), 1× F(R240.5-60) | 0.0 mm | R165.5 | 5 | symmetric |
-| Z352 | 60° curve W−1–SE+1<br>60° curve E−1–NW+1<br>60° curve NW−1–E+1<br>60° curve W0–SE0<br>60° curve E0–NW0 | 2× F(R165.5-60), 2× F(R190.5-60), 1× F(R215.5-60) | 0.0 mm | R165.5 | 5 | symmetric |
-| Z353 | straight W−2–E+2<br>straight E−2–W+2<br>straight W−1–E+1<br>straight E−1–W+1<br>straight W0–E0 | 5× S220 | 0.0 mm | — | — | symmetric |
+| Z001 | straight W−1–E+1 | 1× S220 | 0.0 mm | — | — | symmetric |
+| Z002 | straight W−2–E+2 | 1× S220 | 0.0 mm | — | — | symmetric |
+| Z003 | straight W0–E0 | 1× S220 | 0.0 mm | — | — | symmetric |
 
-### Turnouts (432)
+#### 2 tracks (6)
+
+| ID | Tracks | Pieces | Fit error | Tightest curve | Printed | Mirror |
+|---|---|---|---|---|---|---|
+| Z004 | straight W−2–E+2<br>straight W−1–E+1 | 2× S220 | 0.0 mm | — | — | symmetric |
+| Z005 | straight W−1–E+1<br>straight W0–E0 | 2× S220 | 0.0 mm | — | — | symmetric |
+| Z006 | straight W−1–E+1<br>straight E−1–W+1 | 2× S220 | 0.0 mm | — | — | symmetric |
+| Z007 | straight W−2–E+2<br>straight E−1–W+1 | 2× S220 | 0.0 mm | — | — | symmetric |
+| Z008 | straight W−2–E+2<br>straight W0–E0 | 2× S220 | 0.0 mm | — | — | symmetric |
+| Z009 | straight W−2–E+2<br>straight E−2–W+2 | 2× S220 | 0.0 mm | — | — | symmetric |
+
+#### 3+ tracks (10)
+
+| ID | Tracks | Pieces | Fit error | Tightest curve | Printed | Mirror |
+|---|---|---|---|---|---|---|
+| Z010 | straight W−2–E+2<br>straight W−1–E+1<br>straight W0–E0 | 3× S220 | 0.0 mm | — | — | symmetric |
+| Z011 | straight W−2–E+2<br>straight W−1–E+1<br>straight E−1–W+1 | 3× S220 | 0.0 mm | — | — | symmetric |
+| Z012 | straight W−2–E+2<br>straight E−2–W+2<br>straight W−1–E+1 | 3× S220 | 0.0 mm | — | — | symmetric |
+| Z013 | straight W−1–E+1<br>straight E−1–W+1<br>straight W0–E0 | 3× S220 | 0.0 mm | — | — | symmetric |
+| Z014 | straight W−2–E+2<br>straight E−1–W+1<br>straight W0–E0 | 3× S220 | 0.0 mm | — | — | symmetric |
+| Z015 | straight W−2–E+2<br>straight E−2–W+2<br>straight W0–E0 | 3× S220 | 0.0 mm | — | — | symmetric |
+| Z016 | straight W−2–E+2<br>straight W−1–E+1<br>straight E−1–W+1<br>straight W0–E0 | 4× S220 | 0.0 mm | — | — | symmetric |
+| Z017 | straight W−2–E+2<br>straight E−2–W+2<br>straight W−1–E+1<br>straight W0–E0 | 4× S220 | 0.0 mm | — | — | symmetric |
+| Z018 | straight W−2–E+2<br>straight E−2–W+2<br>straight W−1–E+1<br>straight E−1–W+1 | 4× S220 | 0.0 mm | — | — | symmetric |
+| Z019 | straight W−2–E+2<br>straight E−2–W+2<br>straight W−1–E+1<br>straight E−1–W+1<br>straight W0–E0 | 5× S220 | 0.0 mm | — | — | symmetric |
+
+### Curve (86)
+
+#### 1 track (4)
+
+| ID | Tracks | Pieces | Fit error | Tightest curve | Printed | Mirror |
+|---|---|---|---|---|---|---|
+| Z020 | 60° curve W−2–NE+2 | 1× F(R240.5-60) | 0.0 mm | R240.5 | 1 | symmetric |
+| Z021 | 60° curve W−1–NE+1 | 1× F(R215.5-60) | 0.0 mm | R215.5 | 1 | symmetric |
+| Z022 | 60° curve W0–SE0 | 1× F(R190.5-60) | 0.0 mm | R190.5 | 1 | symmetric |
+| Z023 | 60° curve W−1–SE+1 | 1× F(R165.5-60) | 0.0 mm | R165.5 | 1 | symmetric |
+
+#### 2 tracks (27)
+
+| ID | Tracks | Pieces | Fit error | Tightest curve | Printed | Mirror |
+|---|---|---|---|---|---|---|
+| Z024 | 60° curve W−2–NE+2<br>60° curve W−1–NE+1 | 1× F(R215.5-60), 1× F(R240.5-60) | 0.0 mm | R215.5 | 2 | symmetric |
+| Z025 | straight W−2–E+2<br>60° curve W−1–NE+1 | 1× S220, 1× F(R215.5-60) | 0.0 mm | R215.5 | 1 | Z026 |
+| Z026 | straight W−2–E+2<br>60° curve NW−1–E+1 | 1× S220, 1× F(R215.5-60) | 0.0 mm | R215.5 | 1 | Z025 |
+| Z027 | 60° curve W−1–NE+1<br>60° curve NE0–W0 | 1× F(R190.5-60), 1× F(R215.5-60) | 0.0 mm | R190.5 | 2 | symmetric |
+| Z028 | 60° curve W−1–NE+1<br>60° curve SW0–E0 | 1× F(R190.5-60), 1× F(R215.5-60) | 0.0 mm | R190.5 | 2 | symmetric |
+| Z029 | straight W−1–E+1<br>60° curve NE0–W0 | 1× S220, 1× F(R190.5-60) | 0.0 mm | R190.5 | 1 | Z030 |
+| Z030 | straight W−1–E+1<br>60° curve E0–NW0 | 1× S220, 1× F(R190.5-60) | 0.0 mm | R190.5 | 1 | Z029 |
+| Z031 | 60° curve W−2–NE+2<br>60° curve NE0–W0 | 1× F(R190.5-60), 1× F(R240.5-60) | 0.0 mm | R190.5 | 2 | symmetric |
+| Z032 | straight W−2–E+2<br>60° curve NE0–W0 | 1× S220, 1× F(R190.5-60) | 0.0 mm | R190.5 | 1 | Z033 |
+| Z033 | straight W−2–E+2<br>60° curve E0–NW0 | 1× S220, 1× F(R190.5-60) | 0.0 mm | R190.5 | 1 | Z032 |
+| Z034 | 60° curve W0–SE0<br>60° curve E0–NW0 | 2× F(R190.5-60) | 0.0 mm | R190.5 | 2 | symmetric |
+| Z035 | 60° curve W−1–SE+1<br>60° curve SE−1–W+1 | 1× F(R165.5-60), 1× F(R215.5-60) | 0.0 mm | R165.5 | 2 | symmetric |
+| Z036 | 60° curve W−1–SE+1<br>60° curve NW−1–E+1 | 1× F(R165.5-60), 1× F(R215.5-60) | 0.0 mm | R165.5 | 2 | symmetric |
+| Z037 | straight W−1–E+1<br>60° curve NE−1–W+1 | 1× S220, 1× F(R165.5-60) | 0.0 mm | R165.5 | 1 | Z038 |
+| Z038 | straight W−1–E+1<br>60° curve E−1–NW+1 | 1× S220, 1× F(R165.5-60) | 0.0 mm | R165.5 | 1 | Z037 |
+| Z039 | 60° curve W−1–SE+1<br>60° curve NE0–W0 | 1× F(R165.5-60), 1× F(R190.5-60) | 0.0 mm | R165.5 | 2 | Z040 |
+| Z040 | 60° curve W−1–SE+1<br>60° curve SE0–NE0 | 1× F(R165.5-60), 1× F(R190.5-60) | 0.0 mm | R165.5 | 2 | Z039 |
+| Z041 | 60° curve W−1–SE+1<br>straight W0–E0 | 1× S220, 1× F(R165.5-60) | 0.0 mm | R165.5 | 1 | Z042 |
+| Z042 | 60° curve W−1–SE+1<br>straight NW0–SE0 | 1× S220, 1× F(R165.5-60) | 0.0 mm | R165.5 | 1 | Z041 |
+| Z043 | 60° curve W−1–SE+1<br>60° curve W0–SE0 | 1× F(R165.5-60), 1× F(R190.5-60) | 0.0 mm | R165.5 | 2 | symmetric |
+| Z044 | 60° curve W−1–SE+1<br>60° curve NE−1–W+1 | 2× F(R165.5-60) | 0.0 mm | R165.5 | 2 | symmetric |
+| Z045 | straight W−2–E+2<br>60° curve E−1–NW+1 | 1× S220, 1× F(R165.5-60) | 0.0 mm | R165.5 | 1 | Z046 |
+| Z046 | straight W−2–E+2<br>60° curve NE−1–W+1 | 1× S220, 1× F(R165.5-60) | 0.0 mm | R165.5 | 1 | Z045 |
+| Z047 | 60° curve W−2–NE+2<br>60° curve NE−1–W+1 | 1× F(R165.5-60), 1× F(R240.5-60) | 0.0 mm | R165.5 | 2 | symmetric |
+| Z048 | 60° curve W−2–NE+2<br>60° curve SW−1–E+1 | 1× F(R165.5-60), 1× F(R240.5-60) | 0.0 mm | R165.5 | 2 | symmetric |
+| Z049 | 60° curve W−1–SE+1<br>60° curve E0–NW0 | 1× F(R165.5-60), 1× F(R190.5-60) | 0.0 mm | R165.5 | 2 | symmetric |
+| Z050 | 60° curve W−1–SE+1<br>60° curve E−1–NW+1 | 2× F(R165.5-60) | 0.0 mm | R165.5 | 2 | symmetric |
+
+#### 3+ tracks (55)
+
+| ID | Tracks | Pieces | Fit error | Tightest curve | Printed | Mirror |
+|---|---|---|---|---|---|---|
+| Z051 | 60° curve W−2–NE+2<br>60° curve W−1–NE+1<br>60° curve NE0–W0 | 1× F(R190.5-60), 1× F(R215.5-60), 1× F(R240.5-60) | 0.0 mm | R190.5 | 3 | symmetric |
+| Z052 | straight W−2–E+2<br>60° curve W−1–NE+1<br>60° curve NE0–W0 | 1× S220, 1× F(R190.5-60), 1× F(R215.5-60) | 0.0 mm | R190.5 | 2 | Z053 |
+| Z053 | straight W−2–E+2<br>60° curve NW−1–E+1<br>60° curve E0–NW0 | 1× S220, 1× F(R190.5-60), 1× F(R215.5-60) | 0.0 mm | R190.5 | 2 | Z052 |
+| Z054 | 60° curve W−1–NE+1<br>60° curve NE0–W0<br>60° curve SW0–E0 | 2× F(R190.5-60), 1× F(R215.5-60) | 0.0 mm | R190.5 | 3 | symmetric |
+| Z055 | straight W−2–E+2<br>straight W−1–E+1<br>60° curve NE0–W0 | 2× S220, 1× F(R190.5-60) | 0.0 mm | R190.5 | 1 | Z056 |
+| Z056 | straight W−2–E+2<br>straight W−1–E+1<br>60° curve E0–NW0 | 2× S220, 1× F(R190.5-60) | 0.0 mm | R190.5 | 1 | Z055 |
+| Z057 | 60° curve W−2–NE+2<br>60° curve NE−1–W+1<br>60° curve W−1–NE+1 | 1× F(R165.5-60), 1× F(R215.5-60), 1× F(R240.5-60) | 0.0 mm | R165.5 | 3 | symmetric |
+| Z058 | 60° curve W−2–NE+2<br>60° curve SW−1–E+1<br>60° curve W−1–NE+1 | 1× F(R165.5-60), 1× F(R215.5-60), 1× F(R240.5-60) | 0.0 mm | R165.5 | 3 | symmetric |
+| Z059 | straight W−2–E+2<br>60° curve NE−1–W+1<br>60° curve W−1–NE+1 | 1× S220, 1× F(R165.5-60), 1× F(R215.5-60) | 0.0 mm | R165.5 | 2 | Z060 |
+| Z060 | straight W−2–E+2<br>60° curve E−1–NW+1<br>60° curve NW−1–E+1 | 1× S220, 1× F(R165.5-60), 1× F(R215.5-60) | 0.0 mm | R165.5 | 2 | Z059 |
+| Z061 | 60° curve W−1–SE+1<br>60° curve SE−1–W+1<br>60° curve W0–SE0 | 1× F(R165.5-60), 1× F(R190.5-60), 1× F(R215.5-60) | 0.0 mm | R165.5 | 3 | symmetric |
+| Z062 | 60° curve W−1–SE+1<br>60° curve NW−1–E+1<br>60° curve E0–NW0 | 1× F(R165.5-60), 1× F(R190.5-60), 1× F(R215.5-60) | 0.0 mm | R165.5 | 3 | symmetric |
+| Z063 | 60° curve W−1–SE+1<br>60° curve SE−1–W+1<br>60° curve E0–NW0 | 1× F(R165.5-60), 1× F(R190.5-60), 1× F(R215.5-60) | 0.0 mm | R165.5 | 3 | symmetric |
+| Z064 | 60° curve W−1–SE+1<br>60° curve E−1–NW+1<br>60° curve NW−1–E+1 | 2× F(R165.5-60), 1× F(R215.5-60) | 0.0 mm | R165.5 | 3 | symmetric |
+| Z065 | 60° curve W−1–SE+1<br>60° curve NW−1–E+1<br>60° curve W0–SE0 | 1× F(R165.5-60), 1× F(R190.5-60), 1× F(R215.5-60) | 0.0 mm | R165.5 | 3 | symmetric |
+| Z066 | straight W−2–E+2<br>straight W−1–E+1<br>60° curve NE−1–W+1 | 2× S220, 1× F(R165.5-60) | 0.0 mm | R165.5 | 1 | Z067 |
+| Z067 | straight W−2–E+2<br>straight W−1–E+1<br>60° curve E−1–NW+1 | 2× S220, 1× F(R165.5-60) | 0.0 mm | R165.5 | 1 | Z066 |
+| Z068 | straight W−1–E+1<br>60° curve NE−1–W+1<br>60° curve NE0–W0 | 1× S220, 1× F(R165.5-60), 1× F(R190.5-60) | 0.0 mm | R165.5 | 2 | Z069 |
+| Z069 | straight W−1–E+1<br>60° curve E−1–NW+1<br>60° curve E0–NW0 | 1× S220, 1× F(R165.5-60), 1× F(R190.5-60) | 0.0 mm | R165.5 | 2 | Z068 |
+| Z070 | straight W−1–E+1<br>60° curve NE−1–W+1<br>straight W0–E0 | 2× S220, 1× F(R165.5-60) | 0.0 mm | R165.5 | 1 | Z071 |
+| Z071 | straight W−1–E+1<br>60° curve E−1–NW+1<br>straight W0–E0 | 2× S220, 1× F(R165.5-60) | 0.0 mm | R165.5 | 1 | Z070 |
+| Z072 | 60° curve W−1–SE+1<br>60° curve NE−1–W+1<br>60° curve NE0–W0 | 2× F(R165.5-60), 1× F(R190.5-60) | 0.0 mm | R165.5 | 3 | Z073 |
+| Z073 | 60° curve W−1–SE+1<br>60° curve NE−1–W+1<br>60° curve W0–SE0 | 2× F(R165.5-60), 1× F(R190.5-60) | 0.0 mm | R165.5 | 3 | Z072 |
+| Z074 | 60° curve W−1–SE+1<br>60° curve NE−1–W+1<br>60° curve SE0–NE0 | 2× F(R165.5-60), 1× F(R190.5-60) | 0.0 mm | R165.5 | 3 | symmetric |
+| Z075 | 60° curve W−1–SE+1<br>60° curve NE−1–W+1<br>straight W0–E0 | 1× S220, 2× F(R165.5-60) | 0.0 mm | R165.5 | 2 | symmetric |
+| Z076 | straight W−2–E+2<br>60° curve E−1–NW+1<br>straight W0–E0 | 2× S220, 1× F(R165.5-60) | 0.0 mm | R165.5 | 1 | Z077 |
+| Z077 | straight W−2–E+2<br>60° curve NE−1–W+1<br>straight W0–E0 | 2× S220, 1× F(R165.5-60) | 0.0 mm | R165.5 | 1 | Z076 |
+| Z078 | 60° curve W−1–SE+1<br>60° curve E−1–NW+1<br>straight W0–E0 | 1× S220, 2× F(R165.5-60) | 0.0 mm | R165.5 | 2 | Z079 |
+| Z079 | 60° curve W−1–SE+1<br>60° curve E−1–NW+1<br>straight NW0–SE0 | 1× S220, 2× F(R165.5-60) | 0.0 mm | R165.5 | 2 | Z078 |
+| Z080 | straight W−2–E+2<br>60° curve E−1–NW+1<br>60° curve E0–NW0 | 1× S220, 1× F(R165.5-60), 1× F(R190.5-60) | 0.0 mm | R165.5 | 2 | Z081 |
+| Z081 | straight W−2–E+2<br>60° curve NE−1–W+1<br>60° curve NE0–W0 | 1× S220, 1× F(R165.5-60), 1× F(R190.5-60) | 0.0 mm | R165.5 | 2 | Z080 |
+| Z082 | 60° curve W−2–NE+2<br>60° curve NE−1–W+1<br>60° curve NE0–W0 | 1× F(R165.5-60), 1× F(R190.5-60), 1× F(R240.5-60) | 0.0 mm | R165.5 | 3 | symmetric |
+| Z083 | 60° curve W−1–SE+1<br>60° curve W0–SE0<br>60° curve E0–NW0 | 1× F(R165.5-60), 2× F(R190.5-60) | 0.0 mm | R165.5 | 3 | symmetric |
+| Z084 | 60° curve W−1–SE+1<br>60° curve E−1–NW+1<br>60° curve W0–SE0 | 2× F(R165.5-60), 1× F(R190.5-60) | 0.0 mm | R165.5 | 3 | symmetric |
+| Z085 | 60° curve W−1–SE+1<br>60° curve NE−1–W+1<br>60° curve SE−1–NE+1 | 3× F(R165.5-60) | 0.0 mm | R165.5 | 3 | symmetric |
+| Z086 | 60° curve W−2–NE+2<br>60° curve NE−1–W+1<br>60° curve SW−1–E+1 | 2× F(R165.5-60), 1× F(R240.5-60) | 0.0 mm | R165.5 | 3 | symmetric |
+| Z087 | 60° curve W−2–NE+2<br>60° curve SW−1–E+1<br>60° curve NE0–W0 | 1× F(R165.5-60), 1× F(R190.5-60), 1× F(R240.5-60) | 0.0 mm | R165.5 | 3 | symmetric |
+| Z088 | 60° curve W−2–NE+2<br>60° curve NE−1–W+1<br>60° curve W−1–NE+1<br>60° curve NE0–W0 | 1× F(R165.5-60), 1× F(R190.5-60), 1× F(R215.5-60), 1× F(R240.5-60) | 0.0 mm | R165.5 | 4 | symmetric |
+| Z089 | 60° curve W−2–NE+2<br>60° curve SW−1–E+1<br>60° curve W−1–NE+1<br>60° curve NE0–W0 | 1× F(R165.5-60), 1× F(R190.5-60), 1× F(R215.5-60), 1× F(R240.5-60) | 0.0 mm | R165.5 | 4 | symmetric |
+| Z090 | 60° curve W−2–NE+2<br>60° curve NE−1–W+1<br>60° curve SW−1–E+1<br>60° curve W−1–NE+1 | 2× F(R165.5-60), 1× F(R215.5-60), 1× F(R240.5-60) | 0.0 mm | R165.5 | 4 | symmetric |
+| Z091 | straight W−2–E+2<br>60° curve NE−1–W+1<br>60° curve W−1–NE+1<br>60° curve NE0–W0 | 1× S220, 1× F(R165.5-60), 1× F(R190.5-60), 1× F(R215.5-60) | 0.0 mm | R165.5 | 3 | Z092 |
+| Z092 | straight W−2–E+2<br>60° curve E−1–NW+1<br>60° curve NW−1–E+1<br>60° curve E0–NW0 | 1× S220, 1× F(R165.5-60), 1× F(R190.5-60), 1× F(R215.5-60) | 0.0 mm | R165.5 | 3 | Z091 |
+| Z093 | 60° curve W−1–SE+1<br>60° curve SE−1–W+1<br>60° curve W0–SE0<br>60° curve E0–NW0 | 1× F(R165.5-60), 2× F(R190.5-60), 1× F(R215.5-60) | 0.0 mm | R165.5 | 4 | symmetric |
+| Z094 | 60° curve W−1–SE+1<br>60° curve E−1–NW+1<br>60° curve NW−1–E+1<br>60° curve E0–NW0 | 2× F(R165.5-60), 1× F(R190.5-60), 1× F(R215.5-60) | 0.0 mm | R165.5 | 4 | symmetric |
+| Z095 | 60° curve W−1–SE+1<br>60° curve NW−1–E+1<br>60° curve W0–SE0<br>60° curve E0–NW0 | 1× F(R165.5-60), 2× F(R190.5-60), 1× F(R215.5-60) | 0.0 mm | R165.5 | 4 | symmetric |
+| Z096 | 60° curve W−1–SE+1<br>60° curve E−1–NW+1<br>60° curve NW−1–E+1<br>60° curve W0–SE0 | 2× F(R165.5-60), 1× F(R190.5-60), 1× F(R215.5-60) | 0.0 mm | R165.5 | 4 | symmetric |
+| Z097 | straight W−2–E+2<br>straight W−1–E+1<br>60° curve NE−1–W+1<br>60° curve NE0–W0 | 2× S220, 1× F(R165.5-60), 1× F(R190.5-60) | 0.0 mm | R165.5 | 2 | Z098 |
+| Z098 | straight W−2–E+2<br>straight W−1–E+1<br>60° curve E−1–NW+1<br>60° curve E0–NW0 | 2× S220, 1× F(R165.5-60), 1× F(R190.5-60) | 0.0 mm | R165.5 | 2 | Z097 |
+| Z099 | straight W−2–E+2<br>straight W−1–E+1<br>60° curve NE−1–W+1<br>straight W0–E0 | 3× S220, 1× F(R165.5-60) | 0.0 mm | R165.5 | 1 | Z100 |
+| Z100 | straight W−2–E+2<br>straight W−1–E+1<br>60° curve E−1–NW+1<br>straight W0–E0 | 3× S220, 1× F(R165.5-60) | 0.0 mm | R165.5 | 1 | Z099 |
+| Z101 | 60° curve W−1–SE+1<br>60° curve NE−1–W+1<br>60° curve SE−1–NE+1<br>60° curve W0–SE0 | 3× F(R165.5-60), 1× F(R190.5-60) | 0.0 mm | R165.5 | 4 | symmetric |
+| Z102 | 60° curve W−2–NE+2<br>60° curve NE−1–W+1<br>60° curve SW−1–E+1<br>60° curve NE0–W0 | 2× F(R165.5-60), 1× F(R190.5-60), 1× F(R240.5-60) | 0.0 mm | R165.5 | 4 | symmetric |
+| Z103 | 60° curve W−1–SE+1<br>60° curve E−1–NW+1<br>60° curve W0–SE0<br>60° curve E0–NW0 | 2× F(R165.5-60), 2× F(R190.5-60) | 0.0 mm | R165.5 | 4 | symmetric |
+| Z104 | 60° curve W−2–NE+2<br>60° curve NE−1–W+1<br>60° curve SW−1–E+1<br>60° curve W−1–NE+1<br>60° curve NE0–W0 | 2× F(R165.5-60), 1× F(R190.5-60), 1× F(R215.5-60), 1× F(R240.5-60) | 0.0 mm | R165.5 | 5 | symmetric |
+| Z105 | 60° curve W−1–SE+1<br>60° curve E−1–NW+1<br>60° curve NW−1–E+1<br>60° curve W0–SE0<br>60° curve E0–NW0 | 2× F(R165.5-60), 2× F(R190.5-60), 1× F(R215.5-60) | 0.0 mm | R165.5 | 5 | symmetric |
+
+### Lane change (248)
+
+#### 1 track (8)
+
+| ID | Tracks | Pieces | Fit error | Tightest curve | Printed | Mirror |
+|---|---|---|---|---|---|---|
+| Z106 | 60° curve, 1 lane over W−1–NE+2 | 1× F(R190.5-60+S43.3) | 0.0 mm | R190.5 | 1 | Z107 |
+| Z107 | 60° curve, 1 lane over W−2–NE+1 | 1× F(R190.5-60+S43.3) | 0.0 mm | R190.5 | 1 | Z106 |
+| Z108 | 60° curve, 1 lane over W−1–NE0 | 1× F(R165.5-60+S43.3) | 0.0 mm | R165.5 | 1 | Z109 |
+| Z109 | 60° curve, 1 lane over W0–NE+1 | 1× F(S43.3+R165.5-60) | 0.0 mm | R165.5 | 1 | Z108 |
+| Z110 | S-curve, 1 lane W−1–E0 | 2× R490-13 | 0.5 mm | R490 | — | Z111 |
+| Z111 | S-curve, 1 lane W0–E+1 | 2× R490-13 | 0.5 mm | R490 | — | Z110 |
+| Z112 | S-curve, 1 lane W−1–E+2 | 2× R490-13 | 0.5 mm | R490 | — | Z113 |
+| Z113 | S-curve, 1 lane W−2–E+1 | 2× R490-13 | 0.5 mm | R490 | — | Z112 |
+
+#### 2 tracks (76)
+
+| ID | Tracks | Pieces | Fit error | Tightest curve | Printed | Mirror |
+|---|---|---|---|---|---|---|
+| Z114 | straight W−2–E+2<br>60° curve, 1 lane over W−1–NE+2 | 1× S220, 1× F(R190.5-60+S43.3) | 0.0 mm | R190.5 | 1 | Z115 |
+| Z115 | straight W−2–E+2<br>60° curve, 1 lane over NW−2–E+1 | 1× S220, 1× F(R190.5-60+S43.3) | 0.0 mm | R190.5 | 1 | Z114 |
+| Z116 | 60° curve, 1 lane over W−1–NE+2<br>60° curve NE0–W0 | 1× F(R190.5-60), 1× F(R190.5-60+S43.3) | 0.0 mm | R190.5 | 2 | Z117 |
+| Z117 | 60° curve, 1 lane over W−2–NE+1<br>60° curve NE0–W0 | 1× F(R190.5-60), 1× F(R190.5-60+S43.3) | 0.0 mm | R190.5 | 2 | Z116 |
+| Z118 | 60° curve, 1 lane over W−2–NE+1<br>60° curve, 1 lane over W−1–NE0 | 1× F(R165.5-60+S43.3), 1× F(R190.5-60+S43.3) | 0.0 mm | R165.5 | 2 | Z119 |
+| Z119 | 60° curve, 1 lane over W−1–NE+2<br>60° curve, 1 lane over W0–NE+1 | 1× F(S43.3+R165.5-60), 1× F(S43.3+R190.5-60) | 0.0 mm | R165.5 | 2 | Z118 |
+| Z120 | 60° curve W−2–NE+2<br>60° curve, 1 lane over W−1–NE0 | 1× F(R165.5-60+S43.3), 1× F(R240.5-60) | 0.0 mm | R165.5 | 2 | Z121 |
+| Z121 | 60° curve W−2–NE+2<br>60° curve, 1 lane over W0–NE+1 | 1× F(R240.5-60), 1× F(S43.3+R165.5-60) | 0.0 mm | R165.5 | 2 | Z120 |
+| Z122 | straight W−2–E+2<br>60° curve, 1 lane over W−1–NE0 | 1× S220, 1× F(R165.5-60+S43.3) | 0.0 mm | R165.5 | 1 | Z123 |
+| Z123 | straight W−2–E+2<br>60° curve, 1 lane over NW0–E+1 | 1× S220, 1× F(S43.3+R165.5-60) | 0.0 mm | R165.5 | 1 | Z122 |
+| Z124 | 60° curve W−1–SE+1<br>60° curve, 1 lane over SE−1–W0 | 1× F(R165.5-60), 1× F(R165.5-60+S43.3) | 0.0 mm | R165.5 | 2 | Z125 |
+| Z125 | 60° curve W−1–SE+1<br>60° curve, 1 lane over SE0–W+1 | 1× F(R165.5-60), 1× F(S43.3+R165.5-60) | 0.0 mm | R165.5 | 2 | Z124 |
+| Z126 | 60° curve W−1–SE+1<br>60° curve, 1 lane over NE−1–SE0 | 1× F(R165.5-60), 1× F(R165.5-60+S43.3) | 0.0 mm | R165.5 | 2 | Z127 |
+| Z127 | 60° curve W−1–SE+1<br>60° curve, 1 lane over W0–NE+1 | 1× F(R165.5-60), 1× F(S43.3+R165.5-60) | 0.0 mm | R165.5 | 2 | Z126 |
+| Z128 | straight W−1–E+1<br>60° curve, 1 lane over NW−1–E0 | 1× S220, 1× F(R165.5-60+S43.3) | 0.0 mm | R165.5 | 1 | Z129 |
+| Z129 | straight W−1–E+1<br>60° curve, 1 lane over W0–NE+1 | 1× S220, 1× F(S43.3+R165.5-60) | 0.0 mm | R165.5 | 1 | Z128 |
+| Z130 | straight W−2–E+2<br>60° curve, 1 lane over NW−1–E0 | 1× S220, 1× F(R165.5-60+S43.3) | 0.0 mm | R165.5 | 1 | Z131 |
+| Z131 | straight W−2–E+2<br>60° curve, 1 lane over W0–NE+1 | 1× S220, 1× F(S43.3+R165.5-60) | 0.0 mm | R165.5 | 1 | Z130 |
+| Z132 | 60° curve, 1 lane over W−1–NE0<br>60° curve, 1 lane over E−1–SW0 | 2× F(R165.5-60+S43.3) | 0.0 mm | R165.5 | 2 | Z133 |
+| Z133 | 60° curve, 1 lane over W0–NE+1<br>60° curve, 1 lane over E0–SW+1 | 2× F(S43.3+R165.5-60) | 0.0 mm | R165.5 | 2 | Z132 |
+| Z134 | 60° curve, 1 lane over W−1–NE0<br>60° curve SW0–E0 | 1× F(R165.5-60+S43.3), 1× F(R190.5-60) | 0.0 mm | R165.5 | 2 | Z135 |
+| Z135 | 60° curve W0–SE0<br>60° curve, 1 lane over NW0–E+1 | 1× F(R190.5-60), 1× F(S43.3+R165.5-60) | 0.0 mm | R165.5 | 2 | Z134 |
+| Z136 | 60° curve, 1 lane over W−1–NE0<br>60° curve, 1 lane over E0–SW+1 | 1× F(R165.5-60+S43.3), 1× F(S43.3+R165.5-60) | 0.0 mm | R165.5 | 2 | symmetric |
+| Z137 | 60° curve W−1–SE+1<br>60° curve, 1 lane over NW−1–E0 | 1× F(R165.5-60), 1× F(R165.5-60+S43.3) | 0.0 mm | R165.5 | 2 | Z138 |
+| Z138 | 60° curve W−1–SE+1<br>60° curve, 1 lane over NW0–E+1 | 1× F(R165.5-60), 1× F(S43.3+R165.5-60) | 0.0 mm | R165.5 | 2 | Z137 |
+| Z139 | 60° curve W−1–SE+1<br>60° curve, 1 lane over SE−1–W+2 | 1× F(R165.5-60), 1× F(R190.5-60+S43.3) | 0.0 mm | R165.5 | 2 | Z140 |
+| Z140 | 60° curve, 1 lane over W−2–NE+1<br>60° curve NE−1–W+1 | 1× F(R165.5-60), 1× F(R190.5-60+S43.3) | 0.0 mm | R165.5 | 2 | Z139 |
+| Z141 | 60° curve W−1–SE+1<br>60° curve, 1 lane over NW−1–E+2 | 1× F(R165.5-60), 1× F(R190.5-60+S43.3) | 0.0 mm | R165.5 | 2 | Z142 |
+| Z142 | 60° curve, 1 lane over W−2–NE+1<br>60° curve SW−1–E+1 | 1× F(R165.5-60), 1× F(R190.5-60+S43.3) | 0.0 mm | R165.5 | 2 | Z141 |
+| Z143 | straight W−2–E+2<br>S-curve, 1 lane W−1–E0 | 1× S220, 2× R490-13 | 0.5 mm | R490 | — | Z144 |
+| Z144 | straight W−2–E+2<br>S-curve, 1 lane W0–E+1 | 1× S220, 2× R490-13 | 0.5 mm | R490 | — | Z143 |
+| Z145 | S-curve, 1 lane W−1–E0<br>straight E−1–W+1 | 1× S220, 2× R490-13 | 0.5 mm | R490 | — | Z146 |
+| Z146 | straight W−1–E+1<br>S-curve, 1 lane E0–W+1 | 1× S220, 2× R490-13 | 0.5 mm | R490 | — | Z145 |
+| Z147 | straight W−2–E+2<br>S-curve, 1 lane E−1–W0 | 1× S220, 2× R490-13 | 0.5 mm | R490 | — | Z148 |
+| Z148 | straight W−2–E+2<br>S-curve, 1 lane E0–W+1 | 1× S220, 2× R490-13 | 0.5 mm | R490 | — | Z147 |
+| Z149 | S-curve, 1 lane W−2–E+1<br>straight E−1–W+1 | 1× S220, 2× R490-13 | 0.5 mm | R490 | — | Z150 |
+| Z150 | straight W−1–E+1<br>S-curve, 1 lane E−1–W+2 | 1× S220, 2× R490-13 | 0.5 mm | R490 | — | Z149 |
+| Z151 | S-curve, 1 lane W−1–E+2<br>straight W0–E0 | 1× S220, 2× R490-13 | 0.5 mm | R490 | — | Z152 |
+| Z152 | S-curve, 1 lane W−2–E+1<br>straight W0–E0 | 1× S220, 2× R490-13 | 0.5 mm | R490 | — | Z151 |
+| Z153 | straight W−2–E+2<br>S-curve, 1 lane E−1–W+2 | 1× S220, 2× R490-13 | 0.5 mm | R490 | — | Z154 |
+| Z154 | S-curve, 1 lane W−2–E+1<br>straight E−2–W+2 | 1× S220, 2× R490-13 | 0.5 mm | R490 | — | Z153 |
+| Z155 | S-curve, 1 lane W−2–E+1<br>60° curve W−1–NE+1 | 2× R490-13, 1× F(R215.5-60) | 0.5 mm | R215.5 | 1 | Z156 |
+| Z156 | S-curve, 1 lane W−1–E+2<br>60° curve NW−1–E+1 | 2× R490-13, 1× F(R215.5-60) | 0.5 mm | R215.5 | 1 | Z155 |
+| Z157 | S-curve, 1 lane W−1–E0<br>60° curve NE0–W0 | 2× R490-13, 1× F(R190.5-60) | 0.5 mm | R190.5 | 1 | Z158 |
+| Z158 | S-curve, 1 lane W0–E+1<br>60° curve E0–NW0 | 2× R490-13, 1× F(R190.5-60) | 0.5 mm | R190.5 | 1 | Z157 |
+| Z159 | S-curve, 1 lane W−1–E+2<br>60° curve NE0–W0 | 2× R490-13, 1× F(R190.5-60) | 0.5 mm | R190.5 | 1 | Z160 |
+| Z160 | S-curve, 1 lane W−2–E+1<br>60° curve E0–NW0 | 2× R490-13, 1× F(R190.5-60) | 0.5 mm | R190.5 | 1 | Z159 |
+| Z161 | S-curve, 1 lane W−1–E+2<br>60° curve E0–NW0 | 2× R490-13, 1× F(R190.5-60) | 0.5 mm | R190.5 | 1 | Z162 |
+| Z162 | S-curve, 1 lane W−2–E+1<br>60° curve NE0–W0 | 2× R490-13, 1× F(R190.5-60) | 0.5 mm | R190.5 | 1 | Z161 |
+| Z163 | S-curve, 1 lane W−2–E+1<br>60° curve, 1 lane over W−1–NE0 | 2× R490-13, 1× F(R165.5-60+S43.3) | 0.5 mm | R165.5 | 1 | Z164 |
+| Z164 | S-curve, 1 lane W−1–E+2<br>60° curve, 1 lane over NW0–E+1 | 2× R490-13, 1× F(S43.3+R165.5-60) | 0.5 mm | R165.5 | 1 | Z163 |
+| Z165 | S-curve, 1 lane W−2–E+1<br>60° curve, 1 lane over NW−1–E0 | 2× R490-13, 1× F(R165.5-60+S43.3) | 0.5 mm | R165.5 | 1 | Z166 |
+| Z166 | S-curve, 1 lane W−1–E+2<br>60° curve, 1 lane over W0–NE+1 | 2× R490-13, 1× F(S43.3+R165.5-60) | 0.5 mm | R165.5 | 1 | Z165 |
+| Z167 | S-curve, 1 lane W−1–E+2<br>60° curve, 1 lane over NW−1–E0 | 2× R490-13, 1× F(R165.5-60+S43.3) | 0.5 mm | R165.5 | 1 | Z168 |
+| Z168 | S-curve, 1 lane W−2–E+1<br>60° curve, 1 lane over W0–NE+1 | 2× R490-13, 1× F(S43.3+R165.5-60) | 0.5 mm | R165.5 | 1 | Z167 |
+| Z169 | S-curve, 1 lane W−1–E0<br>60° curve NE−1–W+1 | 2× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z170 |
+| Z170 | 60° curve W−1–SE+1<br>S-curve, 1 lane E0–W+1 | 2× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z169 |
+| Z171 | S-curve, 1 lane W−1–E0<br>60° curve E−1–NW+1 | 2× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z172 |
+| Z172 | 60° curve W−1–SE+1<br>S-curve, 1 lane SE0–NW+1 | 2× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z171 |
+| Z173 | S-curve, 1 lane W−1–E0<br>60° curve SW−1–E+1 | 2× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z174 |
+| Z174 | 60° curve W−1–SE+1<br>S-curve, 1 lane W0–E+1 | 2× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z173 |
+| Z175 | S-curve, 1 lane W−1–E+2<br>60° curve NE−1–W+1 | 2× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z176 |
+| Z176 | S-curve, 1 lane W−2–E+1<br>60° curve E−1–NW+1 | 2× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z175 |
+| Z177 | S-curve, 1 lane W−1–E+2<br>60° curve E−1–NW+1 | 2× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z178 |
+| Z178 | S-curve, 1 lane W−2–E+1<br>60° curve NE−1–W+1 | 2× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z177 |
+| Z179 | S-curve, 1 lane W−2–E+1<br>S-curve, 1 lane W−1–E0 | 4× R490-13 | 0.5 mm | R490 | — | Z180 |
+| Z180 | S-curve, 1 lane W−1–E+2<br>S-curve, 1 lane W0–E+1 | 4× R490-13 | 0.5 mm | R490 | — | Z179 |
+| Z181 | S-curve, 1 lane W−1–E0<br>S-curve, 1 lane E−1–W0 | 4× R490-13 | 0.5 mm | R490 | — | Z182 |
+| Z182 | S-curve, 1 lane W0–E+1<br>S-curve, 1 lane E0–W+1 | 4× R490-13 | 0.5 mm | R490 | — | Z181 |
+| Z183 | S-curve, 1 lane W−2–E+1<br>S-curve, 1 lane E−1–W0 | 4× R490-13 | 0.5 mm | R490 | — | Z184 |
+| Z184 | S-curve, 1 lane W−1–E+2<br>S-curve, 1 lane E0–W+1 | 4× R490-13 | 0.5 mm | R490 | — | Z183 |
+| Z185 | S-curve, 1 lane W−1–E0<br>S-curve, 1 lane E−1–W+2 | 4× R490-13 | 0.5 mm | R490 | — | Z186 |
+| Z186 | S-curve, 1 lane W−2–E+1<br>S-curve, 1 lane E0–W+1 | 4× R490-13 | 0.5 mm | R490 | — | Z185 |
+| Z187 | S-curve, 1 lane W−2–E+1<br>S-curve, 1 lane E−1–W+2 | 4× R490-13 | 0.5 mm | R490 | — | symmetric |
+| Z188 | S-curve, 1 lane W−1–E+2<br>S-curve, 1 lane E−1–W+2 | 4× R490-13 | 0.5 mm | R490 | — | Z189 |
+| Z189 | S-curve, 1 lane W−2–E+1<br>S-curve, 1 lane E−2–W+1 | 4× R490-13 | 0.5 mm | R490 | — | Z188 |
+
+#### 3+ tracks (164)
+
+| ID | Tracks | Pieces | Fit error | Tightest curve | Printed | Mirror |
+|---|---|---|---|---|---|---|
+| Z190 | straight W−2–E+2<br>60° curve, 1 lane over W−1–NE+2<br>60° curve NE0–W0 | 1× S220, 1× F(R190.5-60), 1× F(S43.3+R190.5-60) | 0.0 mm | R190.5 | 2 | Z191 |
+| Z191 | straight W−2–E+2<br>60° curve, 1 lane over NW−2–E+1<br>60° curve E0–NW0 | 1× S220, 1× F(R190.5-60), 1× F(R190.5-60+S43.3) | 0.0 mm | R190.5 | 2 | Z190 |
+| Z192 | 60° curve, 1 lane over W−2–NE+1<br>60° curve NE−1–W+1<br>60° curve, 1 lane over W−1–NE0 | 1× F(R165.5-60), 1× F(R165.5-60+S43.3), 1× F(R190.5-60+S43.3) | 0.0 mm | R165.5 | 3 | Z193 |
+| Z193 | 60° curve W−1–SE+1<br>60° curve, 1 lane over SE−1–W+2<br>60° curve, 1 lane over SE0–W+1 | 1× F(R165.5-60), 1× F(R190.5-60+S43.3), 1× F(S43.3+R165.5-60) | 0.0 mm | R165.5 | 3 | Z192 |
+| Z194 | straight W−2–E+2<br>60° curve, 1 lane over NW−2–E+1<br>60° curve, 1 lane over NW−1–E0 | 1× S220, 1× F(R165.5-60+S43.3), 1× F(R190.5-60+S43.3) | 0.0 mm | R165.5 | 2 | Z195 |
+| Z195 | straight W−2–E+2<br>60° curve, 1 lane over W−1–NE+2<br>60° curve, 1 lane over W0–NE+1 | 1× S220, 1× F(R190.5-60+S43.3), 1× F(S43.3+R165.5-60) | 0.0 mm | R165.5 | 2 | Z194 |
+| Z196 | 60° curve, 1 lane over W−2–NE+1<br>60° curve SW−1–E+1<br>60° curve, 1 lane over W−1–NE0 | 1× F(R165.5-60), 1× F(R165.5-60+S43.3), 1× F(R190.5-60+S43.3) | 0.0 mm | R165.5 | 3 | Z197 |
+| Z197 | 60° curve W−1–SE+1<br>60° curve, 1 lane over NW−1–E+2<br>60° curve, 1 lane over NW0–E+1 | 1× F(R165.5-60), 1× F(R190.5-60+S43.3), 1× F(S43.3+R165.5-60) | 0.0 mm | R165.5 | 3 | Z196 |
+| Z198 | 60° curve W−2–NE+2<br>60° curve NE−1–W+1<br>60° curve, 1 lane over W−1–NE0 | 1× F(R165.5-60), 1× F(R165.5-60+S43.3), 1× F(R240.5-60) | 0.0 mm | R165.5 | 3 | Z199 |
+| Z199 | 60° curve W−2–NE+2<br>60° curve NE−1–W+1<br>60° curve, 1 lane over W0–NE+1 | 1× F(R165.5-60), 1× F(R240.5-60), 1× F(S43.3+R165.5-60) | 0.0 mm | R165.5 | 3 | Z198 |
+| Z200 | 60° curve W−2–NE+2<br>60° curve SW−1–E+1<br>60° curve, 1 lane over W−1–NE0 | 1× F(R165.5-60), 1× F(R165.5-60+S43.3), 1× F(R240.5-60) | 0.0 mm | R165.5 | 3 | Z201 |
+| Z201 | 60° curve W−2–NE+2<br>60° curve SW−1–E+1<br>60° curve, 1 lane over W0–NE+1 | 1× F(R165.5-60), 1× F(R240.5-60), 1× F(S43.3+R165.5-60) | 0.0 mm | R165.5 | 3 | Z200 |
+| Z202 | straight W−2–E+2<br>60° curve NE−1–W+1<br>60° curve, 1 lane over W−1–NE0 | 1× S220, 1× F(R165.5-60), 1× F(R165.5-60+S43.3) | 0.0 mm | R165.5 | 2 | Z203 |
+| Z203 | straight W−2–E+2<br>60° curve E−1–NW+1<br>60° curve, 1 lane over NW0–E+1 | 1× S220, 1× F(R165.5-60), 1× F(S43.3+R165.5-60) | 0.0 mm | R165.5 | 2 | Z202 |
+| Z204 | 60° curve W−1–SE+1<br>60° curve NE−1–W+1<br>60° curve, 1 lane over SE−1–W0 | 2× F(R165.5-60), 1× F(R165.5-60+S43.3) | 0.0 mm | R165.5 | 3 | Z205 |
+| Z205 | 60° curve W−1–SE+1<br>60° curve NE−1–W+1<br>60° curve, 1 lane over W0–NE+1 | 2× F(R165.5-60), 1× F(S43.3+R165.5-60) | 0.0 mm | R165.5 | 3 | Z204 |
+| Z206 | straight W−1–E+1<br>60° curve E−1–NW+1<br>60° curve, 1 lane over NW−1–E0 | 1× S220, 1× F(R165.5-60), 1× F(R165.5-60+S43.3) | 0.0 mm | R165.5 | 2 | Z207 |
+| Z207 | straight W−1–E+1<br>60° curve NE−1–W+1<br>60° curve, 1 lane over W0–NE+1 | 1× S220, 1× F(R165.5-60), 1× F(S43.3+R165.5-60) | 0.0 mm | R165.5 | 2 | Z206 |
+| Z208 | straight W−2–E+2<br>60° curve E−1–NW+1<br>60° curve, 1 lane over NW−1–E0 | 1× S220, 1× F(R165.5-60), 1× F(R165.5-60+S43.3) | 0.0 mm | R165.5 | 2 | Z209 |
+| Z209 | straight W−2–E+2<br>60° curve NE−1–W+1<br>60° curve, 1 lane over W0–NE+1 | 1× S220, 1× F(R165.5-60), 1× F(S43.3+R165.5-60) | 0.0 mm | R165.5 | 2 | Z208 |
+| Z210 | 60° curve W−1–SE+1<br>60° curve, 1 lane over NW−1–E0<br>60° curve, 1 lane over SE−1–W0 | 1× F(R165.5-60), 2× F(R165.5-60+S43.3) | 0.0 mm | R165.5 | 3 | Z211 |
+| Z211 | 60° curve W−1–SE+1<br>60° curve, 1 lane over NW0–E+1<br>60° curve, 1 lane over SE0–W+1 | 1× F(R165.5-60), 2× F(S43.3+R165.5-60) | 0.0 mm | R165.5 | 3 | Z210 |
+| Z212 | 60° curve W−1–SE+1<br>60° curve, 1 lane over SE−1–W0<br>60° curve E0–NW0 | 1× F(R165.5-60), 1× F(R165.5-60+S43.3), 1× F(R190.5-60) | 0.0 mm | R165.5 | 3 | Z213 |
+| Z213 | 60° curve W−1–SE+1<br>60° curve E0–NW0<br>60° curve, 1 lane over SE0–W+1 | 1× F(R165.5-60), 1× F(R190.5-60), 1× F(S43.3+R165.5-60) | 0.0 mm | R165.5 | 3 | Z212 |
+| Z214 | 60° curve W−1–SE+1<br>60° curve, 1 lane over SE−1–W0<br>60° curve, 1 lane over NW0–E+1 | 1× F(R165.5-60), 1× F(R165.5-60+S43.3), 1× F(S43.3+R165.5-60) | 0.0 mm | R165.5 | 3 | Z215 |
+| Z215 | 60° curve W−1–SE+1<br>60° curve, 1 lane over NW−1–E0<br>60° curve, 1 lane over SE0–W+1 | 1× F(R165.5-60), 1× F(R165.5-60+S43.3), 1× F(S43.3+R165.5-60) | 0.0 mm | R165.5 | 3 | Z214 |
+| Z216 | 60° curve W−1–SE+1<br>60° curve E−1–NW+1<br>60° curve, 1 lane over NW−1–E0 | 2× F(R165.5-60), 1× F(R165.5-60+S43.3) | 0.0 mm | R165.5 | 3 | Z217 |
+| Z217 | 60° curve W−1–SE+1<br>60° curve E−1–NW+1<br>60° curve, 1 lane over NW0–E+1 | 2× F(R165.5-60), 1× F(S43.3+R165.5-60) | 0.0 mm | R165.5 | 3 | Z216 |
+| Z218 | straight W−2–E+2<br>straight W−1–E+1<br>60° curve, 1 lane over NW−1–E0 | 2× S220, 1× F(R165.5-60+S43.3) | 0.0 mm | R165.5 | 1 | Z219 |
+| Z219 | straight W−2–E+2<br>straight W−1–E+1<br>60° curve, 1 lane over W0–NE+1 | 2× S220, 1× F(S43.3+R165.5-60) | 0.0 mm | R165.5 | 1 | Z218 |
+| Z220 | 60° curve W−1–SE+1<br>60° curve, 1 lane over NW−1–E0<br>60° curve W0–SE0 | 1× F(R165.5-60), 1× F(R165.5-60+S43.3), 1× F(R190.5-60) | 0.0 mm | R165.5 | 3 | Z221 |
+| Z221 | 60° curve W−1–SE+1<br>60° curve W0–SE0<br>60° curve, 1 lane over NW0–E+1 | 1× F(R165.5-60), 1× F(R190.5-60), 1× F(S43.3+R165.5-60) | 0.0 mm | R165.5 | 3 | Z220 |
+| Z222 | straight W−2–E+2<br>60° curve NE−1–W+1<br>60° curve, 1 lane over W−1–NE+2 | 1× S220, 1× F(R165.5-60), 1× F(R190.5-60+S43.3) | 0.0 mm | R165.5 | 2 | Z223 |
+| Z223 | straight W−2–E+2<br>60° curve, 1 lane over NW−2–E+1<br>60° curve E−1–NW+1 | 1× S220, 1× F(R165.5-60), 1× F(R190.5-60+S43.3) | 0.0 mm | R165.5 | 2 | Z222 |
+| Z224 | 60° curve W−1–SE+1<br>60° curve, 1 lane over SE−1–W+2<br>60° curve W0–SE0 | 1× F(R165.5-60), 1× F(R190.5-60), 1× F(R190.5-60+S43.3) | 0.0 mm | R165.5 | 3 | Z225 |
+| Z225 | 60° curve, 1 lane over W−2–NE+1<br>60° curve NE−1–W+1<br>60° curve NE0–W0 | 1× F(R165.5-60), 1× F(R190.5-60), 1× F(R190.5-60+S43.3) | 0.0 mm | R165.5 | 3 | Z224 |
+| Z226 | 60° curve W−1–SE+1<br>60° curve, 1 lane over NW−1–E+2<br>60° curve E0–NW0 | 1× F(R165.5-60), 1× F(R190.5-60), 1× F(R190.5-60+S43.3) | 0.0 mm | R165.5 | 3 | Z227 |
+| Z227 | 60° curve, 1 lane over W−2–NE+1<br>60° curve SW−1–E+1<br>60° curve NE0–W0 | 1× F(R165.5-60), 1× F(R190.5-60), 1× F(R190.5-60+S43.3) | 0.0 mm | R165.5 | 3 | Z226 |
+| Z228 | 60° curve W−1–SE+1<br>60° curve E−1–NW+1<br>60° curve, 1 lane over NW−1–E+2 | 2× F(R165.5-60), 1× F(R190.5-60+S43.3) | 0.0 mm | R165.5 | 3 | Z229 |
+| Z229 | 60° curve, 1 lane over W−2–NE+1<br>60° curve NE−1–W+1<br>60° curve SW−1–E+1 | 2× F(R165.5-60), 1× F(R190.5-60+S43.3) | 0.0 mm | R165.5 | 3 | Z228 |
+| Z230 | straight W−2–E+2<br>S-curve, 1 lane W−1–E0<br>straight E−1–W+1 | 2× S220, 2× R490-13 | 0.5 mm | R490 | — | Z231 |
+| Z231 | straight W−2–E+2<br>straight E−1–W+1<br>S-curve, 1 lane W0–E+1 | 2× S220, 2× R490-13 | 0.5 mm | R490 | — | Z230 |
+| Z232 | straight W−2–E+2<br>straight E−2–W+2<br>S-curve, 1 lane W−1–E0 | 2× S220, 2× R490-13 | 0.5 mm | R490 | — | Z233 |
+| Z233 | straight W−2–E+2<br>straight E−2–W+2<br>S-curve, 1 lane W0–E+1 | 2× S220, 2× R490-13 | 0.5 mm | R490 | — | Z232 |
+| Z234 | straight W−2–E+2<br>S-curve, 1 lane E−1–W0<br>straight W−1–E+1 | 2× S220, 2× R490-13 | 0.5 mm | R490 | — | Z235 |
+| Z235 | straight W−2–E+2<br>straight W−1–E+1<br>S-curve, 1 lane E0–W+1 | 2× S220, 2× R490-13 | 0.5 mm | R490 | — | Z234 |
+| Z236 | S-curve, 1 lane W−2–E+1<br>straight E−2–W+2<br>straight E−1–W+1 | 2× S220, 2× R490-13 | 0.5 mm | R490 | — | Z237 |
+| Z237 | straight W−2–E+2<br>straight W−1–E+1<br>S-curve, 1 lane E−1–W+2 | 2× S220, 2× R490-13 | 0.5 mm | R490 | — | Z236 |
+| Z238 | S-curve, 1 lane W−2–E+1<br>straight E−1–W+1<br>straight W0–E0 | 2× S220, 2× R490-13 | 0.5 mm | R490 | — | Z239 |
+| Z239 | straight W−1–E+1<br>S-curve, 1 lane E−1–W+2<br>straight W0–E0 | 2× S220, 2× R490-13 | 0.5 mm | R490 | — | Z238 |
+| Z240 | straight W−2–E+2<br>S-curve, 1 lane E−1–W+2<br>straight W0–E0 | 2× S220, 2× R490-13 | 0.5 mm | R490 | — | Z241 |
+| Z241 | S-curve, 1 lane W−2–E+1<br>straight E−2–W+2<br>straight W0–E0 | 2× S220, 2× R490-13 | 0.5 mm | R490 | — | Z240 |
+| Z242 | S-curve, 1 lane W−2–E+1<br>60° curve W−1–NE+1<br>60° curve NE0–W0 | 2× R490-13, 1× F(R190.5-60), 1× F(R215.5-60) | 0.5 mm | R190.5 | 2 | Z243 |
+| Z243 | S-curve, 1 lane W−1–E+2<br>60° curve NW−1–E+1<br>60° curve E0–NW0 | 2× R490-13, 1× F(R190.5-60), 1× F(R215.5-60) | 0.5 mm | R190.5 | 2 | Z242 |
+| Z244 | straight W−2–E+2<br>S-curve, 1 lane W−1–E0<br>60° curve NE0–W0 | 1× S220, 2× R490-13, 1× F(R190.5-60) | 0.5 mm | R190.5 | 1 | Z245 |
+| Z245 | straight W−2–E+2<br>S-curve, 1 lane W0–E+1<br>60° curve E0–NW0 | 1× S220, 2× R490-13, 1× F(R190.5-60) | 0.5 mm | R190.5 | 1 | Z244 |
+| Z246 | S-curve, 1 lane W−2–E+1<br>60° curve NE−1–W+1<br>60° curve, 1 lane over W−1–NE0 | 2× R490-13, 1× F(R165.5-60), 1× F(R165.5-60+S43.3) | 0.5 mm | R165.5 | 2 | Z247 |
+| Z247 | S-curve, 1 lane W−1–E+2<br>60° curve E−1–NW+1<br>60° curve, 1 lane over NW0–E+1 | 2× R490-13, 1× F(R165.5-60), 1× F(S43.3+R165.5-60) | 0.5 mm | R165.5 | 2 | Z246 |
+| Z248 | S-curve, 1 lane W−2–E+1<br>60° curve E−1–NW+1<br>60° curve, 1 lane over NW−1–E0 | 2× R490-13, 1× F(R165.5-60), 1× F(R165.5-60+S43.3) | 0.5 mm | R165.5 | 2 | Z249 |
+| Z249 | S-curve, 1 lane W−1–E+2<br>60° curve NE−1–W+1<br>60° curve, 1 lane over W0–NE+1 | 2× R490-13, 1× F(R165.5-60), 1× F(S43.3+R165.5-60) | 0.5 mm | R165.5 | 2 | Z248 |
+| Z250 | S-curve, 1 lane W−1–E+2<br>60° curve E−1–NW+1<br>60° curve, 1 lane over NW−1–E0 | 2× R490-13, 1× F(R165.5-60), 1× F(R165.5-60+S43.3) | 0.5 mm | R165.5 | 2 | Z251 |
+| Z251 | S-curve, 1 lane W−2–E+1<br>60° curve NE−1–W+1<br>60° curve, 1 lane over W0–NE+1 | 2× R490-13, 1× F(R165.5-60), 1× F(S43.3+R165.5-60) | 0.5 mm | R165.5 | 2 | Z250 |
+| Z252 | S-curve, 1 lane W−2–E+1<br>60° curve NE−1–W+1<br>60° curve W−1–NE+1 | 2× R490-13, 1× F(R165.5-60), 1× F(R215.5-60) | 0.5 mm | R165.5 | 2 | Z253 |
+| Z253 | S-curve, 1 lane W−1–E+2<br>60° curve E−1–NW+1<br>60° curve NW−1–E+1 | 2× R490-13, 1× F(R165.5-60), 1× F(R215.5-60) | 0.5 mm | R165.5 | 2 | Z252 |
+| Z254 | straight W−2–E+2<br>S-curve, 1 lane W−1–E0<br>60° curve NE−1–W+1 | 1× S220, 2× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z255 |
+| Z255 | straight W−2–E+2<br>60° curve E−1–NW+1<br>S-curve, 1 lane W0–E+1 | 1× S220, 2× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z254 |
+| Z256 | straight W−2–E+2<br>S-curve, 1 lane W−1–E0<br>60° curve E−1–NW+1 | 1× S220, 2× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z257 |
+| Z257 | straight W−2–E+2<br>60° curve NE−1–W+1<br>S-curve, 1 lane W0–E+1 | 1× S220, 2× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z256 |
+| Z258 | S-curve, 1 lane W−1–E0<br>60° curve NE−1–W+1<br>60° curve NE0–W0 | 2× R490-13, 1× F(R165.5-60), 1× F(R190.5-60) | 0.5 mm | R165.5 | 2 | Z259 |
+| Z259 | 60° curve W−1–SE+1<br>S-curve, 1 lane E0–W+1<br>60° curve W0–SE0 | 2× R490-13, 1× F(R165.5-60), 1× F(R190.5-60) | 0.5 mm | R165.5 | 2 | Z258 |
+| Z260 | S-curve, 1 lane W−1–E0<br>60° curve SW−1–E+1<br>60° curve NE0–W0 | 2× R490-13, 1× F(R165.5-60), 1× F(R190.5-60) | 0.5 mm | R165.5 | 2 | Z261 |
+| Z261 | 60° curve W−1–SE+1<br>S-curve, 1 lane W0–E+1<br>60° curve E0–NW0 | 2× R490-13, 1× F(R165.5-60), 1× F(R190.5-60) | 0.5 mm | R165.5 | 2 | Z260 |
+| Z262 | S-curve, 1 lane W−1–E0<br>60° curve NE−1–W+1<br>60° curve SW−1–E+1 | 2× R490-13, 2× F(R165.5-60) | 0.5 mm | R165.5 | 2 | Z263 |
+| Z263 | 60° curve W−1–SE+1<br>60° curve E−1–NW+1<br>S-curve, 1 lane W0–E+1 | 2× R490-13, 2× F(R165.5-60) | 0.5 mm | R165.5 | 2 | Z262 |
+| Z264 | S-curve, 1 lane W−1–E0<br>straight E−1–W+1<br>60° curve SW−1–E+1 | 1× S220, 2× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z265 |
+| Z265 | straight W−1–E+1<br>60° curve E−1–NW+1<br>S-curve, 1 lane E0–W+1 | 1× S220, 2× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z264 |
+| Z266 | straight W−2–E+2<br>S-curve, 1 lane E−1–W0<br>60° curve NE−1–W+1 | 1× S220, 2× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z267 |
+| Z267 | straight W−2–E+2<br>60° curve E−1–NW+1<br>S-curve, 1 lane E0–W+1 | 1× S220, 2× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z266 |
+| Z268 | S-curve, 1 lane W−1–E0<br>60° curve E−1–NW+1<br>60° curve SW−1–E+1 | 2× R490-13, 2× F(R165.5-60) | 0.5 mm | R165.5 | 2 | Z269 |
+| Z269 | 60° curve W−1–SE+1<br>60° curve NE−1–W+1<br>S-curve, 1 lane W0–E+1 | 2× R490-13, 2× F(R165.5-60) | 0.5 mm | R165.5 | 2 | Z268 |
+| Z270 | S-curve, 1 lane W−1–E+2<br>60° curve NE−1–W+1<br>60° curve NE0–W0 | 2× R490-13, 1× F(R165.5-60), 1× F(R190.5-60) | 0.5 mm | R165.5 | 2 | Z271 |
+| Z271 | S-curve, 1 lane W−2–E+1<br>60° curve E−1–NW+1<br>60° curve E0–NW0 | 2× R490-13, 1× F(R165.5-60), 1× F(R190.5-60) | 0.5 mm | R165.5 | 2 | Z270 |
+| Z272 | S-curve, 1 lane W−1–E+2<br>60° curve NE−1–W+1<br>straight W0–E0 | 1× S220, 2× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z273 |
+| Z273 | S-curve, 1 lane W−2–E+1<br>60° curve E−1–NW+1<br>straight W0–E0 | 1× S220, 2× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z272 |
+| Z274 | S-curve, 1 lane W−1–E+2<br>60° curve E−1–NW+1<br>straight W0–E0 | 1× S220, 2× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z275 |
+| Z275 | S-curve, 1 lane W−2–E+1<br>60° curve NE−1–W+1<br>straight W0–E0 | 1× S220, 2× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z274 |
+| Z276 | S-curve, 1 lane W−1–E+2<br>60° curve E−1–NW+1<br>60° curve E0–NW0 | 2× R490-13, 1× F(R165.5-60), 1× F(R190.5-60) | 0.5 mm | R165.5 | 2 | Z277 |
+| Z277 | S-curve, 1 lane W−2–E+1<br>60° curve NE−1–W+1<br>60° curve NE0–W0 | 2× R490-13, 1× F(R165.5-60), 1× F(R190.5-60) | 0.5 mm | R165.5 | 2 | Z276 |
+| Z278 | S-curve, 1 lane W−2–E+1<br>S-curve, 1 lane W−1–E0<br>straight E−1–W+1 | 1× S220, 4× R490-13 | 0.5 mm | R490 | — | Z279 |
+| Z279 | straight W−1–E+1<br>S-curve, 1 lane E−1–W+2<br>S-curve, 1 lane E0–W+1 | 1× S220, 4× R490-13 | 0.5 mm | R490 | — | Z278 |
+| Z280 | S-curve, 1 lane W−2–E+1<br>straight E−2–W+2<br>S-curve, 1 lane W−1–E0 | 1× S220, 4× R490-13 | 0.5 mm | R490 | — | Z281 |
+| Z281 | straight W−2–E+2<br>S-curve, 1 lane E−1–W+2<br>S-curve, 1 lane E0–W+1 | 1× S220, 4× R490-13 | 0.5 mm | R490 | — | Z280 |
+| Z282 | straight W−2–E+2<br>S-curve, 1 lane W−1–E0<br>S-curve, 1 lane E−1–W0 | 1× S220, 4× R490-13 | 0.5 mm | R490 | — | Z283 |
+| Z283 | straight W−2–E+2<br>S-curve, 1 lane W0–E+1<br>S-curve, 1 lane E0–W+1 | 1× S220, 4× R490-13 | 0.5 mm | R490 | — | Z282 |
+| Z284 | S-curve, 1 lane W−2–E+1<br>straight E−2–W+2<br>S-curve, 1 lane E−1–W0 | 1× S220, 4× R490-13 | 0.5 mm | R490 | — | Z285 |
+| Z285 | straight W−2–E+2<br>S-curve, 1 lane E−1–W+2<br>S-curve, 1 lane W0–E+1 | 1× S220, 4× R490-13 | 0.5 mm | R490 | — | Z284 |
+| Z286 | straight W−2–E+2<br>S-curve, 1 lane W−1–E0<br>S-curve, 1 lane E−1–W+2 | 1× S220, 4× R490-13 | 0.5 mm | R490 | — | Z287 |
+| Z287 | S-curve, 1 lane W−2–E+1<br>straight E−2–W+2<br>S-curve, 1 lane E0–W+1 | 1× S220, 4× R490-13 | 0.5 mm | R490 | — | Z286 |
+| Z288 | S-curve, 1 lane W−2–E+1<br>S-curve, 1 lane E−1–W+2<br>straight W0–E0 | 1× S220, 4× R490-13 | 0.5 mm | R490 | — | symmetric |
+| Z289 | S-curve, 1 lane W−1–E+2<br>S-curve, 1 lane E−1–W+2<br>straight W0–E0 | 1× S220, 4× R490-13 | 0.5 mm | R490 | — | Z290 |
+| Z290 | S-curve, 1 lane W−2–E+1<br>S-curve, 1 lane E−2–W+1<br>straight W0–E0 | 1× S220, 4× R490-13 | 0.5 mm | R490 | — | Z289 |
+| Z291 | S-curve, 1 lane W−2–E+1<br>S-curve, 1 lane W−1–E0<br>60° curve NE0–W0 | 4× R490-13, 1× F(R190.5-60) | 0.5 mm | R190.5 | 1 | Z292 |
+| Z292 | S-curve, 1 lane W−1–E+2<br>S-curve, 1 lane W0–E+1<br>60° curve E0–NW0 | 4× R490-13, 1× F(R190.5-60) | 0.5 mm | R190.5 | 1 | Z291 |
+| Z293 | S-curve, 1 lane W−2–E+1<br>S-curve, 1 lane W−1–E0<br>60° curve NE−1–W+1 | 4× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z294 |
+| Z294 | S-curve, 1 lane W−1–E+2<br>60° curve E−1–NW+1<br>S-curve, 1 lane W0–E+1 | 4× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z293 |
+| Z295 | S-curve, 1 lane W−2–E+1<br>S-curve, 1 lane W−1–E0<br>60° curve E−1–NW+1 | 4× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z296 |
+| Z296 | S-curve, 1 lane W−1–E+2<br>60° curve NE−1–W+1<br>S-curve, 1 lane W0–E+1 | 4× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z295 |
+| Z297 | S-curve, 1 lane W−1–E0<br>S-curve, 1 lane E−1–W0<br>60° curve NE−1–W+1 | 4× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z298 |
+| Z298 | 60° curve W−1–SE+1<br>S-curve, 1 lane W0–E+1<br>S-curve, 1 lane E0–W+1 | 4× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z297 |
+| Z299 | S-curve, 1 lane W−2–E+1<br>S-curve, 1 lane E−1–W0<br>60° curve NE−1–W+1 | 4× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z300 |
+| Z300 | S-curve, 1 lane W−1–E+2<br>60° curve E−1–NW+1<br>S-curve, 1 lane E0–W+1 | 4× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z299 |
+| Z301 | S-curve, 1 lane W−1–E0<br>S-curve, 1 lane E−1–W+2<br>60° curve SW−1–E+1 | 4× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z302 |
+| Z302 | S-curve, 1 lane W−2–E+1<br>60° curve E−1–NW+1<br>S-curve, 1 lane E0–W+1 | 4× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z301 |
+| Z303 | S-curve, 1 lane W−2–E+1<br>S-curve, 1 lane W−1–E0<br>S-curve, 1 lane E−1–W0 | 6× R490-13 | 0.5 mm | R490 | — | Z304 |
+| Z304 | S-curve, 1 lane W−1–E+2<br>S-curve, 1 lane W0–E+1<br>S-curve, 1 lane E0–W+1 | 6× R490-13 | 0.5 mm | R490 | — | Z303 |
+| Z305 | S-curve, 1 lane W−2–E+1<br>S-curve, 1 lane E−2–W+1<br>S-curve, 1 lane W−1–E0 | 6× R490-13 | 0.5 mm | R490 | — | Z306 |
+| Z306 | S-curve, 1 lane W−1–E+2<br>S-curve, 1 lane E−1–W+2<br>S-curve, 1 lane W0–E+1 | 6× R490-13 | 0.5 mm | R490 | — | Z305 |
+| Z307 | S-curve, 1 lane W−2–E+1<br>S-curve, 1 lane W−1–E0<br>S-curve, 1 lane E−1–W+2 | 6× R490-13 | 0.5 mm | R490 | — | Z308 |
+| Z308 | S-curve, 1 lane W−2–E+1<br>S-curve, 1 lane E−1–W+2<br>S-curve, 1 lane E0–W+1 | 6× R490-13 | 0.5 mm | R490 | — | Z307 |
+| Z309 | straight W−2–E+2<br>60° curve, 1 lane over NW−2–E+1<br>60° curve E−1–NW+1<br>60° curve, 1 lane over NW−1–E0 | 1× S220, 1× F(R165.5-60), 1× F(R165.5-60+S43.3), 1× F(R190.5-60+S43.3) | 0.0 mm | R165.5 | 3 | Z310 |
+| Z310 | straight W−2–E+2<br>60° curve NE−1–W+1<br>60° curve, 1 lane over W−1–NE+2<br>60° curve, 1 lane over W0–NE+1 | 1× S220, 1× F(R165.5-60), 1× F(R190.5-60+S43.3), 1× F(S43.3+R165.5-60) | 0.0 mm | R165.5 | 3 | Z309 |
+| Z311 | 60° curve, 1 lane over W−2–NE+1<br>60° curve NE−1–W+1<br>60° curve SW−1–E+1<br>60° curve, 1 lane over W−1–NE0 | 2× F(R165.5-60), 1× F(R165.5-60+S43.3), 1× F(R190.5-60+S43.3) | 0.0 mm | R165.5 | 4 | Z312 |
+| Z312 | 60° curve W−1–SE+1<br>60° curve E−1–NW+1<br>60° curve, 1 lane over NW−1–E+2<br>60° curve, 1 lane over NW0–E+1 | 2× F(R165.5-60), 1× F(R190.5-60+S43.3), 1× F(S43.3+R165.5-60) | 0.0 mm | R165.5 | 4 | Z311 |
+| Z313 | 60° curve W−2–NE+2<br>60° curve NE−1–W+1<br>60° curve SW−1–E+1<br>60° curve, 1 lane over W−1–NE0 | 2× F(R165.5-60), 1× F(R165.5-60+S43.3), 1× F(R240.5-60) | 0.0 mm | R165.5 | 4 | Z314 |
+| Z314 | 60° curve W−2–NE+2<br>60° curve NE−1–W+1<br>60° curve SW−1–E+1<br>60° curve, 1 lane over W0–NE+1 | 2× F(R165.5-60), 1× F(R240.5-60), 1× F(S43.3+R165.5-60) | 0.0 mm | R165.5 | 4 | Z313 |
+| Z315 | straight W−2–E+2<br>straight W−1–E+1<br>60° curve E−1–NW+1<br>60° curve, 1 lane over NW−1–E0 | 2× S220, 1× F(R165.5-60), 1× F(R165.5-60+S43.3) | 0.0 mm | R165.5 | 2 | Z316 |
+| Z316 | straight W−2–E+2<br>straight W−1–E+1<br>60° curve NE−1–W+1<br>60° curve, 1 lane over W0–NE+1 | 2× S220, 1× F(R165.5-60), 1× F(S43.3+R165.5-60) | 0.0 mm | R165.5 | 2 | Z315 |
+| Z317 | 60° curve W−1–SE+1<br>60° curve E−1–NW+1<br>60° curve, 1 lane over NW−1–E0<br>60° curve, 1 lane over SE−1–W0 | 2× F(R165.5-60), 2× F(R165.5-60+S43.3) | 0.0 mm | R165.5 | 4 | Z318 |
+| Z318 | 60° curve W−1–SE+1<br>60° curve E−1–NW+1<br>60° curve, 1 lane over NW0–E+1<br>60° curve, 1 lane over SE0–W+1 | 2× F(R165.5-60), 2× F(S43.3+R165.5-60) | 0.0 mm | R165.5 | 4 | Z317 |
+| Z319 | 60° curve W−1–SE+1<br>60° curve E−1–NW+1<br>60° curve, 1 lane over NW−1–E0<br>60° curve W0–SE0 | 2× F(R165.5-60), 1× F(R165.5-60+S43.3), 1× F(R190.5-60) | 0.0 mm | R165.5 | 4 | Z320 |
+| Z320 | 60° curve W−1–SE+1<br>60° curve E−1–NW+1<br>60° curve W0–SE0<br>60° curve, 1 lane over NW0–E+1 | 2× F(R165.5-60), 1× F(R190.5-60), 1× F(S43.3+R165.5-60) | 0.0 mm | R165.5 | 4 | Z319 |
+| Z321 | 60° curve W−1–SE+1<br>60° curve E−1–NW+1<br>60° curve, 1 lane over NW−1–E0<br>60° curve, 1 lane over SE0–W+1 | 2× F(R165.5-60), 1× F(R165.5-60+S43.3), 1× F(S43.3+R165.5-60) | 0.0 mm | R165.5 | 4 | symmetric |
+| Z322 | straight W−2–E+2<br>60° curve NE−1–W+1<br>60° curve, 1 lane over W−1–NE+2<br>60° curve NE0–W0 | 1× S220, 1× F(R165.5-60), 1× F(R190.5-60), 1× F(R190.5-60+S43.3) | 0.0 mm | R165.5 | 3 | Z323 |
+| Z323 | straight W−2–E+2<br>60° curve, 1 lane over NW−2–E+1<br>60° curve E−1–NW+1<br>60° curve E0–NW0 | 1× S220, 1× F(R165.5-60), 1× F(R190.5-60), 1× F(R190.5-60+S43.3) | 0.0 mm | R165.5 | 3 | Z322 |
+| Z324 | 60° curve W−1–SE+1<br>60° curve E−1–NW+1<br>60° curve, 1 lane over NW−1–E+2<br>60° curve E0–NW0 | 2× F(R165.5-60), 1× F(R190.5-60), 1× F(S43.3+R190.5-60) | 0.0 mm | R165.5 | 4 | Z325 |
+| Z325 | 60° curve, 1 lane over W−2–NE+1<br>60° curve NE−1–W+1<br>60° curve SW−1–E+1<br>60° curve NE0–W0 | 2× F(R165.5-60), 1× F(R190.5-60), 1× F(R190.5-60+S43.3) | 0.0 mm | R165.5 | 4 | Z324 |
+| Z326 | straight W−2–E+2<br>straight E−2–W+2<br>S-curve, 1 lane W−1–E0<br>straight E−1–W+1 | 3× S220, 2× R490-13 | 0.5 mm | R490 | — | Z327 |
+| Z327 | straight W−2–E+2<br>straight E−2–W+2<br>straight W−1–E+1<br>S-curve, 1 lane E0–W+1 | 3× S220, 2× R490-13 | 0.5 mm | R490 | — | Z326 |
+| Z328 | S-curve, 1 lane W−2–E+1<br>straight E−2–W+2<br>straight E−1–W+1<br>straight W0–E0 | 3× S220, 2× R490-13 | 0.5 mm | R490 | — | Z329 |
+| Z329 | straight W−2–E+2<br>straight W−1–E+1<br>S-curve, 1 lane E−1–W+2<br>straight W0–E0 | 3× S220, 2× R490-13 | 0.5 mm | R490 | — | Z328 |
+| Z330 | S-curve, 1 lane W−2–E+1<br>60° curve NE−1–W+1<br>60° curve W−1–NE+1<br>60° curve NE0–W0 | 2× R490-13, 1× F(R165.5-60), 1× F(R190.5-60), 1× F(R215.5-60) | 0.5 mm | R165.5 | 3 | Z331 |
+| Z331 | S-curve, 1 lane W−1–E+2<br>60° curve E−1–NW+1<br>60° curve NW−1–E+1<br>60° curve E0–NW0 | 2× R490-13, 1× F(R165.5-60), 1× F(R190.5-60), 1× F(R215.5-60) | 0.5 mm | R165.5 | 3 | Z330 |
+| Z332 | straight W−2–E+2<br>S-curve, 1 lane W−1–E0<br>60° curve NE−1–W+1<br>60° curve NE0–W0 | 1× S220, 2× R490-13, 1× F(R165.5-60), 1× F(R190.5-60) | 0.5 mm | R165.5 | 2 | Z333 |
+| Z333 | straight W−2–E+2<br>60° curve E−1–NW+1<br>S-curve, 1 lane W0–E+1<br>60° curve E0–NW0 | 1× S220, 2× R490-13, 1× F(R165.5-60), 1× F(R190.5-60) | 0.5 mm | R165.5 | 2 | Z332 |
+| Z334 | S-curve, 1 lane W−1–E0<br>60° curve NE−1–W+1<br>60° curve SW−1–E+1<br>60° curve NE0–W0 | 2× R490-13, 2× F(R165.5-60), 1× F(R190.5-60) | 0.5 mm | R165.5 | 3 | Z335 |
+| Z335 | 60° curve W−1–SE+1<br>60° curve E−1–NW+1<br>S-curve, 1 lane W0–E+1<br>60° curve E0–NW0 | 2× R490-13, 2× F(R165.5-60), 1× F(R190.5-60) | 0.5 mm | R165.5 | 3 | Z334 |
+| Z336 | straight W−2–E+2<br>S-curve, 1 lane E−1–W0<br>straight W−1–E+1<br>60° curve NE−1–W+1 | 2× S220, 2× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z337 |
+| Z337 | straight W−2–E+2<br>straight W−1–E+1<br>60° curve E−1–NW+1<br>S-curve, 1 lane E0–W+1 | 2× S220, 2× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z336 |
+| Z338 | S-curve, 1 lane W−2–E+1<br>straight E−2–W+2<br>S-curve, 1 lane W−1–E0<br>straight E−1–W+1 | 2× S220, 4× R490-13 | 0.5 mm | R490 | — | Z339 |
+| Z339 | straight W−2–E+2<br>straight W−1–E+1<br>S-curve, 1 lane E−1–W+2<br>S-curve, 1 lane E0–W+1 | 2× S220, 4× R490-13 | 0.5 mm | R490 | — | Z338 |
+| Z340 | straight W−2–E+2<br>straight E−2–W+2<br>S-curve, 1 lane W−1–E0<br>S-curve, 1 lane E−1–W0 | 2× S220, 4× R490-13 | 0.5 mm | R490 | — | Z341 |
+| Z341 | straight W−2–E+2<br>straight E−2–W+2<br>S-curve, 1 lane W0–E+1<br>S-curve, 1 lane E0–W+1 | 2× S220, 4× R490-13 | 0.5 mm | R490 | — | Z340 |
+| Z342 | S-curve, 1 lane W−2–E+1<br>S-curve, 1 lane W−1–E0<br>60° curve NE−1–W+1<br>60° curve NE0–W0 | 4× R490-13, 1× F(R165.5-60), 1× F(R190.5-60) | 0.5 mm | R165.5 | 2 | Z343 |
+| Z343 | S-curve, 1 lane W−1–E+2<br>60° curve E−1–NW+1<br>S-curve, 1 lane W0–E+1<br>60° curve E0–NW0 | 4× R490-13, 1× F(R165.5-60), 1× F(R190.5-60) | 0.5 mm | R165.5 | 2 | Z342 |
+| Z344 | straight W−2–E+2<br>S-curve, 1 lane W−1–E0<br>S-curve, 1 lane E−1–W0<br>60° curve NE−1–W+1 | 1× S220, 4× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z345 |
+| Z345 | straight W−2–E+2<br>60° curve E−1–NW+1<br>S-curve, 1 lane W0–E+1<br>S-curve, 1 lane E0–W+1 | 1× S220, 4× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z344 |
+| Z346 | S-curve, 1 lane W−1–E0<br>S-curve, 1 lane E−1–W0<br>60° curve NE−1–W+1<br>60° curve SW−1–E+1 | 4× R490-13, 2× F(R165.5-60) | 0.5 mm | R165.5 | 2 | Z347 |
+| Z347 | 60° curve W−1–SE+1<br>60° curve E−1–NW+1<br>S-curve, 1 lane W0–E+1<br>S-curve, 1 lane E0–W+1 | 4× R490-13, 2× F(R165.5-60) | 0.5 mm | R165.5 | 2 | Z346 |
+| Z348 | S-curve, 1 lane W−2–E+1<br>straight E−2–W+2<br>S-curve, 1 lane W−1–E0<br>S-curve, 1 lane E−1–W0 | 1× S220, 6× R490-13 | 0.5 mm | R490 | — | Z349 |
+| Z349 | straight W−2–E+2<br>S-curve, 1 lane E−1–W+2<br>S-curve, 1 lane W0–E+1<br>S-curve, 1 lane E0–W+1 | 1× S220, 6× R490-13 | 0.5 mm | R490 | — | Z348 |
+| Z350 | S-curve, 1 lane W−2–E+1<br>S-curve, 1 lane W−1–E0<br>S-curve, 1 lane E−1–W0<br>60° curve NE−1–W+1 | 6× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z351 |
+| Z351 | S-curve, 1 lane W−1–E+2<br>60° curve E−1–NW+1<br>S-curve, 1 lane W0–E+1<br>S-curve, 1 lane E0–W+1 | 6× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z350 |
+| Z352 | S-curve, 1 lane W−2–E+1<br>S-curve, 1 lane E−2–W+1<br>S-curve, 1 lane W−1–E0<br>S-curve, 1 lane E−1–W0 | 8× R490-13 | 0.5 mm | R490 | — | Z353 |
+| Z353 | S-curve, 1 lane W−1–E+2<br>S-curve, 1 lane E−1–W+2<br>S-curve, 1 lane W0–E+1<br>S-curve, 1 lane E0–W+1 | 8× R490-13 | 0.5 mm | R490 | — | Z352 |
+
+### Turnout (400)
+
+#### 1 track (8)
 
 | ID | Tracks | Pieces | Fit error | Tightest curve | Printed | Mirror |
 |---|---|---|---|---|---|---|
@@ -467,100 +520,105 @@ Stock track grey, printed curves blue.
 | Z359 | turnout R W+1 → E−1 / E0 | 1× EP490-13R, 1× S110, 1× R490-13 | 0.5 mm | R490 | — | Z358 |
 | Z360 | turnout L W−2 → E+2 / E+1 | 1× EP490-13L, 1× S110, 1× R490-13 | 0.5 mm | R490 | — | Z361 |
 | Z361 | turnout R W+2 → E−2 / E−1 | 1× EP490-13R, 1× S110, 1× R490-13 | 0.5 mm | R490 | — | Z360 |
-| Z362 | 60° curve, 1 lane over W−1–NE0<br>turnout L W−2 → E+2 / E+1 | 1× EP490-13L, 1× S110, 1× R490-13, 1× F(R165.5-60+S43.3) | 0.5 mm | R165.5 | 1 | Z363 |
-| Z363 | 60° curve, 1 lane over W0–NE+1<br>turnout R NE+2 → SW−2 / SW−1 | 1× EP490-13R, 1× S110, 1× R490-13, 1× F(S43.3+R165.5-60) | 0.5 mm | R165.5 | 1 | Z362 |
-| Z364 | 60° curve, 1 lane over W−1–NE0<br>turnout L SW−2 → NE+2 / NE+1 | 1× EP490-13L, 1× S110, 1× R490-13, 1× F(R165.5-60+S43.3) | 0.5 mm | R165.5 | 1 | Z365 |
-| Z365 | 60° curve, 1 lane over W0–NE+1<br>turnout R E+2 → W−2 / W−1 | 1× EP490-13R, 1× S110, 1× R490-13, 1× F(S43.3+R165.5-60) | 0.5 mm | R165.5 | 1 | Z364 |
-| Z366 | 60° curve, 1 lane over W−1–NE0<br>turnout L NE+1 → SW−1 / SW−2 | 1× EP490-13L, 1× S110, 1× R490-13, 1× F(R165.5-60+S43.3) | 0.5 mm | R165.5 | 1 | Z367 |
-| Z367 | 60° curve, 1 lane over W0–NE+1<br>turnout R W−1 → E+1 / E+2 | 1× EP490-13R, 1× S110, 1× R490-13, 1× F(S43.3+R165.5-60) | 0.5 mm | R165.5 | 1 | Z366 |
-| Z368 | 60° curve, 1 lane over W−1–NE0<br>turnout R SW−1 → NE+1 / NE+2 | 1× EP490-13R, 1× S110, 1× R490-13, 1× F(R165.5-60+S43.3) | 0.5 mm | R165.5 | 1 | Z369 |
-| Z369 | 60° curve, 1 lane over W0–NE+1<br>turnout L E+1 → W−1 / W−2 | 1× EP490-13L, 1× S110, 1× R490-13, 1× F(S43.3+R165.5-60) | 0.5 mm | R165.5 | 1 | Z368 |
-| Z370 | 60° curve, 1 lane over W−1–NE0<br>turnout R NE+2 → SW−2 / SW−1 | 1× EP490-13R, 1× S110, 1× R490-13, 1× F(R165.5-60+S43.3) | 0.5 mm | R165.5 | 1 | Z371 |
-| Z371 | 60° curve, 1 lane over W0–NE+1<br>turnout L W−2 → E+2 / E+1 | 1× EP490-13L, 1× S110, 1× R490-13, 1× F(S43.3+R165.5-60) | 0.5 mm | R165.5 | 1 | Z370 |
-| Z372 | 60° curve W−1–NE+1<br>turnout L W−2 → E+2 / E+1 | 1× EP490-13L, 1× S110, 1× R490-13, 1× F(R215.5-60) | 0.5 mm | R215.5 | 1 | Z373 |
-| Z373 | 60° curve W−1–NE+1<br>turnout R NE+2 → SW−2 / SW−1 | 1× EP490-13R, 1× S110, 1× R490-13, 1× F(R215.5-60) | 0.5 mm | R215.5 | 1 | Z372 |
-| Z374 | S-curve, 1 lane W−1–E0<br>turnout L W−2 → E+2 / E+1 | 1× EP490-13L, 1× S110, 3× R490-13 | 0.5 mm | R490 | — | Z375 |
-| Z375 | S-curve, 1 lane W0–E+1<br>turnout R E+2 → W−2 / W−1 | 1× EP490-13R, 1× S110, 3× R490-13 | 0.5 mm | R490 | — | Z374 |
-| Z376 | S-curve, 1 lane W−1–E0<br>turnout L E−1 → W+1 / W0 | 1× EP490-13L, 1× S110, 3× R490-13 | 0.5 mm | R490 | — | Z377 |
-| Z377 | S-curve, 1 lane W0–E+1<br>turnout R W+1 → E−1 / E0 | 1× EP490-13R, 1× S110, 3× R490-13 | 0.5 mm | R490 | — | Z376 |
-| Z378 | S-curve, 1 lane W−1–E0<br>turnout L E−2 → W+2 / W+1 | 1× EP490-13L, 1× S110, 3× R490-13 | 0.5 mm | R490 | — | Z379 |
-| Z379 | S-curve, 1 lane W0–E+1<br>turnout R W+2 → E−2 / E−1 | 1× EP490-13R, 1× S110, 3× R490-13 | 0.5 mm | R490 | — | Z378 |
-| Z380 | S-curve, 1 lane W−1–E0<br>turnout L W+1 → E−1 / E−2 | 1× EP490-13L, 1× S110, 3× R490-13 | 0.5 mm | R490 | — | Z381 |
-| Z381 | S-curve, 1 lane W0–E+1<br>turnout R E−1 → W+1 / W+2 | 1× EP490-13R, 1× S110, 3× R490-13 | 0.5 mm | R490 | — | Z380 |
-| Z382 | S-curve, 1 lane W−1–E0<br>turnout R E−1 → W+1 / W+2 | 1× EP490-13R, 1× S110, 3× R490-13 | 0.5 mm | R490 | — | Z383 |
-| Z383 | S-curve, 1 lane W0–E+1<br>turnout L W+1 → E−1 / E−2 | 1× EP490-13L, 1× S110, 3× R490-13 | 0.5 mm | R490 | — | Z382 |
-| Z384 | S-curve, 1 lane W−1–E0<br>turnout R W+2 → E−2 / E−1 | 1× EP490-13R, 1× S110, 3× R490-13 | 0.5 mm | R490 | — | Z385 |
-| Z385 | S-curve, 1 lane W0–E+1<br>turnout L E−2 → W+2 / W+1 | 1× EP490-13L, 1× S110, 3× R490-13 | 0.5 mm | R490 | — | Z384 |
-| Z386 | straight W−1–E+1<br>turnout L E−1 → W+1 / W0 | 1× EP490-13L, 1× S110, 1× S220, 1× R490-13 | 0.5 mm | R490 | — | Z387 |
-| Z387 | straight W−1–E+1<br>turnout R W+1 → E−1 / E0 | 1× EP490-13R, 1× S110, 1× S220, 1× R490-13 | 0.5 mm | R490 | — | Z386 |
-| Z388 | straight W−1–E+1<br>turnout L W0 → E0 / E−1 | 1× EP490-13L, 1× S110, 1× S220, 1× R490-13 | 0.5 mm | R490 | — | Z389 |
-| Z389 | straight W−1–E+1<br>turnout R E0 → W0 / W+1 | 1× EP490-13R, 1× S110, 1× S220, 1× R490-13 | 0.5 mm | R490 | — | Z388 |
-| Z390 | straight W−1–E+1<br>turnout L E−2 → W+2 / W+1 | 1× EP490-13L, 1× S110, 1× S220, 1× R490-13 | 0.5 mm | R490 | — | Z391 |
-| Z391 | straight W−1–E+1<br>turnout R W+2 → E−2 / E−1 | 1× EP490-13R, 1× S110, 1× S220, 1× R490-13 | 0.5 mm | R490 | — | Z390 |
-| Z392 | straight W−1–E+1<br>turnout L W+1 → E−1 / E−2 | 1× EP490-13L, 1× S110, 1× S220, 1× R490-13 | 0.5 mm | R490 | — | Z393 |
-| Z393 | straight W−1–E+1<br>turnout R E−1 → W+1 / W+2 | 1× EP490-13R, 1× S110, 1× S220, 1× R490-13 | 0.5 mm | R490 | — | Z392 |
-| Z394 | S-curve, 1 lane W−1–E+2<br>turnout L E−1 → W+1 / W0 | 1× EP490-13L, 1× S110, 3× R490-13 | 0.5 mm | R490 | — | Z395 |
-| Z395 | S-curve, 1 lane W−2–E+1<br>turnout R W+1 → E−1 / E0 | 1× EP490-13R, 1× S110, 3× R490-13 | 0.5 mm | R490 | — | Z394 |
-| Z396 | S-curve, 1 lane W−1–E+2<br>turnout L W0 → E0 / E−1 | 1× EP490-13L, 1× S110, 3× R490-13 | 0.5 mm | R490 | — | Z397 |
-| Z397 | S-curve, 1 lane W−2–E+1<br>turnout R E0 → W0 / W+1 | 1× EP490-13R, 1× S110, 3× R490-13 | 0.5 mm | R490 | — | Z396 |
-| Z398 | S-curve, 1 lane W−1–E+2<br>turnout L E−2 → W+2 / W+1 | 1× EP490-13L, 1× S110, 3× R490-13 | 0.5 mm | R490 | — | Z399 |
-| Z399 | S-curve, 1 lane W−2–E+1<br>turnout R W+2 → E−2 / E−1 | 1× EP490-13R, 1× S110, 3× R490-13 | 0.5 mm | R490 | — | Z398 |
-| Z400 | S-curve, 1 lane W−1–E+2<br>turnout L W+1 → E−1 / E−2 | 1× EP490-13L, 1× S110, 3× R490-13 | 0.5 mm | R490 | — | Z401 |
-| Z401 | S-curve, 1 lane W−2–E+1<br>turnout R E−1 → W+1 / W+2 | 1× EP490-13R, 1× S110, 3× R490-13 | 0.5 mm | R490 | — | Z400 |
-| Z402 | S-curve, 1 lane W−1–E+2<br>turnout R E0 → W0 / W+1 | 1× EP490-13R, 1× S110, 3× R490-13 | 0.5 mm | R490 | — | Z403 |
-| Z403 | S-curve, 1 lane W−2–E+1<br>turnout L W0 → E0 / E−1 | 1× EP490-13L, 1× S110, 3× R490-13 | 0.5 mm | R490 | — | Z402 |
-| Z404 | S-curve, 1 lane W−1–E+2<br>turnout R W0 → E0 / E+1 | 1× EP490-13R, 1× S110, 3× R490-13 | 0.5 mm | R490 | — | Z405 |
-| Z405 | S-curve, 1 lane W−2–E+1<br>turnout L E0 → W0 / W−1 | 1× EP490-13L, 1× S110, 3× R490-13 | 0.5 mm | R490 | — | Z404 |
-| Z406 | S-curve, 1 lane W−1–E+2<br>turnout R E−1 → W+1 / W+2 | 1× EP490-13R, 1× S110, 3× R490-13 | 0.5 mm | R490 | — | Z407 |
-| Z407 | S-curve, 1 lane W−2–E+1<br>turnout L W+1 → E−1 / E−2 | 1× EP490-13L, 1× S110, 3× R490-13 | 0.5 mm | R490 | — | Z406 |
-| Z408 | S-curve, 1 lane W−1–E+2<br>turnout R W+1 → E−1 / E0 | 1× EP490-13R, 1× S110, 3× R490-13 | 0.5 mm | R490 | — | Z409 |
-| Z409 | S-curve, 1 lane W−2–E+1<br>turnout L E−1 → W+1 / W0 | 1× EP490-13L, 1× S110, 3× R490-13 | 0.5 mm | R490 | — | Z408 |
-| Z410 | S-curve, 1 lane W−1–E+2<br>turnout R W+2 → E−2 / E−1 | 1× EP490-13R, 1× S110, 3× R490-13 | 0.5 mm | R490 | — | Z411 |
-| Z411 | S-curve, 1 lane W−2–E+1<br>turnout L E−2 → W+2 / W+1 | 1× EP490-13L, 1× S110, 3× R490-13 | 0.5 mm | R490 | — | Z410 |
-| Z412 | 60° curve W−1–SE+1<br>turnout L E−1 → W+1 / W0 | 1× EP490-13L, 1× S110, 1× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z413 |
-| Z413 | 60° curve W−1–SE+1<br>turnout R NW+1 → SE−1 / SE0 | 1× EP490-13R, 1× S110, 1× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z412 |
-| Z414 | 60° curve W−1–SE+1<br>turnout L W0 → E0 / E−1 | 1× EP490-13L, 1× S110, 1× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z415 |
-| Z415 | 60° curve W−1–SE+1<br>turnout R SE0 → NW0 / NW+1 | 1× EP490-13R, 1× S110, 1× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z414 |
-| Z416 | 60° curve W−1–SE+1<br>turnout L E−2 → W+2 / W+1 | 1× EP490-13L, 1× S110, 1× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z417 |
-| Z417 | 60° curve W−1–SE+1<br>turnout R NW+2 → SE−2 / SE−1 | 1× EP490-13R, 1× S110, 1× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z416 |
-| Z418 | 60° curve W−1–SE+1<br>turnout L W+1 → E−1 / E−2 | 1× EP490-13L, 1× S110, 1× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z419 |
-| Z419 | 60° curve W−1–SE+1<br>turnout R SE−1 → NW+1 / NW+2 | 1× EP490-13R, 1× S110, 1× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z418 |
-| Z420 | 60° curve W−1–SE+1<br>turnout L SE0 → NW0 / NW−1 | 1× EP490-13L, 1× S110, 1× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z421 |
-| Z421 | 60° curve W−1–SE+1<br>turnout R W0 → E0 / E+1 | 1× EP490-13R, 1× S110, 1× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z420 |
-| Z422 | 60° curve W−1–SE+1<br>turnout L SE−1 → NW+1 / NW0 | 1× EP490-13L, 1× S110, 1× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z423 |
-| Z423 | 60° curve W−1–SE+1<br>turnout R W+1 → E−1 / E0 | 1× EP490-13R, 1× S110, 1× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z422 |
-| Z424 | 60° curve W−1–SE+1<br>turnout L NW0 → SE0 / SE−1 | 1× EP490-13L, 1× S110, 1× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z425 |
-| Z425 | 60° curve W−1–SE+1<br>turnout R E0 → W0 / W+1 | 1× EP490-13R, 1× S110, 1× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z424 |
-| Z426 | 60° curve W−1–SE+1<br>turnout L SE−2 → NW+2 / NW+1 | 1× EP490-13L, 1× S110, 1× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z427 |
-| Z427 | 60° curve W−1–SE+1<br>turnout R W+2 → E−2 / E−1 | 1× EP490-13R, 1× S110, 1× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z426 |
-| Z428 | 60° curve W−1–SE+1<br>turnout L NW+1 → SE−1 / SE−2 | 1× EP490-13L, 1× S110, 1× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z429 |
-| Z429 | 60° curve W−1–SE+1<br>turnout R E−1 → W+1 / W+2 | 1× EP490-13R, 1× S110, 1× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z428 |
-| Z430 | straight W−2–E+2<br>turnout L E0 → W0 / W−1 | 1× EP490-13L, 1× S110, 1× S220, 1× R490-13 | 0.5 mm | R490 | — | Z431 |
-| Z431 | straight W−2–E+2<br>turnout R W0 → E0 / E+1 | 1× EP490-13R, 1× S110, 1× S220, 1× R490-13 | 0.5 mm | R490 | — | Z430 |
-| Z432 | straight W−2–E+2<br>turnout L W−1 → E+1 / E0 | 1× EP490-13L, 1× S110, 1× S220, 1× R490-13 | 0.5 mm | R490 | — | Z433 |
-| Z433 | straight W−2–E+2<br>turnout R E+1 → W−1 / W0 | 1× EP490-13R, 1× S110, 1× S220, 1× R490-13 | 0.5 mm | R490 | — | Z432 |
-| Z434 | straight W−2–E+2<br>turnout L E−1 → W+1 / W0 | 1× EP490-13L, 1× S110, 1× S220, 1× R490-13 | 0.5 mm | R490 | — | Z435 |
-| Z435 | straight W−2–E+2<br>turnout R W+1 → E−1 / E0 | 1× EP490-13R, 1× S110, 1× S220, 1× R490-13 | 0.5 mm | R490 | — | Z434 |
-| Z436 | straight W−2–E+2<br>turnout L W0 → E0 / E−1 | 1× EP490-13L, 1× S110, 1× S220, 1× R490-13 | 0.5 mm | R490 | — | Z437 |
-| Z437 | straight W−2–E+2<br>turnout R E0 → W0 / W+1 | 1× EP490-13R, 1× S110, 1× S220, 1× R490-13 | 0.5 mm | R490 | — | Z436 |
-| Z438 | straight W−2–E+2<br>turnout L E−2 → W+2 / W+1 | 1× EP490-13L, 1× S110, 1× S220, 1× R490-13 | 0.5 mm | R490 | — | Z439 |
-| Z439 | straight W−2–E+2<br>turnout R W+2 → E−2 / E−1 | 1× EP490-13R, 1× S110, 1× S220, 1× R490-13 | 0.5 mm | R490 | — | Z438 |
-| Z440 | straight W−2–E+2<br>turnout L W+1 → E−1 / E−2 | 1× EP490-13L, 1× S110, 1× S220, 1× R490-13 | 0.5 mm | R490 | — | Z441 |
-| Z441 | straight W−2–E+2<br>turnout R E−1 → W+1 / W+2 | 1× EP490-13R, 1× S110, 1× S220, 1× R490-13 | 0.5 mm | R490 | — | Z440 |
-| Z442 | 60° curve W0–SE0<br>turnout L NW+1 → SE−1 / SE−2 | 1× EP490-13L, 1× S110, 1× R490-13, 1× F(R190.5-60) | 0.5 mm | R190.5 | 1 | Z443 |
-| Z443 | 60° curve W0–SE0<br>turnout R E−1 → W+1 / W+2 | 1× EP490-13R, 1× S110, 1× R490-13, 1× F(R190.5-60) | 0.5 mm | R190.5 | 1 | Z442 |
-| Z444 | 60° curve W0–SE0<br>turnout L SE−1 → NW+1 / NW0 | 1× EP490-13L, 1× S110, 1× R490-13, 1× F(R190.5-60) | 0.5 mm | R190.5 | 1 | Z445 |
-| Z445 | 60° curve W0–SE0<br>turnout R W+1 → E−1 / E0 | 1× EP490-13R, 1× S110, 1× R490-13, 1× F(R190.5-60) | 0.5 mm | R190.5 | 1 | Z444 |
-| Z446 | 60° curve W0–SE0<br>turnout L SE−2 → NW+2 / NW+1 | 1× EP490-13L, 1× S110, 1× R490-13, 1× F(R190.5-60) | 0.5 mm | R190.5 | 1 | Z447 |
-| Z447 | 60° curve W0–SE0<br>turnout R W+2 → E−2 / E−1 | 1× EP490-13R, 1× S110, 1× R490-13, 1× F(R190.5-60) | 0.5 mm | R190.5 | 1 | Z446 |
-| Z448 | 60° curve W0–SE0<br>turnout L E−2 → W+2 / W+1 | 1× EP490-13L, 1× S110, 1× R490-13, 1× F(R190.5-60) | 0.5 mm | R190.5 | 1 | Z449 |
-| Z449 | 60° curve W0–SE0<br>turnout R NW+2 → SE−2 / SE−1 | 1× EP490-13R, 1× S110, 1× R490-13, 1× F(R190.5-60) | 0.5 mm | R190.5 | 1 | Z448 |
-| Z450 | 60° curve W0–SE0<br>turnout L W+1 → E−1 / E−2 | 1× EP490-13L, 1× S110, 1× R490-13, 1× F(R190.5-60) | 0.5 mm | R190.5 | 1 | Z451 |
-| Z451 | 60° curve W0–SE0<br>turnout R SE−1 → NW+1 / NW+2 | 1× EP490-13R, 1× S110, 1× R490-13, 1× F(R190.5-60) | 0.5 mm | R190.5 | 1 | Z450 |
-| Z452 | straight W0–E0<br>turnout L W+1 → E−1 / E−2 | 1× EP490-13L, 1× S110, 1× S220, 1× R490-13 | 0.5 mm | R490 | — | Z453 |
-| Z453 | straight W0–E0<br>turnout R W−1 → E+1 / E+2 | 1× EP490-13R, 1× S110, 1× S220, 1× R490-13 | 0.5 mm | R490 | — | Z452 |
-| Z454 | straight W0–E0<br>turnout L W−2 → E+2 / E+1 | 1× EP490-13L, 1× S110, 1× S220, 1× R490-13 | 0.5 mm | R490 | — | Z455 |
-| Z455 | straight W0–E0<br>turnout R W+2 → E−2 / E−1 | 1× EP490-13R, 1× S110, 1× S220, 1× R490-13 | 0.5 mm | R490 | — | Z454 |
+
+#### 2 tracks (124)
+
+| ID | Tracks | Pieces | Fit error | Tightest curve | Printed | Mirror |
+|---|---|---|---|---|---|---|
+| Z362 | straight W−1–E+1<br>turnout L E−1 → W+1 / W0 | 1× EP490-13L, 1× S110, 1× S220, 1× R490-13 | 0.5 mm | R490 | — | Z363 |
+| Z363 | straight W−1–E+1<br>turnout R W+1 → E−1 / E0 | 1× EP490-13R, 1× S110, 1× S220, 1× R490-13 | 0.5 mm | R490 | — | Z362 |
+| Z364 | straight W−1–E+1<br>turnout L W0 → E0 / E−1 | 1× EP490-13L, 1× S110, 1× S220, 1× R490-13 | 0.5 mm | R490 | — | Z365 |
+| Z365 | straight W−1–E+1<br>turnout R E0 → W0 / W+1 | 1× EP490-13R, 1× S110, 1× S220, 1× R490-13 | 0.5 mm | R490 | — | Z364 |
+| Z366 | straight W−1–E+1<br>turnout L E−2 → W+2 / W+1 | 1× EP490-13L, 1× S110, 1× S220, 1× R490-13 | 0.5 mm | R490 | — | Z367 |
+| Z367 | straight W−1–E+1<br>turnout R W+2 → E−2 / E−1 | 1× EP490-13R, 1× S110, 1× S220, 1× R490-13 | 0.5 mm | R490 | — | Z366 |
+| Z368 | straight W−1–E+1<br>turnout L W+1 → E−1 / E−2 | 1× EP490-13L, 1× S110, 1× S220, 1× R490-13 | 0.5 mm | R490 | — | Z369 |
+| Z369 | straight W−1–E+1<br>turnout R E−1 → W+1 / W+2 | 1× EP490-13R, 1× S110, 1× S220, 1× R490-13 | 0.5 mm | R490 | — | Z368 |
+| Z370 | straight W−2–E+2<br>turnout L E0 → W0 / W−1 | 1× EP490-13L, 1× S110, 1× S220, 1× R490-13 | 0.5 mm | R490 | — | Z371 |
+| Z371 | straight W−2–E+2<br>turnout R W0 → E0 / E+1 | 1× EP490-13R, 1× S110, 1× S220, 1× R490-13 | 0.5 mm | R490 | — | Z370 |
+| Z372 | straight W−2–E+2<br>turnout L W−1 → E+1 / E0 | 1× EP490-13L, 1× S110, 1× S220, 1× R490-13 | 0.5 mm | R490 | — | Z373 |
+| Z373 | straight W−2–E+2<br>turnout R E+1 → W−1 / W0 | 1× EP490-13R, 1× S110, 1× S220, 1× R490-13 | 0.5 mm | R490 | — | Z372 |
+| Z374 | straight W−2–E+2<br>turnout L E−1 → W+1 / W0 | 1× EP490-13L, 1× S110, 1× S220, 1× R490-13 | 0.5 mm | R490 | — | Z375 |
+| Z375 | straight W−2–E+2<br>turnout R W+1 → E−1 / E0 | 1× EP490-13R, 1× S110, 1× S220, 1× R490-13 | 0.5 mm | R490 | — | Z374 |
+| Z376 | straight W−2–E+2<br>turnout L W0 → E0 / E−1 | 1× EP490-13L, 1× S110, 1× S220, 1× R490-13 | 0.5 mm | R490 | — | Z377 |
+| Z377 | straight W−2–E+2<br>turnout R E0 → W0 / W+1 | 1× EP490-13R, 1× S110, 1× S220, 1× R490-13 | 0.5 mm | R490 | — | Z376 |
+| Z378 | straight W−2–E+2<br>turnout L E−2 → W+2 / W+1 | 1× EP490-13L, 1× S110, 1× S220, 1× R490-13 | 0.5 mm | R490 | — | Z379 |
+| Z379 | straight W−2–E+2<br>turnout R W+2 → E−2 / E−1 | 1× EP490-13R, 1× S110, 1× S220, 1× R490-13 | 0.5 mm | R490 | — | Z378 |
+| Z380 | straight W−2–E+2<br>turnout L W+1 → E−1 / E−2 | 1× EP490-13L, 1× S110, 1× S220, 1× R490-13 | 0.5 mm | R490 | — | Z381 |
+| Z381 | straight W−2–E+2<br>turnout R E−1 → W+1 / W+2 | 1× EP490-13R, 1× S110, 1× S220, 1× R490-13 | 0.5 mm | R490 | — | Z380 |
+| Z382 | straight W0–E0<br>turnout L W+1 → E−1 / E−2 | 1× EP490-13L, 1× S110, 1× S220, 1× R490-13 | 0.5 mm | R490 | — | Z383 |
+| Z383 | straight W0–E0<br>turnout R W−1 → E+1 / E+2 | 1× EP490-13R, 1× S110, 1× S220, 1× R490-13 | 0.5 mm | R490 | — | Z382 |
+| Z384 | straight W0–E0<br>turnout L W−2 → E+2 / E+1 | 1× EP490-13L, 1× S110, 1× S220, 1× R490-13 | 0.5 mm | R490 | — | Z385 |
+| Z385 | straight W0–E0<br>turnout R W+2 → E−2 / E−1 | 1× EP490-13R, 1× S110, 1× S220, 1× R490-13 | 0.5 mm | R490 | — | Z384 |
+| Z386 | 60° curve W−1–NE+1<br>turnout L W−2 → E+2 / E+1 | 1× EP490-13L, 1× S110, 1× R490-13, 1× F(R215.5-60) | 0.5 mm | R215.5 | 1 | Z387 |
+| Z387 | 60° curve W−1–NE+1<br>turnout R NE+2 → SW−2 / SW−1 | 1× EP490-13R, 1× S110, 1× R490-13, 1× F(R215.5-60) | 0.5 mm | R215.5 | 1 | Z386 |
+| Z388 | 60° curve W0–SE0<br>turnout L NW+1 → SE−1 / SE−2 | 1× EP490-13L, 1× S110, 1× R490-13, 1× F(R190.5-60) | 0.5 mm | R190.5 | 1 | Z389 |
+| Z389 | 60° curve W0–SE0<br>turnout R E−1 → W+1 / W+2 | 1× EP490-13R, 1× S110, 1× R490-13, 1× F(R190.5-60) | 0.5 mm | R190.5 | 1 | Z388 |
+| Z390 | 60° curve W0–SE0<br>turnout L SE−1 → NW+1 / NW0 | 1× EP490-13L, 1× S110, 1× R490-13, 1× F(R190.5-60) | 0.5 mm | R190.5 | 1 | Z391 |
+| Z391 | 60° curve W0–SE0<br>turnout R W+1 → E−1 / E0 | 1× EP490-13R, 1× S110, 1× R490-13, 1× F(R190.5-60) | 0.5 mm | R190.5 | 1 | Z390 |
+| Z392 | 60° curve W0–SE0<br>turnout L SE−2 → NW+2 / NW+1 | 1× EP490-13L, 1× S110, 1× R490-13, 1× F(R190.5-60) | 0.5 mm | R190.5 | 1 | Z393 |
+| Z393 | 60° curve W0–SE0<br>turnout R W+2 → E−2 / E−1 | 1× EP490-13R, 1× S110, 1× R490-13, 1× F(R190.5-60) | 0.5 mm | R190.5 | 1 | Z392 |
+| Z394 | 60° curve W0–SE0<br>turnout L E−2 → W+2 / W+1 | 1× EP490-13L, 1× S110, 1× R490-13, 1× F(R190.5-60) | 0.5 mm | R190.5 | 1 | Z395 |
+| Z395 | 60° curve W0–SE0<br>turnout R NW+2 → SE−2 / SE−1 | 1× EP490-13R, 1× S110, 1× R490-13, 1× F(R190.5-60) | 0.5 mm | R190.5 | 1 | Z394 |
+| Z396 | 60° curve W0–SE0<br>turnout L W+1 → E−1 / E−2 | 1× EP490-13L, 1× S110, 1× R490-13, 1× F(R190.5-60) | 0.5 mm | R190.5 | 1 | Z397 |
+| Z397 | 60° curve W0–SE0<br>turnout R SE−1 → NW+1 / NW+2 | 1× EP490-13R, 1× S110, 1× R490-13, 1× F(R190.5-60) | 0.5 mm | R190.5 | 1 | Z396 |
+| Z398 | 60° curve, 1 lane over W−1–NE0<br>turnout L W−2 → E+2 / E+1 | 1× EP490-13L, 1× S110, 1× R490-13, 1× F(R165.5-60+S43.3) | 0.5 mm | R165.5 | 1 | Z399 |
+| Z399 | 60° curve, 1 lane over W0–NE+1<br>turnout R NE+2 → SW−2 / SW−1 | 1× EP490-13R, 1× S110, 1× R490-13, 1× F(S43.3+R165.5-60) | 0.5 mm | R165.5 | 1 | Z398 |
+| Z400 | 60° curve, 1 lane over W−1–NE0<br>turnout L SW−2 → NE+2 / NE+1 | 1× EP490-13L, 1× S110, 1× R490-13, 1× F(R165.5-60+S43.3) | 0.5 mm | R165.5 | 1 | Z401 |
+| Z401 | 60° curve, 1 lane over W0–NE+1<br>turnout R E+2 → W−2 / W−1 | 1× EP490-13R, 1× S110, 1× R490-13, 1× F(S43.3+R165.5-60) | 0.5 mm | R165.5 | 1 | Z400 |
+| Z402 | 60° curve, 1 lane over W−1–NE0<br>turnout L NE+1 → SW−1 / SW−2 | 1× EP490-13L, 1× S110, 1× R490-13, 1× F(R165.5-60+S43.3) | 0.5 mm | R165.5 | 1 | Z403 |
+| Z403 | 60° curve, 1 lane over W0–NE+1<br>turnout R W−1 → E+1 / E+2 | 1× EP490-13R, 1× S110, 1× R490-13, 1× F(S43.3+R165.5-60) | 0.5 mm | R165.5 | 1 | Z402 |
+| Z404 | 60° curve, 1 lane over W−1–NE0<br>turnout R SW−1 → NE+1 / NE+2 | 1× EP490-13R, 1× S110, 1× R490-13, 1× F(R165.5-60+S43.3) | 0.5 mm | R165.5 | 1 | Z405 |
+| Z405 | 60° curve, 1 lane over W0–NE+1<br>turnout L E+1 → W−1 / W−2 | 1× EP490-13L, 1× S110, 1× R490-13, 1× F(S43.3+R165.5-60) | 0.5 mm | R165.5 | 1 | Z404 |
+| Z406 | 60° curve, 1 lane over W−1–NE0<br>turnout R NE+2 → SW−2 / SW−1 | 1× EP490-13R, 1× S110, 1× R490-13, 1× F(R165.5-60+S43.3) | 0.5 mm | R165.5 | 1 | Z407 |
+| Z407 | 60° curve, 1 lane over W0–NE+1<br>turnout L W−2 → E+2 / E+1 | 1× EP490-13L, 1× S110, 1× R490-13, 1× F(S43.3+R165.5-60) | 0.5 mm | R165.5 | 1 | Z406 |
+| Z408 | 60° curve W−1–SE+1<br>turnout L E−1 → W+1 / W0 | 1× EP490-13L, 1× S110, 1× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z409 |
+| Z409 | 60° curve W−1–SE+1<br>turnout R NW+1 → SE−1 / SE0 | 1× EP490-13R, 1× S110, 1× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z408 |
+| Z410 | 60° curve W−1–SE+1<br>turnout L W0 → E0 / E−1 | 1× EP490-13L, 1× S110, 1× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z411 |
+| Z411 | 60° curve W−1–SE+1<br>turnout R SE0 → NW0 / NW+1 | 1× EP490-13R, 1× S110, 1× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z410 |
+| Z412 | 60° curve W−1–SE+1<br>turnout L E−2 → W+2 / W+1 | 1× EP490-13L, 1× S110, 1× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z413 |
+| Z413 | 60° curve W−1–SE+1<br>turnout R NW+2 → SE−2 / SE−1 | 1× EP490-13R, 1× S110, 1× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z412 |
+| Z414 | 60° curve W−1–SE+1<br>turnout L W+1 → E−1 / E−2 | 1× EP490-13L, 1× S110, 1× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z415 |
+| Z415 | 60° curve W−1–SE+1<br>turnout R SE−1 → NW+1 / NW+2 | 1× EP490-13R, 1× S110, 1× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z414 |
+| Z416 | 60° curve W−1–SE+1<br>turnout L SE0 → NW0 / NW−1 | 1× EP490-13L, 1× S110, 1× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z417 |
+| Z417 | 60° curve W−1–SE+1<br>turnout R W0 → E0 / E+1 | 1× EP490-13R, 1× S110, 1× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z416 |
+| Z418 | 60° curve W−1–SE+1<br>turnout L SE−1 → NW+1 / NW0 | 1× EP490-13L, 1× S110, 1× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z419 |
+| Z419 | 60° curve W−1–SE+1<br>turnout R W+1 → E−1 / E0 | 1× EP490-13R, 1× S110, 1× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z418 |
+| Z420 | 60° curve W−1–SE+1<br>turnout L NW0 → SE0 / SE−1 | 1× EP490-13L, 1× S110, 1× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z421 |
+| Z421 | 60° curve W−1–SE+1<br>turnout R E0 → W0 / W+1 | 1× EP490-13R, 1× S110, 1× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z420 |
+| Z422 | 60° curve W−1–SE+1<br>turnout L SE−2 → NW+2 / NW+1 | 1× EP490-13L, 1× S110, 1× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z423 |
+| Z423 | 60° curve W−1–SE+1<br>turnout R W+2 → E−2 / E−1 | 1× EP490-13R, 1× S110, 1× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z422 |
+| Z424 | 60° curve W−1–SE+1<br>turnout L NW+1 → SE−1 / SE−2 | 1× EP490-13L, 1× S110, 1× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z425 |
+| Z425 | 60° curve W−1–SE+1<br>turnout R E−1 → W+1 / W+2 | 1× EP490-13R, 1× S110, 1× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z424 |
+| Z426 | S-curve, 1 lane W−1–E0<br>turnout L W−2 → E+2 / E+1 | 1× EP490-13L, 1× S110, 3× R490-13 | 0.5 mm | R490 | — | Z427 |
+| Z427 | S-curve, 1 lane W0–E+1<br>turnout R E+2 → W−2 / W−1 | 1× EP490-13R, 1× S110, 3× R490-13 | 0.5 mm | R490 | — | Z426 |
+| Z428 | S-curve, 1 lane W−1–E0<br>turnout L E−1 → W+1 / W0 | 1× EP490-13L, 1× S110, 3× R490-13 | 0.5 mm | R490 | — | Z429 |
+| Z429 | S-curve, 1 lane W0–E+1<br>turnout R W+1 → E−1 / E0 | 1× EP490-13R, 1× S110, 3× R490-13 | 0.5 mm | R490 | — | Z428 |
+| Z430 | S-curve, 1 lane W−1–E0<br>turnout L E−2 → W+2 / W+1 | 1× EP490-13L, 1× S110, 3× R490-13 | 0.5 mm | R490 | — | Z431 |
+| Z431 | S-curve, 1 lane W0–E+1<br>turnout R W+2 → E−2 / E−1 | 1× EP490-13R, 1× S110, 3× R490-13 | 0.5 mm | R490 | — | Z430 |
+| Z432 | S-curve, 1 lane W−1–E0<br>turnout L W+1 → E−1 / E−2 | 1× EP490-13L, 1× S110, 3× R490-13 | 0.5 mm | R490 | — | Z433 |
+| Z433 | S-curve, 1 lane W0–E+1<br>turnout R E−1 → W+1 / W+2 | 1× EP490-13R, 1× S110, 3× R490-13 | 0.5 mm | R490 | — | Z432 |
+| Z434 | S-curve, 1 lane W−1–E0<br>turnout R E−1 → W+1 / W+2 | 1× EP490-13R, 1× S110, 3× R490-13 | 0.5 mm | R490 | — | Z435 |
+| Z435 | S-curve, 1 lane W0–E+1<br>turnout L W+1 → E−1 / E−2 | 1× EP490-13L, 1× S110, 3× R490-13 | 0.5 mm | R490 | — | Z434 |
+| Z436 | S-curve, 1 lane W−1–E0<br>turnout R W+2 → E−2 / E−1 | 1× EP490-13R, 1× S110, 3× R490-13 | 0.5 mm | R490 | — | Z437 |
+| Z437 | S-curve, 1 lane W0–E+1<br>turnout L E−2 → W+2 / W+1 | 1× EP490-13L, 1× S110, 3× R490-13 | 0.5 mm | R490 | — | Z436 |
+| Z438 | S-curve, 1 lane W−1–E+2<br>turnout L E−1 → W+1 / W0 | 1× EP490-13L, 1× S110, 3× R490-13 | 0.5 mm | R490 | — | Z439 |
+| Z439 | S-curve, 1 lane W−2–E+1<br>turnout R W+1 → E−1 / E0 | 1× EP490-13R, 1× S110, 3× R490-13 | 0.5 mm | R490 | — | Z438 |
+| Z440 | S-curve, 1 lane W−1–E+2<br>turnout L W0 → E0 / E−1 | 1× EP490-13L, 1× S110, 3× R490-13 | 0.5 mm | R490 | — | Z441 |
+| Z441 | S-curve, 1 lane W−2–E+1<br>turnout R E0 → W0 / W+1 | 1× EP490-13R, 1× S110, 3× R490-13 | 0.5 mm | R490 | — | Z440 |
+| Z442 | S-curve, 1 lane W−1–E+2<br>turnout L E−2 → W+2 / W+1 | 1× EP490-13L, 1× S110, 3× R490-13 | 0.5 mm | R490 | — | Z443 |
+| Z443 | S-curve, 1 lane W−2–E+1<br>turnout R W+2 → E−2 / E−1 | 1× EP490-13R, 1× S110, 3× R490-13 | 0.5 mm | R490 | — | Z442 |
+| Z444 | S-curve, 1 lane W−1–E+2<br>turnout L W+1 → E−1 / E−2 | 1× EP490-13L, 1× S110, 3× R490-13 | 0.5 mm | R490 | — | Z445 |
+| Z445 | S-curve, 1 lane W−2–E+1<br>turnout R E−1 → W+1 / W+2 | 1× EP490-13R, 1× S110, 3× R490-13 | 0.5 mm | R490 | — | Z444 |
+| Z446 | S-curve, 1 lane W−1–E+2<br>turnout R E0 → W0 / W+1 | 1× EP490-13R, 1× S110, 3× R490-13 | 0.5 mm | R490 | — | Z447 |
+| Z447 | S-curve, 1 lane W−2–E+1<br>turnout L W0 → E0 / E−1 | 1× EP490-13L, 1× S110, 3× R490-13 | 0.5 mm | R490 | — | Z446 |
+| Z448 | S-curve, 1 lane W−1–E+2<br>turnout R W0 → E0 / E+1 | 1× EP490-13R, 1× S110, 3× R490-13 | 0.5 mm | R490 | — | Z449 |
+| Z449 | S-curve, 1 lane W−2–E+1<br>turnout L E0 → W0 / W−1 | 1× EP490-13L, 1× S110, 3× R490-13 | 0.5 mm | R490 | — | Z448 |
+| Z450 | S-curve, 1 lane W−1–E+2<br>turnout R E−1 → W+1 / W+2 | 1× EP490-13R, 1× S110, 3× R490-13 | 0.5 mm | R490 | — | Z451 |
+| Z451 | S-curve, 1 lane W−2–E+1<br>turnout L W+1 → E−1 / E−2 | 1× EP490-13L, 1× S110, 3× R490-13 | 0.5 mm | R490 | — | Z450 |
+| Z452 | S-curve, 1 lane W−1–E+2<br>turnout R W+1 → E−1 / E0 | 1× EP490-13R, 1× S110, 3× R490-13 | 0.5 mm | R490 | — | Z453 |
+| Z453 | S-curve, 1 lane W−2–E+1<br>turnout L E−1 → W+1 / W0 | 1× EP490-13L, 1× S110, 3× R490-13 | 0.5 mm | R490 | — | Z452 |
+| Z454 | S-curve, 1 lane W−1–E+2<br>turnout R W+2 → E−2 / E−1 | 1× EP490-13R, 1× S110, 3× R490-13 | 0.5 mm | R490 | — | Z455 |
+| Z455 | S-curve, 1 lane W−2–E+1<br>turnout L E−2 → W+2 / W+1 | 1× EP490-13L, 1× S110, 3× R490-13 | 0.5 mm | R490 | — | Z454 |
 | Z456 | turnout L W−1 → E+1 / E0<br>turnout L W+1 → E−1 / E−2 | 2× EP490-13L, 2× S110, 2× R490-13 | 0.5 mm | R490 | — | Z457 |
 | Z457 | turnout R W−1 → E+1 / E+2<br>turnout R W+1 → E−1 / E0 | 2× EP490-13R, 2× S110, 2× R490-13 | 0.5 mm | R490 | — | Z456 |
 | Z458 | turnout L W0 → E0 / E−1<br>turnout L E+1 → W−1 / W−2 | 2× EP490-13L, 2× S110, 2× R490-13 | 0.5 mm | R490 | — | Z459 |
@@ -591,226 +649,231 @@ Stock track grey, printed curves blue.
 | Z483 | turnout L W−2 → E+2 / E+1<br>turnout L E−2 → W+2 / W+1 | 2× EP490-13L, 2× S110, 2× R490-13 | 0.5 mm | R490 | — | Z484 |
 | Z484 | turnout R W+2 → E−2 / E−1<br>turnout R E+2 → W−2 / W−1 | 2× EP490-13R, 2× S110, 2× R490-13 | 0.5 mm | R490 | — | Z483 |
 | Z485 | turnout L W−2 → E+2 / E+1<br>turnout R W+2 → E−2 / E−1 | 1× EP490-13L, 1× EP490-13R, 2× S110, 2× R490-13 | 0.5 mm | R490 | — | symmetric |
-| Z486 | 60° curve W−1–SE+1<br>60° curve, 1 lane over SE−1–W0<br>turnout L SE−2 → NW+2 / NW+1 | 1× EP490-13L, 1× S110, 1× R490-13, 1× F(R165.5-60), 1× F(R165.5-60+S43.3) | 0.5 mm | R165.5 | 2 | Z487 |
-| Z487 | 60° curve W−1–SE+1<br>60° curve, 1 lane over SE0–W+1<br>turnout R W+2 → E−2 / E−1 | 1× EP490-13R, 1× S110, 1× R490-13, 1× F(R165.5-60), 1× F(S43.3+R165.5-60) | 0.5 mm | R165.5 | 2 | Z486 |
-| Z488 | 60° curve W−1–SE+1<br>60° curve, 1 lane over SE−1–W0<br>turnout L E−2 → W+2 / W+1 | 1× EP490-13L, 1× S110, 1× R490-13, 1× F(R165.5-60), 1× F(R165.5-60+S43.3) | 0.5 mm | R165.5 | 2 | Z489 |
-| Z489 | 60° curve W−1–SE+1<br>60° curve, 1 lane over SE0–W+1<br>turnout R NW+2 → SE−2 / SE−1 | 1× EP490-13R, 1× S110, 1× R490-13, 1× F(R165.5-60), 1× F(S43.3+R165.5-60) | 0.5 mm | R165.5 | 2 | Z488 |
-| Z490 | 60° curve W−1–SE+1<br>60° curve, 1 lane over SE−1–W0<br>turnout L W+1 → E−1 / E−2 | 1× EP490-13L, 1× S110, 1× R490-13, 1× F(R165.5-60), 1× F(R165.5-60+S43.3) | 0.5 mm | R165.5 | 2 | Z491 |
-| Z491 | 60° curve W−1–SE+1<br>60° curve, 1 lane over SE0–W+1<br>turnout R SE−1 → NW+1 / NW+2 | 1× EP490-13R, 1× S110, 1× R490-13, 1× F(R165.5-60), 1× F(S43.3+R165.5-60) | 0.5 mm | R165.5 | 2 | Z490 |
-| Z492 | 60° curve W−1–SE+1<br>60° curve, 1 lane over SE−1–W0<br>turnout R E−1 → W+1 / W+2 | 1× EP490-13R, 1× S110, 1× R490-13, 1× F(R165.5-60), 1× F(R165.5-60+S43.3) | 0.5 mm | R165.5 | 2 | Z493 |
-| Z493 | 60° curve W−1–SE+1<br>60° curve, 1 lane over SE0–W+1<br>turnout L NW+1 → SE−1 / SE−2 | 1× EP490-13L, 1× S110, 1× R490-13, 1× F(R165.5-60), 1× F(S43.3+R165.5-60) | 0.5 mm | R165.5 | 2 | Z492 |
-| Z494 | 60° curve W−1–SE+1<br>60° curve, 1 lane over SE−1–W0<br>turnout R W+2 → E−2 / E−1 | 1× EP490-13R, 1× S110, 1× R490-13, 1× F(R165.5-60), 1× F(R165.5-60+S43.3) | 0.5 mm | R165.5 | 2 | Z495 |
-| Z495 | 60° curve W−1–SE+1<br>60° curve, 1 lane over SE0–W+1<br>turnout L SE−2 → NW+2 / NW+1 | 1× EP490-13L, 1× S110, 1× R490-13, 1× F(R165.5-60), 1× F(S43.3+R165.5-60) | 0.5 mm | R165.5 | 2 | Z494 |
-| Z496 | 60° curve W−1–NE+1<br>60° curve NE0–W0<br>turnout L W−2 → E+2 / E+1 | 1× EP490-13L, 1× S110, 1× R490-13, 1× F(R190.5-60), 1× F(R215.5-60) | 0.5 mm | R190.5 | 2 | Z497 |
-| Z497 | 60° curve W−1–NE+1<br>60° curve NE0–W0<br>turnout R NE+2 → SW−2 / SW−1 | 1× EP490-13R, 1× S110, 1× R490-13, 1× F(R190.5-60), 1× F(R215.5-60) | 0.5 mm | R190.5 | 2 | Z496 |
-| Z498 | 60° curve W−1–SE+1<br>60° curve SE−1–W+1<br>turnout L SE−2 → NW+2 / NW+1 | 1× EP490-13L, 1× S110, 1× R490-13, 1× F(R165.5-60), 1× F(R215.5-60) | 0.5 mm | R165.5 | 2 | Z499 |
-| Z499 | 60° curve W−1–SE+1<br>60° curve SE−1–W+1<br>turnout R W+2 → E−2 / E−1 | 1× EP490-13R, 1× S110, 1× R490-13, 1× F(R165.5-60), 1× F(R215.5-60) | 0.5 mm | R165.5 | 2 | Z498 |
-| Z500 | S-curve, 1 lane W−2–E+1<br>S-curve, 1 lane W−1–E0<br>turnout L E−1 → W+1 / W0 | 1× EP490-13L, 1× S110, 5× R490-13 | 0.5 mm | R490 | — | Z501 |
-| Z501 | S-curve, 1 lane W−1–E+2<br>S-curve, 1 lane W0–E+1<br>turnout R W+1 → E−1 / E0 | 1× EP490-13R, 1× S110, 5× R490-13 | 0.5 mm | R490 | — | Z500 |
-| Z502 | S-curve, 1 lane W−2–E+1<br>S-curve, 1 lane W−1–E0<br>turnout L E−2 → W+2 / W+1 | 1× EP490-13L, 1× S110, 5× R490-13 | 0.5 mm | R490 | — | Z503 |
-| Z503 | S-curve, 1 lane W−1–E+2<br>S-curve, 1 lane W0–E+1<br>turnout R W+2 → E−2 / E−1 | 1× EP490-13R, 1× S110, 5× R490-13 | 0.5 mm | R490 | — | Z502 |
-| Z504 | S-curve, 1 lane W−2–E+1<br>S-curve, 1 lane W−1–E0<br>turnout L W+1 → E−1 / E−2 | 1× EP490-13L, 1× S110, 5× R490-13 | 0.5 mm | R490 | — | Z505 |
-| Z505 | S-curve, 1 lane W−1–E+2<br>S-curve, 1 lane W0–E+1<br>turnout R E−1 → W+1 / W+2 | 1× EP490-13R, 1× S110, 5× R490-13 | 0.5 mm | R490 | — | Z504 |
-| Z506 | S-curve, 1 lane W−2–E+1<br>S-curve, 1 lane W−1–E0<br>turnout R E−1 → W+1 / W+2 | 1× EP490-13R, 1× S110, 5× R490-13 | 0.5 mm | R490 | — | Z507 |
-| Z507 | S-curve, 1 lane W−1–E+2<br>S-curve, 1 lane W0–E+1<br>turnout L W+1 → E−1 / E−2 | 1× EP490-13L, 1× S110, 5× R490-13 | 0.5 mm | R490 | — | Z506 |
-| Z508 | S-curve, 1 lane W−2–E+1<br>S-curve, 1 lane W−1–E0<br>turnout R W+2 → E−2 / E−1 | 1× EP490-13R, 1× S110, 5× R490-13 | 0.5 mm | R490 | — | Z509 |
-| Z509 | S-curve, 1 lane W−1–E+2<br>S-curve, 1 lane W0–E+1<br>turnout L E−2 → W+2 / W+1 | 1× EP490-13L, 1× S110, 5× R490-13 | 0.5 mm | R490 | — | Z508 |
-| Z510 | straight W−2–E+2<br>S-curve, 1 lane W−1–E0<br>turnout L E−1 → W+1 / W0 | 1× EP490-13L, 1× S110, 1× S220, 3× R490-13 | 0.5 mm | R490 | — | Z511 |
-| Z511 | straight W−2–E+2<br>S-curve, 1 lane W0–E+1<br>turnout R W+1 → E−1 / E0 | 1× EP490-13R, 1× S110, 1× S220, 3× R490-13 | 0.5 mm | R490 | — | Z510 |
-| Z512 | straight W−2–E+2<br>S-curve, 1 lane W−1–E0<br>turnout L E−2 → W+2 / W+1 | 1× EP490-13L, 1× S110, 1× S220, 3× R490-13 | 0.5 mm | R490 | — | Z513 |
-| Z513 | straight W−2–E+2<br>S-curve, 1 lane W0–E+1<br>turnout R W+2 → E−2 / E−1 | 1× EP490-13R, 1× S110, 1× S220, 3× R490-13 | 0.5 mm | R490 | — | Z512 |
-| Z514 | straight W−2–E+2<br>S-curve, 1 lane W−1–E0<br>turnout L W+1 → E−1 / E−2 | 1× EP490-13L, 1× S110, 1× S220, 3× R490-13 | 0.5 mm | R490 | — | Z515 |
-| Z515 | straight W−2–E+2<br>S-curve, 1 lane W0–E+1<br>turnout R E−1 → W+1 / W+2 | 1× EP490-13R, 1× S110, 1× S220, 3× R490-13 | 0.5 mm | R490 | — | Z514 |
-| Z516 | straight W−2–E+2<br>S-curve, 1 lane W−1–E0<br>turnout R E−1 → W+1 / W+2 | 1× EP490-13R, 1× S110, 1× S220, 3× R490-13 | 0.5 mm | R490 | — | Z517 |
-| Z517 | straight W−2–E+2<br>S-curve, 1 lane W0–E+1<br>turnout L W+1 → E−1 / E−2 | 1× EP490-13L, 1× S110, 1× S220, 3× R490-13 | 0.5 mm | R490 | — | Z516 |
-| Z518 | straight W−2–E+2<br>S-curve, 1 lane W−1–E0<br>turnout R W+2 → E−2 / E−1 | 1× EP490-13R, 1× S110, 1× S220, 3× R490-13 | 0.5 mm | R490 | — | Z519 |
-| Z519 | straight W−2–E+2<br>S-curve, 1 lane W0–E+1<br>turnout L E−2 → W+2 / W+1 | 1× EP490-13L, 1× S110, 1× S220, 3× R490-13 | 0.5 mm | R490 | — | Z518 |
-| Z520 | S-curve, 1 lane W−1–E0<br>60° curve NE0–W0<br>turnout L W−2 → E+2 / E+1 | 1× EP490-13L, 1× S110, 3× R490-13, 1× F(R190.5-60) | 0.5 mm | R190.5 | 1 | Z521 |
-| Z521 | S-curve, 1 lane W0–E+1<br>60° curve E0–NW0<br>turnout R E+2 → W−2 / W−1 | 1× EP490-13R, 1× S110, 3× R490-13, 1× F(R190.5-60) | 0.5 mm | R190.5 | 1 | Z520 |
-| Z522 | S-curve, 1 lane W−1–E0<br>S-curve, 1 lane E−1–W0<br>turnout L W−2 → E+2 / E+1 | 1× EP490-13L, 1× S110, 5× R490-13 | 0.5 mm | R490 | — | Z523 |
-| Z523 | S-curve, 1 lane W0–E+1<br>S-curve, 1 lane E0–W+1<br>turnout R W+2 → E−2 / E−1 | 1× EP490-13R, 1× S110, 5× R490-13 | 0.5 mm | R490 | — | Z522 |
-| Z524 | S-curve, 1 lane W−1–E0<br>60° curve NE−1–W+1<br>turnout L W−2 → E+2 / E+1 | 1× EP490-13L, 1× S110, 3× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z525 |
-| Z525 | 60° curve W−1–SE+1<br>S-curve, 1 lane E0–W+1<br>turnout R W+2 → E−2 / E−1 | 1× EP490-13R, 1× S110, 3× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z524 |
-| Z526 | S-curve, 1 lane W−1–E0<br>straight E−1–W+1<br>turnout L W−2 → E+2 / E+1 | 1× EP490-13L, 1× S110, 1× S220, 3× R490-13 | 0.5 mm | R490 | — | Z527 |
-| Z527 | straight W−1–E+1<br>S-curve, 1 lane E0–W+1<br>turnout R W+2 → E−2 / E−1 | 1× EP490-13R, 1× S110, 1× S220, 3× R490-13 | 0.5 mm | R490 | — | Z526 |
-| Z528 | S-curve, 1 lane W−2–E+1<br>S-curve, 1 lane E−1–W0<br>turnout L E−2 → W+2 / W+1 | 1× EP490-13L, 1× S110, 5× R490-13 | 0.5 mm | R490 | — | Z529 |
-| Z529 | S-curve, 1 lane W−1–E+2<br>S-curve, 1 lane E0–W+1<br>turnout R W+2 → E−2 / E−1 | 1× EP490-13R, 1× S110, 5× R490-13 | 0.5 mm | R490 | — | Z528 |
-| Z530 | S-curve, 1 lane W−1–E0<br>S-curve, 1 lane E−1–W+2<br>turnout L W−2 → E+2 / E+1 | 1× EP490-13L, 1× S110, 5× R490-13 | 0.5 mm | R490 | — | Z531 |
-| Z531 | S-curve, 1 lane W−2–E+1<br>S-curve, 1 lane E0–W+1<br>turnout R W+2 → E−2 / E−1 | 1× EP490-13R, 1× S110, 5× R490-13 | 0.5 mm | R490 | — | Z530 |
-| Z532 | straight W−2–E+2<br>S-curve, 1 lane E−1–W0<br>turnout L E−2 → W+2 / W+1 | 1× EP490-13L, 1× S110, 1× S220, 3× R490-13 | 0.5 mm | R490 | — | Z533 |
-| Z533 | straight W−2–E+2<br>S-curve, 1 lane E0–W+1<br>turnout R W+2 → E−2 / E−1 | 1× EP490-13R, 1× S110, 1× S220, 3× R490-13 | 0.5 mm | R490 | — | Z532 |
-| Z534 | straight W−2–E+2<br>S-curve, 1 lane E−1–W0<br>turnout L W−1 → E+1 / E0 | 1× EP490-13L, 1× S110, 1× S220, 3× R490-13 | 0.5 mm | R490 | — | Z535 |
-| Z535 | straight W−2–E+2<br>S-curve, 1 lane E0–W+1<br>turnout R E+1 → W−1 / W0 | 1× EP490-13R, 1× S110, 1× S220, 3× R490-13 | 0.5 mm | R490 | — | Z534 |
-| Z536 | S-curve, 1 lane W−1–E0<br>60° curve E−1–NW+1<br>turnout L W−2 → E+2 / E+1 | 1× EP490-13L, 1× S110, 3× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z537 |
-| Z537 | 60° curve W−1–SE+1<br>S-curve, 1 lane SE0–NW+1<br>turnout R NW+2 → SE−2 / SE−1 | 1× EP490-13R, 1× S110, 3× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z536 |
-| Z538 | S-curve, 1 lane W−1–E0<br>60° curve SW−1–E+1<br>turnout L E−1 → W+1 / W0 | 1× EP490-13L, 1× S110, 3× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z539 |
-| Z539 | 60° curve W−1–SE+1<br>S-curve, 1 lane W0–E+1<br>turnout R W+1 → E−1 / E0 | 1× EP490-13R, 1× S110, 3× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z538 |
-| Z540 | S-curve, 1 lane W−1–E0<br>60° curve SW−1–E+1<br>turnout L E−2 → W+2 / W+1 | 1× EP490-13L, 1× S110, 3× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z541 |
-| Z541 | 60° curve W−1–SE+1<br>S-curve, 1 lane W0–E+1<br>turnout R W+2 → E−2 / E−1 | 1× EP490-13R, 1× S110, 3× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z540 |
-| Z542 | S-curve, 1 lane W−1–E0<br>60° curve SW−1–E+1<br>turnout L W+1 → E−1 / E−2 | 1× EP490-13L, 1× S110, 3× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z543 |
-| Z543 | 60° curve W−1–SE+1<br>S-curve, 1 lane W0–E+1<br>turnout R E−1 → W+1 / W+2 | 1× EP490-13R, 1× S110, 3× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z542 |
-| Z544 | S-curve, 1 lane W−1–E0<br>60° curve SW−1–E+1<br>turnout R E−1 → W+1 / W+2 | 1× EP490-13R, 1× S110, 3× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z545 |
-| Z545 | 60° curve W−1–SE+1<br>S-curve, 1 lane W0–E+1<br>turnout L W+1 → E−1 / E−2 | 1× EP490-13L, 1× S110, 3× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z544 |
-| Z546 | S-curve, 1 lane W−1–E0<br>60° curve SW−1–E+1<br>turnout R W+2 → E−2 / E−1 | 1× EP490-13R, 1× S110, 3× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z547 |
-| Z547 | 60° curve W−1–SE+1<br>S-curve, 1 lane W0–E+1<br>turnout L E−2 → W+2 / W+1 | 1× EP490-13L, 1× S110, 3× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z546 |
-| Z548 | S-curve, 1 lane W−1–E0<br>turnout L W−2 → E+2 / E+1<br>turnout L E−1 → W+1 / W0 | 2× EP490-13L, 2× S110, 4× R490-13 | 0.5 mm | R490 | — | Z549 |
-| Z549 | S-curve, 1 lane W0–E+1<br>turnout R W+1 → E−1 / E0<br>turnout R E+2 → W−2 / W−1 | 2× EP490-13R, 2× S110, 4× R490-13 | 0.5 mm | R490 | — | Z548 |
-| Z550 | S-curve, 1 lane W−1–E0<br>turnout L W−2 → E+2 / E+1<br>turnout L E−2 → W+2 / W+1 | 2× EP490-13L, 2× S110, 4× R490-13 | 0.5 mm | R490 | — | Z551 |
-| Z551 | S-curve, 1 lane W0–E+1<br>turnout R W+2 → E−2 / E−1<br>turnout R E+2 → W−2 / W−1 | 2× EP490-13R, 2× S110, 4× R490-13 | 0.5 mm | R490 | — | Z550 |
-| Z552 | S-curve, 1 lane W−1–E0<br>turnout L W−2 → E+2 / E+1<br>turnout L W+1 → E−1 / E−2 | 2× EP490-13L, 2× S110, 4× R490-13 | 0.5 mm | R490 | — | Z553 |
-| Z553 | S-curve, 1 lane W0–E+1<br>turnout R E−1 → W+1 / W+2<br>turnout R E+2 → W−2 / W−1 | 2× EP490-13R, 2× S110, 4× R490-13 | 0.5 mm | R490 | — | Z552 |
-| Z554 | S-curve, 1 lane W−1–E0<br>turnout L W−2 → E+2 / E+1<br>turnout R E−1 → W+1 / W+2 | 1× EP490-13L, 1× EP490-13R, 2× S110, 4× R490-13 | 0.5 mm | R490 | — | Z555 |
-| Z555 | S-curve, 1 lane W0–E+1<br>turnout L W+1 → E−1 / E−2<br>turnout R E+2 → W−2 / W−1 | 1× EP490-13L, 1× EP490-13R, 2× S110, 4× R490-13 | 0.5 mm | R490 | — | Z554 |
-| Z556 | S-curve, 1 lane W−1–E0<br>turnout L W−2 → E+2 / E+1<br>turnout R W+2 → E−2 / E−1 | 1× EP490-13L, 1× EP490-13R, 2× S110, 4× R490-13 | 0.5 mm | R490 | — | Z557 |
-| Z557 | S-curve, 1 lane W0–E+1<br>turnout L E−2 → W+2 / W+1<br>turnout R E+2 → W−2 / W−1 | 1× EP490-13L, 1× EP490-13R, 2× S110, 4× R490-13 | 0.5 mm | R490 | — | Z556 |
-| Z558 | straight W−2–E+2<br>straight W−1–E+1<br>turnout L E−1 → W+1 / W0 | 1× EP490-13L, 1× S110, 2× S220, 1× R490-13 | 0.5 mm | R490 | — | Z559 |
-| Z559 | straight W−2–E+2<br>straight W−1–E+1<br>turnout R W+1 → E−1 / E0 | 1× EP490-13R, 1× S110, 2× S220, 1× R490-13 | 0.5 mm | R490 | — | Z558 |
-| Z560 | straight W−2–E+2<br>straight W−1–E+1<br>turnout L W0 → E0 / E−1 | 1× EP490-13L, 1× S110, 2× S220, 1× R490-13 | 0.5 mm | R490 | — | Z561 |
-| Z561 | straight W−2–E+2<br>straight W−1–E+1<br>turnout R E0 → W0 / W+1 | 1× EP490-13R, 1× S110, 2× S220, 1× R490-13 | 0.5 mm | R490 | — | Z560 |
-| Z562 | straight W−2–E+2<br>straight W−1–E+1<br>turnout L E−2 → W+2 / W+1 | 1× EP490-13L, 1× S110, 2× S220, 1× R490-13 | 0.5 mm | R490 | — | Z563 |
-| Z563 | straight W−2–E+2<br>straight W−1–E+1<br>turnout R W+2 → E−2 / E−1 | 1× EP490-13R, 1× S110, 2× S220, 1× R490-13 | 0.5 mm | R490 | — | Z562 |
-| Z564 | straight W−2–E+2<br>straight W−1–E+1<br>turnout L W+1 → E−1 / E−2 | 1× EP490-13L, 1× S110, 2× S220, 1× R490-13 | 0.5 mm | R490 | — | Z565 |
-| Z565 | straight W−2–E+2<br>straight W−1–E+1<br>turnout R E−1 → W+1 / W+2 | 1× EP490-13R, 1× S110, 2× S220, 1× R490-13 | 0.5 mm | R490 | — | Z564 |
-| Z566 | straight W−1–E+1<br>straight W0–E0<br>turnout L E−2 → W+2 / W+1 | 1× EP490-13L, 1× S110, 2× S220, 1× R490-13 | 0.5 mm | R490 | — | Z567 |
-| Z567 | straight W−1–E+1<br>straight W0–E0<br>turnout R W+2 → E−2 / E−1 | 1× EP490-13R, 1× S110, 2× S220, 1× R490-13 | 0.5 mm | R490 | — | Z566 |
-| Z568 | straight W−1–E+1<br>straight W0–E0<br>turnout L W+1 → E−1 / E−2 | 1× EP490-13L, 1× S110, 2× S220, 1× R490-13 | 0.5 mm | R490 | — | Z569 |
-| Z569 | straight W−1–E+1<br>straight W0–E0<br>turnout R E−1 → W+1 / W+2 | 1× EP490-13R, 1× S110, 2× S220, 1× R490-13 | 0.5 mm | R490 | — | Z568 |
-| Z570 | straight W−1–E+1<br>60° curve NE−1–W+1<br>turnout L W0 → E0 / E−1 | 1× EP490-13L, 1× S110, 1× S220, 1× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z571 |
-| Z571 | straight W−1–E+1<br>60° curve E−1–NW+1<br>turnout R E0 → W0 / W+1 | 1× EP490-13R, 1× S110, 1× S220, 1× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z570 |
-| Z572 | S-curve, 1 lane W−2–E+1<br>straight E−1–W+1<br>turnout L E0 → W0 / W−1 | 1× EP490-13L, 1× S110, 1× S220, 3× R490-13 | 0.5 mm | R490 | — | Z573 |
-| Z573 | straight W−1–E+1<br>S-curve, 1 lane E−1–W+2<br>turnout R E0 → W0 / W+1 | 1× EP490-13R, 1× S110, 1× S220, 3× R490-13 | 0.5 mm | R490 | — | Z572 |
-| Z574 | straight W−2–E+2<br>straight E−1–W+1<br>turnout L W−1 → E+1 / E0 | 1× EP490-13L, 1× S110, 2× S220, 1× R490-13 | 0.5 mm | R490 | — | Z575 |
-| Z575 | straight W−2–E+2<br>straight E−1–W+1<br>turnout R E+1 → W−1 / W0 | 1× EP490-13R, 1× S110, 2× S220, 1× R490-13 | 0.5 mm | R490 | — | Z574 |
-| Z576 | straight W−2–E+2<br>straight E−1–W+1<br>turnout L E0 → W0 / W−1 | 1× EP490-13L, 1× S110, 2× S220, 1× R490-13 | 0.5 mm | R490 | — | Z577 |
-| Z577 | straight W−2–E+2<br>straight E−1–W+1<br>turnout R W0 → E0 / E+1 | 1× EP490-13R, 1× S110, 2× S220, 1× R490-13 | 0.5 mm | R490 | — | Z576 |
-| Z578 | straight W−1–E+1<br>turnout L E−2 → W+2 / W+1<br>turnout L W0 → E0 / E−1 | 2× EP490-13L, 2× S110, 1× S220, 2× R490-13 | 0.5 mm | R490 | — | Z579 |
-| Z579 | straight W−1–E+1<br>turnout R E0 → W0 / W+1<br>turnout R W+2 → E−2 / E−1 | 2× EP490-13R, 2× S110, 1× S220, 2× R490-13 | 0.5 mm | R490 | — | Z578 |
-| Z580 | S-curve, 1 lane W−1–E+2<br>straight W0–E0<br>turnout L E−2 → W+2 / W+1 | 1× EP490-13L, 1× S110, 1× S220, 3× R490-13 | 0.5 mm | R490 | — | Z581 |
-| Z581 | S-curve, 1 lane W−2–E+1<br>straight W0–E0<br>turnout R W+2 → E−2 / E−1 | 1× EP490-13R, 1× S110, 1× S220, 3× R490-13 | 0.5 mm | R490 | — | Z580 |
-| Z582 | S-curve, 1 lane W−1–E+2<br>straight W0–E0<br>turnout L W+1 → E−1 / E−2 | 1× EP490-13L, 1× S110, 1× S220, 3× R490-13 | 0.5 mm | R490 | — | Z583 |
-| Z583 | S-curve, 1 lane W−2–E+1<br>straight W0–E0<br>turnout R E−1 → W+1 / W+2 | 1× EP490-13R, 1× S110, 1× S220, 3× R490-13 | 0.5 mm | R490 | — | Z582 |
-| Z584 | S-curve, 1 lane W−1–E+2<br>straight W0–E0<br>turnout R E−1 → W+1 / W+2 | 1× EP490-13R, 1× S110, 1× S220, 3× R490-13 | 0.5 mm | R490 | — | Z585 |
-| Z585 | S-curve, 1 lane W−2–E+1<br>straight W0–E0<br>turnout L W+1 → E−1 / E−2 | 1× EP490-13L, 1× S110, 1× S220, 3× R490-13 | 0.5 mm | R490 | — | Z584 |
-| Z586 | S-curve, 1 lane W−1–E+2<br>straight W0–E0<br>turnout R W+2 → E−2 / E−1 | 1× EP490-13R, 1× S110, 1× S220, 3× R490-13 | 0.5 mm | R490 | — | Z587 |
-| Z587 | S-curve, 1 lane W−2–E+1<br>straight W0–E0<br>turnout L E−2 → W+2 / W+1 | 1× EP490-13L, 1× S110, 1× S220, 3× R490-13 | 0.5 mm | R490 | — | Z586 |
-| Z588 | S-curve, 1 lane W−1–E+2<br>60° curve NE−1–W+1<br>turnout L W0 → E0 / E−1 | 1× EP490-13L, 1× S110, 3× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z589 |
-| Z589 | S-curve, 1 lane W−2–E+1<br>60° curve E−1–NW+1<br>turnout R E0 → W0 / W+1 | 1× EP490-13R, 1× S110, 3× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z588 |
-| Z590 | S-curve, 1 lane W−1–E+2<br>60° curve NE−1–W+1<br>turnout R W0 → E0 / E+1 | 1× EP490-13R, 1× S110, 3× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z591 |
-| Z591 | S-curve, 1 lane W−2–E+1<br>60° curve E−1–NW+1<br>turnout L E0 → W0 / W−1 | 1× EP490-13L, 1× S110, 3× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z590 |
-| Z592 | S-curve, 1 lane W−2–E+1<br>S-curve, 1 lane E−1–W+2<br>turnout L E0 → W0 / W−1 | 1× EP490-13L, 1× S110, 5× R490-13 | 0.5 mm | R490 | — | Z593 |
-| Z593 | S-curve, 1 lane W−2–E+1<br>S-curve, 1 lane E−1–W+2<br>turnout R E0 → W0 / W+1 | 1× EP490-13R, 1× S110, 5× R490-13 | 0.5 mm | R490 | — | Z592 |
-| Z594 | S-curve, 1 lane W−1–E+2<br>S-curve, 1 lane E−1–W+2<br>turnout R W0 → E0 / E+1 | 1× EP490-13R, 1× S110, 5× R490-13 | 0.5 mm | R490 | — | Z595 |
-| Z595 | S-curve, 1 lane W−2–E+1<br>S-curve, 1 lane E−2–W+1<br>turnout L W0 → E0 / E−1 | 1× EP490-13L, 1× S110, 5× R490-13 | 0.5 mm | R490 | — | Z594 |
-| Z596 | straight W−2–E+2<br>S-curve, 1 lane E−1–W+2<br>turnout L W−1 → E+1 / E0 | 1× EP490-13L, 1× S110, 1× S220, 3× R490-13 | 0.5 mm | R490 | — | Z597 |
-| Z597 | S-curve, 1 lane W−2–E+1<br>straight E−2–W+2<br>turnout R W+1 → E−1 / E0 | 1× EP490-13R, 1× S110, 1× S220, 3× R490-13 | 0.5 mm | R490 | — | Z596 |
-| Z598 | straight W−2–E+2<br>S-curve, 1 lane E−1–W+2<br>turnout L E0 → W0 / W−1 | 1× EP490-13L, 1× S110, 1× S220, 3× R490-13 | 0.5 mm | R490 | — | Z599 |
-| Z599 | S-curve, 1 lane W−2–E+1<br>straight E−2–W+2<br>turnout R E0 → W0 / W+1 | 1× EP490-13R, 1× S110, 1× S220, 3× R490-13 | 0.5 mm | R490 | — | Z598 |
-| Z600 | straight W−2–E+2<br>S-curve, 1 lane E−1–W+2<br>turnout R W0 → E0 / E+1 | 1× EP490-13R, 1× S110, 1× S220, 3× R490-13 | 0.5 mm | R490 | — | Z601 |
-| Z601 | S-curve, 1 lane W−2–E+1<br>straight E−2–W+2<br>turnout L W0 → E0 / E−1 | 1× EP490-13L, 1× S110, 1× S220, 3× R490-13 | 0.5 mm | R490 | — | Z600 |
-| Z602 | straight W−2–E+2<br>S-curve, 1 lane E−1–W+2<br>turnout R E0 → W0 / W+1 | 1× EP490-13R, 1× S110, 1× S220, 3× R490-13 | 0.5 mm | R490 | — | Z603 |
-| Z603 | S-curve, 1 lane W−2–E+1<br>straight E−2–W+2<br>turnout L E0 → W0 / W−1 | 1× EP490-13L, 1× S110, 1× S220, 3× R490-13 | 0.5 mm | R490 | — | Z602 |
-| Z604 | straight W−2–E+2<br>S-curve, 1 lane E−1–W+2<br>turnout R E+1 → W−1 / W0 | 1× EP490-13R, 1× S110, 1× S220, 3× R490-13 | 0.5 mm | R490 | — | Z605 |
-| Z605 | S-curve, 1 lane W−2–E+1<br>straight E−2–W+2<br>turnout L E−1 → W+1 / W0 | 1× EP490-13L, 1× S110, 1× S220, 3× R490-13 | 0.5 mm | R490 | — | Z604 |
-| Z606 | S-curve, 1 lane W−1–E+2<br>60° curve E−1–NW+1<br>turnout R E0 → W0 / W+1 | 1× EP490-13R, 1× S110, 3× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z607 |
-| Z607 | S-curve, 1 lane W−2–E+1<br>60° curve NE−1–W+1<br>turnout L W0 → E0 / E−1 | 1× EP490-13L, 1× S110, 3× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z606 |
-| Z608 | S-curve, 1 lane W−1–E+2<br>60° curve E−1–NW+1<br>turnout R W0 → E0 / E+1 | 1× EP490-13R, 1× S110, 3× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z609 |
-| Z609 | S-curve, 1 lane W−2–E+1<br>60° curve NE−1–W+1<br>turnout L E0 → W0 / W−1 | 1× EP490-13L, 1× S110, 3× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z608 |
-| Z610 | S-curve, 1 lane W−1–E+2<br>turnout L E−2 → W+2 / W+1<br>turnout L W0 → E0 / E−1 | 2× EP490-13L, 2× S110, 4× R490-13 | 0.5 mm | R490 | — | Z611 |
-| Z611 | S-curve, 1 lane W−2–E+1<br>turnout R E0 → W0 / W+1<br>turnout R W+2 → E−2 / E−1 | 2× EP490-13R, 2× S110, 4× R490-13 | 0.5 mm | R490 | — | Z610 |
-| Z612 | S-curve, 1 lane W−1–E+2<br>turnout L E−2 → W+2 / W+1<br>turnout R W0 → E0 / E+1 | 1× EP490-13L, 1× EP490-13R, 2× S110, 4× R490-13 | 0.5 mm | R490 | — | Z613 |
-| Z613 | S-curve, 1 lane W−2–E+1<br>turnout L E0 → W0 / W−1<br>turnout R W+2 → E−2 / E−1 | 1× EP490-13L, 1× EP490-13R, 2× S110, 4× R490-13 | 0.5 mm | R490 | — | Z612 |
-| Z614 | S-curve, 1 lane W−1–E+2<br>turnout L W+1 → E−1 / E−2<br>turnout R W0 → E0 / E+1 | 1× EP490-13L, 1× EP490-13R, 2× S110, 4× R490-13 | 0.5 mm | R490 | — | Z615 |
-| Z615 | S-curve, 1 lane W−2–E+1<br>turnout L E0 → W0 / W−1<br>turnout R E−1 → W+1 / W+2 | 1× EP490-13L, 1× EP490-13R, 2× S110, 4× R490-13 | 0.5 mm | R490 | — | Z614 |
-| Z616 | S-curve, 1 lane W−1–E+2<br>turnout R E0 → W0 / W+1<br>turnout R W+2 → E−2 / E−1 | 2× EP490-13R, 2× S110, 4× R490-13 | 0.5 mm | R490 | — | Z617 |
-| Z617 | S-curve, 1 lane W−2–E+1<br>turnout L E−2 → W+2 / W+1<br>turnout L W0 → E0 / E−1 | 2× EP490-13L, 2× S110, 4× R490-13 | 0.5 mm | R490 | — | Z616 |
-| Z618 | S-curve, 1 lane W−1–E+2<br>turnout R E−1 → W+1 / W+2<br>turnout R W0 → E0 / E+1 | 2× EP490-13R, 2× S110, 4× R490-13 | 0.5 mm | R490 | — | Z619 |
-| Z619 | S-curve, 1 lane W−2–E+1<br>turnout L E0 → W0 / W−1<br>turnout L W+1 → E−1 / E−2 | 2× EP490-13L, 2× S110, 4× R490-13 | 0.5 mm | R490 | — | Z618 |
-| Z620 | S-curve, 1 lane W−1–E+2<br>turnout R W0 → E0 / E+1<br>turnout R W+2 → E−2 / E−1 | 2× EP490-13R, 2× S110, 4× R490-13 | 0.5 mm | R490 | — | Z621 |
-| Z621 | S-curve, 1 lane W−2–E+1<br>turnout L E−2 → W+2 / W+1<br>turnout L E0 → W0 / W−1 | 2× EP490-13L, 2× S110, 4× R490-13 | 0.5 mm | R490 | — | Z620 |
-| Z622 | 60° curve W−1–SE+1<br>straight W0–E0<br>turnout L E−2 → W+2 / W+1 | 1× EP490-13L, 1× S110, 1× S220, 1× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z623 |
-| Z623 | 60° curve W−1–SE+1<br>straight NW0–SE0<br>turnout R NW+2 → SE−2 / SE−1 | 1× EP490-13R, 1× S110, 1× S220, 1× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z622 |
-| Z624 | 60° curve W−1–SE+1<br>straight W0–E0<br>turnout L W+1 → E−1 / E−2 | 1× EP490-13L, 1× S110, 1× S220, 1× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z625 |
-| Z625 | 60° curve W−1–SE+1<br>straight NW0–SE0<br>turnout R SE−1 → NW+1 / NW+2 | 1× EP490-13R, 1× S110, 1× S220, 1× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z624 |
-| Z626 | 60° curve W−1–SE+1<br>straight W0–E0<br>turnout R E−1 → W+1 / W+2 | 1× EP490-13R, 1× S110, 1× S220, 1× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z627 |
-| Z627 | 60° curve W−1–SE+1<br>straight NW0–SE0<br>turnout L NW+1 → SE−1 / SE−2 | 1× EP490-13L, 1× S110, 1× S220, 1× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z626 |
-| Z628 | 60° curve W−1–SE+1<br>straight W0–E0<br>turnout R W+2 → E−2 / E−1 | 1× EP490-13R, 1× S110, 1× S220, 1× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z629 |
-| Z629 | 60° curve W−1–SE+1<br>straight NW0–SE0<br>turnout L SE−2 → NW+2 / NW+1 | 1× EP490-13L, 1× S110, 1× S220, 1× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z628 |
-| Z630 | 60° curve W−1–SE+1<br>60° curve W0–SE0<br>turnout L E−2 → W+2 / W+1 | 1× EP490-13L, 1× S110, 1× R490-13, 1× F(R165.5-60), 1× F(R190.5-60) | 0.5 mm | R165.5 | 2 | Z631 |
-| Z631 | 60° curve W−1–SE+1<br>60° curve W0–SE0<br>turnout R NW+2 → SE−2 / SE−1 | 1× EP490-13R, 1× S110, 1× R490-13, 1× F(R165.5-60), 1× F(R190.5-60) | 0.5 mm | R165.5 | 2 | Z630 |
-| Z632 | 60° curve W−1–SE+1<br>60° curve W0–SE0<br>turnout L W+1 → E−1 / E−2 | 1× EP490-13L, 1× S110, 1× R490-13, 1× F(R165.5-60), 1× F(R190.5-60) | 0.5 mm | R165.5 | 2 | Z633 |
-| Z633 | 60° curve W−1–SE+1<br>60° curve W0–SE0<br>turnout R SE−1 → NW+1 / NW+2 | 1× EP490-13R, 1× S110, 1× R490-13, 1× F(R165.5-60), 1× F(R190.5-60) | 0.5 mm | R165.5 | 2 | Z632 |
-| Z634 | 60° curve W−1–SE+1<br>60° curve W0–SE0<br>turnout L SE−1 → NW+1 / NW0 | 1× EP490-13L, 1× S110, 1× R490-13, 1× F(R165.5-60), 1× F(R190.5-60) | 0.5 mm | R165.5 | 2 | Z635 |
-| Z635 | 60° curve W−1–SE+1<br>60° curve W0–SE0<br>turnout R W+1 → E−1 / E0 | 1× EP490-13R, 1× S110, 1× R490-13, 1× F(R165.5-60), 1× F(R190.5-60) | 0.5 mm | R165.5 | 2 | Z634 |
-| Z636 | 60° curve W−1–SE+1<br>60° curve W0–SE0<br>turnout L SE−2 → NW+2 / NW+1 | 1× EP490-13L, 1× S110, 1× R490-13, 1× F(R165.5-60), 1× F(R190.5-60) | 0.5 mm | R165.5 | 2 | Z637 |
-| Z637 | 60° curve W−1–SE+1<br>60° curve W0–SE0<br>turnout R W+2 → E−2 / E−1 | 1× EP490-13R, 1× S110, 1× R490-13, 1× F(R165.5-60), 1× F(R190.5-60) | 0.5 mm | R165.5 | 2 | Z636 |
-| Z638 | 60° curve W−1–SE+1<br>60° curve W0–SE0<br>turnout L NW+1 → SE−1 / SE−2 | 1× EP490-13L, 1× S110, 1× R490-13, 1× F(R165.5-60), 1× F(R190.5-60) | 0.5 mm | R165.5 | 2 | Z639 |
-| Z639 | 60° curve W−1–SE+1<br>60° curve W0–SE0<br>turnout R E−1 → W+1 / W+2 | 1× EP490-13R, 1× S110, 1× R490-13, 1× F(R165.5-60), 1× F(R190.5-60) | 0.5 mm | R165.5 | 2 | Z638 |
-| Z640 | 60° curve W−1–SE+1<br>60° curve NE−1–W+1<br>turnout L W0 → E0 / E−1 | 1× EP490-13L, 1× S110, 1× R490-13, 2× F(R165.5-60) | 0.5 mm | R165.5 | 2 | Z641 |
-| Z641 | 60° curve W−1–SE+1<br>60° curve NE−1–W+1<br>turnout R W0 → E0 / E+1 | 1× EP490-13R, 1× S110, 1× R490-13, 2× F(R165.5-60) | 0.5 mm | R165.5 | 2 | Z640 |
-| Z642 | straight W−2–E+2<br>60° curve E−1–NW+1<br>turnout L W−1 → E+1 / E0 | 1× EP490-13L, 1× S110, 1× S220, 1× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z643 |
-| Z643 | straight W−2–E+2<br>60° curve NE−1–W+1<br>turnout R E+1 → W−1 / W0 | 1× EP490-13R, 1× S110, 1× S220, 1× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z642 |
-| Z644 | straight W−2–E+2<br>60° curve E−1–NW+1<br>turnout L E0 → W0 / W−1 | 1× EP490-13L, 1× S110, 1× S220, 1× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z645 |
-| Z645 | straight W−2–E+2<br>60° curve NE−1–W+1<br>turnout R W0 → E0 / E+1 | 1× EP490-13R, 1× S110, 1× S220, 1× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z644 |
-| Z646 | straight W−2–E+2<br>60° curve E−1–NW+1<br>turnout R W0 → E0 / E+1 | 1× EP490-13R, 1× S110, 1× S220, 1× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z647 |
-| Z647 | straight W−2–E+2<br>60° curve NE−1–W+1<br>turnout L E0 → W0 / W−1 | 1× EP490-13L, 1× S110, 1× S220, 1× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z646 |
-| Z648 | straight W−2–E+2<br>60° curve E−1–NW+1<br>turnout R E0 → W0 / W+1 | 1× EP490-13R, 1× S110, 1× S220, 1× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z649 |
-| Z649 | straight W−2–E+2<br>60° curve NE−1–W+1<br>turnout L W0 → E0 / E−1 | 1× EP490-13L, 1× S110, 1× S220, 1× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z648 |
-| Z650 | straight W−2–E+2<br>60° curve E−1–NW+1<br>turnout R E+1 → W−1 / W0 | 1× EP490-13R, 1× S110, 1× S220, 1× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z651 |
-| Z651 | straight W−2–E+2<br>60° curve NE−1–W+1<br>turnout L W−1 → E+1 / E0 | 1× EP490-13L, 1× S110, 1× S220, 1× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z650 |
-| Z652 | 60° curve W−1–SE+1<br>60° curve E−1–NW+1<br>turnout L NW0 → SE0 / SE−1 | 1× EP490-13L, 1× S110, 1× R490-13, 2× F(R165.5-60) | 0.5 mm | R165.5 | 2 | Z653 |
-| Z653 | 60° curve W−1–SE+1<br>60° curve E−1–NW+1<br>turnout R W0 → E0 / E+1 | 1× EP490-13R, 1× S110, 1× R490-13, 2× F(R165.5-60) | 0.5 mm | R165.5 | 2 | Z652 |
-| Z654 | 60° curve W−1–SE+1<br>turnout L E−2 → W+2 / W+1<br>turnout L W0 → E0 / E−1 | 2× EP490-13L, 2× S110, 2× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z655 |
-| Z655 | 60° curve W−1–SE+1<br>turnout R SE0 → NW0 / NW+1<br>turnout R NW+2 → SE−2 / SE−1 | 2× EP490-13R, 2× S110, 2× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z654 |
-| Z656 | 60° curve W−1–SE+1<br>turnout L E−2 → W+2 / W+1<br>turnout R W0 → E0 / E+1 | 1× EP490-13L, 1× EP490-13R, 2× S110, 2× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z657 |
-| Z657 | 60° curve W−1–SE+1<br>turnout L SE0 → NW0 / NW−1<br>turnout R NW+2 → SE−2 / SE−1 | 1× EP490-13L, 1× EP490-13R, 2× S110, 2× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z656 |
-| Z658 | 60° curve W−1–SE+1<br>turnout L W+1 → E−1 / E−2<br>turnout R W0 → E0 / E+1 | 1× EP490-13L, 1× EP490-13R, 2× S110, 2× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z659 |
-| Z659 | 60° curve W−1–SE+1<br>turnout L SE0 → NW0 / NW−1<br>turnout R SE−1 → NW+1 / NW+2 | 1× EP490-13L, 1× EP490-13R, 2× S110, 2× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z658 |
-| Z660 | 60° curve W−1–SE+1<br>turnout L SE−2 → NW+2 / NW+1<br>turnout L SE0 → NW0 / NW−1 | 2× EP490-13L, 2× S110, 2× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z661 |
-| Z661 | 60° curve W−1–SE+1<br>turnout R W0 → E0 / E+1<br>turnout R W+2 → E−2 / E−1 | 2× EP490-13R, 2× S110, 2× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z660 |
-| Z662 | 60° curve W−1–SE+1<br>turnout L SE0 → NW0 / NW−1<br>turnout L NW+1 → SE−1 / SE−2 | 2× EP490-13L, 2× S110, 2× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z663 |
-| Z663 | 60° curve W−1–SE+1<br>turnout R E−1 → W+1 / W+2<br>turnout R W0 → E0 / E+1 | 2× EP490-13R, 2× S110, 2× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z662 |
-| Z664 | 60° curve W−1–SE+1<br>turnout L SE−2 → NW+2 / NW+1<br>turnout L NW0 → SE0 / SE−1 | 2× EP490-13L, 2× S110, 2× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z665 |
-| Z665 | 60° curve W−1–SE+1<br>turnout R E0 → W0 / W+1<br>turnout R W+2 → E−2 / E−1 | 2× EP490-13R, 2× S110, 2× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z664 |
-| Z666 | straight W−2–E+2<br>60° curve NE0–W0<br>turnout L W−1 → E+1 / E0 | 1× EP490-13L, 1× S110, 1× S220, 1× R490-13, 1× F(R190.5-60) | 0.5 mm | R190.5 | 1 | Z667 |
-| Z667 | straight W−2–E+2<br>60° curve E0–NW0<br>turnout R E+1 → W−1 / W0 | 1× EP490-13R, 1× S110, 1× S220, 1× R490-13, 1× F(R190.5-60) | 0.5 mm | R190.5 | 1 | Z666 |
-| Z668 | straight W−2–E+2<br>straight W0–E0<br>turnout L E−2 → W+2 / W+1 | 1× EP490-13L, 1× S110, 2× S220, 1× R490-13 | 0.5 mm | R490 | — | Z669 |
-| Z669 | straight W−2–E+2<br>straight W0–E0<br>turnout R W+2 → E−2 / E−1 | 1× EP490-13R, 1× S110, 2× S220, 1× R490-13 | 0.5 mm | R490 | — | Z668 |
-| Z670 | straight W−2–E+2<br>straight W0–E0<br>turnout L W+1 → E−1 / E−2 | 1× EP490-13L, 1× S110, 2× S220, 1× R490-13 | 0.5 mm | R490 | — | Z671 |
-| Z671 | straight W−2–E+2<br>straight W0–E0<br>turnout R E−1 → W+1 / W+2 | 1× EP490-13R, 1× S110, 2× S220, 1× R490-13 | 0.5 mm | R490 | — | Z670 |
-| Z672 | straight W−2–E+2<br>straight E−2–W+2<br>turnout L W0 → E0 / E−1 | 1× EP490-13L, 1× S110, 2× S220, 1× R490-13 | 0.5 mm | R490 | — | Z673 |
-| Z673 | straight W−2–E+2<br>straight E−2–W+2<br>turnout R W0 → E0 / E+1 | 1× EP490-13R, 1× S110, 2× S220, 1× R490-13 | 0.5 mm | R490 | — | Z672 |
-| Z674 | straight W−2–E+2<br>straight E−2–W+2<br>turnout L W−1 → E+1 / E0 | 1× EP490-13L, 1× S110, 2× S220, 1× R490-13 | 0.5 mm | R490 | — | Z675 |
-| Z675 | straight W−2–E+2<br>straight E−2–W+2<br>turnout R W+1 → E−1 / E0 | 1× EP490-13R, 1× S110, 2× S220, 1× R490-13 | 0.5 mm | R490 | — | Z674 |
-| Z676 | straight W−2–E+2<br>turnout L E−2 → W+2 / W+1<br>turnout L E0 → W0 / W−1 | 2× EP490-13L, 2× S110, 1× S220, 2× R490-13 | 0.5 mm | R490 | — | Z677 |
-| Z677 | straight W−2–E+2<br>turnout R W0 → E0 / E+1<br>turnout R W+2 → E−2 / E−1 | 2× EP490-13R, 2× S110, 1× S220, 2× R490-13 | 0.5 mm | R490 | — | Z676 |
-| Z678 | straight W−2–E+2<br>turnout L E0 → W0 / W−1<br>turnout L W+1 → E−1 / E−2 | 2× EP490-13L, 2× S110, 1× S220, 2× R490-13 | 0.5 mm | R490 | — | Z679 |
-| Z679 | straight W−2–E+2<br>turnout R E−1 → W+1 / W+2<br>turnout R W0 → E0 / E+1 | 2× EP490-13R, 2× S110, 1× S220, 2× R490-13 | 0.5 mm | R490 | — | Z678 |
-| Z680 | straight W−2–E+2<br>turnout L E0 → W0 / W−1<br>turnout R E−1 → W+1 / W+2 | 1× EP490-13L, 1× EP490-13R, 2× S110, 1× S220, 2× R490-13 | 0.5 mm | R490 | — | Z681 |
-| Z681 | straight W−2–E+2<br>turnout L W+1 → E−1 / E−2<br>turnout R W0 → E0 / E+1 | 1× EP490-13L, 1× EP490-13R, 2× S110, 1× S220, 2× R490-13 | 0.5 mm | R490 | — | Z680 |
-| Z682 | straight W−2–E+2<br>turnout L E0 → W0 / W−1<br>turnout R W+2 → E−2 / E−1 | 1× EP490-13L, 1× EP490-13R, 2× S110, 1× S220, 2× R490-13 | 0.5 mm | R490 | — | Z683 |
-| Z683 | straight W−2–E+2<br>turnout L E−2 → W+2 / W+1<br>turnout R W0 → E0 / E+1 | 1× EP490-13L, 1× EP490-13R, 2× S110, 1× S220, 2× R490-13 | 0.5 mm | R490 | — | Z682 |
-| Z684 | straight W−2–E+2<br>turnout L W−1 → E+1 / E0<br>turnout L E−1 → W+1 / W0 | 2× EP490-13L, 2× S110, 1× S220, 2× R490-13 | 0.5 mm | R490 | — | Z685 |
-| Z685 | straight W−2–E+2<br>turnout R W+1 → E−1 / E0<br>turnout R E+1 → W−1 / W0 | 2× EP490-13R, 2× S110, 1× S220, 2× R490-13 | 0.5 mm | R490 | — | Z684 |
-| Z686 | straight W−2–E+2<br>turnout L E−2 → W+2 / W+1<br>turnout L W−1 → E+1 / E0 | 2× EP490-13L, 2× S110, 1× S220, 2× R490-13 | 0.5 mm | R490 | — | Z687 |
-| Z687 | straight W−2–E+2<br>turnout R E+1 → W−1 / W0<br>turnout R W+2 → E−2 / E−1 | 2× EP490-13R, 2× S110, 1× S220, 2× R490-13 | 0.5 mm | R490 | — | Z686 |
-| Z688 | straight W−2–E+2<br>turnout L W−1 → E+1 / E0<br>turnout L W+1 → E−1 / E−2 | 2× EP490-13L, 2× S110, 1× S220, 2× R490-13 | 0.5 mm | R490 | — | Z689 |
-| Z689 | straight W−2–E+2<br>turnout R E−1 → W+1 / W+2<br>turnout R E+1 → W−1 / W0 | 2× EP490-13R, 2× S110, 1× S220, 2× R490-13 | 0.5 mm | R490 | — | Z688 |
-| Z690 | straight W−2–E+2<br>turnout L W−1 → E+1 / E0<br>turnout R E−1 → W+1 / W+2 | 1× EP490-13L, 1× EP490-13R, 2× S110, 1× S220, 2× R490-13 | 0.5 mm | R490 | — | Z691 |
-| Z691 | straight W−2–E+2<br>turnout L W+1 → E−1 / E−2<br>turnout R E+1 → W−1 / W0 | 1× EP490-13L, 1× EP490-13R, 2× S110, 1× S220, 2× R490-13 | 0.5 mm | R490 | — | Z690 |
-| Z692 | straight W−2–E+2<br>turnout L W−1 → E+1 / E0<br>turnout R W+2 → E−2 / E−1 | 1× EP490-13L, 1× EP490-13R, 2× S110, 1× S220, 2× R490-13 | 0.5 mm | R490 | — | Z693 |
-| Z693 | straight W−2–E+2<br>turnout L E−2 → W+2 / W+1<br>turnout R E+1 → W−1 / W0 | 1× EP490-13L, 1× EP490-13R, 2× S110, 1× S220, 2× R490-13 | 0.5 mm | R490 | — | Z692 |
-| Z694 | straight W−2–E+2<br>turnout L E−2 → W+2 / W+1<br>turnout L W0 → E0 / E−1 | 2× EP490-13L, 2× S110, 1× S220, 2× R490-13 | 0.5 mm | R490 | — | Z695 |
-| Z695 | straight W−2–E+2<br>turnout R E0 → W0 / W+1<br>turnout R W+2 → E−2 / E−1 | 2× EP490-13R, 2× S110, 1× S220, 2× R490-13 | 0.5 mm | R490 | — | Z694 |
-| Z696 | straight W0–E0<br>turnout L W−2 → E+2 / E+1<br>turnout L W+1 → E−1 / E−2 | 2× EP490-13L, 2× S110, 1× S220, 2× R490-13 | 0.5 mm | R490 | — | Z697 |
-| Z697 | straight W0–E0<br>turnout R W−1 → E+1 / E+2<br>turnout R W+2 → E−2 / E−1 | 2× EP490-13R, 2× S110, 1× S220, 2× R490-13 | 0.5 mm | R490 | — | Z696 |
-| Z698 | straight W0–E0<br>turnout L W+1 → E−1 / E−2<br>turnout L E+1 → W−1 / W−2 | 2× EP490-13L, 2× S110, 1× S220, 2× R490-13 | 0.5 mm | R490 | — | Z699 |
-| Z699 | straight W0–E0<br>turnout R W−1 → E+1 / E+2<br>turnout R E−1 → W+1 / W+2 | 2× EP490-13R, 2× S110, 1× S220, 2× R490-13 | 0.5 mm | R490 | — | Z698 |
-| Z700 | straight W0–E0<br>turnout L W+1 → E−1 / E−2<br>turnout R W−1 → E+1 / E+2 | 1× EP490-13L, 1× EP490-13R, 2× S110, 1× S220, 2× R490-13 | 0.5 mm | R490 | — | symmetric |
-| Z701 | straight W0–E0<br>turnout L W+1 → E−1 / E−2<br>turnout R E+2 → W−2 / W−1 | 1× EP490-13L, 1× EP490-13R, 2× S110, 1× S220, 2× R490-13 | 0.5 mm | R490 | — | Z702 |
-| Z702 | straight W0–E0<br>turnout L W−2 → E+2 / E+1<br>turnout R E−1 → W+1 / W+2 | 1× EP490-13L, 1× EP490-13R, 2× S110, 1× S220, 2× R490-13 | 0.5 mm | R490 | — | Z701 |
-| Z703 | straight W0–E0<br>turnout L W−2 → E+2 / E+1<br>turnout L E−2 → W+2 / W+1 | 2× EP490-13L, 2× S110, 1× S220, 2× R490-13 | 0.5 mm | R490 | — | Z704 |
-| Z704 | straight W0–E0<br>turnout R W+2 → E−2 / E−1<br>turnout R E+2 → W−2 / W−1 | 2× EP490-13R, 2× S110, 1× S220, 2× R490-13 | 0.5 mm | R490 | — | Z703 |
-| Z705 | straight W0–E0<br>turnout L W−2 → E+2 / E+1<br>turnout R W+2 → E−2 / E−1 | 1× EP490-13L, 1× EP490-13R, 2× S110, 1× S220, 2× R490-13 | 0.5 mm | R490 | — | symmetric |
+
+#### 3+ tracks (268)
+
+| ID | Tracks | Pieces | Fit error | Tightest curve | Printed | Mirror |
+|---|---|---|---|---|---|---|
+| Z486 | straight W−2–E+2<br>straight W−1–E+1<br>turnout L E−1 → W+1 / W0 | 1× EP490-13L, 1× S110, 2× S220, 1× R490-13 | 0.5 mm | R490 | — | Z487 |
+| Z487 | straight W−2–E+2<br>straight W−1–E+1<br>turnout R W+1 → E−1 / E0 | 1× EP490-13R, 1× S110, 2× S220, 1× R490-13 | 0.5 mm | R490 | — | Z486 |
+| Z488 | straight W−2–E+2<br>straight W−1–E+1<br>turnout L W0 → E0 / E−1 | 1× EP490-13L, 1× S110, 2× S220, 1× R490-13 | 0.5 mm | R490 | — | Z489 |
+| Z489 | straight W−2–E+2<br>straight W−1–E+1<br>turnout R E0 → W0 / W+1 | 1× EP490-13R, 1× S110, 2× S220, 1× R490-13 | 0.5 mm | R490 | — | Z488 |
+| Z490 | straight W−2–E+2<br>straight W−1–E+1<br>turnout L E−2 → W+2 / W+1 | 1× EP490-13L, 1× S110, 2× S220, 1× R490-13 | 0.5 mm | R490 | — | Z491 |
+| Z491 | straight W−2–E+2<br>straight W−1–E+1<br>turnout R W+2 → E−2 / E−1 | 1× EP490-13R, 1× S110, 2× S220, 1× R490-13 | 0.5 mm | R490 | — | Z490 |
+| Z492 | straight W−2–E+2<br>straight W−1–E+1<br>turnout L W+1 → E−1 / E−2 | 1× EP490-13L, 1× S110, 2× S220, 1× R490-13 | 0.5 mm | R490 | — | Z493 |
+| Z493 | straight W−2–E+2<br>straight W−1–E+1<br>turnout R E−1 → W+1 / W+2 | 1× EP490-13R, 1× S110, 2× S220, 1× R490-13 | 0.5 mm | R490 | — | Z492 |
+| Z494 | straight W−1–E+1<br>straight W0–E0<br>turnout L E−2 → W+2 / W+1 | 1× EP490-13L, 1× S110, 2× S220, 1× R490-13 | 0.5 mm | R490 | — | Z495 |
+| Z495 | straight W−1–E+1<br>straight W0–E0<br>turnout R W+2 → E−2 / E−1 | 1× EP490-13R, 1× S110, 2× S220, 1× R490-13 | 0.5 mm | R490 | — | Z494 |
+| Z496 | straight W−1–E+1<br>straight W0–E0<br>turnout L W+1 → E−1 / E−2 | 1× EP490-13L, 1× S110, 2× S220, 1× R490-13 | 0.5 mm | R490 | — | Z497 |
+| Z497 | straight W−1–E+1<br>straight W0–E0<br>turnout R E−1 → W+1 / W+2 | 1× EP490-13R, 1× S110, 2× S220, 1× R490-13 | 0.5 mm | R490 | — | Z496 |
+| Z498 | straight W−2–E+2<br>straight E−1–W+1<br>turnout L W−1 → E+1 / E0 | 1× EP490-13L, 1× S110, 2× S220, 1× R490-13 | 0.5 mm | R490 | — | Z499 |
+| Z499 | straight W−2–E+2<br>straight E−1–W+1<br>turnout R E+1 → W−1 / W0 | 1× EP490-13R, 1× S110, 2× S220, 1× R490-13 | 0.5 mm | R490 | — | Z498 |
+| Z500 | straight W−2–E+2<br>straight E−1–W+1<br>turnout L E0 → W0 / W−1 | 1× EP490-13L, 1× S110, 2× S220, 1× R490-13 | 0.5 mm | R490 | — | Z501 |
+| Z501 | straight W−2–E+2<br>straight E−1–W+1<br>turnout R W0 → E0 / E+1 | 1× EP490-13R, 1× S110, 2× S220, 1× R490-13 | 0.5 mm | R490 | — | Z500 |
+| Z502 | straight W−2–E+2<br>straight W0–E0<br>turnout L E−2 → W+2 / W+1 | 1× EP490-13L, 1× S110, 2× S220, 1× R490-13 | 0.5 mm | R490 | — | Z503 |
+| Z503 | straight W−2–E+2<br>straight W0–E0<br>turnout R W+2 → E−2 / E−1 | 1× EP490-13R, 1× S110, 2× S220, 1× R490-13 | 0.5 mm | R490 | — | Z502 |
+| Z504 | straight W−2–E+2<br>straight W0–E0<br>turnout L W+1 → E−1 / E−2 | 1× EP490-13L, 1× S110, 2× S220, 1× R490-13 | 0.5 mm | R490 | — | Z505 |
+| Z505 | straight W−2–E+2<br>straight W0–E0<br>turnout R E−1 → W+1 / W+2 | 1× EP490-13R, 1× S110, 2× S220, 1× R490-13 | 0.5 mm | R490 | — | Z504 |
+| Z506 | straight W−2–E+2<br>straight E−2–W+2<br>turnout L W0 → E0 / E−1 | 1× EP490-13L, 1× S110, 2× S220, 1× R490-13 | 0.5 mm | R490 | — | Z507 |
+| Z507 | straight W−2–E+2<br>straight E−2–W+2<br>turnout R W0 → E0 / E+1 | 1× EP490-13R, 1× S110, 2× S220, 1× R490-13 | 0.5 mm | R490 | — | Z506 |
+| Z508 | straight W−2–E+2<br>straight E−2–W+2<br>turnout L W−1 → E+1 / E0 | 1× EP490-13L, 1× S110, 2× S220, 1× R490-13 | 0.5 mm | R490 | — | Z509 |
+| Z509 | straight W−2–E+2<br>straight E−2–W+2<br>turnout R W+1 → E−1 / E0 | 1× EP490-13R, 1× S110, 2× S220, 1× R490-13 | 0.5 mm | R490 | — | Z508 |
+| Z510 | 60° curve W−1–NE+1<br>60° curve NE0–W0<br>turnout L W−2 → E+2 / E+1 | 1× EP490-13L, 1× S110, 1× R490-13, 1× F(R190.5-60), 1× F(R215.5-60) | 0.5 mm | R190.5 | 2 | Z511 |
+| Z511 | 60° curve W−1–NE+1<br>60° curve NE0–W0<br>turnout R NE+2 → SW−2 / SW−1 | 1× EP490-13R, 1× S110, 1× R490-13, 1× F(R190.5-60), 1× F(R215.5-60) | 0.5 mm | R190.5 | 2 | Z510 |
+| Z512 | straight W−2–E+2<br>60° curve NE0–W0<br>turnout L W−1 → E+1 / E0 | 1× EP490-13L, 1× S110, 1× S220, 1× R490-13, 1× F(R190.5-60) | 0.5 mm | R190.5 | 1 | Z513 |
+| Z513 | straight W−2–E+2<br>60° curve E0–NW0<br>turnout R E+1 → W−1 / W0 | 1× EP490-13R, 1× S110, 1× S220, 1× R490-13, 1× F(R190.5-60) | 0.5 mm | R190.5 | 1 | Z512 |
+| Z514 | 60° curve W−1–SE+1<br>60° curve, 1 lane over SE−1–W0<br>turnout L SE−2 → NW+2 / NW+1 | 1× EP490-13L, 1× S110, 1× R490-13, 1× F(R165.5-60), 1× F(R165.5-60+S43.3) | 0.5 mm | R165.5 | 2 | Z515 |
+| Z515 | 60° curve W−1–SE+1<br>60° curve, 1 lane over SE0–W+1<br>turnout R W+2 → E−2 / E−1 | 1× EP490-13R, 1× S110, 1× R490-13, 1× F(R165.5-60), 1× F(S43.3+R165.5-60) | 0.5 mm | R165.5 | 2 | Z514 |
+| Z516 | 60° curve W−1–SE+1<br>60° curve, 1 lane over SE−1–W0<br>turnout L E−2 → W+2 / W+1 | 1× EP490-13L, 1× S110, 1× R490-13, 1× F(R165.5-60), 1× F(R165.5-60+S43.3) | 0.5 mm | R165.5 | 2 | Z517 |
+| Z517 | 60° curve W−1–SE+1<br>60° curve, 1 lane over SE0–W+1<br>turnout R NW+2 → SE−2 / SE−1 | 1× EP490-13R, 1× S110, 1× R490-13, 1× F(R165.5-60), 1× F(S43.3+R165.5-60) | 0.5 mm | R165.5 | 2 | Z516 |
+| Z518 | 60° curve W−1–SE+1<br>60° curve, 1 lane over SE−1–W0<br>turnout L W+1 → E−1 / E−2 | 1× EP490-13L, 1× S110, 1× R490-13, 1× F(R165.5-60), 1× F(R165.5-60+S43.3) | 0.5 mm | R165.5 | 2 | Z519 |
+| Z519 | 60° curve W−1–SE+1<br>60° curve, 1 lane over SE0–W+1<br>turnout R SE−1 → NW+1 / NW+2 | 1× EP490-13R, 1× S110, 1× R490-13, 1× F(R165.5-60), 1× F(S43.3+R165.5-60) | 0.5 mm | R165.5 | 2 | Z518 |
+| Z520 | 60° curve W−1–SE+1<br>60° curve, 1 lane over SE−1–W0<br>turnout R E−1 → W+1 / W+2 | 1× EP490-13R, 1× S110, 1× R490-13, 1× F(R165.5-60), 1× F(R165.5-60+S43.3) | 0.5 mm | R165.5 | 2 | Z521 |
+| Z521 | 60° curve W−1–SE+1<br>60° curve, 1 lane over SE0–W+1<br>turnout L NW+1 → SE−1 / SE−2 | 1× EP490-13L, 1× S110, 1× R490-13, 1× F(R165.5-60), 1× F(S43.3+R165.5-60) | 0.5 mm | R165.5 | 2 | Z520 |
+| Z522 | 60° curve W−1–SE+1<br>60° curve, 1 lane over SE−1–W0<br>turnout R W+2 → E−2 / E−1 | 1× EP490-13R, 1× S110, 1× R490-13, 1× F(R165.5-60), 1× F(R165.5-60+S43.3) | 0.5 mm | R165.5 | 2 | Z523 |
+| Z523 | 60° curve W−1–SE+1<br>60° curve, 1 lane over SE0–W+1<br>turnout L SE−2 → NW+2 / NW+1 | 1× EP490-13L, 1× S110, 1× R490-13, 1× F(R165.5-60), 1× F(S43.3+R165.5-60) | 0.5 mm | R165.5 | 2 | Z522 |
+| Z524 | 60° curve W−1–SE+1<br>60° curve SE−1–W+1<br>turnout L SE−2 → NW+2 / NW+1 | 1× EP490-13L, 1× S110, 1× R490-13, 1× F(R165.5-60), 1× F(R215.5-60) | 0.5 mm | R165.5 | 2 | Z525 |
+| Z525 | 60° curve W−1–SE+1<br>60° curve SE−1–W+1<br>turnout R W+2 → E−2 / E−1 | 1× EP490-13R, 1× S110, 1× R490-13, 1× F(R165.5-60), 1× F(R215.5-60) | 0.5 mm | R165.5 | 2 | Z524 |
+| Z526 | straight W−1–E+1<br>60° curve NE−1–W+1<br>turnout L W0 → E0 / E−1 | 1× EP490-13L, 1× S110, 1× S220, 1× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z527 |
+| Z527 | straight W−1–E+1<br>60° curve E−1–NW+1<br>turnout R E0 → W0 / W+1 | 1× EP490-13R, 1× S110, 1× S220, 1× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z526 |
+| Z528 | 60° curve W−1–SE+1<br>straight W0–E0<br>turnout L E−2 → W+2 / W+1 | 1× EP490-13L, 1× S110, 1× S220, 1× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z529 |
+| Z529 | 60° curve W−1–SE+1<br>straight NW0–SE0<br>turnout R NW+2 → SE−2 / SE−1 | 1× EP490-13R, 1× S110, 1× S220, 1× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z528 |
+| Z530 | 60° curve W−1–SE+1<br>straight W0–E0<br>turnout L W+1 → E−1 / E−2 | 1× EP490-13L, 1× S110, 1× S220, 1× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z531 |
+| Z531 | 60° curve W−1–SE+1<br>straight NW0–SE0<br>turnout R SE−1 → NW+1 / NW+2 | 1× EP490-13R, 1× S110, 1× S220, 1× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z530 |
+| Z532 | 60° curve W−1–SE+1<br>straight W0–E0<br>turnout R E−1 → W+1 / W+2 | 1× EP490-13R, 1× S110, 1× S220, 1× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z533 |
+| Z533 | 60° curve W−1–SE+1<br>straight NW0–SE0<br>turnout L NW+1 → SE−1 / SE−2 | 1× EP490-13L, 1× S110, 1× S220, 1× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z532 |
+| Z534 | 60° curve W−1–SE+1<br>straight W0–E0<br>turnout R W+2 → E−2 / E−1 | 1× EP490-13R, 1× S110, 1× S220, 1× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z535 |
+| Z535 | 60° curve W−1–SE+1<br>straight NW0–SE0<br>turnout L SE−2 → NW+2 / NW+1 | 1× EP490-13L, 1× S110, 1× S220, 1× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z534 |
+| Z536 | 60° curve W−1–SE+1<br>60° curve W0–SE0<br>turnout L E−2 → W+2 / W+1 | 1× EP490-13L, 1× S110, 1× R490-13, 1× F(R165.5-60), 1× F(R190.5-60) | 0.5 mm | R165.5 | 2 | Z537 |
+| Z537 | 60° curve W−1–SE+1<br>60° curve W0–SE0<br>turnout R NW+2 → SE−2 / SE−1 | 1× EP490-13R, 1× S110, 1× R490-13, 1× F(R165.5-60), 1× F(R190.5-60) | 0.5 mm | R165.5 | 2 | Z536 |
+| Z538 | 60° curve W−1–SE+1<br>60° curve W0–SE0<br>turnout L W+1 → E−1 / E−2 | 1× EP490-13L, 1× S110, 1× R490-13, 1× F(R165.5-60), 1× F(R190.5-60) | 0.5 mm | R165.5 | 2 | Z539 |
+| Z539 | 60° curve W−1–SE+1<br>60° curve W0–SE0<br>turnout R SE−1 → NW+1 / NW+2 | 1× EP490-13R, 1× S110, 1× R490-13, 1× F(R165.5-60), 1× F(R190.5-60) | 0.5 mm | R165.5 | 2 | Z538 |
+| Z540 | 60° curve W−1–SE+1<br>60° curve W0–SE0<br>turnout L SE−1 → NW+1 / NW0 | 1× EP490-13L, 1× S110, 1× R490-13, 1× F(R165.5-60), 1× F(R190.5-60) | 0.5 mm | R165.5 | 2 | Z541 |
+| Z541 | 60° curve W−1–SE+1<br>60° curve W0–SE0<br>turnout R W+1 → E−1 / E0 | 1× EP490-13R, 1× S110, 1× R490-13, 1× F(R165.5-60), 1× F(R190.5-60) | 0.5 mm | R165.5 | 2 | Z540 |
+| Z542 | 60° curve W−1–SE+1<br>60° curve W0–SE0<br>turnout L SE−2 → NW+2 / NW+1 | 1× EP490-13L, 1× S110, 1× R490-13, 1× F(R165.5-60), 1× F(R190.5-60) | 0.5 mm | R165.5 | 2 | Z543 |
+| Z543 | 60° curve W−1–SE+1<br>60° curve W0–SE0<br>turnout R W+2 → E−2 / E−1 | 1× EP490-13R, 1× S110, 1× R490-13, 1× F(R165.5-60), 1× F(R190.5-60) | 0.5 mm | R165.5 | 2 | Z542 |
+| Z544 | 60° curve W−1–SE+1<br>60° curve W0–SE0<br>turnout L NW+1 → SE−1 / SE−2 | 1× EP490-13L, 1× S110, 1× R490-13, 1× F(R165.5-60), 1× F(R190.5-60) | 0.5 mm | R165.5 | 2 | Z545 |
+| Z545 | 60° curve W−1–SE+1<br>60° curve W0–SE0<br>turnout R E−1 → W+1 / W+2 | 1× EP490-13R, 1× S110, 1× R490-13, 1× F(R165.5-60), 1× F(R190.5-60) | 0.5 mm | R165.5 | 2 | Z544 |
+| Z546 | 60° curve W−1–SE+1<br>60° curve NE−1–W+1<br>turnout L W0 → E0 / E−1 | 1× EP490-13L, 1× S110, 1× R490-13, 2× F(R165.5-60) | 0.5 mm | R165.5 | 2 | Z547 |
+| Z547 | 60° curve W−1–SE+1<br>60° curve NE−1–W+1<br>turnout R W0 → E0 / E+1 | 1× EP490-13R, 1× S110, 1× R490-13, 2× F(R165.5-60) | 0.5 mm | R165.5 | 2 | Z546 |
+| Z548 | straight W−2–E+2<br>60° curve E−1–NW+1<br>turnout L W−1 → E+1 / E0 | 1× EP490-13L, 1× S110, 1× S220, 1× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z549 |
+| Z549 | straight W−2–E+2<br>60° curve NE−1–W+1<br>turnout R E+1 → W−1 / W0 | 1× EP490-13R, 1× S110, 1× S220, 1× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z548 |
+| Z550 | straight W−2–E+2<br>60° curve E−1–NW+1<br>turnout L E0 → W0 / W−1 | 1× EP490-13L, 1× S110, 1× S220, 1× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z551 |
+| Z551 | straight W−2–E+2<br>60° curve NE−1–W+1<br>turnout R W0 → E0 / E+1 | 1× EP490-13R, 1× S110, 1× S220, 1× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z550 |
+| Z552 | straight W−2–E+2<br>60° curve E−1–NW+1<br>turnout R W0 → E0 / E+1 | 1× EP490-13R, 1× S110, 1× S220, 1× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z553 |
+| Z553 | straight W−2–E+2<br>60° curve NE−1–W+1<br>turnout L E0 → W0 / W−1 | 1× EP490-13L, 1× S110, 1× S220, 1× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z552 |
+| Z554 | straight W−2–E+2<br>60° curve E−1–NW+1<br>turnout R E0 → W0 / W+1 | 1× EP490-13R, 1× S110, 1× S220, 1× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z555 |
+| Z555 | straight W−2–E+2<br>60° curve NE−1–W+1<br>turnout L W0 → E0 / E−1 | 1× EP490-13L, 1× S110, 1× S220, 1× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z554 |
+| Z556 | straight W−2–E+2<br>60° curve E−1–NW+1<br>turnout R E+1 → W−1 / W0 | 1× EP490-13R, 1× S110, 1× S220, 1× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z557 |
+| Z557 | straight W−2–E+2<br>60° curve NE−1–W+1<br>turnout L W−1 → E+1 / E0 | 1× EP490-13L, 1× S110, 1× S220, 1× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z556 |
+| Z558 | 60° curve W−1–SE+1<br>60° curve E−1–NW+1<br>turnout L NW0 → SE0 / SE−1 | 1× EP490-13L, 1× S110, 1× R490-13, 2× F(R165.5-60) | 0.5 mm | R165.5 | 2 | Z559 |
+| Z559 | 60° curve W−1–SE+1<br>60° curve E−1–NW+1<br>turnout R W0 → E0 / E+1 | 1× EP490-13R, 1× S110, 1× R490-13, 2× F(R165.5-60) | 0.5 mm | R165.5 | 2 | Z558 |
+| Z560 | straight W−2–E+2<br>S-curve, 1 lane W−1–E0<br>turnout L E−1 → W+1 / W0 | 1× EP490-13L, 1× S110, 1× S220, 3× R490-13 | 0.5 mm | R490 | — | Z561 |
+| Z561 | straight W−2–E+2<br>S-curve, 1 lane W0–E+1<br>turnout R W+1 → E−1 / E0 | 1× EP490-13R, 1× S110, 1× S220, 3× R490-13 | 0.5 mm | R490 | — | Z560 |
+| Z562 | straight W−2–E+2<br>S-curve, 1 lane W−1–E0<br>turnout L E−2 → W+2 / W+1 | 1× EP490-13L, 1× S110, 1× S220, 3× R490-13 | 0.5 mm | R490 | — | Z563 |
+| Z563 | straight W−2–E+2<br>S-curve, 1 lane W0–E+1<br>turnout R W+2 → E−2 / E−1 | 1× EP490-13R, 1× S110, 1× S220, 3× R490-13 | 0.5 mm | R490 | — | Z562 |
+| Z564 | straight W−2–E+2<br>S-curve, 1 lane W−1–E0<br>turnout L W+1 → E−1 / E−2 | 1× EP490-13L, 1× S110, 1× S220, 3× R490-13 | 0.5 mm | R490 | — | Z565 |
+| Z565 | straight W−2–E+2<br>S-curve, 1 lane W0–E+1<br>turnout R E−1 → W+1 / W+2 | 1× EP490-13R, 1× S110, 1× S220, 3× R490-13 | 0.5 mm | R490 | — | Z564 |
+| Z566 | straight W−2–E+2<br>S-curve, 1 lane W−1–E0<br>turnout R E−1 → W+1 / W+2 | 1× EP490-13R, 1× S110, 1× S220, 3× R490-13 | 0.5 mm | R490 | — | Z567 |
+| Z567 | straight W−2–E+2<br>S-curve, 1 lane W0–E+1<br>turnout L W+1 → E−1 / E−2 | 1× EP490-13L, 1× S110, 1× S220, 3× R490-13 | 0.5 mm | R490 | — | Z566 |
+| Z568 | straight W−2–E+2<br>S-curve, 1 lane W−1–E0<br>turnout R W+2 → E−2 / E−1 | 1× EP490-13R, 1× S110, 1× S220, 3× R490-13 | 0.5 mm | R490 | — | Z569 |
+| Z569 | straight W−2–E+2<br>S-curve, 1 lane W0–E+1<br>turnout L E−2 → W+2 / W+1 | 1× EP490-13L, 1× S110, 1× S220, 3× R490-13 | 0.5 mm | R490 | — | Z568 |
+| Z570 | S-curve, 1 lane W−1–E0<br>straight E−1–W+1<br>turnout L W−2 → E+2 / E+1 | 1× EP490-13L, 1× S110, 1× S220, 3× R490-13 | 0.5 mm | R490 | — | Z571 |
+| Z571 | straight W−1–E+1<br>S-curve, 1 lane E0–W+1<br>turnout R W+2 → E−2 / E−1 | 1× EP490-13R, 1× S110, 1× S220, 3× R490-13 | 0.5 mm | R490 | — | Z570 |
+| Z572 | straight W−2–E+2<br>S-curve, 1 lane E−1–W0<br>turnout L E−2 → W+2 / W+1 | 1× EP490-13L, 1× S110, 1× S220, 3× R490-13 | 0.5 mm | R490 | — | Z573 |
+| Z573 | straight W−2–E+2<br>S-curve, 1 lane E0–W+1<br>turnout R W+2 → E−2 / E−1 | 1× EP490-13R, 1× S110, 1× S220, 3× R490-13 | 0.5 mm | R490 | — | Z572 |
+| Z574 | straight W−2–E+2<br>S-curve, 1 lane E−1–W0<br>turnout L W−1 → E+1 / E0 | 1× EP490-13L, 1× S110, 1× S220, 3× R490-13 | 0.5 mm | R490 | — | Z575 |
+| Z575 | straight W−2–E+2<br>S-curve, 1 lane E0–W+1<br>turnout R E+1 → W−1 / W0 | 1× EP490-13R, 1× S110, 1× S220, 3× R490-13 | 0.5 mm | R490 | — | Z574 |
+| Z576 | S-curve, 1 lane W−2–E+1<br>straight E−1–W+1<br>turnout L E0 → W0 / W−1 | 1× EP490-13L, 1× S110, 1× S220, 3× R490-13 | 0.5 mm | R490 | — | Z577 |
+| Z577 | straight W−1–E+1<br>S-curve, 1 lane E−1–W+2<br>turnout R E0 → W0 / W+1 | 1× EP490-13R, 1× S110, 1× S220, 3× R490-13 | 0.5 mm | R490 | — | Z576 |
+| Z578 | S-curve, 1 lane W−1–E+2<br>straight W0–E0<br>turnout L E−2 → W+2 / W+1 | 1× EP490-13L, 1× S110, 1× S220, 3× R490-13 | 0.5 mm | R490 | — | Z579 |
+| Z579 | S-curve, 1 lane W−2–E+1<br>straight W0–E0<br>turnout R W+2 → E−2 / E−1 | 1× EP490-13R, 1× S110, 1× S220, 3× R490-13 | 0.5 mm | R490 | — | Z578 |
+| Z580 | S-curve, 1 lane W−1–E+2<br>straight W0–E0<br>turnout L W+1 → E−1 / E−2 | 1× EP490-13L, 1× S110, 1× S220, 3× R490-13 | 0.5 mm | R490 | — | Z581 |
+| Z581 | S-curve, 1 lane W−2–E+1<br>straight W0–E0<br>turnout R E−1 → W+1 / W+2 | 1× EP490-13R, 1× S110, 1× S220, 3× R490-13 | 0.5 mm | R490 | — | Z580 |
+| Z582 | S-curve, 1 lane W−1–E+2<br>straight W0–E0<br>turnout R E−1 → W+1 / W+2 | 1× EP490-13R, 1× S110, 1× S220, 3× R490-13 | 0.5 mm | R490 | — | Z583 |
+| Z583 | S-curve, 1 lane W−2–E+1<br>straight W0–E0<br>turnout L W+1 → E−1 / E−2 | 1× EP490-13L, 1× S110, 1× S220, 3× R490-13 | 0.5 mm | R490 | — | Z582 |
+| Z584 | S-curve, 1 lane W−1–E+2<br>straight W0–E0<br>turnout R W+2 → E−2 / E−1 | 1× EP490-13R, 1× S110, 1× S220, 3× R490-13 | 0.5 mm | R490 | — | Z585 |
+| Z585 | S-curve, 1 lane W−2–E+1<br>straight W0–E0<br>turnout L E−2 → W+2 / W+1 | 1× EP490-13L, 1× S110, 1× S220, 3× R490-13 | 0.5 mm | R490 | — | Z584 |
+| Z586 | straight W−2–E+2<br>S-curve, 1 lane E−1–W+2<br>turnout L W−1 → E+1 / E0 | 1× EP490-13L, 1× S110, 1× S220, 3× R490-13 | 0.5 mm | R490 | — | Z587 |
+| Z587 | S-curve, 1 lane W−2–E+1<br>straight E−2–W+2<br>turnout R W+1 → E−1 / E0 | 1× EP490-13R, 1× S110, 1× S220, 3× R490-13 | 0.5 mm | R490 | — | Z586 |
+| Z588 | straight W−2–E+2<br>S-curve, 1 lane E−1–W+2<br>turnout L E0 → W0 / W−1 | 1× EP490-13L, 1× S110, 1× S220, 3× R490-13 | 0.5 mm | R490 | — | Z589 |
+| Z589 | S-curve, 1 lane W−2–E+1<br>straight E−2–W+2<br>turnout R E0 → W0 / W+1 | 1× EP490-13R, 1× S110, 1× S220, 3× R490-13 | 0.5 mm | R490 | — | Z588 |
+| Z590 | straight W−2–E+2<br>S-curve, 1 lane E−1–W+2<br>turnout R W0 → E0 / E+1 | 1× EP490-13R, 1× S110, 1× S220, 3× R490-13 | 0.5 mm | R490 | — | Z591 |
+| Z591 | S-curve, 1 lane W−2–E+1<br>straight E−2–W+2<br>turnout L W0 → E0 / E−1 | 1× EP490-13L, 1× S110, 1× S220, 3× R490-13 | 0.5 mm | R490 | — | Z590 |
+| Z592 | straight W−2–E+2<br>S-curve, 1 lane E−1–W+2<br>turnout R E0 → W0 / W+1 | 1× EP490-13R, 1× S110, 1× S220, 3× R490-13 | 0.5 mm | R490 | — | Z593 |
+| Z593 | S-curve, 1 lane W−2–E+1<br>straight E−2–W+2<br>turnout L E0 → W0 / W−1 | 1× EP490-13L, 1× S110, 1× S220, 3× R490-13 | 0.5 mm | R490 | — | Z592 |
+| Z594 | straight W−2–E+2<br>S-curve, 1 lane E−1–W+2<br>turnout R E+1 → W−1 / W0 | 1× EP490-13R, 1× S110, 1× S220, 3× R490-13 | 0.5 mm | R490 | — | Z595 |
+| Z595 | S-curve, 1 lane W−2–E+1<br>straight E−2–W+2<br>turnout L E−1 → W+1 / W0 | 1× EP490-13L, 1× S110, 1× S220, 3× R490-13 | 0.5 mm | R490 | — | Z594 |
+| Z596 | S-curve, 1 lane W−1–E0<br>60° curve NE0–W0<br>turnout L W−2 → E+2 / E+1 | 1× EP490-13L, 1× S110, 3× R490-13, 1× F(R190.5-60) | 0.5 mm | R190.5 | 1 | Z597 |
+| Z597 | S-curve, 1 lane W0–E+1<br>60° curve E0–NW0<br>turnout R E+2 → W−2 / W−1 | 1× EP490-13R, 1× S110, 3× R490-13, 1× F(R190.5-60) | 0.5 mm | R190.5 | 1 | Z596 |
+| Z598 | S-curve, 1 lane W−1–E0<br>60° curve NE−1–W+1<br>turnout L W−2 → E+2 / E+1 | 1× EP490-13L, 1× S110, 3× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z599 |
+| Z599 | 60° curve W−1–SE+1<br>S-curve, 1 lane E0–W+1<br>turnout R W+2 → E−2 / E−1 | 1× EP490-13R, 1× S110, 3× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z598 |
+| Z600 | S-curve, 1 lane W−1–E0<br>60° curve E−1–NW+1<br>turnout L W−2 → E+2 / E+1 | 1× EP490-13L, 1× S110, 3× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z601 |
+| Z601 | 60° curve W−1–SE+1<br>S-curve, 1 lane SE0–NW+1<br>turnout R NW+2 → SE−2 / SE−1 | 1× EP490-13R, 1× S110, 3× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z600 |
+| Z602 | S-curve, 1 lane W−1–E0<br>60° curve SW−1–E+1<br>turnout L E−1 → W+1 / W0 | 1× EP490-13L, 1× S110, 3× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z603 |
+| Z603 | 60° curve W−1–SE+1<br>S-curve, 1 lane W0–E+1<br>turnout R W+1 → E−1 / E0 | 1× EP490-13R, 1× S110, 3× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z602 |
+| Z604 | S-curve, 1 lane W−1–E0<br>60° curve SW−1–E+1<br>turnout L E−2 → W+2 / W+1 | 1× EP490-13L, 1× S110, 3× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z605 |
+| Z605 | 60° curve W−1–SE+1<br>S-curve, 1 lane W0–E+1<br>turnout R W+2 → E−2 / E−1 | 1× EP490-13R, 1× S110, 3× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z604 |
+| Z606 | S-curve, 1 lane W−1–E0<br>60° curve SW−1–E+1<br>turnout L W+1 → E−1 / E−2 | 1× EP490-13L, 1× S110, 3× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z607 |
+| Z607 | 60° curve W−1–SE+1<br>S-curve, 1 lane W0–E+1<br>turnout R E−1 → W+1 / W+2 | 1× EP490-13R, 1× S110, 3× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z606 |
+| Z608 | S-curve, 1 lane W−1–E0<br>60° curve SW−1–E+1<br>turnout R E−1 → W+1 / W+2 | 1× EP490-13R, 1× S110, 3× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z609 |
+| Z609 | 60° curve W−1–SE+1<br>S-curve, 1 lane W0–E+1<br>turnout L W+1 → E−1 / E−2 | 1× EP490-13L, 1× S110, 3× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z608 |
+| Z610 | S-curve, 1 lane W−1–E0<br>60° curve SW−1–E+1<br>turnout R W+2 → E−2 / E−1 | 1× EP490-13R, 1× S110, 3× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z611 |
+| Z611 | 60° curve W−1–SE+1<br>S-curve, 1 lane W0–E+1<br>turnout L E−2 → W+2 / W+1 | 1× EP490-13L, 1× S110, 3× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z610 |
+| Z612 | S-curve, 1 lane W−1–E+2<br>60° curve NE−1–W+1<br>turnout L W0 → E0 / E−1 | 1× EP490-13L, 1× S110, 3× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z613 |
+| Z613 | S-curve, 1 lane W−2–E+1<br>60° curve E−1–NW+1<br>turnout R E0 → W0 / W+1 | 1× EP490-13R, 1× S110, 3× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z612 |
+| Z614 | S-curve, 1 lane W−1–E+2<br>60° curve NE−1–W+1<br>turnout R W0 → E0 / E+1 | 1× EP490-13R, 1× S110, 3× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z615 |
+| Z615 | S-curve, 1 lane W−2–E+1<br>60° curve E−1–NW+1<br>turnout L E0 → W0 / W−1 | 1× EP490-13L, 1× S110, 3× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z614 |
+| Z616 | S-curve, 1 lane W−1–E+2<br>60° curve E−1–NW+1<br>turnout R E0 → W0 / W+1 | 1× EP490-13R, 1× S110, 3× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z617 |
+| Z617 | S-curve, 1 lane W−2–E+1<br>60° curve NE−1–W+1<br>turnout L W0 → E0 / E−1 | 1× EP490-13L, 1× S110, 3× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z616 |
+| Z618 | S-curve, 1 lane W−1–E+2<br>60° curve E−1–NW+1<br>turnout R W0 → E0 / E+1 | 1× EP490-13R, 1× S110, 3× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z619 |
+| Z619 | S-curve, 1 lane W−2–E+1<br>60° curve NE−1–W+1<br>turnout L E0 → W0 / W−1 | 1× EP490-13L, 1× S110, 3× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z618 |
+| Z620 | S-curve, 1 lane W−2–E+1<br>S-curve, 1 lane W−1–E0<br>turnout L E−1 → W+1 / W0 | 1× EP490-13L, 1× S110, 5× R490-13 | 0.5 mm | R490 | — | Z621 |
+| Z621 | S-curve, 1 lane W−1–E+2<br>S-curve, 1 lane W0–E+1<br>turnout R W+1 → E−1 / E0 | 1× EP490-13R, 1× S110, 5× R490-13 | 0.5 mm | R490 | — | Z620 |
+| Z622 | S-curve, 1 lane W−2–E+1<br>S-curve, 1 lane W−1–E0<br>turnout L E−2 → W+2 / W+1 | 1× EP490-13L, 1× S110, 5× R490-13 | 0.5 mm | R490 | — | Z623 |
+| Z623 | S-curve, 1 lane W−1–E+2<br>S-curve, 1 lane W0–E+1<br>turnout R W+2 → E−2 / E−1 | 1× EP490-13R, 1× S110, 5× R490-13 | 0.5 mm | R490 | — | Z622 |
+| Z624 | S-curve, 1 lane W−2–E+1<br>S-curve, 1 lane W−1–E0<br>turnout L W+1 → E−1 / E−2 | 1× EP490-13L, 1× S110, 5× R490-13 | 0.5 mm | R490 | — | Z625 |
+| Z625 | S-curve, 1 lane W−1–E+2<br>S-curve, 1 lane W0–E+1<br>turnout R E−1 → W+1 / W+2 | 1× EP490-13R, 1× S110, 5× R490-13 | 0.5 mm | R490 | — | Z624 |
+| Z626 | S-curve, 1 lane W−2–E+1<br>S-curve, 1 lane W−1–E0<br>turnout R E−1 → W+1 / W+2 | 1× EP490-13R, 1× S110, 5× R490-13 | 0.5 mm | R490 | — | Z627 |
+| Z627 | S-curve, 1 lane W−1–E+2<br>S-curve, 1 lane W0–E+1<br>turnout L W+1 → E−1 / E−2 | 1× EP490-13L, 1× S110, 5× R490-13 | 0.5 mm | R490 | — | Z626 |
+| Z628 | S-curve, 1 lane W−2–E+1<br>S-curve, 1 lane W−1–E0<br>turnout R W+2 → E−2 / E−1 | 1× EP490-13R, 1× S110, 5× R490-13 | 0.5 mm | R490 | — | Z629 |
+| Z629 | S-curve, 1 lane W−1–E+2<br>S-curve, 1 lane W0–E+1<br>turnout L E−2 → W+2 / W+1 | 1× EP490-13L, 1× S110, 5× R490-13 | 0.5 mm | R490 | — | Z628 |
+| Z630 | S-curve, 1 lane W−1–E0<br>S-curve, 1 lane E−1–W0<br>turnout L W−2 → E+2 / E+1 | 1× EP490-13L, 1× S110, 5× R490-13 | 0.5 mm | R490 | — | Z631 |
+| Z631 | S-curve, 1 lane W0–E+1<br>S-curve, 1 lane E0–W+1<br>turnout R W+2 → E−2 / E−1 | 1× EP490-13R, 1× S110, 5× R490-13 | 0.5 mm | R490 | — | Z630 |
+| Z632 | S-curve, 1 lane W−2–E+1<br>S-curve, 1 lane E−1–W0<br>turnout L E−2 → W+2 / W+1 | 1× EP490-13L, 1× S110, 5× R490-13 | 0.5 mm | R490 | — | Z633 |
+| Z633 | S-curve, 1 lane W−1–E+2<br>S-curve, 1 lane E0–W+1<br>turnout R W+2 → E−2 / E−1 | 1× EP490-13R, 1× S110, 5× R490-13 | 0.5 mm | R490 | — | Z632 |
+| Z634 | S-curve, 1 lane W−1–E0<br>S-curve, 1 lane E−1–W+2<br>turnout L W−2 → E+2 / E+1 | 1× EP490-13L, 1× S110, 5× R490-13 | 0.5 mm | R490 | — | Z635 |
+| Z635 | S-curve, 1 lane W−2–E+1<br>S-curve, 1 lane E0–W+1<br>turnout R W+2 → E−2 / E−1 | 1× EP490-13R, 1× S110, 5× R490-13 | 0.5 mm | R490 | — | Z634 |
+| Z636 | straight W−1–E+1<br>turnout L E−2 → W+2 / W+1<br>turnout L W0 → E0 / E−1 | 2× EP490-13L, 2× S110, 1× S220, 2× R490-13 | 0.5 mm | R490 | — | Z637 |
+| Z637 | straight W−1–E+1<br>turnout R E0 → W0 / W+1<br>turnout R W+2 → E−2 / E−1 | 2× EP490-13R, 2× S110, 1× S220, 2× R490-13 | 0.5 mm | R490 | — | Z636 |
+| Z638 | S-curve, 1 lane W−2–E+1<br>S-curve, 1 lane E−1–W+2<br>turnout L E0 → W0 / W−1 | 1× EP490-13L, 1× S110, 5× R490-13 | 0.5 mm | R490 | — | Z639 |
+| Z639 | S-curve, 1 lane W−2–E+1<br>S-curve, 1 lane E−1–W+2<br>turnout R E0 → W0 / W+1 | 1× EP490-13R, 1× S110, 5× R490-13 | 0.5 mm | R490 | — | Z638 |
+| Z640 | S-curve, 1 lane W−1–E+2<br>S-curve, 1 lane E−1–W+2<br>turnout R W0 → E0 / E+1 | 1× EP490-13R, 1× S110, 5× R490-13 | 0.5 mm | R490 | — | Z641 |
+| Z641 | S-curve, 1 lane W−2–E+1<br>S-curve, 1 lane E−2–W+1<br>turnout L W0 → E0 / E−1 | 1× EP490-13L, 1× S110, 5× R490-13 | 0.5 mm | R490 | — | Z640 |
+| Z642 | straight W−2–E+2<br>turnout L E−2 → W+2 / W+1<br>turnout L E0 → W0 / W−1 | 2× EP490-13L, 2× S110, 1× S220, 2× R490-13 | 0.5 mm | R490 | — | Z643 |
+| Z643 | straight W−2–E+2<br>turnout R W0 → E0 / E+1<br>turnout R W+2 → E−2 / E−1 | 2× EP490-13R, 2× S110, 1× S220, 2× R490-13 | 0.5 mm | R490 | — | Z642 |
+| Z644 | straight W−2–E+2<br>turnout L E0 → W0 / W−1<br>turnout L W+1 → E−1 / E−2 | 2× EP490-13L, 2× S110, 1× S220, 2× R490-13 | 0.5 mm | R490 | — | Z645 |
+| Z645 | straight W−2–E+2<br>turnout R E−1 → W+1 / W+2<br>turnout R W0 → E0 / E+1 | 2× EP490-13R, 2× S110, 1× S220, 2× R490-13 | 0.5 mm | R490 | — | Z644 |
+| Z646 | straight W−2–E+2<br>turnout L E0 → W0 / W−1<br>turnout R E−1 → W+1 / W+2 | 1× EP490-13L, 1× EP490-13R, 2× S110, 1× S220, 2× R490-13 | 0.5 mm | R490 | — | Z647 |
+| Z647 | straight W−2–E+2<br>turnout L W+1 → E−1 / E−2<br>turnout R W0 → E0 / E+1 | 1× EP490-13L, 1× EP490-13R, 2× S110, 1× S220, 2× R490-13 | 0.5 mm | R490 | — | Z646 |
+| Z648 | straight W−2–E+2<br>turnout L E0 → W0 / W−1<br>turnout R W+2 → E−2 / E−1 | 1× EP490-13L, 1× EP490-13R, 2× S110, 1× S220, 2× R490-13 | 0.5 mm | R490 | — | Z649 |
+| Z649 | straight W−2–E+2<br>turnout L E−2 → W+2 / W+1<br>turnout R W0 → E0 / E+1 | 1× EP490-13L, 1× EP490-13R, 2× S110, 1× S220, 2× R490-13 | 0.5 mm | R490 | — | Z648 |
+| Z650 | straight W−2–E+2<br>turnout L W−1 → E+1 / E0<br>turnout L E−1 → W+1 / W0 | 2× EP490-13L, 2× S110, 1× S220, 2× R490-13 | 0.5 mm | R490 | — | Z651 |
+| Z651 | straight W−2–E+2<br>turnout R W+1 → E−1 / E0<br>turnout R E+1 → W−1 / W0 | 2× EP490-13R, 2× S110, 1× S220, 2× R490-13 | 0.5 mm | R490 | — | Z650 |
+| Z652 | straight W−2–E+2<br>turnout L E−2 → W+2 / W+1<br>turnout L W−1 → E+1 / E0 | 2× EP490-13L, 2× S110, 1× S220, 2× R490-13 | 0.5 mm | R490 | — | Z653 |
+| Z653 | straight W−2–E+2<br>turnout R E+1 → W−1 / W0<br>turnout R W+2 → E−2 / E−1 | 2× EP490-13R, 2× S110, 1× S220, 2× R490-13 | 0.5 mm | R490 | — | Z652 |
+| Z654 | straight W−2–E+2<br>turnout L W−1 → E+1 / E0<br>turnout L W+1 → E−1 / E−2 | 2× EP490-13L, 2× S110, 1× S220, 2× R490-13 | 0.5 mm | R490 | — | Z655 |
+| Z655 | straight W−2–E+2<br>turnout R E−1 → W+1 / W+2<br>turnout R E+1 → W−1 / W0 | 2× EP490-13R, 2× S110, 1× S220, 2× R490-13 | 0.5 mm | R490 | — | Z654 |
+| Z656 | straight W−2–E+2<br>turnout L W−1 → E+1 / E0<br>turnout R E−1 → W+1 / W+2 | 1× EP490-13L, 1× EP490-13R, 2× S110, 1× S220, 2× R490-13 | 0.5 mm | R490 | — | Z657 |
+| Z657 | straight W−2–E+2<br>turnout L W+1 → E−1 / E−2<br>turnout R E+1 → W−1 / W0 | 1× EP490-13L, 1× EP490-13R, 2× S110, 1× S220, 2× R490-13 | 0.5 mm | R490 | — | Z656 |
+| Z658 | straight W−2–E+2<br>turnout L W−1 → E+1 / E0<br>turnout R W+2 → E−2 / E−1 | 1× EP490-13L, 1× EP490-13R, 2× S110, 1× S220, 2× R490-13 | 0.5 mm | R490 | — | Z659 |
+| Z659 | straight W−2–E+2<br>turnout L E−2 → W+2 / W+1<br>turnout R E+1 → W−1 / W0 | 1× EP490-13L, 1× EP490-13R, 2× S110, 1× S220, 2× R490-13 | 0.5 mm | R490 | — | Z658 |
+| Z660 | straight W−2–E+2<br>turnout L E−2 → W+2 / W+1<br>turnout L W0 → E0 / E−1 | 2× EP490-13L, 2× S110, 1× S220, 2× R490-13 | 0.5 mm | R490 | — | Z661 |
+| Z661 | straight W−2–E+2<br>turnout R E0 → W0 / W+1<br>turnout R W+2 → E−2 / E−1 | 2× EP490-13R, 2× S110, 1× S220, 2× R490-13 | 0.5 mm | R490 | — | Z660 |
+| Z662 | straight W0–E0<br>turnout L W−2 → E+2 / E+1<br>turnout L W+1 → E−1 / E−2 | 2× EP490-13L, 2× S110, 1× S220, 2× R490-13 | 0.5 mm | R490 | — | Z663 |
+| Z663 | straight W0–E0<br>turnout R W−1 → E+1 / E+2<br>turnout R W+2 → E−2 / E−1 | 2× EP490-13R, 2× S110, 1× S220, 2× R490-13 | 0.5 mm | R490 | — | Z662 |
+| Z664 | straight W0–E0<br>turnout L W+1 → E−1 / E−2<br>turnout L E+1 → W−1 / W−2 | 2× EP490-13L, 2× S110, 1× S220, 2× R490-13 | 0.5 mm | R490 | — | Z665 |
+| Z665 | straight W0–E0<br>turnout R W−1 → E+1 / E+2<br>turnout R E−1 → W+1 / W+2 | 2× EP490-13R, 2× S110, 1× S220, 2× R490-13 | 0.5 mm | R490 | — | Z664 |
+| Z666 | straight W0–E0<br>turnout L W+1 → E−1 / E−2<br>turnout R W−1 → E+1 / E+2 | 1× EP490-13L, 1× EP490-13R, 2× S110, 1× S220, 2× R490-13 | 0.5 mm | R490 | — | symmetric |
+| Z667 | straight W0–E0<br>turnout L W+1 → E−1 / E−2<br>turnout R E+2 → W−2 / W−1 | 1× EP490-13L, 1× EP490-13R, 2× S110, 1× S220, 2× R490-13 | 0.5 mm | R490 | — | Z668 |
+| Z668 | straight W0–E0<br>turnout L W−2 → E+2 / E+1<br>turnout R E−1 → W+1 / W+2 | 1× EP490-13L, 1× EP490-13R, 2× S110, 1× S220, 2× R490-13 | 0.5 mm | R490 | — | Z667 |
+| Z669 | straight W0–E0<br>turnout L W−2 → E+2 / E+1<br>turnout L E−2 → W+2 / W+1 | 2× EP490-13L, 2× S110, 1× S220, 2× R490-13 | 0.5 mm | R490 | — | Z670 |
+| Z670 | straight W0–E0<br>turnout R W+2 → E−2 / E−1<br>turnout R E+2 → W−2 / W−1 | 2× EP490-13R, 2× S110, 1× S220, 2× R490-13 | 0.5 mm | R490 | — | Z669 |
+| Z671 | straight W0–E0<br>turnout L W−2 → E+2 / E+1<br>turnout R W+2 → E−2 / E−1 | 1× EP490-13L, 1× EP490-13R, 2× S110, 1× S220, 2× R490-13 | 0.5 mm | R490 | — | symmetric |
+| Z672 | 60° curve W−1–SE+1<br>turnout L E−2 → W+2 / W+1<br>turnout L W0 → E0 / E−1 | 2× EP490-13L, 2× S110, 2× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z673 |
+| Z673 | 60° curve W−1–SE+1<br>turnout R SE0 → NW0 / NW+1<br>turnout R NW+2 → SE−2 / SE−1 | 2× EP490-13R, 2× S110, 2× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z672 |
+| Z674 | 60° curve W−1–SE+1<br>turnout L E−2 → W+2 / W+1<br>turnout R W0 → E0 / E+1 | 1× EP490-13L, 1× EP490-13R, 2× S110, 2× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z675 |
+| Z675 | 60° curve W−1–SE+1<br>turnout L SE0 → NW0 / NW−1<br>turnout R NW+2 → SE−2 / SE−1 | 1× EP490-13L, 1× EP490-13R, 2× S110, 2× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z674 |
+| Z676 | 60° curve W−1–SE+1<br>turnout L W+1 → E−1 / E−2<br>turnout R W0 → E0 / E+1 | 1× EP490-13L, 1× EP490-13R, 2× S110, 2× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z677 |
+| Z677 | 60° curve W−1–SE+1<br>turnout L SE0 → NW0 / NW−1<br>turnout R SE−1 → NW+1 / NW+2 | 1× EP490-13L, 1× EP490-13R, 2× S110, 2× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z676 |
+| Z678 | 60° curve W−1–SE+1<br>turnout L SE−2 → NW+2 / NW+1<br>turnout L SE0 → NW0 / NW−1 | 2× EP490-13L, 2× S110, 2× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z679 |
+| Z679 | 60° curve W−1–SE+1<br>turnout R W0 → E0 / E+1<br>turnout R W+2 → E−2 / E−1 | 2× EP490-13R, 2× S110, 2× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z678 |
+| Z680 | 60° curve W−1–SE+1<br>turnout L SE0 → NW0 / NW−1<br>turnout L NW+1 → SE−1 / SE−2 | 2× EP490-13L, 2× S110, 2× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z681 |
+| Z681 | 60° curve W−1–SE+1<br>turnout R E−1 → W+1 / W+2<br>turnout R W0 → E0 / E+1 | 2× EP490-13R, 2× S110, 2× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z680 |
+| Z682 | 60° curve W−1–SE+1<br>turnout L SE−2 → NW+2 / NW+1<br>turnout L NW0 → SE0 / SE−1 | 2× EP490-13L, 2× S110, 2× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z683 |
+| Z683 | 60° curve W−1–SE+1<br>turnout R E0 → W0 / W+1<br>turnout R W+2 → E−2 / E−1 | 2× EP490-13R, 2× S110, 2× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z682 |
+| Z684 | S-curve, 1 lane W−1–E0<br>turnout L W−2 → E+2 / E+1<br>turnout L E−1 → W+1 / W0 | 2× EP490-13L, 2× S110, 4× R490-13 | 0.5 mm | R490 | — | Z685 |
+| Z685 | S-curve, 1 lane W0–E+1<br>turnout R W+1 → E−1 / E0<br>turnout R E+2 → W−2 / W−1 | 2× EP490-13R, 2× S110, 4× R490-13 | 0.5 mm | R490 | — | Z684 |
+| Z686 | S-curve, 1 lane W−1–E0<br>turnout L W−2 → E+2 / E+1<br>turnout L E−2 → W+2 / W+1 | 2× EP490-13L, 2× S110, 4× R490-13 | 0.5 mm | R490 | — | Z687 |
+| Z687 | S-curve, 1 lane W0–E+1<br>turnout R W+2 → E−2 / E−1<br>turnout R E+2 → W−2 / W−1 | 2× EP490-13R, 2× S110, 4× R490-13 | 0.5 mm | R490 | — | Z686 |
+| Z688 | S-curve, 1 lane W−1–E0<br>turnout L W−2 → E+2 / E+1<br>turnout L W+1 → E−1 / E−2 | 2× EP490-13L, 2× S110, 4× R490-13 | 0.5 mm | R490 | — | Z689 |
+| Z689 | S-curve, 1 lane W0–E+1<br>turnout R E−1 → W+1 / W+2<br>turnout R E+2 → W−2 / W−1 | 2× EP490-13R, 2× S110, 4× R490-13 | 0.5 mm | R490 | — | Z688 |
+| Z690 | S-curve, 1 lane W−1–E0<br>turnout L W−2 → E+2 / E+1<br>turnout R E−1 → W+1 / W+2 | 1× EP490-13L, 1× EP490-13R, 2× S110, 4× R490-13 | 0.5 mm | R490 | — | Z691 |
+| Z691 | S-curve, 1 lane W0–E+1<br>turnout L W+1 → E−1 / E−2<br>turnout R E+2 → W−2 / W−1 | 1× EP490-13L, 1× EP490-13R, 2× S110, 4× R490-13 | 0.5 mm | R490 | — | Z690 |
+| Z692 | S-curve, 1 lane W−1–E0<br>turnout L W−2 → E+2 / E+1<br>turnout R W+2 → E−2 / E−1 | 1× EP490-13L, 1× EP490-13R, 2× S110, 4× R490-13 | 0.5 mm | R490 | — | Z693 |
+| Z693 | S-curve, 1 lane W0–E+1<br>turnout L E−2 → W+2 / W+1<br>turnout R E+2 → W−2 / W−1 | 1× EP490-13L, 1× EP490-13R, 2× S110, 4× R490-13 | 0.5 mm | R490 | — | Z692 |
+| Z694 | S-curve, 1 lane W−1–E+2<br>turnout L E−2 → W+2 / W+1<br>turnout L W0 → E0 / E−1 | 2× EP490-13L, 2× S110, 4× R490-13 | 0.5 mm | R490 | — | Z695 |
+| Z695 | S-curve, 1 lane W−2–E+1<br>turnout R E0 → W0 / W+1<br>turnout R W+2 → E−2 / E−1 | 2× EP490-13R, 2× S110, 4× R490-13 | 0.5 mm | R490 | — | Z694 |
+| Z696 | S-curve, 1 lane W−1–E+2<br>turnout L E−2 → W+2 / W+1<br>turnout R W0 → E0 / E+1 | 1× EP490-13L, 1× EP490-13R, 2× S110, 4× R490-13 | 0.5 mm | R490 | — | Z697 |
+| Z697 | S-curve, 1 lane W−2–E+1<br>turnout L E0 → W0 / W−1<br>turnout R W+2 → E−2 / E−1 | 1× EP490-13L, 1× EP490-13R, 2× S110, 4× R490-13 | 0.5 mm | R490 | — | Z696 |
+| Z698 | S-curve, 1 lane W−1–E+2<br>turnout L W+1 → E−1 / E−2<br>turnout R W0 → E0 / E+1 | 1× EP490-13L, 1× EP490-13R, 2× S110, 4× R490-13 | 0.5 mm | R490 | — | Z699 |
+| Z699 | S-curve, 1 lane W−2–E+1<br>turnout L E0 → W0 / W−1<br>turnout R E−1 → W+1 / W+2 | 1× EP490-13L, 1× EP490-13R, 2× S110, 4× R490-13 | 0.5 mm | R490 | — | Z698 |
+| Z700 | S-curve, 1 lane W−1–E+2<br>turnout R E0 → W0 / W+1<br>turnout R W+2 → E−2 / E−1 | 2× EP490-13R, 2× S110, 4× R490-13 | 0.5 mm | R490 | — | Z701 |
+| Z701 | S-curve, 1 lane W−2–E+1<br>turnout L E−2 → W+2 / W+1<br>turnout L W0 → E0 / E−1 | 2× EP490-13L, 2× S110, 4× R490-13 | 0.5 mm | R490 | — | Z700 |
+| Z702 | S-curve, 1 lane W−1–E+2<br>turnout R E−1 → W+1 / W+2<br>turnout R W0 → E0 / E+1 | 2× EP490-13R, 2× S110, 4× R490-13 | 0.5 mm | R490 | — | Z703 |
+| Z703 | S-curve, 1 lane W−2–E+1<br>turnout L E0 → W0 / W−1<br>turnout L W+1 → E−1 / E−2 | 2× EP490-13L, 2× S110, 4× R490-13 | 0.5 mm | R490 | — | Z702 |
+| Z704 | S-curve, 1 lane W−1–E+2<br>turnout R W0 → E0 / E+1<br>turnout R W+2 → E−2 / E−1 | 2× EP490-13R, 2× S110, 4× R490-13 | 0.5 mm | R490 | — | Z705 |
+| Z705 | S-curve, 1 lane W−2–E+1<br>turnout L E−2 → W+2 / W+1<br>turnout L E0 → W0 / W−1 | 2× EP490-13L, 2× S110, 4× R490-13 | 0.5 mm | R490 | — | Z704 |
 | Z706 | turnout L W−2 → E+2 / E+1<br>turnout L E0 → W0 / W−1<br>turnout L W+1 → E−1 / E−2 | 3× EP490-13L, 3× S110, 3× R490-13 | 0.5 mm | R490 | — | Z707 |
 | Z707 | turnout R W−1 → E+1 / E+2<br>turnout R E0 → W0 / W+1<br>turnout R W+2 → E−2 / E−1 | 3× EP490-13R, 3× S110, 3× R490-13 | 0.5 mm | R490 | — | Z706 |
 | Z708 | turnout L W+1 → E−1 / E−2<br>turnout R W0 → E0 / E+1<br>turnout R E+2 → W−2 / W−1 | 1× EP490-13L, 2× EP490-13R, 3× S110, 3× R490-13 | 0.5 mm | R490 | — | Z709 |
@@ -819,136 +882,147 @@ Stock track grey, printed curves blue.
 | Z711 | turnout R W0 → E0 / E+1<br>turnout R W+2 → E−2 / E−1<br>turnout R E+2 → W−2 / W−1 | 3× EP490-13R, 3× S110, 3× R490-13 | 0.5 mm | R490 | — | Z710 |
 | Z712 | turnout L W−2 → E+2 / E+1<br>turnout L E0 → W0 / W−1<br>turnout R W+2 → E−2 / E−1 | 2× EP490-13L, 1× EP490-13R, 3× S110, 3× R490-13 | 0.5 mm | R490 | — | Z713 |
 | Z713 | turnout L W−2 → E+2 / E+1<br>turnout R E0 → W0 / W+1<br>turnout R W+2 → E−2 / E−1 | 1× EP490-13L, 2× EP490-13R, 3× S110, 3× R490-13 | 0.5 mm | R490 | — | Z712 |
-| Z714 | 60° curve W−1–SE+1<br>60° curve SE−1–W+1<br>60° curve W0–SE0<br>turnout L SE−2 → NW+2 / NW+1 | 1× EP490-13L, 1× S110, 1× R490-13, 1× F(R165.5-60), 1× F(R190.5-60), 1× F(R215.5-60) | 0.5 mm | R165.5 | 3 | Z715 |
-| Z715 | 60° curve W−1–SE+1<br>60° curve SE−1–W+1<br>60° curve W0–SE0<br>turnout R W+2 → E−2 / E−1 | 1× EP490-13R, 1× S110, 1× R490-13, 1× F(R165.5-60), 1× F(R190.5-60), 1× F(R215.5-60) | 0.5 mm | R165.5 | 3 | Z714 |
-| Z716 | S-curve, 1 lane W−2–E+1<br>S-curve, 1 lane W−1–E0<br>S-curve, 1 lane E−1–W0<br>turnout L E−2 → W+2 / W+1 | 1× EP490-13L, 1× S110, 7× R490-13 | 0.5 mm | R490 | — | Z717 |
-| Z717 | S-curve, 1 lane W−1–E+2<br>S-curve, 1 lane W0–E+1<br>S-curve, 1 lane E0–W+1<br>turnout R W+2 → E−2 / E−1 | 1× EP490-13R, 1× S110, 7× R490-13 | 0.5 mm | R490 | — | Z716 |
-| Z718 | S-curve, 1 lane W−2–E+1<br>straight E−2–W+2<br>S-curve, 1 lane W−1–E0<br>turnout L E−1 → W+1 / W0 | 1× EP490-13L, 1× S110, 1× S220, 5× R490-13 | 0.5 mm | R490 | — | Z719 |
-| Z719 | straight W−2–E+2<br>S-curve, 1 lane E−1–W+2<br>S-curve, 1 lane E0–W+1<br>turnout R E+1 → W−1 / W0 | 1× EP490-13R, 1× S110, 1× S220, 5× R490-13 | 0.5 mm | R490 | — | Z718 |
-| Z720 | straight W−2–E+2<br>S-curve, 1 lane W−1–E0<br>S-curve, 1 lane E−1–W0<br>turnout L E−2 → W+2 / W+1 | 1× EP490-13L, 1× S110, 1× S220, 5× R490-13 | 0.5 mm | R490 | — | Z721 |
-| Z721 | straight W−2–E+2<br>S-curve, 1 lane W0–E+1<br>S-curve, 1 lane E0–W+1<br>turnout R W+2 → E−2 / E−1 | 1× EP490-13R, 1× S110, 1× S220, 5× R490-13 | 0.5 mm | R490 | — | Z720 |
-| Z722 | straight W−2–E+2<br>straight E−2–W+2<br>S-curve, 1 lane W−1–E0<br>turnout L E−1 → W+1 / W0 | 1× EP490-13L, 1× S110, 2× S220, 3× R490-13 | 0.5 mm | R490 | — | Z723 |
-| Z723 | straight W−2–E+2<br>straight E−2–W+2<br>S-curve, 1 lane W0–E+1<br>turnout R W+1 → E−1 / E0 | 1× EP490-13R, 1× S110, 2× S220, 3× R490-13 | 0.5 mm | R490 | — | Z722 |
-| Z724 | S-curve, 1 lane W−1–E0<br>60° curve NE−1–W+1<br>60° curve NE0–W0<br>turnout L W−2 → E+2 / E+1 | 1× EP490-13L, 1× S110, 3× R490-13, 1× F(R165.5-60), 1× F(R190.5-60) | 0.5 mm | R165.5 | 2 | Z725 |
-| Z725 | 60° curve W−1–SE+1<br>S-curve, 1 lane E0–W+1<br>60° curve W0–SE0<br>turnout R W+2 → E−2 / E−1 | 1× EP490-13R, 1× S110, 3× R490-13, 1× F(R165.5-60), 1× F(R190.5-60) | 0.5 mm | R165.5 | 2 | Z724 |
-| Z726 | S-curve, 1 lane W−1–E0<br>S-curve, 1 lane E−1–W0<br>60° curve NE−1–W+1<br>turnout L W−2 → E+2 / E+1 | 1× EP490-13L, 1× S110, 5× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z727 |
-| Z727 | 60° curve W−1–SE+1<br>S-curve, 1 lane W0–E+1<br>S-curve, 1 lane E0–W+1<br>turnout R W+2 → E−2 / E−1 | 1× EP490-13R, 1× S110, 5× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z726 |
-| Z728 | S-curve, 1 lane W−1–E0<br>S-curve, 1 lane E−1–W0<br>turnout L W−2 → E+2 / E+1<br>turnout L E−2 → W+2 / W+1 | 2× EP490-13L, 2× S110, 6× R490-13 | 0.5 mm | R490 | — | Z729 |
-| Z729 | S-curve, 1 lane W0–E+1<br>S-curve, 1 lane E0–W+1<br>turnout R W+2 → E−2 / E−1<br>turnout R E+2 → W−2 / W−1 | 2× EP490-13R, 2× S110, 6× R490-13 | 0.5 mm | R490 | — | Z728 |
+| Z714 | straight W−2–E+2<br>straight W−1–E+1<br>straight W0–E0<br>turnout L E−2 → W+2 / W+1 | 1× EP490-13L, 1× S110, 3× S220, 1× R490-13 | 0.5 mm | R490 | — | Z715 |
+| Z715 | straight W−2–E+2<br>straight W−1–E+1<br>straight W0–E0<br>turnout R W+2 → E−2 / E−1 | 1× EP490-13R, 1× S110, 3× S220, 1× R490-13 | 0.5 mm | R490 | — | Z714 |
+| Z716 | straight W−2–E+2<br>straight W−1–E+1<br>straight W0–E0<br>turnout L W+1 → E−1 / E−2 | 1× EP490-13L, 1× S110, 3× S220, 1× R490-13 | 0.5 mm | R490 | — | Z717 |
+| Z717 | straight W−2–E+2<br>straight W−1–E+1<br>straight W0–E0<br>turnout R E−1 → W+1 / W+2 | 1× EP490-13R, 1× S110, 3× S220, 1× R490-13 | 0.5 mm | R490 | — | Z716 |
+| Z718 | straight W−2–E+2<br>straight E−2–W+2<br>straight W−1–E+1<br>turnout L E−1 → W+1 / W0 | 1× EP490-13L, 1× S110, 3× S220, 1× R490-13 | 0.5 mm | R490 | — | Z719 |
+| Z719 | straight W−2–E+2<br>straight E−2–W+2<br>straight W−1–E+1<br>turnout R W+1 → E−1 / E0 | 1× EP490-13R, 1× S110, 3× S220, 1× R490-13 | 0.5 mm | R490 | — | Z718 |
+| Z720 | straight W−2–E+2<br>straight E−2–W+2<br>straight W−1–E+1<br>turnout L W0 → E0 / E−1 | 1× EP490-13L, 1× S110, 3× S220, 1× R490-13 | 0.5 mm | R490 | — | Z721 |
+| Z721 | straight W−2–E+2<br>straight E−2–W+2<br>straight W−1–E+1<br>turnout R E0 → W0 / W+1 | 1× EP490-13R, 1× S110, 3× S220, 1× R490-13 | 0.5 mm | R490 | — | Z720 |
+| Z722 | 60° curve W−1–SE+1<br>60° curve SE−1–W+1<br>60° curve W0–SE0<br>turnout L SE−2 → NW+2 / NW+1 | 1× EP490-13L, 1× S110, 1× R490-13, 1× F(R165.5-60), 1× F(R190.5-60), 1× F(R215.5-60) | 0.5 mm | R165.5 | 3 | Z723 |
+| Z723 | 60° curve W−1–SE+1<br>60° curve SE−1–W+1<br>60° curve W0–SE0<br>turnout R W+2 → E−2 / E−1 | 1× EP490-13R, 1× S110, 1× R490-13, 1× F(R165.5-60), 1× F(R190.5-60), 1× F(R215.5-60) | 0.5 mm | R165.5 | 3 | Z722 |
+| Z724 | straight W−2–E+2<br>straight W−1–E+1<br>60° curve NE−1–W+1<br>turnout L W0 → E0 / E−1 | 1× EP490-13L, 1× S110, 2× S220, 1× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z725 |
+| Z725 | straight W−2–E+2<br>straight W−1–E+1<br>60° curve E−1–NW+1<br>turnout R E0 → W0 / W+1 | 1× EP490-13R, 1× S110, 2× S220, 1× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z724 |
+| Z726 | straight W−2–E+2<br>60° curve E−1–NW+1<br>60° curve E0–NW0<br>turnout R E+1 → W−1 / W0 | 1× EP490-13R, 1× S110, 1× S220, 1× R490-13, 1× F(R165.5-60), 1× F(R190.5-60) | 0.5 mm | R165.5 | 2 | Z727 |
+| Z727 | straight W−2–E+2<br>60° curve NE−1–W+1<br>60° curve NE0–W0<br>turnout L W−1 → E+1 / E0 | 1× EP490-13L, 1× S110, 1× S220, 1× R490-13, 1× F(R165.5-60), 1× F(R190.5-60) | 0.5 mm | R165.5 | 2 | Z726 |
+| Z728 | straight W−2–E+2<br>straight E−2–W+2<br>S-curve, 1 lane W−1–E0<br>turnout L E−1 → W+1 / W0 | 1× EP490-13L, 1× S110, 2× S220, 3× R490-13 | 0.5 mm | R490 | — | Z729 |
+| Z729 | straight W−2–E+2<br>straight E−2–W+2<br>S-curve, 1 lane W0–E+1<br>turnout R W+1 → E−1 / E0 | 1× EP490-13R, 1× S110, 2× S220, 3× R490-13 | 0.5 mm | R490 | — | Z728 |
 | Z730 | straight W−2–E+2<br>S-curve, 1 lane E−1–W0<br>straight W−1–E+1<br>turnout L E−2 → W+2 / W+1 | 1× EP490-13L, 1× S110, 2× S220, 3× R490-13 | 0.5 mm | R490 | — | Z731 |
 | Z731 | straight W−2–E+2<br>straight W−1–E+1<br>S-curve, 1 lane E0–W+1<br>turnout R W+2 → E−2 / E−1 | 1× EP490-13R, 1× S110, 2× S220, 3× R490-13 | 0.5 mm | R490 | — | Z730 |
-| Z732 | straight W−2–E+2<br>S-curve, 1 lane E−1–W0<br>60° curve NE−1–W+1<br>turnout L W−1 → E+1 / E0 | 1× EP490-13L, 1× S110, 1× S220, 3× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z733 |
-| Z733 | straight W−2–E+2<br>60° curve E−1–NW+1<br>S-curve, 1 lane E0–W+1<br>turnout R E+1 → W−1 / W0 | 1× EP490-13R, 1× S110, 1× S220, 3× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z732 |
-| Z734 | straight W−2–E+2<br>S-curve, 1 lane E−1–W0<br>turnout L E−2 → W+2 / W+1<br>turnout L W−1 → E+1 / E0 | 2× EP490-13L, 2× S110, 1× S220, 4× R490-13 | 0.5 mm | R490 | — | Z735 |
-| Z735 | straight W−2–E+2<br>S-curve, 1 lane E0–W+1<br>turnout R E+1 → W−1 / W0<br>turnout R W+2 → E−2 / E−1 | 2× EP490-13R, 2× S110, 1× S220, 4× R490-13 | 0.5 mm | R490 | — | Z734 |
-| Z736 | straight W−2–E+2<br>straight W−1–E+1<br>straight W0–E0<br>turnout L E−2 → W+2 / W+1 | 1× EP490-13L, 1× S110, 3× S220, 1× R490-13 | 0.5 mm | R490 | — | Z737 |
-| Z737 | straight W−2–E+2<br>straight W−1–E+1<br>straight W0–E0<br>turnout R W+2 → E−2 / E−1 | 1× EP490-13R, 1× S110, 3× S220, 1× R490-13 | 0.5 mm | R490 | — | Z736 |
-| Z738 | straight W−2–E+2<br>straight W−1–E+1<br>straight W0–E0<br>turnout L W+1 → E−1 / E−2 | 1× EP490-13L, 1× S110, 3× S220, 1× R490-13 | 0.5 mm | R490 | — | Z739 |
-| Z739 | straight W−2–E+2<br>straight W−1–E+1<br>straight W0–E0<br>turnout R E−1 → W+1 / W+2 | 1× EP490-13R, 1× S110, 3× S220, 1× R490-13 | 0.5 mm | R490 | — | Z738 |
-| Z740 | straight W−2–E+2<br>straight W−1–E+1<br>60° curve NE−1–W+1<br>turnout L W0 → E0 / E−1 | 1× EP490-13L, 1× S110, 2× S220, 1× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z741 |
-| Z741 | straight W−2–E+2<br>straight W−1–E+1<br>60° curve E−1–NW+1<br>turnout R E0 → W0 / W+1 | 1× EP490-13R, 1× S110, 2× S220, 1× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z740 |
-| Z742 | S-curve, 1 lane W−2–E+1<br>straight E−2–W+2<br>straight E−1–W+1<br>turnout L E0 → W0 / W−1 | 1× EP490-13L, 1× S110, 2× S220, 3× R490-13 | 0.5 mm | R490 | — | Z743 |
-| Z743 | straight W−2–E+2<br>straight W−1–E+1<br>S-curve, 1 lane E−1–W+2<br>turnout R E0 → W0 / W+1 | 1× EP490-13R, 1× S110, 2× S220, 3× R490-13 | 0.5 mm | R490 | — | Z742 |
-| Z744 | straight W−2–E+2<br>straight E−2–W+2<br>straight W−1–E+1<br>turnout L E−1 → W+1 / W0 | 1× EP490-13L, 1× S110, 3× S220, 1× R490-13 | 0.5 mm | R490 | — | Z745 |
-| Z745 | straight W−2–E+2<br>straight E−2–W+2<br>straight W−1–E+1<br>turnout R W+1 → E−1 / E0 | 1× EP490-13R, 1× S110, 3× S220, 1× R490-13 | 0.5 mm | R490 | — | Z744 |
-| Z746 | straight W−2–E+2<br>straight E−2–W+2<br>straight W−1–E+1<br>turnout L W0 → E0 / E−1 | 1× EP490-13L, 1× S110, 3× S220, 1× R490-13 | 0.5 mm | R490 | — | Z747 |
-| Z747 | straight W−2–E+2<br>straight E−2–W+2<br>straight W−1–E+1<br>turnout R E0 → W0 / W+1 | 1× EP490-13R, 1× S110, 3× S220, 1× R490-13 | 0.5 mm | R490 | — | Z746 |
-| Z748 | straight W−2–E+2<br>straight W−1–E+1<br>turnout L E−2 → W+2 / W+1<br>turnout L W0 → E0 / E−1 | 2× EP490-13L, 2× S110, 2× S220, 2× R490-13 | 0.5 mm | R490 | — | Z749 |
-| Z749 | straight W−2–E+2<br>straight W−1–E+1<br>turnout R E0 → W0 / W+1<br>turnout R W+2 → E−2 / E−1 | 2× EP490-13R, 2× S110, 2× S220, 2× R490-13 | 0.5 mm | R490 | — | Z748 |
-| Z750 | straight W−2–E+2<br>60° curve E−1–NW+1<br>60° curve E0–NW0<br>turnout R E+1 → W−1 / W0 | 1× EP490-13R, 1× S110, 1× S220, 1× R490-13, 1× F(R165.5-60), 1× F(R190.5-60) | 0.5 mm | R165.5 | 2 | Z751 |
-| Z751 | straight W−2–E+2<br>60° curve NE−1–W+1<br>60° curve NE0–W0<br>turnout L W−1 → E+1 / E0 | 1× EP490-13L, 1× S110, 1× S220, 1× R490-13, 1× F(R165.5-60), 1× F(R190.5-60) | 0.5 mm | R165.5 | 2 | Z750 |
-| Z752 | straight W−2–E+2<br>straight E−2–W+2<br>turnout L W−1 → E+1 / E0<br>turnout L E−1 → W+1 / W0 | 2× EP490-13L, 2× S110, 2× S220, 2× R490-13 | 0.5 mm | R490 | — | Z753 |
-| Z753 | straight W−2–E+2<br>straight E−2–W+2<br>turnout R W+1 → E−1 / E0<br>turnout R E+1 → W−1 / W0 | 2× EP490-13R, 2× S110, 2× S220, 2× R490-13 | 0.5 mm | R490 | — | Z752 |
-| Z771 | turnout L W−1 → E+1 / E0<br>double crossover E−2 → W+2 / E−1 / W+1 | 1× DX220, 1× EP490-13L, 1× S110, 1× R490-13 | 0.5 mm | R490 | — | Z772 |
-| Z772 | turnout R W+1 → E−1 / E0<br>double crossover W−2 → E+2 / W−1 / E+1 | 1× DX220, 1× EP490-13R, 1× S110, 1× R490-13 | 0.5 mm | R490 | — | Z771 |
-| Z773 | turnout L W0 → E0 / E−1<br>double crossover W−2 → E+2 / W−1 / E+1 | 1× DX220, 1× EP490-13L, 1× S110, 1× R490-13 | 0.5 mm | R490 | — | Z774 |
-| Z774 | turnout R W0 → E0 / E+1<br>double crossover E−2 → W+2 / E−1 / W+1 | 1× DX220, 1× EP490-13R, 1× S110, 1× R490-13 | 0.5 mm | R490 | — | Z773 |
-| Z775 | turnout L W−2 → E+2 / E+1<br>double crossover E−2 → W+2 / E−1 / W+1 | 1× DX220, 1× EP490-13L, 1× S110, 1× R490-13 | 0.5 mm | R490 | — | Z776 |
-| Z776 | turnout R W+2 → E−2 / E−1<br>double crossover W−2 → E+2 / W−1 / E+1 | 1× DX220, 1× EP490-13R, 1× S110, 1× R490-13 | 0.5 mm | R490 | — | Z775 |
-| Z777 | turnout L W+1 → E−1 / E−2<br>double crossover W−2 → E+2 / W−1 / E+1 | 1× DX220, 1× EP490-13L, 1× S110, 1× R490-13 | 0.5 mm | R490 | — | Z778 |
-| Z778 | turnout R W−1 → E+1 / E+2<br>double crossover E−2 → W+2 / E−1 / W+1 | 1× DX220, 1× EP490-13R, 1× S110, 1× R490-13 | 0.5 mm | R490 | — | Z777 |
-| Z786 | turnout L W−2 → E+2 / E+1<br>double crossover E−1 → W+1 / E0 / W0 | 1× DX220, 1× EP490-13L, 1× S110, 1× R490-13 | 0.5 mm | R490 | — | Z787 |
-| Z787 | turnout R W+2 → E−2 / E−1<br>double crossover W−1 → E+1 / W0 / E0 | 1× DX220, 1× EP490-13R, 1× S110, 1× R490-13 | 0.5 mm | R490 | — | Z786 |
-| Z788 | turnout L W+1 → E−1 / E−2<br>double crossover W−1 → E+1 / W0 / E0 | 1× DX220, 1× EP490-13L, 1× S110, 1× R490-13 | 0.5 mm | R490 | — | Z789 |
-| Z789 | turnout R W−1 → E+1 / E+2<br>double crossover E−1 → W+1 / E0 / W0 | 1× DX220, 1× EP490-13R, 1× S110, 1× R490-13 | 0.5 mm | R490 | — | Z788 |
-| Z802 | S-curve, 1 lane W−1–E0<br>turnout L W−2 → E+2 / E+1<br>double crossover E−2 → W+2 / E−1 / W+1 | 1× DX220, 1× EP490-13L, 1× S110, 3× R490-13 | 0.5 mm | R490 | — | Z803 |
-| Z803 | S-curve, 1 lane W0–E+1<br>turnout R E+2 → W−2 / W−1<br>double crossover E−2 → W+2 / E−1 / W+1 | 1× DX220, 1× EP490-13R, 1× S110, 3× R490-13 | 0.5 mm | R490 | — | Z802 |
-| Z810 | straight W0–E0<br>turnout L W−2 → E+2 / E+1<br>double crossover E−2 → W+2 / E−1 / W+1 | 1× DX220, 1× EP490-13L, 1× S110, 1× S220, 1× R490-13 | 0.5 mm | R490 | — | Z811 |
-| Z811 | straight W0–E0<br>turnout R W+2 → E−2 / E−1<br>double crossover W−2 → E+2 / W−1 / E+1 | 1× DX220, 1× EP490-13R, 1× S110, 1× S220, 1× R490-13 | 0.5 mm | R490 | — | Z810 |
-| Z812 | straight W0–E0<br>turnout L W+1 → E−1 / E−2<br>double crossover W−2 → E+2 / W−1 / E+1 | 1× DX220, 1× EP490-13L, 1× S110, 1× S220, 1× R490-13 | 0.5 mm | R490 | — | Z813 |
-| Z813 | straight W0–E0<br>turnout R W−1 → E+1 / E+2<br>double crossover E−2 → W+2 / E−1 / W+1 | 1× DX220, 1× EP490-13R, 1× S110, 1× S220, 1× R490-13 | 0.5 mm | R490 | — | Z812 |
-| Z814 | 60° curve W−1–SE+1<br>turnout L SE0 → NW0 / NW−1<br>double crossover SE−2 → NW+2 / SE−1 / NW+1 | 1× DX220, 1× EP490-13L, 1× S110, 1× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z815 |
-| Z815 | 60° curve W−1–SE+1<br>turnout R W0 → E0 / E+1<br>double crossover E−2 → W+2 / E−1 / W+1 | 1× DX220, 1× EP490-13R, 1× S110, 1× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z814 |
-| Z817 | S-curve, 1 lane W−2–E+1<br>turnout L E0 → W0 / W−1<br>double crossover E−2 → W+2 / E−1 / W+1 | 1× DX220, 1× EP490-13L, 1× S110, 3× R490-13 | 0.5 mm | R490 | — | Z818 |
-| Z818 | S-curve, 1 lane W−1–E+2<br>turnout R W0 → E0 / E+1<br>double crossover E−2 → W+2 / E−1 / W+1 | 1× DX220, 1× EP490-13R, 1× S110, 3× R490-13 | 0.5 mm | R490 | — | Z817 |
-| Z819 | straight W−2–E+2<br>turnout L W−1 → E+1 / E0<br>double crossover E−2 → W+2 / E−1 / W+1 | 1× DX220, 1× EP490-13L, 1× S110, 1× S220, 1× R490-13 | 0.5 mm | R490 | — | Z820 |
-| Z820 | straight W−2–E+2<br>turnout R E+1 → W−1 / W0<br>double crossover E−2 → W+2 / E−1 / W+1 | 1× DX220, 1× EP490-13R, 1× S110, 1× S220, 1× R490-13 | 0.5 mm | R490 | — | Z819 |
-| Z821 | straight W−2–E+2<br>turnout L E0 → W0 / W−1<br>double crossover E−2 → W+2 / E−1 / W+1 | 1× DX220, 1× EP490-13L, 1× S110, 1× S220, 1× R490-13 | 0.5 mm | R490 | — | Z822 |
-| Z822 | straight W−2–E+2<br>turnout R W0 → E0 / E+1<br>double crossover E−2 → W+2 / E−1 / W+1 | 1× DX220, 1× EP490-13R, 1× S110, 1× S220, 1× R490-13 | 0.5 mm | R490 | — | Z821 |
-| Z823 | turnout L W−2 → E+2 / E+1<br>turnout L E0 → W0 / W−1<br>double crossover E−2 → W+2 / E−1 / W+1 | 1× DX220, 2× EP490-13L, 2× S110, 2× R490-13 | 0.5 mm | R490 | — | Z824 |
-| Z824 | turnout R W0 → E0 / E+1<br>turnout R E+2 → W−2 / W−1<br>double crossover E−2 → W+2 / E−1 / W+1 | 1× DX220, 2× EP490-13R, 2× S110, 2× R490-13 | 0.5 mm | R490 | — | Z823 |
-| Z831 | straight W−2–E+2<br>turnout L E−2 → W+2 / W+1<br>double crossover W−1 → E+1 / W0 / E0 | 1× DX220, 1× EP490-13L, 1× S110, 1× S220, 1× R490-13 | 0.5 mm | R490 | — | Z832 |
-| Z832 | straight W−2–E+2<br>turnout R W+2 → E−2 / E−1<br>double crossover W−1 → E+1 / W0 / E0 | 1× DX220, 1× EP490-13R, 1× S110, 1× S220, 1× R490-13 | 0.5 mm | R490 | — | Z831 |
-| Z833 | straight W−2–E+2<br>turnout L W+1 → E−1 / E−2<br>double crossover W−1 → E+1 / W0 / E0 | 1× DX220, 1× EP490-13L, 1× S110, 1× S220, 1× R490-13 | 0.5 mm | R490 | — | Z834 |
-| Z834 | straight W−2–E+2<br>turnout R E−1 → W+1 / W+2<br>double crossover W−1 → E+1 / W0 / E0 | 1× DX220, 1× EP490-13R, 1× S110, 1× S220, 1× R490-13 | 0.5 mm | R490 | — | Z833 |
+| Z732 | S-curve, 1 lane W−2–E+1<br>straight E−2–W+2<br>straight E−1–W+1<br>turnout L E0 → W0 / W−1 | 1× EP490-13L, 1× S110, 2× S220, 3× R490-13 | 0.5 mm | R490 | — | Z733 |
+| Z733 | straight W−2–E+2<br>straight W−1–E+1<br>S-curve, 1 lane E−1–W+2<br>turnout R E0 → W0 / W+1 | 1× EP490-13R, 1× S110, 2× S220, 3× R490-13 | 0.5 mm | R490 | — | Z732 |
+| Z734 | S-curve, 1 lane W−1–E0<br>60° curve NE−1–W+1<br>60° curve NE0–W0<br>turnout L W−2 → E+2 / E+1 | 1× EP490-13L, 1× S110, 3× R490-13, 1× F(R165.5-60), 1× F(R190.5-60) | 0.5 mm | R165.5 | 2 | Z735 |
+| Z735 | 60° curve W−1–SE+1<br>S-curve, 1 lane E0–W+1<br>60° curve W0–SE0<br>turnout R W+2 → E−2 / E−1 | 1× EP490-13R, 1× S110, 3× R490-13, 1× F(R165.5-60), 1× F(R190.5-60) | 0.5 mm | R165.5 | 2 | Z734 |
+| Z736 | straight W−2–E+2<br>S-curve, 1 lane E−1–W0<br>60° curve NE−1–W+1<br>turnout L W−1 → E+1 / E0 | 1× EP490-13L, 1× S110, 1× S220, 3× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z737 |
+| Z737 | straight W−2–E+2<br>60° curve E−1–NW+1<br>S-curve, 1 lane E0–W+1<br>turnout R E+1 → W−1 / W0 | 1× EP490-13R, 1× S110, 1× S220, 3× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z736 |
+| Z738 | S-curve, 1 lane W−2–E+1<br>straight E−2–W+2<br>S-curve, 1 lane W−1–E0<br>turnout L E−1 → W+1 / W0 | 1× EP490-13L, 1× S110, 1× S220, 5× R490-13 | 0.5 mm | R490 | — | Z739 |
+| Z739 | straight W−2–E+2<br>S-curve, 1 lane E−1–W+2<br>S-curve, 1 lane E0–W+1<br>turnout R E+1 → W−1 / W0 | 1× EP490-13R, 1× S110, 1× S220, 5× R490-13 | 0.5 mm | R490 | — | Z738 |
+| Z740 | straight W−2–E+2<br>S-curve, 1 lane W−1–E0<br>S-curve, 1 lane E−1–W0<br>turnout L E−2 → W+2 / W+1 | 1× EP490-13L, 1× S110, 1× S220, 5× R490-13 | 0.5 mm | R490 | — | Z741 |
+| Z741 | straight W−2–E+2<br>S-curve, 1 lane W0–E+1<br>S-curve, 1 lane E0–W+1<br>turnout R W+2 → E−2 / E−1 | 1× EP490-13R, 1× S110, 1× S220, 5× R490-13 | 0.5 mm | R490 | — | Z740 |
+| Z742 | straight W−2–E+2<br>straight W−1–E+1<br>turnout L E−2 → W+2 / W+1<br>turnout L W0 → E0 / E−1 | 2× EP490-13L, 2× S110, 2× S220, 2× R490-13 | 0.5 mm | R490 | — | Z743 |
+| Z743 | straight W−2–E+2<br>straight W−1–E+1<br>turnout R E0 → W0 / W+1<br>turnout R W+2 → E−2 / E−1 | 2× EP490-13R, 2× S110, 2× S220, 2× R490-13 | 0.5 mm | R490 | — | Z742 |
+| Z744 | straight W−2–E+2<br>straight E−2–W+2<br>turnout L W−1 → E+1 / E0<br>turnout L E−1 → W+1 / W0 | 2× EP490-13L, 2× S110, 2× S220, 2× R490-13 | 0.5 mm | R490 | — | Z745 |
+| Z745 | straight W−2–E+2<br>straight E−2–W+2<br>turnout R W+1 → E−1 / E0<br>turnout R E+1 → W−1 / W0 | 2× EP490-13R, 2× S110, 2× S220, 2× R490-13 | 0.5 mm | R490 | — | Z744 |
+| Z746 | S-curve, 1 lane W−1–E0<br>S-curve, 1 lane E−1–W0<br>60° curve NE−1–W+1<br>turnout L W−2 → E+2 / E+1 | 1× EP490-13L, 1× S110, 5× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z747 |
+| Z747 | 60° curve W−1–SE+1<br>S-curve, 1 lane W0–E+1<br>S-curve, 1 lane E0–W+1<br>turnout R W+2 → E−2 / E−1 | 1× EP490-13R, 1× S110, 5× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z746 |
+| Z748 | S-curve, 1 lane W−2–E+1<br>S-curve, 1 lane W−1–E0<br>S-curve, 1 lane E−1–W0<br>turnout L E−2 → W+2 / W+1 | 1× EP490-13L, 1× S110, 7× R490-13 | 0.5 mm | R490 | — | Z749 |
+| Z749 | S-curve, 1 lane W−1–E+2<br>S-curve, 1 lane W0–E+1<br>S-curve, 1 lane E0–W+1<br>turnout R W+2 → E−2 / E−1 | 1× EP490-13R, 1× S110, 7× R490-13 | 0.5 mm | R490 | — | Z748 |
+| Z750 | straight W−2–E+2<br>S-curve, 1 lane E−1–W0<br>turnout L E−2 → W+2 / W+1<br>turnout L W−1 → E+1 / E0 | 2× EP490-13L, 2× S110, 1× S220, 4× R490-13 | 0.5 mm | R490 | — | Z751 |
+| Z751 | straight W−2–E+2<br>S-curve, 1 lane E0–W+1<br>turnout R E+1 → W−1 / W0<br>turnout R W+2 → E−2 / E−1 | 2× EP490-13R, 2× S110, 1× S220, 4× R490-13 | 0.5 mm | R490 | — | Z750 |
+| Z752 | S-curve, 1 lane W−1–E0<br>S-curve, 1 lane E−1–W0<br>turnout L W−2 → E+2 / E+1<br>turnout L E−2 → W+2 / W+1 | 2× EP490-13L, 2× S110, 6× R490-13 | 0.5 mm | R490 | — | Z753 |
+| Z753 | S-curve, 1 lane W0–E+1<br>S-curve, 1 lane E0–W+1<br>turnout R W+2 → E−2 / E−1<br>turnout R E+2 → W−2 / W−1 | 2× EP490-13R, 2× S110, 6× R490-13 | 0.5 mm | R490 | — | Z752 |
 
-### Double crossover (52)
+### Crossing (84)
+
+#### 1 track (2)
 
 | ID | Tracks | Pieces | Fit error | Tightest curve | Printed | Mirror |
 |---|---|---|---|---|---|---|
 | Z754 | double crossover W−2 → E+2 / W−1 / E+1 | 1× DX220 | 0.0 mm | — | — | symmetric |
 | Z755 | double crossover W−1 → E+1 / W0 / E0 | 1× DX220 | 0.0 mm | — | — | symmetric |
+
+#### 2 tracks (34)
+
+| ID | Tracks | Pieces | Fit error | Tightest curve | Printed | Mirror |
+|---|---|---|---|---|---|---|
 | Z756 | double crossover W−2 → E+2 / W−1 / E+1<br>double crossover E−1 → W+1 / E0 / W0 | 2× DX220 | 0.0 mm | — | — | symmetric |
 | Z757 | double crossover W−2 → E+2 / W−1 / E+1<br>double crossover E−2 → W+2 / E−1 / W+1 | 2× DX220 | 0.0 mm | — | — | symmetric |
-| Z758 | 60° curve W0–SE0<br>double crossover SE−2 → NW+2 / SE−1 / NW+1 | 1× DX220, 1× F(R190.5-60) | 0.0 mm | R190.5 | 1 | Z759 |
-| Z759 | 60° curve W0–SE0<br>double crossover E−2 → W+2 / E−1 / W+1 | 1× DX220, 1× F(R190.5-60) | 0.0 mm | R190.5 | 1 | Z758 |
-| Z760 | 60° curve, 1 lane over W0–NE+1<br>double crossover W−2 → E+2 / W−1 / E+1 | 1× DX220, 1× F(S43.3+R165.5-60) | 0.0 mm | R165.5 | 1 | Z761 |
-| Z761 | 60° curve, 1 lane over W−1–NE0<br>double crossover SW−2 → NE+2 / SW−1 / NE+1 | 1× DX220, 1× F(R165.5-60+S43.3) | 0.0 mm | R165.5 | 1 | Z760 |
-| Z762 | S-curve, 1 lane W−1–E0<br>double crossover E−2 → W+2 / E−1 / W+1 | 1× DX220, 2× R490-13 | 0.5 mm | R490 | — | Z763 |
-| Z763 | S-curve, 1 lane W0–E+1<br>double crossover E−2 → W+2 / E−1 / W+1 | 1× DX220, 2× R490-13 | 0.5 mm | R490 | — | Z762 |
-| Z764 | straight W0–E0<br>double crossover W−2 → E+2 / W−1 / E+1 | 1× DX220, 1× S220 | 0.0 mm | — | — | symmetric |
-| Z765 | 60° curve W−1–SE+1<br>double crossover SE−2 → NW+2 / SE−1 / NW+1 | 1× DX220, 1× F(R165.5-60) | 0.0 mm | R165.5 | 1 | Z766 |
-| Z766 | 60° curve W−1–SE+1<br>double crossover E−2 → W+2 / E−1 / W+1 | 1× DX220, 1× F(R165.5-60) | 0.0 mm | R165.5 | 1 | Z765 |
-| Z767 | straight W−1–E+1<br>double crossover E−2 → W+2 / E−1 / W+1 | 1× DX220, 1× S220 | 0.0 mm | — | — | symmetric |
-| Z768 | S-curve, 1 lane W−2–E+1<br>double crossover E−2 → W+2 / E−1 / W+1 | 1× DX220, 2× R490-13 | 0.5 mm | R490 | — | Z769 |
-| Z769 | S-curve, 1 lane W−1–E+2<br>double crossover E−2 → W+2 / E−1 / W+1 | 1× DX220, 2× R490-13 | 0.5 mm | R490 | — | Z768 |
-| Z770 | straight W−2–E+2<br>double crossover E−2 → W+2 / E−1 / W+1 | 1× DX220, 1× S220 | 0.0 mm | — | — | symmetric |
-| Z779 | straight W−2–E+2<br>double crossover W−1 → E+1 / W0 / E0 | 1× DX220, 1× S220 | 0.0 mm | — | — | symmetric |
-| Z780 | 60° curve W−1–SE+1<br>double crossover SE−1 → NW+1 / SE0 / NW0 | 1× DX220, 1× F(R165.5-60) | 0.0 mm | R165.5 | 1 | Z781 |
-| Z781 | 60° curve W−1–SE+1<br>double crossover E−1 → W+1 / E0 / W0 | 1× DX220, 1× F(R165.5-60) | 0.0 mm | R165.5 | 1 | Z780 |
-| Z782 | straight W−1–E+1<br>double crossover E−1 → W+1 / E0 / W0 | 1× DX220, 1× S220 | 0.0 mm | — | — | symmetric |
-| Z783 | S-curve, 1 lane W−2–E+1<br>double crossover E−1 → W+1 / E0 / W0 | 1× DX220, 2× R490-13 | 0.5 mm | R490 | — | Z784 |
-| Z784 | S-curve, 1 lane W−1–E+2<br>double crossover E−1 → W+1 / E0 / W0 | 1× DX220, 2× R490-13 | 0.5 mm | R490 | — | Z783 |
-| Z785 | straight W−2–E+2<br>double crossover E−1 → W+1 / E0 / W0 | 1× DX220, 1× S220 | 0.0 mm | — | — | symmetric |
+| Z758 | straight W0–E0<br>double crossover W−2 → E+2 / W−1 / E+1 | 1× DX220, 1× S220 | 0.0 mm | — | — | symmetric |
+| Z759 | straight W−1–E+1<br>double crossover E−2 → W+2 / E−1 / W+1 | 1× DX220, 1× S220 | 0.0 mm | — | — | symmetric |
+| Z760 | straight W−2–E+2<br>double crossover E−2 → W+2 / E−1 / W+1 | 1× DX220, 1× S220 | 0.0 mm | — | — | symmetric |
+| Z761 | straight W−2–E+2<br>double crossover W−1 → E+1 / W0 / E0 | 1× DX220, 1× S220 | 0.0 mm | — | — | symmetric |
+| Z762 | straight W−1–E+1<br>double crossover E−1 → W+1 / E0 / W0 | 1× DX220, 1× S220 | 0.0 mm | — | — | symmetric |
+| Z763 | straight W−2–E+2<br>double crossover E−1 → W+1 / E0 / W0 | 1× DX220, 1× S220 | 0.0 mm | — | — | symmetric |
+| Z764 | 60° curve W0–SE0<br>double crossover SE−2 → NW+2 / SE−1 / NW+1 | 1× DX220, 1× F(R190.5-60) | 0.0 mm | R190.5 | 1 | Z765 |
+| Z765 | 60° curve W0–SE0<br>double crossover E−2 → W+2 / E−1 / W+1 | 1× DX220, 1× F(R190.5-60) | 0.0 mm | R190.5 | 1 | Z764 |
+| Z766 | 60° curve, 1 lane over W0–NE+1<br>double crossover W−2 → E+2 / W−1 / E+1 | 1× DX220, 1× F(S43.3+R165.5-60) | 0.0 mm | R165.5 | 1 | Z767 |
+| Z767 | 60° curve, 1 lane over W−1–NE0<br>double crossover SW−2 → NE+2 / SW−1 / NE+1 | 1× DX220, 1× F(R165.5-60+S43.3) | 0.0 mm | R165.5 | 1 | Z766 |
+| Z768 | 60° curve W−1–SE+1<br>double crossover SE−2 → NW+2 / SE−1 / NW+1 | 1× DX220, 1× F(R165.5-60) | 0.0 mm | R165.5 | 1 | Z769 |
+| Z769 | 60° curve W−1–SE+1<br>double crossover E−2 → W+2 / E−1 / W+1 | 1× DX220, 1× F(R165.5-60) | 0.0 mm | R165.5 | 1 | Z768 |
+| Z770 | 60° curve W−1–SE+1<br>double crossover SE−1 → NW+1 / SE0 / NW0 | 1× DX220, 1× F(R165.5-60) | 0.0 mm | R165.5 | 1 | Z771 |
+| Z771 | 60° curve W−1–SE+1<br>double crossover E−1 → W+1 / E0 / W0 | 1× DX220, 1× F(R165.5-60) | 0.0 mm | R165.5 | 1 | Z770 |
+| Z772 | S-curve, 1 lane W−1–E0<br>double crossover E−2 → W+2 / E−1 / W+1 | 1× DX220, 2× R490-13 | 0.5 mm | R490 | — | Z773 |
+| Z773 | S-curve, 1 lane W0–E+1<br>double crossover E−2 → W+2 / E−1 / W+1 | 1× DX220, 2× R490-13 | 0.5 mm | R490 | — | Z772 |
+| Z774 | S-curve, 1 lane W−2–E+1<br>double crossover E−2 → W+2 / E−1 / W+1 | 1× DX220, 2× R490-13 | 0.5 mm | R490 | — | Z775 |
+| Z775 | S-curve, 1 lane W−1–E+2<br>double crossover E−2 → W+2 / E−1 / W+1 | 1× DX220, 2× R490-13 | 0.5 mm | R490 | — | Z774 |
+| Z776 | S-curve, 1 lane W−2–E+1<br>double crossover E−1 → W+1 / E0 / W0 | 1× DX220, 2× R490-13 | 0.5 mm | R490 | — | Z777 |
+| Z777 | S-curve, 1 lane W−1–E+2<br>double crossover E−1 → W+1 / E0 / W0 | 1× DX220, 2× R490-13 | 0.5 mm | R490 | — | Z776 |
+| Z778 | turnout L W−1 → E+1 / E0<br>double crossover E−2 → W+2 / E−1 / W+1 | 1× DX220, 1× EP490-13L, 1× S110, 1× R490-13 | 0.5 mm | R490 | — | Z779 |
+| Z779 | turnout R W+1 → E−1 / E0<br>double crossover W−2 → E+2 / W−1 / E+1 | 1× DX220, 1× EP490-13R, 1× S110, 1× R490-13 | 0.5 mm | R490 | — | Z778 |
+| Z780 | turnout L W0 → E0 / E−1<br>double crossover W−2 → E+2 / W−1 / E+1 | 1× DX220, 1× EP490-13L, 1× S110, 1× R490-13 | 0.5 mm | R490 | — | Z781 |
+| Z781 | turnout R W0 → E0 / E+1<br>double crossover E−2 → W+2 / E−1 / W+1 | 1× DX220, 1× EP490-13R, 1× S110, 1× R490-13 | 0.5 mm | R490 | — | Z780 |
+| Z782 | turnout L W−2 → E+2 / E+1<br>double crossover E−2 → W+2 / E−1 / W+1 | 1× DX220, 1× EP490-13L, 1× S110, 1× R490-13 | 0.5 mm | R490 | — | Z783 |
+| Z783 | turnout R W+2 → E−2 / E−1<br>double crossover W−2 → E+2 / W−1 / E+1 | 1× DX220, 1× EP490-13R, 1× S110, 1× R490-13 | 0.5 mm | R490 | — | Z782 |
+| Z784 | turnout L W+1 → E−1 / E−2<br>double crossover W−2 → E+2 / W−1 / E+1 | 1× DX220, 1× EP490-13L, 1× S110, 1× R490-13 | 0.5 mm | R490 | — | Z785 |
+| Z785 | turnout R W−1 → E+1 / E+2<br>double crossover E−2 → W+2 / E−1 / W+1 | 1× DX220, 1× EP490-13R, 1× S110, 1× R490-13 | 0.5 mm | R490 | — | Z784 |
+| Z786 | turnout L W−2 → E+2 / E+1<br>double crossover E−1 → W+1 / E0 / W0 | 1× DX220, 1× EP490-13L, 1× S110, 1× R490-13 | 0.5 mm | R490 | — | Z787 |
+| Z787 | turnout R W+2 → E−2 / E−1<br>double crossover W−1 → E+1 / W0 / E0 | 1× DX220, 1× EP490-13R, 1× S110, 1× R490-13 | 0.5 mm | R490 | — | Z786 |
+| Z788 | turnout L W+1 → E−1 / E−2<br>double crossover W−1 → E+1 / W0 / E0 | 1× DX220, 1× EP490-13L, 1× S110, 1× R490-13 | 0.5 mm | R490 | — | Z789 |
+| Z789 | turnout R W−1 → E+1 / E+2<br>double crossover E−1 → W+1 / E0 / W0 | 1× DX220, 1× EP490-13R, 1× S110, 1× R490-13 | 0.5 mm | R490 | — | Z788 |
+
+#### 3+ tracks (48)
+
+| ID | Tracks | Pieces | Fit error | Tightest curve | Printed | Mirror |
+|---|---|---|---|---|---|---|
 | Z790 | straight W−2–E+2<br>double crossover E−2 → W+2 / E−1 / W+1<br>double crossover W−1 → E+1 / W0 / E0 | 2× DX220, 1× S220 | 0.0 mm | — | — | symmetric |
 | Z791 | straight W0–E0<br>double crossover W−2 → E+2 / W−1 / E+1<br>double crossover E−2 → W+2 / E−1 / W+1 | 2× DX220, 1× S220 | 0.0 mm | — | — | symmetric |
-| Z792 | 60° curve W−1–SE+1<br>60° curve W0–SE0<br>double crossover SE−2 → NW+2 / SE−1 / NW+1 | 1× DX220, 1× F(R165.5-60), 1× F(R190.5-60) | 0.0 mm | R165.5 | 2 | Z793 |
-| Z793 | 60° curve W−1–SE+1<br>60° curve W0–SE0<br>double crossover E−2 → W+2 / E−1 / W+1 | 1× DX220, 1× F(R165.5-60), 1× F(R190.5-60) | 0.0 mm | R165.5 | 2 | Z792 |
-| Z794 | 60° curve W−1–SE+1<br>60° curve, 1 lane over SE0–W+1<br>double crossover SE−2 → NW+2 / SE−1 / NW+1 | 1× DX220, 1× F(R165.5-60), 1× F(S43.3+R165.5-60) | 0.0 mm | R165.5 | 2 | Z795 |
-| Z795 | 60° curve W−1–SE+1<br>60° curve, 1 lane over SE−1–W0<br>double crossover E−2 → W+2 / E−1 / W+1 | 1× DX220, 1× F(R165.5-60), 1× F(R165.5-60+S43.3) | 0.0 mm | R165.5 | 2 | Z794 |
-| Z796 | S-curve, 1 lane W−1–E0<br>60° curve SW−1–E+1<br>double crossover E−2 → W+2 / E−1 / W+1 | 1× DX220, 2× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z797 |
-| Z797 | 60° curve W−1–SE+1<br>S-curve, 1 lane W0–E+1<br>double crossover E−2 → W+2 / E−1 / W+1 | 1× DX220, 2× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z796 |
-| Z798 | S-curve, 1 lane W−2–E+1<br>S-curve, 1 lane W−1–E0<br>double crossover E−2 → W+2 / E−1 / W+1 | 1× DX220, 4× R490-13 | 0.5 mm | R490 | — | Z799 |
-| Z799 | S-curve, 1 lane W−1–E+2<br>S-curve, 1 lane W0–E+1<br>double crossover E−2 → W+2 / E−1 / W+1 | 1× DX220, 4× R490-13 | 0.5 mm | R490 | — | Z798 |
-| Z800 | straight W−2–E+2<br>S-curve, 1 lane W−1–E0<br>double crossover E−2 → W+2 / E−1 / W+1 | 1× DX220, 1× S220, 2× R490-13 | 0.5 mm | R490 | — | Z801 |
-| Z801 | straight W−2–E+2<br>S-curve, 1 lane W0–E+1<br>double crossover E−2 → W+2 / E−1 / W+1 | 1× DX220, 1× S220, 2× R490-13 | 0.5 mm | R490 | — | Z800 |
-| Z804 | 60° curve W−1–SE+1<br>straight NW0–SE0<br>double crossover SE−2 → NW+2 / SE−1 / NW+1 | 1× DX220, 1× S220, 1× F(R165.5-60) | 0.0 mm | R165.5 | 1 | Z805 |
-| Z805 | 60° curve W−1–SE+1<br>straight W0–E0<br>double crossover E−2 → W+2 / E−1 / W+1 | 1× DX220, 1× S220, 1× F(R165.5-60) | 0.0 mm | R165.5 | 1 | Z804 |
-| Z806 | straight W−1–E+1<br>straight W0–E0<br>double crossover E−2 → W+2 / E−1 / W+1 | 1× DX220, 2× S220 | 0.0 mm | — | — | symmetric |
-| Z807 | S-curve, 1 lane W−2–E+1<br>straight W0–E0<br>double crossover E−2 → W+2 / E−1 / W+1 | 1× DX220, 1× S220, 2× R490-13 | 0.5 mm | R490 | — | Z808 |
-| Z808 | S-curve, 1 lane W−1–E+2<br>straight W0–E0<br>double crossover E−2 → W+2 / E−1 / W+1 | 1× DX220, 1× S220, 2× R490-13 | 0.5 mm | R490 | — | Z807 |
-| Z809 | straight W−2–E+2<br>straight W0–E0<br>double crossover E−2 → W+2 / E−1 / W+1 | 1× DX220, 2× S220 | 0.0 mm | — | — | symmetric |
-| Z816 | straight W−2–E+2<br>straight W−1–E+1<br>double crossover E−2 → W+2 / E−1 / W+1 | 1× DX220, 2× S220 | 0.0 mm | — | — | symmetric |
-| Z825 | straight W−2–E+2<br>60° curve NE−1–W+1<br>double crossover W−1 → E+1 / W0 / E0 | 1× DX220, 1× S220, 1× F(R165.5-60) | 0.0 mm | R165.5 | 1 | Z826 |
-| Z826 | straight W−2–E+2<br>60° curve E−1–NW+1<br>double crossover W−1 → E+1 / W0 / E0 | 1× DX220, 1× S220, 1× F(R165.5-60) | 0.0 mm | R165.5 | 1 | Z825 |
-| Z827 | straight W−2–E+2<br>straight E−1–W+1<br>double crossover W−1 → E+1 / W0 / E0 | 1× DX220, 2× S220 | 0.0 mm | — | — | symmetric |
-| Z828 | S-curve, 1 lane W−2–E+1<br>straight E−2–W+2<br>double crossover E−1 → W+1 / E0 / W0 | 1× DX220, 1× S220, 2× R490-13 | 0.5 mm | R490 | — | Z829 |
-| Z829 | straight W−2–E+2<br>S-curve, 1 lane E−1–W+2<br>double crossover W−1 → E+1 / W0 / E0 | 1× DX220, 1× S220, 2× R490-13 | 0.5 mm | R490 | — | Z828 |
-| Z830 | straight W−2–E+2<br>straight E−2–W+2<br>double crossover W−1 → E+1 / W0 / E0 | 1× DX220, 2× S220 | 0.0 mm | — | — | symmetric |
-| Z835 | straight W−2–E+2<br>straight W−1–E+1<br>double crossover E−1 → W+1 / E0 / W0 | 1× DX220, 2× S220 | 0.0 mm | — | — | symmetric |
+| Z792 | straight W−1–E+1<br>straight W0–E0<br>double crossover E−2 → W+2 / E−1 / W+1 | 1× DX220, 2× S220 | 0.0 mm | — | — | symmetric |
+| Z793 | straight W−2–E+2<br>straight W0–E0<br>double crossover E−2 → W+2 / E−1 / W+1 | 1× DX220, 2× S220 | 0.0 mm | — | — | symmetric |
+| Z794 | straight W−2–E+2<br>straight W−1–E+1<br>double crossover E−2 → W+2 / E−1 / W+1 | 1× DX220, 2× S220 | 0.0 mm | — | — | symmetric |
+| Z795 | straight W−2–E+2<br>straight E−1–W+1<br>double crossover W−1 → E+1 / W0 / E0 | 1× DX220, 2× S220 | 0.0 mm | — | — | symmetric |
+| Z796 | straight W−2–E+2<br>straight E−2–W+2<br>double crossover W−1 → E+1 / W0 / E0 | 1× DX220, 2× S220 | 0.0 mm | — | — | symmetric |
+| Z797 | straight W−2–E+2<br>straight W−1–E+1<br>double crossover E−1 → W+1 / E0 / W0 | 1× DX220, 2× S220 | 0.0 mm | — | — | symmetric |
+| Z798 | 60° curve W−1–SE+1<br>60° curve W0–SE0<br>double crossover SE−2 → NW+2 / SE−1 / NW+1 | 1× DX220, 1× F(R165.5-60), 1× F(R190.5-60) | 0.0 mm | R165.5 | 2 | Z799 |
+| Z799 | 60° curve W−1–SE+1<br>60° curve W0–SE0<br>double crossover E−2 → W+2 / E−1 / W+1 | 1× DX220, 1× F(R165.5-60), 1× F(R190.5-60) | 0.0 mm | R165.5 | 2 | Z798 |
+| Z800 | 60° curve W−1–SE+1<br>60° curve, 1 lane over SE0–W+1<br>double crossover SE−2 → NW+2 / SE−1 / NW+1 | 1× DX220, 1× F(R165.5-60), 1× F(S43.3+R165.5-60) | 0.0 mm | R165.5 | 2 | Z801 |
+| Z801 | 60° curve W−1–SE+1<br>60° curve, 1 lane over SE−1–W0<br>double crossover E−2 → W+2 / E−1 / W+1 | 1× DX220, 1× F(R165.5-60), 1× F(R165.5-60+S43.3) | 0.0 mm | R165.5 | 2 | Z800 |
+| Z802 | 60° curve W−1–SE+1<br>straight NW0–SE0<br>double crossover SE−2 → NW+2 / SE−1 / NW+1 | 1× DX220, 1× S220, 1× F(R165.5-60) | 0.0 mm | R165.5 | 1 | Z803 |
+| Z803 | 60° curve W−1–SE+1<br>straight W0–E0<br>double crossover E−2 → W+2 / E−1 / W+1 | 1× DX220, 1× S220, 1× F(R165.5-60) | 0.0 mm | R165.5 | 1 | Z802 |
+| Z804 | straight W−2–E+2<br>60° curve NE−1–W+1<br>double crossover W−1 → E+1 / W0 / E0 | 1× DX220, 1× S220, 1× F(R165.5-60) | 0.0 mm | R165.5 | 1 | Z805 |
+| Z805 | straight W−2–E+2<br>60° curve E−1–NW+1<br>double crossover W−1 → E+1 / W0 / E0 | 1× DX220, 1× S220, 1× F(R165.5-60) | 0.0 mm | R165.5 | 1 | Z804 |
+| Z806 | straight W−2–E+2<br>S-curve, 1 lane W−1–E0<br>double crossover E−2 → W+2 / E−1 / W+1 | 1× DX220, 1× S220, 2× R490-13 | 0.5 mm | R490 | — | Z807 |
+| Z807 | straight W−2–E+2<br>S-curve, 1 lane W0–E+1<br>double crossover E−2 → W+2 / E−1 / W+1 | 1× DX220, 1× S220, 2× R490-13 | 0.5 mm | R490 | — | Z806 |
+| Z808 | S-curve, 1 lane W−2–E+1<br>straight W0–E0<br>double crossover E−2 → W+2 / E−1 / W+1 | 1× DX220, 1× S220, 2× R490-13 | 0.5 mm | R490 | — | Z809 |
+| Z809 | S-curve, 1 lane W−1–E+2<br>straight W0–E0<br>double crossover E−2 → W+2 / E−1 / W+1 | 1× DX220, 1× S220, 2× R490-13 | 0.5 mm | R490 | — | Z808 |
+| Z810 | S-curve, 1 lane W−2–E+1<br>straight E−2–W+2<br>double crossover E−1 → W+1 / E0 / W0 | 1× DX220, 1× S220, 2× R490-13 | 0.5 mm | R490 | — | Z811 |
+| Z811 | straight W−2–E+2<br>S-curve, 1 lane E−1–W+2<br>double crossover W−1 → E+1 / W0 / E0 | 1× DX220, 1× S220, 2× R490-13 | 0.5 mm | R490 | — | Z810 |
+| Z812 | S-curve, 1 lane W−1–E0<br>60° curve SW−1–E+1<br>double crossover E−2 → W+2 / E−1 / W+1 | 1× DX220, 2× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z813 |
+| Z813 | 60° curve W−1–SE+1<br>S-curve, 1 lane W0–E+1<br>double crossover E−2 → W+2 / E−1 / W+1 | 1× DX220, 2× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z812 |
+| Z814 | S-curve, 1 lane W−2–E+1<br>S-curve, 1 lane W−1–E0<br>double crossover E−2 → W+2 / E−1 / W+1 | 1× DX220, 4× R490-13 | 0.5 mm | R490 | — | Z815 |
+| Z815 | S-curve, 1 lane W−1–E+2<br>S-curve, 1 lane W0–E+1<br>double crossover E−2 → W+2 / E−1 / W+1 | 1× DX220, 4× R490-13 | 0.5 mm | R490 | — | Z814 |
+| Z816 | straight W0–E0<br>turnout L W−2 → E+2 / E+1<br>double crossover E−2 → W+2 / E−1 / W+1 | 1× DX220, 1× EP490-13L, 1× S110, 1× S220, 1× R490-13 | 0.5 mm | R490 | — | Z817 |
+| Z817 | straight W0–E0<br>turnout R W+2 → E−2 / E−1<br>double crossover W−2 → E+2 / W−1 / E+1 | 1× DX220, 1× EP490-13R, 1× S110, 1× S220, 1× R490-13 | 0.5 mm | R490 | — | Z816 |
+| Z818 | straight W0–E0<br>turnout L W+1 → E−1 / E−2<br>double crossover W−2 → E+2 / W−1 / E+1 | 1× DX220, 1× EP490-13L, 1× S110, 1× S220, 1× R490-13 | 0.5 mm | R490 | — | Z819 |
+| Z819 | straight W0–E0<br>turnout R W−1 → E+1 / E+2<br>double crossover E−2 → W+2 / E−1 / W+1 | 1× DX220, 1× EP490-13R, 1× S110, 1× S220, 1× R490-13 | 0.5 mm | R490 | — | Z818 |
+| Z820 | straight W−2–E+2<br>turnout L W−1 → E+1 / E0<br>double crossover E−2 → W+2 / E−1 / W+1 | 1× DX220, 1× EP490-13L, 1× S110, 1× S220, 1× R490-13 | 0.5 mm | R490 | — | Z821 |
+| Z821 | straight W−2–E+2<br>turnout R E+1 → W−1 / W0<br>double crossover E−2 → W+2 / E−1 / W+1 | 1× DX220, 1× EP490-13R, 1× S110, 1× S220, 1× R490-13 | 0.5 mm | R490 | — | Z820 |
+| Z822 | straight W−2–E+2<br>turnout L E0 → W0 / W−1<br>double crossover E−2 → W+2 / E−1 / W+1 | 1× DX220, 1× EP490-13L, 1× S110, 1× S220, 1× R490-13 | 0.5 mm | R490 | — | Z823 |
+| Z823 | straight W−2–E+2<br>turnout R W0 → E0 / E+1<br>double crossover E−2 → W+2 / E−1 / W+1 | 1× DX220, 1× EP490-13R, 1× S110, 1× S220, 1× R490-13 | 0.5 mm | R490 | — | Z822 |
+| Z824 | straight W−2–E+2<br>turnout L E−2 → W+2 / W+1<br>double crossover W−1 → E+1 / W0 / E0 | 1× DX220, 1× EP490-13L, 1× S110, 1× S220, 1× R490-13 | 0.5 mm | R490 | — | Z825 |
+| Z825 | straight W−2–E+2<br>turnout R W+2 → E−2 / E−1<br>double crossover W−1 → E+1 / W0 / E0 | 1× DX220, 1× EP490-13R, 1× S110, 1× S220, 1× R490-13 | 0.5 mm | R490 | — | Z824 |
+| Z826 | straight W−2–E+2<br>turnout L W+1 → E−1 / E−2<br>double crossover W−1 → E+1 / W0 / E0 | 1× DX220, 1× EP490-13L, 1× S110, 1× S220, 1× R490-13 | 0.5 mm | R490 | — | Z827 |
+| Z827 | straight W−2–E+2<br>turnout R E−1 → W+1 / W+2<br>double crossover W−1 → E+1 / W0 / E0 | 1× DX220, 1× EP490-13R, 1× S110, 1× S220, 1× R490-13 | 0.5 mm | R490 | — | Z826 |
+| Z828 | 60° curve W−1–SE+1<br>turnout L SE0 → NW0 / NW−1<br>double crossover SE−2 → NW+2 / SE−1 / NW+1 | 1× DX220, 1× EP490-13L, 1× S110, 1× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z829 |
+| Z829 | 60° curve W−1–SE+1<br>turnout R W0 → E0 / E+1<br>double crossover E−2 → W+2 / E−1 / W+1 | 1× DX220, 1× EP490-13R, 1× S110, 1× R490-13, 1× F(R165.5-60) | 0.5 mm | R165.5 | 1 | Z828 |
+| Z830 | S-curve, 1 lane W−1–E0<br>turnout L W−2 → E+2 / E+1<br>double crossover E−2 → W+2 / E−1 / W+1 | 1× DX220, 1× EP490-13L, 1× S110, 3× R490-13 | 0.5 mm | R490 | — | Z831 |
+| Z831 | S-curve, 1 lane W0–E+1<br>turnout R E+2 → W−2 / W−1<br>double crossover E−2 → W+2 / E−1 / W+1 | 1× DX220, 1× EP490-13R, 1× S110, 3× R490-13 | 0.5 mm | R490 | — | Z830 |
+| Z832 | S-curve, 1 lane W−2–E+1<br>turnout L E0 → W0 / W−1<br>double crossover E−2 → W+2 / E−1 / W+1 | 1× DX220, 1× EP490-13L, 1× S110, 3× R490-13 | 0.5 mm | R490 | — | Z833 |
+| Z833 | S-curve, 1 lane W−1–E+2<br>turnout R W0 → E0 / E+1<br>double crossover E−2 → W+2 / E−1 / W+1 | 1× DX220, 1× EP490-13R, 1× S110, 3× R490-13 | 0.5 mm | R490 | — | Z832 |
+| Z834 | turnout L W−2 → E+2 / E+1<br>turnout L E0 → W0 / W−1<br>double crossover E−2 → W+2 / E−1 / W+1 | 1× DX220, 2× EP490-13L, 2× S110, 2× R490-13 | 0.5 mm | R490 | — | Z835 |
+| Z835 | turnout R W0 → E0 / E+1<br>turnout R E+2 → W−2 / W−1<br>double crossover E−2 → W+2 / E−1 / W+1 | 1× DX220, 2× EP490-13R, 2× S110, 2× R490-13 | 0.5 mm | R490 | — | Z834 |
 | Z836 | straight W−2–E+2<br>straight W−1–E+1<br>straight W0–E0<br>double crossover E−2 → W+2 / E−1 / W+1 | 1× DX220, 3× S220 | 0.0 mm | — | — | symmetric |
 | Z837 | straight W−2–E+2<br>straight E−2–W+2<br>straight W−1–E+1<br>double crossover E−1 → W+1 / E0 / W0 | 1× DX220, 3× S220 | 0.0 mm | — | — | symmetric |
-
 
 ## Printed curves
 

@@ -28,10 +28,11 @@ R190.5, F(S43.3+R165.5-60) the same with 43.3 mm of straight flex track before t
 | Junction connections | 20 |
 | Crossings that fit | 26 |
 | Tiles (rotations merged) | 588: 48 symmetric + 270 L/R pairs |
-| Plain track tiles | 417 |
-| Turnouts tiles | 134 |
-| Double crossover tiles | 8 |
-| Crossings tiles | 29 |
+| Straight tiles (1 / 2 / 3+ tracks) | 5 (2 / 2 / 1) |
+| Curve tiles (1 / 2 / 3+ tracks) | 46 (3 / 17 / 26) |
+| Lane change tiles (1 / 2 / 3+ tracks) | 366 (8 / 109 / 249) |
+| Turnout tiles (1 / 2 / 3+ tracks) | 134 (6 / 60 / 68) |
+| Crossing tiles (1 / 2 / 3+ tracks) | 37 (8 / 23 / 6) |
 | Tiles with no printed curve | 54 |
 
 ## Step 1: connections
@@ -97,433 +98,485 @@ Best variant per junction and port pattern (up to 3 variants kept per pattern fo
 
 ## Step 2: tiles
 
+Grouped as the planner's palette will be (milestone 5.3 of [PLAN.md](../../PLAN.md)): by the tile's main feature, the
+strongest of its tracks (crossing > turnout > lane change > curve > straight; lane change means S-tracks and curves that
+change lane), then by number of tracks, simplest first. A tile and its mirror image are next to each other.
+
 ![All tiles](option-a-flex-gallery-3-lanes.svg)
 
 Stock track grey, printed curves blue.
 
-### Plain track (417)
+### Straight (5)
+
+#### 1 track (2)
 
 | ID | Tracks | Pieces | Fit error | Tightest curve | Printed | Mirror |
 |---|---|---|---|---|---|---|
-| ZAF001 | 60° curve, 2 lanes over W−1–SE−1 | 1× F(R163.2-60+S86.6) | 0.0 mm | R163.2 | 1 | ZAF002 |
-| ZAF002 | 60° curve, 2 lanes over W+1–SE+1 | 1× F(S86.6+R163.2-60) | 0.0 mm | R163.2 | 1 | ZAF001 |
-| ZAF003 | 60° curve, 1 lane over W−1–NE0 | 2× S25, 1× R195-30, 1× R220-30 | 0.1 mm | R195 | — | ZAF004 |
-| ZAF004 | 60° curve, 1 lane over W0–NE+1 | 2× S25, 1× R195-30, 1× R220-30 | 0.1 mm | R195 | — | ZAF003 |
-| ZAF005 | 60° curve W−1–NE+1 | 2× S25, 2× R220-30 | 0.1 mm | R220 | — | symmetric |
-| ZAF006 | S-curve, 1 lane W−1–E0 | 1× S55, 2× R490-13 | 0.5 mm | R490 | — | ZAF007 |
-| ZAF007 | S-curve, 1 lane W0–E+1 | 1× S55, 2× R490-13 | 0.5 mm | R490 | — | ZAF006 |
-| ZAF008 | straight W−1–E+1 | 1× S55, 1× S220 | 0.0 mm | — | — | symmetric |
-| ZAF009 | 60° curve, 1 lane over W−1–SE0 | 1× F(R188.2-60+S43.3) | 0.0 mm | R188.2 | 1 | ZAF010 |
-| ZAF010 | 60° curve, 1 lane over W0–SE+1 | 1× F(S43.3+R188.2-60) | 0.0 mm | R188.2 | 1 | ZAF009 |
-| ZAF011 | 60° curve W−1–SE+1 | 1× F(R213.2-60) | 0.0 mm | R213.2 | 1 | symmetric |
-| ZAF012 | 60° curve W0–SE0 | 2× S25, 2× R195-30 | 0.1 mm | R195 | — | symmetric |
-| ZAF013 | straight W0–E0 | 1× S55, 1× S220 | 0.0 mm | — | — | symmetric |
-| ZAF014 | 60° curve, 2 lanes over W−1–SE−1<br>60° curve, 1 lane over NE−1–W0 | 1× F(R163.2-60+S86.6), 1× F(S43.3+R188.2-60) | 0.0 mm | R163.2 | 2 | ZAF015 |
-| ZAF015 | 60° curve, 1 lane over W0–SE+1<br>60° curve, 2 lanes over NE+1–W+1 | 1× F(R188.2-60+S43.3), 1× F(S86.6+R163.2-60) | 0.0 mm | R163.2 | 2 | ZAF014 |
-| ZAF016 | 60° curve, 2 lanes over W−1–SE−1<br>60° curve NE0–W0 | 2× S25, 2× R195-30, 1× F(S86.6+R163.2-60) | 0.1 mm | R163.2 | 1 | ZAF017 |
-| ZAF017 | 60° curve W0–SE0<br>60° curve, 2 lanes over NE+1–W+1 | 2× S25, 2× R195-30, 1× F(R163.2-60+S86.6) | 0.1 mm | R163.2 | 1 | ZAF016 |
-| ZAF018 | 60° curve, 2 lanes over W−1–SE−1<br>60° curve, 1 lane over W0–NE+1 | 2× S25, 1× R195-30, 1× R220-30, 1× F(R163.2-60+S86.6) | 0.1 mm | R163.2 | 1 | ZAF019 |
-| ZAF019 | 60° curve, 1 lane over W−1–NE0<br>60° curve, 2 lanes over SE+1–NE+1 | 2× S25, 1× R195-30, 1× R220-30, 1× F(R163.2-60+S86.6) | 0.1 mm | R163.2 | 1 | ZAF018 |
-| ZAF020 | S-curve, 1 lane W−1–E0<br>60° curve, 2 lanes over E−1–NW−1 | 1× S55, 2× R490-13, 1× F(R163.2-60+S86.6) | 0.5 mm | R163.2 | 1 | ZAF021 |
-| ZAF021 | S-curve, 1 lane W0–E+1<br>60° curve, 2 lanes over NE+1–W+1 | 1× S55, 2× R490-13, 1× F(R163.2-60+S86.6) | 0.5 mm | R163.2 | 1 | ZAF020 |
-| ZAF022 | 60° curve, 2 lanes over W−1–SE−1<br>straight W0–E0 | 1× S55, 1× S220, 1× F(R163.2-60+S86.6) | 0.0 mm | R163.2 | 1 | ZAF023 |
-| ZAF023 | straight W0–E0<br>60° curve, 2 lanes over NE+1–W+1 | 1× S55, 1× S220, 1× F(S86.6+R163.2-60) | 0.0 mm | R163.2 | 1 | ZAF022 |
-| ZAF024 | 60° curve, 2 lanes over W−1–SE−1<br>S-curve, 1 lane W0–E+1 | 1× S55, 2× R490-13, 1× F(R163.2-60+S86.6) | 0.5 mm | R163.2 | 1 | ZAF025 |
-| ZAF025 | S-curve, 1 lane W−1–E0<br>60° curve, 2 lanes over SW+1–E+1 | 1× S55, 2× R490-13, 1× F(R163.2-60+S86.6) | 0.5 mm | R163.2 | 1 | ZAF024 |
-| ZAF026 | 60° curve, 2 lanes over W−1–SE−1<br>60° curve NE−1–W+1 | 1× F(R163.2-60+S86.6), 1× F(R213.2-60) | 0.0 mm | R163.2 | 2 | ZAF027 |
-| ZAF027 | 60° curve W−1–SE+1<br>60° curve, 2 lanes over NE+1–W+1 | 1× F(R213.2-60), 1× F(S86.6+R163.2-60) | 0.0 mm | R163.2 | 2 | ZAF026 |
-| ZAF028 | 60° curve, 2 lanes over W−1–SE−1<br>60° curve, 1 lane over NE0–W+1 | 1× F(R163.2-60+S86.6), 1× F(R188.2-60+S43.3) | 0.0 mm | R163.2 | 2 | ZAF029 |
-| ZAF029 | 60° curve, 1 lane over W−1–SE0<br>60° curve, 2 lanes over NE+1–W+1 | 1× F(S43.3+R188.2-60), 1× F(S86.6+R163.2-60) | 0.0 mm | R163.2 | 2 | ZAF028 |
-| ZAF030 | 60° curve, 2 lanes over W−1–SE−1<br>60° curve, 2 lanes over NE+1–W+1 | 1× F(R163.2-60+S86.6), 1× F(S86.6+R163.2-60) | 0.0 mm | R163.2 | 2 | symmetric |
-| ZAF031 | straight W−1–E+1<br>60° curve, 2 lanes over E−1–NW−1 | 1× S55, 1× S220, 1× F(R163.2-60+S86.6) | 0.0 mm | R163.2 | 1 | ZAF032 |
-| ZAF032 | straight W−1–E+1<br>60° curve, 2 lanes over NE+1–W+1 | 1× S55, 1× S220, 1× F(S86.6+R163.2-60) | 0.0 mm | R163.2 | 1 | ZAF031 |
-| ZAF033 | 60° curve, 2 lanes over W−1–SE−1<br>S-curve, 1 lane E0–W+1 | 1× S55, 2× R490-13, 1× F(R163.2-60+S86.6) | 0.5 mm | R163.2 | 1 | ZAF034 |
-| ZAF034 | S-curve, 1 lane W−1–E0<br>60° curve, 2 lanes over NE+1–W+1 | 1× S55, 2× R490-13, 1× F(R163.2-60+S86.6) | 0.5 mm | R163.2 | 1 | ZAF033 |
-| ZAF035 | 60° curve, 2 lanes over W−1–SE−1<br>60° curve, 2 lanes over E−1–NW−1 | 2× F(R163.2-60+S86.6) | 0.0 mm | R163.2 | 2 | ZAF036 |
-| ZAF036 | 60° curve, 2 lanes over W+1–SE+1<br>60° curve, 2 lanes over E+1–NW+1 | 2× F(S86.6+R163.2-60) | 0.0 mm | R163.2 | 2 | ZAF035 |
-| ZAF037 | 60° curve, 2 lanes over W−1–SE−1<br>60° curve, 1 lane over NW−1–E0 | 2× S25, 1× R195-30, 1× R220-30, 1× F(S86.6+R163.2-60) | 0.1 mm | R163.2 | 1 | ZAF038 |
-| ZAF038 | 60° curve, 1 lane over W0–NE+1<br>60° curve, 2 lanes over SW+1–E+1 | 2× S25, 1× R195-30, 1× R220-30, 1× F(R163.2-60+S86.6) | 0.1 mm | R163.2 | 1 | ZAF037 |
-| ZAF039 | 60° curve, 2 lanes over W−1–SE−1<br>60° curve NW−1–E+1 | 2× S25, 2× R220-30, 1× F(S86.6+R163.2-60) | 0.1 mm | R163.2 | 1 | ZAF040 |
-| ZAF040 | 60° curve W−1–NE+1<br>60° curve, 2 lanes over SW+1–E+1 | 2× S25, 2× R220-30, 1× F(R163.2-60+S86.6) | 0.1 mm | R163.2 | 1 | ZAF039 |
-| ZAF041 | 60° curve, 2 lanes over W−1–SE−1<br>60° curve, 1 lane over E−1–NW0 | 1× F(R163.2-60+S86.6), 1× F(S43.3+R188.2-60) | 0.0 mm | R163.2 | 2 | ZAF042 |
-| ZAF042 | 60° curve, 1 lane over W0–SE+1<br>60° curve, 2 lanes over E+1–NW+1 | 1× F(R188.2-60+S43.3), 1× F(S86.6+R163.2-60) | 0.0 mm | R163.2 | 2 | ZAF041 |
-| ZAF043 | 60° curve, 2 lanes over W−1–SE−1<br>60° curve E0–NW0 | 2× S25, 2× R195-30, 1× F(S86.6+R163.2-60) | 0.1 mm | R163.2 | 1 | ZAF044 |
-| ZAF044 | 60° curve W0–SE0<br>60° curve, 2 lanes over E+1–NW+1 | 2× S25, 2× R195-30, 1× F(R163.2-60+S86.6) | 0.1 mm | R163.2 | 1 | ZAF043 |
-| ZAF045 | 60° curve, 2 lanes over W−1–SE−1<br>60° curve, 1 lane over NW0–E+1 | 2× S25, 1× R195-30, 1× R220-30, 1× F(R163.2-60+S86.6) | 0.1 mm | R163.2 | 1 | ZAF046 |
-| ZAF046 | 60° curve, 1 lane over W−1–NE0<br>60° curve, 2 lanes over SW+1–E+1 | 2× S25, 1× R195-30, 1× R220-30, 1× F(R163.2-60+S86.6) | 0.1 mm | R163.2 | 1 | ZAF045 |
-| ZAF047 | 60° curve, 2 lanes over W−1–SE−1<br>60° curve E−1–NW+1 | 1× F(R163.2-60+S86.6), 1× F(R213.2-60) | 0.0 mm | R163.2 | 2 | ZAF048 |
-| ZAF048 | 60° curve W−1–SE+1<br>60° curve, 2 lanes over E+1–NW+1 | 1× F(R213.2-60), 1× F(S86.6+R163.2-60) | 0.0 mm | R163.2 | 2 | ZAF047 |
-| ZAF049 | 60° curve, 2 lanes over W−1–SE−1<br>60° curve, 1 lane over E0–NW+1 | 1× F(R163.2-60+S86.6), 1× F(R188.2-60+S43.3) | 0.0 mm | R163.2 | 2 | ZAF050 |
-| ZAF050 | 60° curve, 1 lane over W−1–SE0<br>60° curve, 2 lanes over E+1–NW+1 | 1× F(S43.3+R188.2-60), 1× F(S86.6+R163.2-60) | 0.0 mm | R163.2 | 2 | ZAF049 |
-| ZAF051 | 60° curve, 2 lanes over W−1–SE−1<br>60° curve, 2 lanes over E+1–NW+1 | 1× F(R163.2-60+S86.6), 1× F(S86.6+R163.2-60) | 0.0 mm | R163.2 | 2 | symmetric |
-| ZAF052 | 60° curve, 1 lane over W−1–SE0<br>60° curve, 1 lane over SE−1–W0 | 2× S25, 1× R195-30, 1× R220-30, 1× F(R188.2-60+S43.3) | 0.1 mm | R188.2 | 1 | ZAF053 |
-| ZAF053 | 60° curve, 1 lane over W0–SE+1<br>60° curve, 1 lane over SE0–W+1 | 2× S25, 1× R195-30, 1× R220-30, 1× F(S43.3+R188.2-60) | 0.1 mm | R188.2 | 1 | ZAF052 |
-| ZAF054 | 60° curve W−1–SE+1<br>60° curve, 1 lane over SE−1–W0 | 2× S25, 1× R195-30, 1× R220-30, 1× F(R213.2-60) | 0.1 mm | R195 | 1 | ZAF055 |
-| ZAF055 | 60° curve W−1–SE+1<br>60° curve, 1 lane over SE0–W+1 | 2× S25, 1× R195-30, 1× R220-30, 1× F(R213.2-60) | 0.1 mm | R195 | 1 | ZAF054 |
-| ZAF056 | 60° curve W−1–SE+1<br>60° curve, 1 lane over NE−1–SE0 | 2× S25, 1× R195-30, 1× R220-30, 1× F(R213.2-60) | 0.1 mm | R195 | 1 | ZAF057 |
-| ZAF057 | 60° curve W−1–SE+1<br>60° curve, 1 lane over W0–NE+1 | 2× S25, 1× R195-30, 1× R220-30, 1× F(R213.2-60) | 0.1 mm | R195 | 1 | ZAF056 |
-| ZAF058 | 60° curve, 1 lane over W−1–NE0<br>60° curve, 1 lane over SE0–NE+1 | 2× S25, 1× R195-30, 1× R220-30, 1× F(S43.3+R188.2-60) | 0.1 mm | R188.2 | 1 | ZAF059 |
-| ZAF059 | 60° curve, 1 lane over W−1–SE0<br>60° curve, 1 lane over W0–NE+1 | 2× S25, 1× R195-30, 1× R220-30, 1× F(R188.2-60+S43.3) | 0.1 mm | R188.2 | 1 | ZAF058 |
-| ZAF060 | straight W−1–E+1<br>60° curve, 1 lane over NW−1–E0 | 2× S25, 1× S55, 1× S220, 1× R195-30, 1× R220-30 | 0.1 mm | R195 | — | ZAF061 |
-| ZAF061 | straight W−1–E+1<br>60° curve, 1 lane over W0–NE+1 | 2× S25, 1× S55, 1× S220, 1× R195-30, 1× R220-30 | 0.1 mm | R195 | — | ZAF060 |
-| ZAF062 | 60° curve, 1 lane over W−1–NE0<br>S-curve, 1 lane SW0–NE+1 | 2× S25, 1× S55, 1× R195-30, 1× R220-30, 2× R490-13 | 0.5 mm | R195 | — | ZAF063 |
-| ZAF063 | S-curve, 1 lane W−1–E0<br>60° curve, 1 lane over W0–NE+1 | 2× S25, 1× S55, 1× R195-30, 1× R220-30, 2× R490-13 | 0.5 mm | R195 | — | ZAF062 |
-| ZAF064 | 60° curve, 1 lane over W−1–NE0<br>60° curve, 1 lane over E−1–SW0 | 4× S25, 2× R195-30, 2× R220-30 | 0.1 mm | R195 | — | ZAF065 |
-| ZAF065 | 60° curve, 1 lane over W0–NE+1<br>60° curve, 1 lane over E0–SW+1 | 4× S25, 2× R195-30, 2× R220-30 | 0.1 mm | R195 | — | ZAF064 |
-| ZAF066 | 60° curve, 1 lane over W−1–NE0<br>60° curve E−1–SW+1 | 4× S25, 1× R195-30, 3× R220-30 | 0.1 mm | R195 | — | ZAF067 |
-| ZAF067 | 60° curve W−1–NE+1<br>60° curve, 1 lane over E0–SW+1 | 4× S25, 1× R195-30, 3× R220-30 | 0.1 mm | R195 | — | ZAF066 |
-| ZAF068 | 60° curve, 1 lane over W−1–SE0<br>60° curve, 1 lane over NW−1–E0 | 2× S25, 1× R195-30, 1× R220-30, 1× F(R188.2-60+S43.3) | 0.1 mm | R188.2 | 1 | ZAF069 |
-| ZAF069 | 60° curve, 1 lane over W0–SE+1<br>60° curve, 1 lane over NW0–E+1 | 2× S25, 1× R195-30, 1× R220-30, 1× F(S43.3+R188.2-60) | 0.1 mm | R188.2 | 1 | ZAF068 |
-| ZAF070 | 60° curve, 1 lane over W−1–NE0<br>60° curve SW0–E0 | 4× S25, 3× R195-30, 1× R220-30 | 0.1 mm | R195 | — | ZAF071 |
-| ZAF071 | 60° curve W0–SE0<br>60° curve, 1 lane over NW0–E+1 | 4× S25, 3× R195-30, 1× R220-30 | 0.1 mm | R195 | — | ZAF070 |
-| ZAF072 | 60° curve, 1 lane over W−1–NE0<br>60° curve, 1 lane over E0–SW+1 | 4× S25, 2× R195-30, 2× R220-30 | 0.1 mm | R195 | — | symmetric |
-| ZAF073 | 60° curve W−1–SE+1<br>60° curve, 1 lane over NW−1–E0 | 2× S25, 1× R195-30, 1× R220-30, 1× F(R213.2-60) | 0.1 mm | R195 | 1 | ZAF074 |
-| ZAF074 | 60° curve W−1–SE+1<br>60° curve, 1 lane over NW0–E+1 | 2× S25, 1× R195-30, 1× R220-30, 1× F(R213.2-60) | 0.1 mm | R195 | 1 | ZAF073 |
-| ZAF075 | 60° curve, 1 lane over W−1–NE0<br>60° curve, 1 lane over SW0–E+1 | 2× S25, 1× R195-30, 1× R220-30, 1× F(S43.3+R188.2-60) | 0.1 mm | R188.2 | 1 | ZAF076 |
-| ZAF076 | 60° curve, 1 lane over W−1–SE0<br>60° curve, 1 lane over NW0–E+1 | 2× S25, 1× R195-30, 1× R220-30, 1× F(R188.2-60+S43.3) | 0.1 mm | R188.2 | 1 | ZAF075 |
-| ZAF077 | 60° curve, 1 lane over W−1–SE0<br>60° curve SE−1–W+1 | 2× S25, 2× R220-30, 1× F(R188.2-60+S43.3) | 0.1 mm | R188.2 | 1 | ZAF078 |
-| ZAF078 | 60° curve W−1–NE+1<br>60° curve, 1 lane over NE0–W+1 | 2× S25, 2× R220-30, 1× F(S43.3+R188.2-60) | 0.1 mm | R188.2 | 1 | ZAF077 |
-| ZAF079 | 60° curve W−1–NE+1<br>60° curve NE0–W0 | 4× S25, 2× R195-30, 2× R220-30 | 0.1 mm | R195 | — | symmetric |
-| ZAF080 | 60° curve W−1–SE+1<br>60° curve SE−1–W+1 | 2× S25, 2× R220-30, 1× F(R213.2-60) | 0.1 mm | R213.2 | 1 | symmetric |
-| ZAF081 | 60° curve, 1 lane over W−1–SE0<br>60° curve NW−1–E+1 | 2× S25, 2× R220-30, 1× F(R188.2-60+S43.3) | 0.1 mm | R188.2 | 1 | ZAF082 |
-| ZAF082 | 60° curve W−1–NE+1<br>60° curve, 1 lane over SW0–E+1 | 2× S25, 2× R220-30, 1× F(S43.3+R188.2-60) | 0.1 mm | R188.2 | 1 | ZAF081 |
-| ZAF083 | 60° curve W−1–NE+1<br>60° curve SW0–E0 | 4× S25, 2× R195-30, 2× R220-30 | 0.1 mm | R195 | — | symmetric |
-| ZAF084 | 60° curve W−1–SE+1<br>60° curve NW−1–E+1 | 2× S25, 2× R220-30, 1× F(R213.2-60) | 0.1 mm | R213.2 | 1 | symmetric |
-| ZAF085 | S-curve, 1 lane W−1–E0<br>60° curve, 1 lane over NE−1–W0 | 1× S55, 2× R490-13, 1× F(S43.3+R188.2-60) | 0.5 mm | R188.2 | 1 | ZAF086 |
-| ZAF086 | S-curve, 1 lane W0–E+1<br>60° curve, 1 lane over E0–NW+1 | 1× S55, 2× R490-13, 1× F(R188.2-60+S43.3) | 0.5 mm | R188.2 | 1 | ZAF085 |
-| ZAF087 | S-curve, 1 lane W−1–E0<br>60° curve NE0–W0 | 2× S25, 1× S55, 2× R195-30, 2× R490-13 | 0.5 mm | R195 | — | ZAF088 |
-| ZAF088 | S-curve, 1 lane W0–E+1<br>60° curve E0–NW0 | 2× S25, 1× S55, 2× R195-30, 2× R490-13 | 0.5 mm | R195 | — | ZAF087 |
-| ZAF089 | S-curve, 1 lane W−1–E0<br>S-curve, 1 lane E−1–W0 | 2× S55, 4× R490-13 | 0.5 mm | R490 | — | ZAF090 |
-| ZAF090 | S-curve, 1 lane W0–E+1<br>S-curve, 1 lane E0–W+1 | 2× S55, 4× R490-13 | 0.5 mm | R490 | — | ZAF089 |
-| ZAF091 | S-curve, 1 lane W−1–E0<br>60° curve NE−1–W+1 | 1× S55, 2× R490-13, 1× F(R213.2-60) | 0.5 mm | R213.2 | 1 | ZAF092 |
-| ZAF092 | 60° curve W−1–SE+1<br>S-curve, 1 lane E0–W+1 | 1× S55, 2× R490-13, 1× F(R213.2-60) | 0.5 mm | R213.2 | 1 | ZAF091 |
-| ZAF093 | S-curve, 1 lane W−1–E0<br>60° curve, 1 lane over NE0–W+1 | 1× S55, 2× R490-13, 1× F(R188.2-60+S43.3) | 0.5 mm | R188.2 | 1 | ZAF094 |
-| ZAF094 | 60° curve, 1 lane over W−1–SE0<br>S-curve, 1 lane E0–W+1 | 1× S55, 2× R490-13, 1× F(S43.3+R188.2-60) | 0.5 mm | R188.2 | 1 | ZAF093 |
-| ZAF095 | S-curve, 1 lane W−1–E0<br>straight E−1–W+1 | 2× S55, 1× S220, 2× R490-13 | 0.5 mm | R490 | — | ZAF096 |
-| ZAF096 | straight W−1–E+1<br>S-curve, 1 lane E0–W+1 | 2× S55, 1× S220, 2× R490-13 | 0.5 mm | R490 | — | ZAF095 |
-| ZAF097 | S-curve, 1 lane W−1–E0<br>60° curve, 1 lane over E−1–NW0 | 1× S55, 2× R490-13, 1× F(S43.3+R188.2-60) | 0.5 mm | R188.2 | 1 | ZAF098 |
-| ZAF098 | S-curve, 1 lane W0–E+1<br>60° curve, 1 lane over NE0–W+1 | 1× S55, 2× R490-13, 1× F(R188.2-60+S43.3) | 0.5 mm | R188.2 | 1 | ZAF097 |
-| ZAF099 | S-curve, 1 lane W−1–E0<br>60° curve E−1–NW+1 | 1× S55, 2× R490-13, 1× F(R213.2-60) | 0.5 mm | R213.2 | 1 | ZAF100 |
-| ZAF100 | 60° curve W−1–SE+1<br>S-curve, 1 lane SE0–NW+1 | 1× S55, 2× R490-13, 1× F(R213.2-60) | 0.5 mm | R213.2 | 1 | ZAF099 |
-| ZAF101 | S-curve, 1 lane W−1–E0<br>60° curve SW−1–E+1 | 1× S55, 2× R490-13, 1× F(R213.2-60) | 0.5 mm | R213.2 | 1 | ZAF102 |
-| ZAF102 | 60° curve W−1–SE+1<br>S-curve, 1 lane W0–E+1 | 1× S55, 2× R490-13, 1× F(R213.2-60) | 0.5 mm | R213.2 | 1 | ZAF101 |
-| ZAF103 | S-curve, 1 lane W−1–E0<br>60° curve, 1 lane over SW0–E+1 | 1× S55, 2× R490-13, 1× F(R188.2-60+S43.3) | 0.5 mm | R188.2 | 1 | ZAF104 |
-| ZAF104 | 60° curve, 1 lane over W−1–SE0<br>S-curve, 1 lane W0–E+1 | 1× S55, 2× R490-13, 1× F(S43.3+R188.2-60) | 0.5 mm | R188.2 | 1 | ZAF103 |
-| ZAF105 | straight W−1–E+1<br>60° curve, 1 lane over NE−1–W0 | 1× S55, 1× S220, 1× F(R188.2-60+S43.3) | 0.0 mm | R188.2 | 1 | ZAF106 |
-| ZAF106 | straight W−1–E+1<br>60° curve, 1 lane over E0–NW+1 | 1× S55, 1× S220, 1× F(S43.3+R188.2-60) | 0.0 mm | R188.2 | 1 | ZAF105 |
-| ZAF107 | straight W−1–E+1<br>60° curve NE0–W0 | 2× S25, 1× S55, 1× S220, 2× R195-30 | 0.1 mm | R195 | — | ZAF108 |
-| ZAF108 | straight W−1–E+1<br>60° curve E0–NW0 | 2× S25, 1× S55, 1× S220, 2× R195-30 | 0.1 mm | R195 | — | ZAF107 |
-| ZAF109 | straight W−1–E+1<br>straight W0–E0 | 2× S55, 2× S220 | 0.0 mm | — | — | symmetric |
-| ZAF110 | straight W−1–E+1<br>60° curve NE−1–W+1 | 1× S55, 1× S220, 1× F(R213.2-60) | 0.0 mm | R213.2 | 1 | ZAF111 |
-| ZAF111 | straight W−1–E+1<br>60° curve E−1–NW+1 | 1× S55, 1× S220, 1× F(R213.2-60) | 0.0 mm | R213.2 | 1 | ZAF110 |
-| ZAF112 | straight W−1–E+1<br>60° curve, 1 lane over NE0–W+1 | 1× S55, 1× S220, 1× F(S43.3+R188.2-60) | 0.0 mm | R188.2 | 1 | ZAF113 |
-| ZAF113 | straight W−1–E+1<br>60° curve, 1 lane over E−1–NW0 | 1× S55, 1× S220, 1× F(R188.2-60+S43.3) | 0.0 mm | R188.2 | 1 | ZAF112 |
-| ZAF114 | straight W−1–E+1<br>straight E−1–W+1 | 2× S55, 2× S220 | 0.0 mm | — | — | symmetric |
-| ZAF115 | 60° curve, 1 lane over W−1–SE0<br>60° curve, 1 lane over NE−1–W0 | 2× F(R188.2-60+S43.3) | 0.0 mm | R188.2 | 2 | ZAF116 |
-| ZAF116 | 60° curve, 1 lane over W0–SE+1<br>60° curve, 1 lane over NE0–W+1 | 2× F(S43.3+R188.2-60) | 0.0 mm | R188.2 | 2 | ZAF115 |
-| ZAF117 | 60° curve, 1 lane over W−1–SE0<br>60° curve NE0–W0 | 2× S25, 2× R195-30, 1× F(R188.2-60+S43.3) | 0.1 mm | R188.2 | 1 | ZAF118 |
-| ZAF118 | 60° curve W0–SE0<br>60° curve, 1 lane over NE0–W+1 | 2× S25, 2× R195-30, 1× F(S43.3+R188.2-60) | 0.1 mm | R188.2 | 1 | ZAF117 |
-| ZAF119 | 60° curve, 1 lane over W−1–SE0<br>straight W0–E0 | 1× S55, 1× S220, 1× F(R188.2-60+S43.3) | 0.0 mm | R188.2 | 1 | ZAF120 |
-| ZAF120 | straight W0–E0<br>60° curve, 1 lane over NE0–W+1 | 1× S55, 1× S220, 1× F(S43.3+R188.2-60) | 0.0 mm | R188.2 | 1 | ZAF119 |
-| ZAF121 | 60° curve, 1 lane over W−1–SE0<br>60° curve NE−1–W+1 | 1× F(R213.2-60), 1× F(S43.3+R188.2-60) | 0.0 mm | R188.2 | 2 | ZAF122 |
-| ZAF122 | 60° curve W−1–SE+1<br>60° curve, 1 lane over NE0–W+1 | 1× F(R188.2-60+S43.3), 1× F(R213.2-60) | 0.0 mm | R188.2 | 2 | ZAF121 |
-| ZAF123 | 60° curve, 1 lane over W−1–SE0<br>60° curve, 1 lane over NE0–W+1 | 1× F(R188.2-60+S43.3), 1× F(S43.3+R188.2-60) | 0.0 mm | R188.2 | 2 | symmetric |
-| ZAF124 | 60° curve, 1 lane over W−1–SE0<br>60° curve, 1 lane over E−1–NW0 | 2× F(R188.2-60+S43.3) | 0.0 mm | R188.2 | 2 | ZAF125 |
-| ZAF125 | 60° curve, 1 lane over W0–SE+1<br>60° curve, 1 lane over E0–NW+1 | 2× F(S43.3+R188.2-60) | 0.0 mm | R188.2 | 2 | ZAF124 |
-| ZAF126 | 60° curve, 1 lane over W−1–SE0<br>60° curve E0–NW0 | 2× S25, 2× R195-30, 1× F(R188.2-60+S43.3) | 0.1 mm | R188.2 | 1 | ZAF127 |
-| ZAF127 | 60° curve W0–SE0<br>60° curve, 1 lane over E0–NW+1 | 2× S25, 2× R195-30, 1× F(S43.3+R188.2-60) | 0.1 mm | R188.2 | 1 | ZAF126 |
-| ZAF128 | 60° curve, 1 lane over W−1–SE0<br>60° curve E−1–NW+1 | 1× F(R213.2-60), 1× F(S43.3+R188.2-60) | 0.0 mm | R188.2 | 2 | ZAF129 |
-| ZAF129 | 60° curve W−1–SE+1<br>60° curve, 1 lane over E0–NW+1 | 1× F(R188.2-60+S43.3), 1× F(R213.2-60) | 0.0 mm | R188.2 | 2 | ZAF128 |
-| ZAF130 | 60° curve, 1 lane over W−1–SE0<br>60° curve, 1 lane over E0–NW+1 | 1× F(R188.2-60+S43.3), 1× F(S43.3+R188.2-60) | 0.0 mm | R188.2 | 2 | symmetric |
-| ZAF131 | 60° curve, 1 lane over W−1–SE0<br>60° curve SE−1–NE+1 | 1× F(R213.2-60), 1× F(S43.3+R188.2-60) | 0.0 mm | R188.2 | 2 | ZAF132 |
-| ZAF132 | 60° curve W−1–SE+1<br>60° curve, 1 lane over SE0–NE+1 | 1× F(R188.2-60+S43.3), 1× F(R213.2-60) | 0.0 mm | R188.2 | 2 | ZAF131 |
-| ZAF133 | 60° curve W−1–SE+1<br>60° curve NE0–W0 | 2× S25, 2× R195-30, 1× F(R213.2-60) | 0.1 mm | R195 | 1 | ZAF134 |
-| ZAF134 | 60° curve W−1–SE+1<br>60° curve SE0–NE0 | 2× S25, 2× R195-30, 1× F(R213.2-60) | 0.1 mm | R195 | 1 | ZAF133 |
-| ZAF135 | 60° curve W−1–SE+1<br>straight W0–E0 | 1× S55, 1× S220, 1× F(R213.2-60) | 0.0 mm | R213.2 | 1 | ZAF136 |
-| ZAF136 | 60° curve W−1–SE+1<br>straight NW0–SE0 | 1× S55, 1× S220, 1× F(R213.2-60) | 0.0 mm | R213.2 | 1 | ZAF135 |
-| ZAF137 | 60° curve W−1–SE+1<br>60° curve W0–SE0 | 2× S25, 2× R195-30, 1× F(R213.2-60) | 0.1 mm | R195 | 1 | symmetric |
-| ZAF138 | 60° curve W−1–SE+1<br>60° curve NE−1–W+1 | 2× F(R213.2-60) | 0.0 mm | R213.2 | 2 | symmetric |
-| ZAF139 | 60° curve W−1–SE+1<br>60° curve E0–NW0 | 2× S25, 2× R195-30, 1× F(R213.2-60) | 0.1 mm | R195 | 1 | symmetric |
-| ZAF140 | 60° curve W−1–SE+1<br>60° curve E−1–NW+1 | 2× F(R213.2-60) | 0.0 mm | R213.2 | 2 | symmetric |
-| ZAF141 | 60° curve W0–SE0<br>60° curve E0–NW0 | 4× S25, 4× R195-30 | 0.1 mm | R195 | — | symmetric |
-| ZAF142 | 60° curve, 2 lanes over W−1–SE−1<br>60° curve NE−1–W+1<br>60° curve NE0–W0 | 2× S25, 2× R195-30, 1× F(R163.2-60+S86.6), 1× F(R213.2-60) | 0.1 mm | R163.2 | 2 | ZAF143 |
-| ZAF143 | 60° curve W−1–SE+1<br>60° curve W0–SE0<br>60° curve, 2 lanes over NE+1–W+1 | 2× S25, 2× R195-30, 1× F(R213.2-60), 1× F(S86.6+R163.2-60) | 0.1 mm | R163.2 | 2 | ZAF142 |
-| ZAF144 | 60° curve, 2 lanes over W−1–SE−1<br>60° curve NE−1–W+1<br>60° curve, 1 lane over W0–NE+1 | 2× S25, 1× R195-30, 1× R220-30, 1× F(R163.2-60+S86.6), 1× F(R213.2-60) | 0.1 mm | R163.2 | 2 | ZAF145 |
-| ZAF145 | 60° curve W−1–SE+1<br>60° curve, 1 lane over SE−1–W0<br>60° curve, 2 lanes over NE+1–W+1 | 2× S25, 1× R195-30, 1× R220-30, 1× F(R213.2-60), 1× F(S86.6+R163.2-60) | 0.1 mm | R163.2 | 2 | ZAF144 |
-| ZAF146 | 60° curve, 2 lanes over W−1–SE−1<br>60° curve, 1 lane over NE0–W+1<br>60° curve, 1 lane over W0–NE+1 | 2× S25, 1× R195-30, 1× R220-30, 1× F(R163.2-60+S86.6), 1× F(R188.2-60+S43.3) | 0.1 mm | R163.2 | 2 | ZAF147 |
-| ZAF147 | 60° curve, 1 lane over W−1–SE0<br>60° curve, 1 lane over SE−1–W0<br>60° curve, 2 lanes over NE+1–W+1 | 2× S25, 1× R195-30, 1× R220-30, 1× F(S43.3+R188.2-60), 1× F(S86.6+R163.2-60) | 0.1 mm | R163.2 | 2 | ZAF146 |
-| ZAF148 | S-curve, 1 lane W−1–E0<br>60° curve, 2 lanes over E−1–NW−1<br>60° curve SW−1–E+1 | 1× S55, 2× R490-13, 1× F(R163.2-60+S86.6), 1× F(R213.2-60) | 0.5 mm | R163.2 | 2 | ZAF149 |
-| ZAF149 | 60° curve W−1–SE+1<br>S-curve, 1 lane W0–E+1<br>60° curve, 2 lanes over NE+1–W+1 | 1× S55, 2× R490-13, 1× F(R213.2-60), 1× F(S86.6+R163.2-60) | 0.5 mm | R163.2 | 2 | ZAF148 |
-| ZAF150 | S-curve, 1 lane W−1–E0<br>60° curve, 2 lanes over E−1–NW−1<br>60° curve, 1 lane over SW0–E+1 | 1× S55, 2× R490-13, 1× F(S43.3+R188.2-60), 1× F(S86.6+R163.2-60) | 0.5 mm | R163.2 | 2 | ZAF151 |
-| ZAF151 | 60° curve, 1 lane over W−1–SE0<br>S-curve, 1 lane W0–E+1<br>60° curve, 2 lanes over NE+1–W+1 | 1× S55, 2× R490-13, 1× F(R163.2-60+S86.6), 1× F(S43.3+R188.2-60) | 0.5 mm | R163.2 | 2 | ZAF150 |
-| ZAF152 | S-curve, 1 lane W−1–E0<br>60° curve, 2 lanes over E−1–NW−1<br>60° curve, 2 lanes over SW+1–E+1 | 1× S55, 2× R490-13, 1× F(R163.2-60+S86.6), 1× F(S86.6+R163.2-60) | 0.5 mm | R163.2 | 2 | ZAF153 |
-| ZAF153 | 60° curve, 2 lanes over W−1–SE−1<br>S-curve, 1 lane W0–E+1<br>60° curve, 2 lanes over NE+1–W+1 | 1× S55, 2× R490-13, 1× F(R163.2-60+S86.6), 1× F(S86.6+R163.2-60) | 0.5 mm | R163.2 | 2 | ZAF152 |
-| ZAF154 | 60° curve, 2 lanes over W−1–SE−1<br>60° curve NE−1–W+1<br>straight W0–E0 | 1× S55, 1× S220, 1× F(R163.2-60+S86.6), 1× F(R213.2-60) | 0.0 mm | R163.2 | 2 | ZAF155 |
-| ZAF155 | 60° curve W−1–SE+1<br>straight W0–E0<br>60° curve, 2 lanes over NE+1–W+1 | 1× S55, 1× S220, 1× F(R213.2-60), 1× F(S86.6+R163.2-60) | 0.0 mm | R163.2 | 2 | ZAF154 |
-| ZAF156 | 60° curve, 2 lanes over W−1–SE−1<br>straight W0–E0<br>60° curve, 1 lane over NE0–W+1 | 1× S55, 1× S220, 1× F(R163.2-60+S86.6), 1× F(S43.3+R188.2-60) | 0.0 mm | R163.2 | 2 | ZAF157 |
-| ZAF157 | 60° curve, 1 lane over W−1–SE0<br>straight W0–E0<br>60° curve, 2 lanes over NE+1–W+1 | 1× S55, 1× S220, 1× F(R188.2-60+S43.3), 1× F(S86.6+R163.2-60) | 0.0 mm | R163.2 | 2 | ZAF156 |
-| ZAF158 | 60° curve, 2 lanes over W−1–SE−1<br>straight W0–E0<br>60° curve, 2 lanes over NE+1–W+1 | 1× S55, 1× S220, 2× F(S86.6+R163.2-60) | 0.0 mm | R163.2 | 2 | symmetric |
-| ZAF159 | straight W−1–E+1<br>60° curve, 2 lanes over E−1–NW−1<br>straight W0–E0 | 2× S55, 2× S220, 1× F(R163.2-60+S86.6) | 0.0 mm | R163.2 | 1 | ZAF160 |
-| ZAF160 | straight W−1–E+1<br>straight W0–E0<br>60° curve, 2 lanes over NE+1–W+1 | 2× S55, 2× S220, 1× F(S86.6+R163.2-60) | 0.0 mm | R163.2 | 1 | ZAF159 |
-| ZAF161 | 60° curve, 2 lanes over W−1–SE−1<br>60° curve, 2 lanes over E−1–NW−1<br>straight W0–E0 | 1× S55, 1× S220, 2× F(R163.2-60+S86.6) | 0.0 mm | R163.2 | 2 | ZAF162 |
-| ZAF162 | straight W0–E0<br>60° curve, 2 lanes over NE+1–W+1<br>60° curve, 2 lanes over SW+1–E+1 | 1× S55, 1× S220, 2× F(R163.2-60+S86.6) | 0.0 mm | R163.2 | 2 | ZAF161 |
-| ZAF163 | 60° curve, 2 lanes over W−1–SE−1<br>60° curve, 1 lane over E−1–NW0<br>straight W0–E0 | 1× S55, 1× S220, 1× F(R163.2-60+S86.6), 1× F(S43.3+R188.2-60) | 0.0 mm | R163.2 | 2 | ZAF164 |
-| ZAF164 | straight W0–E0<br>60° curve, 1 lane over NE0–W+1<br>60° curve, 2 lanes over SW+1–E+1 | 1× S55, 1× S220, 1× F(S43.3+R188.2-60), 1× F(S86.6+R163.2-60) | 0.0 mm | R163.2 | 2 | ZAF163 |
-| ZAF165 | 60° curve, 2 lanes over W−1–SE−1<br>60° curve E−1–NW+1<br>straight W0–E0 | 1× S55, 1× S220, 1× F(R163.2-60+S86.6), 1× F(R213.2-60) | 0.0 mm | R163.2 | 2 | ZAF166 |
-| ZAF166 | 60° curve W−1–SE+1<br>straight NW0–SE0<br>60° curve, 2 lanes over E+1–NW+1 | 1× S55, 1× S220, 1× F(R213.2-60), 1× F(S86.6+R163.2-60) | 0.0 mm | R163.2 | 2 | ZAF165 |
-| ZAF167 | 60° curve, 2 lanes over W−1–SE−1<br>60° curve NE−1–W+1<br>S-curve, 1 lane W0–E+1 | 1× S55, 2× R490-13, 1× F(R163.2-60+S86.6), 1× F(R213.2-60) | 0.5 mm | R163.2 | 2 | ZAF168 |
-| ZAF168 | S-curve, 1 lane W−1–E0<br>60° curve E−1–NW+1<br>60° curve, 2 lanes over SW+1–E+1 | 1× S55, 2× R490-13, 1× F(R213.2-60), 1× F(S86.6+R163.2-60) | 0.5 mm | R163.2 | 2 | ZAF167 |
-| ZAF169 | 60° curve, 2 lanes over W−1–SE−1<br>S-curve, 1 lane W0–E+1<br>60° curve, 1 lane over NE0–W+1 | 1× S55, 2× R490-13, 1× F(S43.3+R188.2-60), 1× F(S86.6+R163.2-60) | 0.5 mm | R163.2 | 2 | ZAF170 |
-| ZAF170 | S-curve, 1 lane W−1–E0<br>60° curve, 1 lane over E−1–NW0<br>60° curve, 2 lanes over SW+1–E+1 | 1× S55, 2× R490-13, 1× F(R163.2-60+S86.6), 1× F(S43.3+R188.2-60) | 0.5 mm | R163.2 | 2 | ZAF169 |
-| ZAF171 | straight W−1–E+1<br>60° curve, 2 lanes over E−1–NW−1<br>S-curve, 1 lane E0–W+1 | 2× S55, 1× S220, 2× R490-13, 1× F(R163.2-60+S86.6) | 0.5 mm | R163.2 | 1 | ZAF172 |
-| ZAF172 | S-curve, 1 lane W−1–E0<br>straight E−1–W+1<br>60° curve, 2 lanes over SW+1–E+1 | 2× S55, 1× S220, 2× R490-13, 1× F(S86.6+R163.2-60) | 0.5 mm | R163.2 | 1 | ZAF171 |
-| ZAF173 | 60° curve, 2 lanes over W−1–SE−1<br>S-curve, 1 lane W0–E+1<br>S-curve, 1 lane E0–W+1 | 2× S55, 4× R490-13, 1× F(R163.2-60+S86.6) | 0.5 mm | R163.2 | 1 | ZAF174 |
-| ZAF174 | S-curve, 1 lane W−1–E0<br>S-curve, 1 lane E−1–W0<br>60° curve, 2 lanes over NE+1–W+1 | 2× S55, 4× R490-13, 1× F(R163.2-60+S86.6) | 0.5 mm | R163.2 | 1 | ZAF173 |
-| ZAF175 | 60° curve, 2 lanes over W−1–SE−1<br>60° curve, 2 lanes over E−1–NW−1<br>S-curve, 1 lane W0–E+1 | 1× S55, 2× R490-13, 2× F(R163.2-60+S86.6) | 0.5 mm | R163.2 | 2 | ZAF176 |
-| ZAF176 | S-curve, 1 lane W−1–E0<br>60° curve, 2 lanes over NE+1–W+1<br>60° curve, 2 lanes over SW+1–E+1 | 1× S55, 2× R490-13, 1× F(R163.2-60+S86.6), 1× F(S86.6+R163.2-60) | 0.5 mm | R163.2 | 2 | ZAF175 |
-| ZAF177 | 60° curve, 2 lanes over W−1–SE−1<br>60° curve, 1 lane over E−1–NW0<br>S-curve, 1 lane W0–E+1 | 1× S55, 2× R490-13, 1× F(R163.2-60+S86.6), 1× F(S43.3+R188.2-60) | 0.5 mm | R163.2 | 2 | ZAF178 |
-| ZAF178 | S-curve, 1 lane W−1–E0<br>60° curve, 1 lane over NE0–W+1<br>60° curve, 2 lanes over SW+1–E+1 | 1× S55, 2× R490-13, 1× F(R163.2-60+S86.6), 1× F(R188.2-60+S43.3) | 0.5 mm | R163.2 | 2 | ZAF177 |
-| ZAF179 | 60° curve, 2 lanes over W−1–SE−1<br>S-curve, 1 lane W0–E+1<br>60° curve E0–NW0 | 2× S25, 1× S55, 2× R195-30, 2× R490-13, 1× F(R163.2-60+S86.6) | 0.5 mm | R163.2 | 1 | ZAF180 |
-| ZAF180 | S-curve, 1 lane W−1–E0<br>60° curve NE0–W0<br>60° curve, 2 lanes over SW+1–E+1 | 2× S25, 1× S55, 2× R195-30, 2× R490-13, 1× F(S86.6+R163.2-60) | 0.5 mm | R163.2 | 1 | ZAF179 |
-| ZAF181 | 60° curve, 2 lanes over W−1–SE−1<br>60° curve E−1–NW+1<br>S-curve, 1 lane W0–E+1 | 1× S55, 2× R490-13, 1× F(R163.2-60+S86.6), 1× F(R213.2-60) | 0.5 mm | R163.2 | 2 | ZAF182 |
-| ZAF182 | S-curve, 1 lane W−1–E0<br>60° curve NE−1–W+1<br>60° curve, 2 lanes over SW+1–E+1 | 1× S55, 2× R490-13, 1× F(R213.2-60), 1× F(S86.6+R163.2-60) | 0.5 mm | R163.2 | 2 | ZAF181 |
-| ZAF183 | 60° curve, 2 lanes over W−1–SE−1<br>S-curve, 1 lane W0–E+1<br>60° curve, 1 lane over E0–NW+1 | 1× S55, 2× R490-13, 1× F(S43.3+R188.2-60), 1× F(S86.6+R163.2-60) | 0.5 mm | R163.2 | 2 | ZAF184 |
-| ZAF184 | S-curve, 1 lane W−1–E0<br>60° curve, 1 lane over NE−1–W0<br>60° curve, 2 lanes over SW+1–E+1 | 1× S55, 2× R490-13, 1× F(R163.2-60+S86.6), 1× F(S43.3+R188.2-60) | 0.5 mm | R163.2 | 2 | ZAF183 |
-| ZAF185 | 60° curve, 2 lanes over W−1–SE−1<br>60° curve, 1 lane over E−1–NW0<br>S-curve, 1 lane E0–W+1 | 1× S55, 2× R490-13, 1× F(R163.2-60+S86.6), 1× F(S43.3+R188.2-60) | 0.5 mm | R163.2 | 2 | ZAF186 |
-| ZAF186 | S-curve, 1 lane W−1–E0<br>60° curve, 1 lane over SW0–E+1<br>60° curve, 2 lanes over NE+1–W+1 | 1× S55, 2× R490-13, 1× F(R163.2-60+S86.6), 1× F(R188.2-60+S43.3) | 0.5 mm | R163.2 | 2 | ZAF185 |
-| ZAF187 | 60° curve, 2 lanes over W−1–SE−1<br>60° curve E−1–NW+1<br>S-curve, 1 lane E0–W+1 | 1× S55, 2× R490-13, 1× F(R163.2-60+S86.6), 1× F(R213.2-60) | 0.5 mm | R163.2 | 2 | ZAF188 |
-| ZAF188 | S-curve, 1 lane W−1–E0<br>60° curve SW−1–E+1<br>60° curve, 2 lanes over NE+1–W+1 | 1× S55, 2× R490-13, 1× F(R213.2-60), 1× F(S86.6+R163.2-60) | 0.5 mm | R163.2 | 2 | ZAF187 |
-| ZAF189 | 60° curve, 2 lanes over W−1–SE−1<br>60° curve, 1 lane over E−1–NW0<br>60° curve, 1 lane over NW−1–E0 | 2× S25, 1× R195-30, 1× R220-30, 1× F(R163.2-60+S86.6), 1× F(S43.3+R188.2-60) | 0.1 mm | R163.2 | 2 | ZAF190 |
-| ZAF190 | 60° curve, 1 lane over W0–SE+1<br>60° curve, 1 lane over SE0–W+1<br>60° curve, 2 lanes over E+1–NW+1 | 2× S25, 1× R195-30, 1× R220-30, 1× F(S43.3+R188.2-60), 1× F(S86.6+R163.2-60) | 0.1 mm | R163.2 | 2 | ZAF189 |
-| ZAF191 | 60° curve, 2 lanes over W−1–SE−1<br>60° curve E−1–NW+1<br>60° curve, 1 lane over NW−1–E0 | 2× S25, 1× R195-30, 1× R220-30, 1× F(R163.2-60+S86.6), 1× F(R213.2-60) | 0.1 mm | R163.2 | 2 | ZAF192 |
-| ZAF192 | 60° curve W−1–SE+1<br>60° curve, 1 lane over SE0–W+1<br>60° curve, 2 lanes over E+1–NW+1 | 2× S25, 1× R195-30, 1× R220-30, 1× F(R163.2-60+S86.6), 1× F(R213.2-60) | 0.1 mm | R163.2 | 2 | ZAF191 |
-| ZAF193 | 60° curve, 2 lanes over W−1–SE−1<br>60° curve, 1 lane over E−1–NW0<br>60° curve NW−1–E+1 | 2× S25, 2× R220-30, 1× F(R163.2-60+S86.6), 1× F(S43.3+R188.2-60) | 0.1 mm | R163.2 | 2 | ZAF194 |
-| ZAF194 | 60° curve W−1–NE+1<br>60° curve, 1 lane over NE0–W+1<br>60° curve, 2 lanes over SW+1–E+1 | 2× S25, 2× R220-30, 1× F(R188.2-60+S43.3), 1× F(S86.6+R163.2-60) | 0.1 mm | R163.2 | 2 | ZAF193 |
-| ZAF195 | 60° curve, 2 lanes over W−1–SE−1<br>60° curve NW−1–E+1<br>60° curve E0–NW0 | 4× S25, 2× R195-30, 2× R220-30, 1× F(S86.6+R163.2-60) | 0.1 mm | R163.2 | 1 | ZAF196 |
-| ZAF196 | 60° curve W−1–NE+1<br>60° curve NE0–W0<br>60° curve, 2 lanes over SW+1–E+1 | 4× S25, 2× R195-30, 2× R220-30, 1× F(R163.2-60+S86.6) | 0.1 mm | R163.2 | 1 | ZAF195 |
-| ZAF197 | 60° curve, 2 lanes over W−1–SE−1<br>60° curve E−1–NW+1<br>60° curve NW−1–E+1 | 2× S25, 2× R220-30, 1× F(R163.2-60+S86.6), 1× F(R213.2-60) | 0.1 mm | R163.2 | 2 | ZAF198 |
-| ZAF198 | 60° curve W−1–SE+1<br>60° curve SE−1–W+1<br>60° curve, 2 lanes over E+1–NW+1 | 2× S25, 2× R220-30, 1× F(R213.2-60), 1× F(S86.6+R163.2-60) | 0.1 mm | R163.2 | 2 | ZAF197 |
-| ZAF199 | 60° curve, 2 lanes over W−1–SE−1<br>60° curve NW−1–E+1<br>60° curve, 1 lane over E0–NW+1 | 2× S25, 2× R220-30, 1× F(S43.3+R188.2-60), 1× F(S86.6+R163.2-60) | 0.1 mm | R163.2 | 2 | ZAF200 |
-| ZAF200 | 60° curve, 1 lane over W−1–SE0<br>60° curve SE−1–W+1<br>60° curve, 2 lanes over E+1–NW+1 | 2× S25, 2× R220-30, 1× F(S43.3+R188.2-60), 1× F(S86.6+R163.2-60) | 0.1 mm | R163.2 | 2 | ZAF199 |
-| ZAF201 | 60° curve, 2 lanes over W−1–SE−1<br>60° curve E−1–NW+1<br>60° curve E0–NW0 | 2× S25, 2× R195-30, 1× F(R163.2-60+S86.6), 1× F(R213.2-60) | 0.1 mm | R163.2 | 2 | ZAF202 |
-| ZAF202 | 60° curve W−1–SE+1<br>60° curve W0–SE0<br>60° curve, 2 lanes over E+1–NW+1 | 2× S25, 2× R195-30, 1× F(R213.2-60), 1× F(S86.6+R163.2-60) | 0.1 mm | R163.2 | 2 | ZAF201 |
-| ZAF203 | 60° curve, 2 lanes over W−1–SE−1<br>60° curve E−1–NW+1<br>60° curve, 1 lane over NW0–E+1 | 2× S25, 1× R195-30, 1× R220-30, 1× F(R163.2-60+S86.6), 1× F(R213.2-60) | 0.1 mm | R163.2 | 2 | ZAF204 |
-| ZAF204 | 60° curve W−1–SE+1<br>60° curve, 1 lane over SE−1–W0<br>60° curve, 2 lanes over E+1–NW+1 | 2× S25, 1× R195-30, 1× R220-30, 1× F(R213.2-60), 1× F(S86.6+R163.2-60) | 0.1 mm | R163.2 | 2 | ZAF203 |
-| ZAF205 | 60° curve, 2 lanes over W−1–SE−1<br>60° curve, 1 lane over E0–NW+1<br>60° curve, 1 lane over NW0–E+1 | 2× S25, 1× R195-30, 1× R220-30, 1× F(R163.2-60+S86.6), 1× F(R188.2-60+S43.3) | 0.1 mm | R163.2 | 2 | ZAF206 |
-| ZAF206 | 60° curve, 1 lane over W−1–SE0<br>60° curve, 1 lane over SE−1–W0<br>60° curve, 2 lanes over E+1–NW+1 | 2× S25, 1× R195-30, 1× R220-30, 1× F(S43.3+R188.2-60), 1× F(S86.6+R163.2-60) | 0.1 mm | R163.2 | 2 | ZAF205 |
-| ZAF207 | 60° curve, 1 lane over W−1–SE0<br>60° curve NE−1–W+1<br>60° curve, 1 lane over SE−1–W0 | 2× S25, 1× R195-30, 1× R220-30, 1× F(R213.2-60), 1× F(S43.3+R188.2-60) | 0.1 mm | R188.2 | 2 | ZAF208 |
-| ZAF208 | 60° curve W−1–SE+1<br>60° curve, 1 lane over NE0–W+1<br>60° curve, 1 lane over W0–NE+1 | 2× S25, 1× R195-30, 1× R220-30, 1× F(R188.2-60+S43.3), 1× F(R213.2-60) | 0.1 mm | R188.2 | 2 | ZAF207 |
-| ZAF209 | 60° curve, 1 lane over W−1–SE0<br>60° curve, 1 lane over SE−1–W0<br>60° curve, 1 lane over NE0–W+1 | 2× S25, 1× R195-30, 1× R220-30, 1× F(R188.2-60+S43.3), 1× F(S43.3+R188.2-60) | 0.1 mm | R188.2 | 2 | ZAF210 |
-| ZAF210 | 60° curve, 1 lane over W−1–SE0<br>60° curve, 1 lane over NE0–W+1<br>60° curve, 1 lane over W0–NE+1 | 2× S25, 1× R195-30, 1× R220-30, 1× F(R188.2-60+S43.3), 1× F(S43.3+R188.2-60) | 0.1 mm | R188.2 | 2 | ZAF209 |
-| ZAF211 | straight W−1–E+1<br>60° curve, 1 lane over E−1–NW0<br>60° curve, 1 lane over NW−1–E0 | 2× S25, 1× S55, 1× S220, 1× R195-30, 1× R220-30, 1× F(R188.2-60+S43.3) | 0.1 mm | R188.2 | 1 | ZAF212 |
-| ZAF212 | straight W−1–E+1<br>60° curve, 1 lane over NE0–W+1<br>60° curve, 1 lane over W0–NE+1 | 2× S25, 1× S55, 1× S220, 1× R195-30, 1× R220-30, 1× F(R188.2-60+S43.3) | 0.1 mm | R188.2 | 1 | ZAF211 |
-| ZAF213 | 60° curve, 1 lane over W−1–SE0<br>60° curve, 1 lane over SE−1–W0<br>S-curve, 1 lane E0–W+1 | 2× S25, 1× S55, 1× R195-30, 1× R220-30, 2× R490-13, 1× F(R188.2-60+S43.3) | 0.5 mm | R188.2 | 1 | ZAF214 |
-| ZAF214 | S-curve, 1 lane W−1–E0<br>60° curve, 1 lane over NE0–W+1<br>60° curve, 1 lane over W0–NE+1 | 2× S25, 1× S55, 1× R195-30, 1× R220-30, 2× R490-13, 1× F(R188.2-60+S43.3) | 0.5 mm | R188.2 | 1 | ZAF213 |
-| ZAF215 | 60° curve, 1 lane over W−1–SE0<br>60° curve, 1 lane over NW−1–E0<br>60° curve, 1 lane over SE−1–W0 | 4× S25, 2× R195-30, 2× R220-30, 1× F(R188.2-60+S43.3) | 0.1 mm | R188.2 | 1 | ZAF216 |
-| ZAF216 | 60° curve, 1 lane over W0–SE+1<br>60° curve, 1 lane over NW0–E+1<br>60° curve, 1 lane over SE0–W+1 | 4× S25, 2× R195-30, 2× R220-30, 1× F(R188.2-60+S43.3) | 0.1 mm | R188.2 | 1 | ZAF215 |
-| ZAF217 | 60° curve, 1 lane over W−1–SE0<br>60° curve, 1 lane over SE−1–W0<br>60° curve NW−1–E+1 | 4× S25, 1× R195-30, 3× R220-30, 1× F(R188.2-60+S43.3) | 0.1 mm | R188.2 | 1 | ZAF218 |
-| ZAF218 | 60° curve W−1–NE+1<br>60° curve, 1 lane over SW0–E+1<br>60° curve, 1 lane over E0–SW+1 | 4× S25, 1× R195-30, 3× R220-30, 1× F(S43.3+R188.2-60) | 0.1 mm | R188.2 | 1 | ZAF217 |
-| ZAF219 | 60° curve, 1 lane over W−1–SE0<br>60° curve, 1 lane over E−1–NW0<br>60° curve, 1 lane over NW−1–E0 | 2× S25, 1× R195-30, 1× R220-30, 2× F(R188.2-60+S43.3) | 0.1 mm | R188.2 | 2 | ZAF220 |
-| ZAF220 | 60° curve, 1 lane over W0–SE+1<br>60° curve, 1 lane over E0–NW+1<br>60° curve, 1 lane over NW0–E+1 | 2× S25, 1× R195-30, 1× R220-30, 2× F(R188.2-60+S43.3) | 0.1 mm | R188.2 | 2 | ZAF219 |
-| ZAF221 | 60° curve, 1 lane over W−1–SE0<br>60° curve, 1 lane over SE−1–W0<br>60° curve E0–NW0 | 4× S25, 3× R195-30, 1× R220-30, 1× F(R188.2-60+S43.3) | 0.1 mm | R188.2 | 1 | ZAF222 |
-| ZAF222 | 60° curve W0–SE0<br>60° curve, 1 lane over E0–NW+1<br>60° curve, 1 lane over NW0–E+1 | 4× S25, 3× R195-30, 1× R220-30, 1× F(S43.3+R188.2-60) | 0.1 mm | R188.2 | 1 | ZAF221 |
-| ZAF223 | 60° curve, 1 lane over W−1–SE0<br>60° curve, 1 lane over SE−1–W0<br>60° curve, 1 lane over NW0–E+1 | 4× S25, 2× R195-30, 2× R220-30, 1× F(R188.2-60+S43.3) | 0.1 mm | R188.2 | 1 | ZAF224 |
-| ZAF224 | 60° curve, 1 lane over W−1–NE0<br>60° curve, 1 lane over SW0–E+1<br>60° curve, 1 lane over E0–SW+1 | 4× S25, 2× R195-30, 2× R220-30, 1× F(S43.3+R188.2-60) | 0.1 mm | R188.2 | 1 | ZAF223 |
-| ZAF225 | 60° curve, 1 lane over W−1–SE0<br>60° curve E−1–NW+1<br>60° curve, 1 lane over SE−1–W0 | 2× S25, 1× R195-30, 1× R220-30, 1× F(R213.2-60), 1× F(S43.3+R188.2-60) | 0.1 mm | R188.2 | 2 | ZAF226 |
-| ZAF226 | 60° curve W−1–SE+1<br>60° curve, 1 lane over E0–NW+1<br>60° curve, 1 lane over NW0–E+1 | 2× S25, 1× R195-30, 1× R220-30, 1× F(R188.2-60+S43.3), 1× F(R213.2-60) | 0.1 mm | R188.2 | 2 | ZAF225 |
-| ZAF227 | 60° curve, 1 lane over W−1–SE0<br>60° curve, 1 lane over SE−1–W0<br>60° curve, 1 lane over E0–NW+1 | 2× S25, 1× R195-30, 1× R220-30, 1× F(R188.2-60+S43.3), 1× F(S43.3+R188.2-60) | 0.1 mm | R188.2 | 2 | ZAF228 |
-| ZAF228 | 60° curve, 1 lane over W−1–SE0<br>60° curve, 1 lane over E0–NW+1<br>60° curve, 1 lane over NW0–E+1 | 2× S25, 1× R195-30, 1× R220-30, 1× F(R188.2-60+S43.3), 1× F(S43.3+R188.2-60) | 0.1 mm | R188.2 | 2 | ZAF227 |
-| ZAF229 | 60° curve W−1–SE+1<br>60° curve NE−1–W+1<br>60° curve, 1 lane over SE−1–W0 | 2× S25, 1× R195-30, 1× R220-30, 2× F(R213.2-60) | 0.1 mm | R195 | 2 | ZAF230 |
-| ZAF230 | 60° curve W−1–SE+1<br>60° curve NE−1–W+1<br>60° curve, 1 lane over W0–NE+1 | 2× S25, 1× R195-30, 1× R220-30, 2× F(R213.2-60) | 0.1 mm | R195 | 2 | ZAF229 |
-| ZAF231 | 60° curve W−1–SE+1<br>60° curve, 1 lane over SE−1–W0<br>60° curve, 1 lane over NE0–W+1 | 2× S25, 1× R195-30, 1× R220-30, 1× F(R213.2-60), 1× F(S43.3+R188.2-60) | 0.1 mm | R188.2 | 2 | ZAF232 |
-| ZAF232 | 60° curve, 1 lane over W−1–SE0<br>60° curve NE−1–W+1<br>60° curve, 1 lane over W0–NE+1 | 2× S25, 1× R195-30, 1× R220-30, 1× F(R213.2-60), 1× F(S43.3+R188.2-60) | 0.1 mm | R188.2 | 2 | ZAF231 |
-| ZAF233 | straight W−1–E+1<br>60° curve E−1–NW+1<br>60° curve, 1 lane over NW−1–E0 | 2× S25, 1× S55, 1× S220, 1× R195-30, 1× R220-30, 1× F(R213.2-60) | 0.1 mm | R195 | 1 | ZAF234 |
-| ZAF234 | straight W−1–E+1<br>60° curve NE−1–W+1<br>60° curve, 1 lane over W0–NE+1 | 2× S25, 1× S55, 1× S220, 1× R195-30, 1× R220-30, 1× F(R213.2-60) | 0.1 mm | R195 | 1 | ZAF233 |
-| ZAF235 | 60° curve W−1–SE+1<br>60° curve, 1 lane over SE−1–W0<br>S-curve, 1 lane E0–W+1 | 2× S25, 1× S55, 1× R195-30, 1× R220-30, 2× R490-13, 1× F(R213.2-60) | 0.5 mm | R195 | 1 | ZAF236 |
-| ZAF236 | S-curve, 1 lane W−1–E0<br>60° curve NE−1–W+1<br>60° curve, 1 lane over W0–NE+1 | 2× S25, 1× S55, 1× R195-30, 1× R220-30, 2× R490-13, 1× F(R213.2-60) | 0.5 mm | R195 | 1 | ZAF235 |
-| ZAF237 | 60° curve W−1–SE+1<br>60° curve, 1 lane over NW−1–E0<br>60° curve, 1 lane over SE−1–W0 | 4× S25, 2× R195-30, 2× R220-30, 1× F(R213.2-60) | 0.1 mm | R195 | 1 | ZAF238 |
-| ZAF238 | 60° curve W−1–SE+1<br>60° curve, 1 lane over NW0–E+1<br>60° curve, 1 lane over SE0–W+1 | 4× S25, 2× R195-30, 2× R220-30, 1× F(R213.2-60) | 0.1 mm | R195 | 1 | ZAF237 |
-| ZAF239 | 60° curve W−1–SE+1<br>60° curve, 1 lane over SE−1–W0<br>60° curve NW−1–E+1 | 4× S25, 1× R195-30, 3× R220-30, 1× F(R213.2-60) | 0.1 mm | R195 | 1 | ZAF240 |
-| ZAF240 | 60° curve W−1–SE+1<br>60° curve NW−1–E+1<br>60° curve, 1 lane over SE0–W+1 | 4× S25, 1× R195-30, 3× R220-30, 1× F(R213.2-60) | 0.1 mm | R195 | 1 | ZAF239 |
-| ZAF241 | 60° curve, 1 lane over W−1–SE0<br>60° curve E−1–NW+1<br>60° curve, 1 lane over NW−1–E0 | 2× S25, 1× R195-30, 1× R220-30, 1× F(R213.2-60), 1× F(S43.3+R188.2-60) | 0.1 mm | R188.2 | 2 | ZAF242 |
-| ZAF242 | 60° curve W−1–SE+1<br>60° curve, 1 lane over E0–NW+1<br>60° curve, 1 lane over SE0–W+1 | 2× S25, 1× R195-30, 1× R220-30, 1× F(R188.2-60+S43.3), 1× F(R213.2-60) | 0.1 mm | R188.2 | 2 | ZAF241 |
-| ZAF243 | 60° curve W−1–SE+1<br>60° curve, 1 lane over SE−1–W0<br>60° curve E0–NW0 | 4× S25, 3× R195-30, 1× R220-30, 1× F(R213.2-60) | 0.1 mm | R195 | 1 | ZAF244 |
-| ZAF244 | 60° curve W−1–SE+1<br>60° curve E0–NW0<br>60° curve, 1 lane over SE0–W+1 | 4× S25, 3× R195-30, 1× R220-30, 1× F(R213.2-60) | 0.1 mm | R195 | 1 | ZAF243 |
-| ZAF245 | 60° curve W−1–SE+1<br>60° curve, 1 lane over SE−1–W0<br>60° curve, 1 lane over NW0–E+1 | 4× S25, 2× R195-30, 2× R220-30, 1× F(R213.2-60) | 0.1 mm | R195 | 1 | ZAF246 |
-| ZAF246 | 60° curve W−1–SE+1<br>60° curve, 1 lane over NW−1–E0<br>60° curve, 1 lane over SE0–W+1 | 4× S25, 2× R195-30, 2× R220-30, 1× F(R213.2-60) | 0.1 mm | R195 | 1 | ZAF245 |
-| ZAF247 | 60° curve W−1–SE+1<br>60° curve E−1–NW+1<br>60° curve, 1 lane over NW−1–E0 | 2× S25, 1× R195-30, 1× R220-30, 2× F(R213.2-60) | 0.1 mm | R195 | 2 | ZAF248 |
-| ZAF248 | 60° curve W−1–SE+1<br>60° curve E−1–NW+1<br>60° curve, 1 lane over NW0–E+1 | 2× S25, 1× R195-30, 1× R220-30, 2× F(R213.2-60) | 0.1 mm | R195 | 2 | ZAF247 |
-| ZAF249 | 60° curve W−1–SE+1<br>60° curve, 1 lane over SE−1–W0<br>60° curve, 1 lane over E0–NW+1 | 2× S25, 1× R195-30, 1× R220-30, 1× F(R213.2-60), 1× F(S43.3+R188.2-60) | 0.1 mm | R188.2 | 2 | ZAF250 |
-| ZAF250 | 60° curve, 1 lane over W−1–SE0<br>60° curve E−1–NW+1<br>60° curve, 1 lane over NW0–E+1 | 2× S25, 1× R195-30, 1× R220-30, 1× F(R213.2-60), 1× F(S43.3+R188.2-60) | 0.1 mm | R188.2 | 2 | ZAF249 |
-| ZAF251 | 60° curve W−1–SE+1<br>60° curve, 1 lane over NW−1–E0<br>S-curve, 1 lane W0–E+1 | 2× S25, 1× S55, 1× R195-30, 1× R220-30, 2× R490-13, 1× F(R213.2-60) | 0.5 mm | R195 | 1 | ZAF252 |
-| ZAF252 | S-curve, 1 lane W−1–E0<br>60° curve SW−1–E+1<br>60° curve, 1 lane over W0–NE+1 | 2× S25, 1× S55, 1× R195-30, 1× R220-30, 2× R490-13, 1× F(R213.2-60) | 0.5 mm | R195 | 1 | ZAF251 |
-| ZAF253 | 60° curve, 1 lane over W−1–SE0<br>60° curve, 1 lane over NW−1–E0<br>60° curve SE−1–W+1 | 4× S25, 1× R195-30, 3× R220-30, 1× F(R188.2-60+S43.3) | 0.1 mm | R188.2 | 1 | ZAF254 |
-| ZAF254 | 60° curve W−1–NE+1<br>60° curve, 1 lane over NE0–W+1<br>60° curve, 1 lane over E0–SW+1 | 4× S25, 1× R195-30, 3× R220-30, 1× F(S43.3+R188.2-60) | 0.1 mm | R188.2 | 1 | ZAF253 |
-| ZAF255 | 60° curve, 1 lane over W−1–NE0<br>60° curve E−1–SW+1<br>60° curve SW0–E0 | 6× S25, 3× R195-30, 3× R220-30 | 0.1 mm | R195 | — | ZAF256 |
-| ZAF256 | 60° curve W−1–NE+1<br>60° curve NE0–W0<br>60° curve, 1 lane over E0–SW+1 | 6× S25, 3× R195-30, 3× R220-30 | 0.1 mm | R195 | — | ZAF255 |
-| ZAF257 | 60° curve W−1–SE+1<br>60° curve, 1 lane over NW−1–E0<br>60° curve SE−1–W+1 | 4× S25, 1× R195-30, 3× R220-30, 1× F(R213.2-60) | 0.1 mm | R195 | 1 | ZAF258 |
-| ZAF258 | 60° curve W−1–SE+1<br>60° curve SE−1–W+1<br>60° curve, 1 lane over NW0–E+1 | 4× S25, 1× R195-30, 3× R220-30, 1× F(R213.2-60) | 0.1 mm | R195 | 1 | ZAF257 |
-| ZAF259 | 60° curve, 1 lane over W−1–NE0<br>60° curve E−1–SW+1<br>60° curve, 1 lane over SW0–E+1 | 4× S25, 1× R195-30, 3× R220-30, 1× F(S43.3+R188.2-60) | 0.1 mm | R188.2 | 1 | ZAF260 |
-| ZAF260 | 60° curve, 1 lane over W−1–SE0<br>60° curve SE−1–W+1<br>60° curve, 1 lane over NW0–E+1 | 4× S25, 1× R195-30, 3× R220-30, 1× F(R188.2-60+S43.3) | 0.1 mm | R188.2 | 1 | ZAF259 |
-| ZAF261 | 60° curve W−1–SE+1<br>60° curve, 1 lane over NW−1–E0<br>60° curve W0–SE0 | 4× S25, 3× R195-30, 1× R220-30, 1× F(R213.2-60) | 0.1 mm | R195 | 1 | ZAF262 |
-| ZAF262 | 60° curve W−1–SE+1<br>60° curve W0–SE0<br>60° curve, 1 lane over NW0–E+1 | 4× S25, 3× R195-30, 1× R220-30, 1× F(R213.2-60) | 0.1 mm | R195 | 1 | ZAF261 |
-| ZAF263 | 60° curve, 1 lane over W−1–SE0<br>60° curve, 1 lane over E−1–NW0<br>60° curve NW−1–E+1 | 2× S25, 2× R220-30, 2× F(R188.2-60+S43.3) | 0.1 mm | R188.2 | 2 | ZAF264 |
-| ZAF264 | 60° curve W−1–NE+1<br>60° curve, 1 lane over NE0–W+1<br>60° curve, 1 lane over SW0–E+1 | 2× S25, 2× R220-30, 2× F(S43.3+R188.2-60) | 0.1 mm | R188.2 | 2 | ZAF263 |
-| ZAF265 | 60° curve, 1 lane over W−1–SE0<br>60° curve SE−1–W+1<br>60° curve E0–NW0 | 4× S25, 2× R195-30, 2× R220-30, 1× F(R188.2-60+S43.3) | 0.1 mm | R188.2 | 1 | ZAF266 |
-| ZAF266 | 60° curve W−1–NE+1<br>60° curve SW0–E0<br>60° curve, 1 lane over NE0–W+1 | 4× S25, 2× R195-30, 2× R220-30, 1× F(S43.3+R188.2-60) | 0.1 mm | R188.2 | 1 | ZAF265 |
-| ZAF267 | 60° curve, 1 lane over W−1–SE0<br>60° curve E−1–NW+1<br>60° curve SE−1–W+1 | 2× S25, 2× R220-30, 1× F(R213.2-60), 1× F(S43.3+R188.2-60) | 0.1 mm | R188.2 | 2 | ZAF268 |
-| ZAF268 | 60° curve W−1–SE+1<br>60° curve NW−1–E+1<br>60° curve, 1 lane over E0–NW+1 | 2× S25, 2× R220-30, 1× F(R188.2-60+S43.3), 1× F(R213.2-60) | 0.1 mm | R188.2 | 2 | ZAF267 |
-| ZAF269 | 60° curve, 1 lane over W−1–SE0<br>60° curve SE−1–W+1<br>60° curve, 1 lane over E0–NW+1 | 2× S25, 2× R220-30, 1× F(R188.2-60+S43.3), 1× F(S43.3+R188.2-60) | 0.1 mm | R188.2 | 2 | ZAF270 |
-| ZAF270 | 60° curve, 1 lane over W−1–SE0<br>60° curve NW−1–E+1<br>60° curve, 1 lane over E0–NW+1 | 2× S25, 2× R220-30, 1× F(R188.2-60+S43.3), 1× F(S43.3+R188.2-60) | 0.1 mm | R188.2 | 2 | ZAF269 |
-| ZAF271 | 60° curve W−1–SE+1<br>60° curve SE−1–W+1<br>60° curve W0–SE0 | 4× S25, 2× R195-30, 2× R220-30, 1× F(R213.2-60) | 0.1 mm | R195 | 1 | symmetric |
-| ZAF272 | 60° curve, 1 lane over W−1–SE0<br>60° curve NW−1–E+1<br>60° curve E0–NW0 | 4× S25, 2× R195-30, 2× R220-30, 1× F(R188.2-60+S43.3) | 0.1 mm | R188.2 | 1 | ZAF273 |
-| ZAF273 | 60° curve W−1–NE+1<br>60° curve NE0–W0<br>60° curve, 1 lane over SW0–E+1 | 4× S25, 2× R195-30, 2× R220-30, 1× F(S43.3+R188.2-60) | 0.1 mm | R188.2 | 1 | ZAF272 |
-| ZAF274 | 60° curve W−1–NE+1<br>60° curve NE0–W0<br>60° curve SW0–E0 | 6× S25, 4× R195-30, 2× R220-30 | 0.1 mm | R195 | — | symmetric |
-| ZAF275 | 60° curve W−1–SE+1<br>60° curve NW−1–E+1<br>60° curve E0–NW0 | 4× S25, 2× R195-30, 2× R220-30, 1× F(R213.2-60) | 0.1 mm | R195 | 1 | symmetric |
-| ZAF276 | 60° curve, 1 lane over W−1–SE0<br>60° curve E−1–NW+1<br>60° curve NW−1–E+1 | 2× S25, 2× R220-30, 1× F(R213.2-60), 1× F(S43.3+R188.2-60) | 0.1 mm | R188.2 | 2 | ZAF277 |
-| ZAF277 | 60° curve W−1–SE+1<br>60° curve SE−1–W+1<br>60° curve, 1 lane over E0–NW+1 | 2× S25, 2× R220-30, 1× F(R188.2-60+S43.3), 1× F(R213.2-60) | 0.1 mm | R188.2 | 2 | ZAF276 |
-| ZAF278 | 60° curve W−1–SE+1<br>60° curve SE−1–W+1<br>60° curve E0–NW0 | 4× S25, 2× R195-30, 2× R220-30, 1× F(R213.2-60) | 0.1 mm | R195 | 1 | symmetric |
-| ZAF279 | 60° curve W−1–SE+1<br>60° curve E−1–NW+1<br>60° curve NW−1–E+1 | 2× S25, 2× R220-30, 2× F(R213.2-60) | 0.1 mm | R213.2 | 2 | symmetric |
-| ZAF280 | 60° curve W−1–SE+1<br>60° curve NW−1–E+1<br>60° curve W0–SE0 | 4× S25, 2× R195-30, 2× R220-30, 1× F(R213.2-60) | 0.1 mm | R195 | 1 | symmetric |
-| ZAF281 | S-curve, 1 lane W−1–E0<br>60° curve, 1 lane over NE−1–W0<br>60° curve SW−1–E+1 | 1× S55, 2× R490-13, 1× F(R213.2-60), 1× F(S43.3+R188.2-60) | 0.5 mm | R188.2 | 2 | ZAF282 |
-| ZAF282 | 60° curve W−1–SE+1<br>S-curve, 1 lane W0–E+1<br>60° curve, 1 lane over E0–NW+1 | 1× S55, 2× R490-13, 1× F(R213.2-60), 1× F(S43.3+R188.2-60) | 0.5 mm | R188.2 | 2 | ZAF281 |
-| ZAF283 | S-curve, 1 lane W−1–E0<br>60° curve, 1 lane over NE−1–W0<br>60° curve, 1 lane over SW0–E+1 | 1× S55, 2× R490-13, 2× F(S43.3+R188.2-60) | 0.5 mm | R188.2 | 2 | ZAF284 |
-| ZAF284 | 60° curve, 1 lane over W−1–SE0<br>S-curve, 1 lane W0–E+1<br>60° curve, 1 lane over E0–NW+1 | 1× S55, 2× R490-13, 2× F(S43.3+R188.2-60) | 0.5 mm | R188.2 | 2 | ZAF283 |
-| ZAF285 | S-curve, 1 lane W−1–E0<br>60° curve NE−1–W+1<br>60° curve NE0–W0 | 2× S25, 1× S55, 2× R195-30, 2× R490-13, 1× F(R213.2-60) | 0.5 mm | R195 | 1 | ZAF286 |
-| ZAF286 | 60° curve W−1–SE+1<br>S-curve, 1 lane E0–W+1<br>60° curve W0–SE0 | 2× S25, 1× S55, 2× R195-30, 2× R490-13, 1× F(R213.2-60) | 0.5 mm | R195 | 1 | ZAF285 |
-| ZAF287 | S-curve, 1 lane W−1–E0<br>60° curve SW−1–E+1<br>60° curve NE0–W0 | 2× S25, 1× S55, 2× R195-30, 2× R490-13, 1× F(R213.2-60) | 0.5 mm | R195 | 1 | ZAF288 |
-| ZAF288 | 60° curve W−1–SE+1<br>S-curve, 1 lane W0–E+1<br>60° curve E0–NW0 | 2× S25, 1× S55, 2× R195-30, 2× R490-13, 1× F(R213.2-60) | 0.5 mm | R195 | 1 | ZAF287 |
-| ZAF289 | S-curve, 1 lane W−1–E0<br>60° curve NE0–W0<br>60° curve, 1 lane over SW0–E+1 | 2× S25, 1× S55, 2× R195-30, 2× R490-13, 1× F(S43.3+R188.2-60) | 0.5 mm | R188.2 | 1 | ZAF290 |
-| ZAF290 | 60° curve, 1 lane over W−1–SE0<br>S-curve, 1 lane W0–E+1<br>60° curve E0–NW0 | 2× S25, 1× S55, 2× R195-30, 2× R490-13, 1× F(S43.3+R188.2-60) | 0.5 mm | R188.2 | 1 | ZAF289 |
-| ZAF291 | S-curve, 1 lane W−1–E0<br>S-curve, 1 lane E−1–W0<br>60° curve NE−1–W+1 | 2× S55, 4× R490-13, 1× F(R213.2-60) | 0.5 mm | R213.2 | 1 | ZAF292 |
-| ZAF292 | 60° curve W−1–SE+1<br>S-curve, 1 lane W0–E+1<br>S-curve, 1 lane E0–W+1 | 2× S55, 4× R490-13, 1× F(R213.2-60) | 0.5 mm | R213.2 | 1 | ZAF291 |
-| ZAF293 | S-curve, 1 lane W−1–E0<br>S-curve, 1 lane E−1–W0<br>60° curve, 1 lane over NE0–W+1 | 2× S55, 4× R490-13, 1× F(S43.3+R188.2-60) | 0.5 mm | R188.2 | 1 | ZAF294 |
-| ZAF294 | 60° curve, 1 lane over W−1–SE0<br>S-curve, 1 lane W0–E+1<br>S-curve, 1 lane E0–W+1 | 2× S55, 4× R490-13, 1× F(S43.3+R188.2-60) | 0.5 mm | R188.2 | 1 | ZAF293 |
-| ZAF295 | S-curve, 1 lane W−1–E0<br>60° curve NE−1–W+1<br>60° curve SW−1–E+1 | 1× S55, 2× R490-13, 2× F(R213.2-60) | 0.5 mm | R213.2 | 2 | ZAF296 |
-| ZAF296 | 60° curve W−1–SE+1<br>60° curve E−1–NW+1<br>S-curve, 1 lane W0–E+1 | 1× S55, 2× R490-13, 2× F(R213.2-60) | 0.5 mm | R213.2 | 2 | ZAF295 |
-| ZAF297 | S-curve, 1 lane W−1–E0<br>60° curve NE−1–W+1<br>60° curve, 1 lane over SW0–E+1 | 1× S55, 2× R490-13, 1× F(R213.2-60), 1× F(S43.3+R188.2-60) | 0.5 mm | R188.2 | 2 | ZAF298 |
-| ZAF298 | 60° curve, 1 lane over W−1–SE0<br>60° curve E−1–NW+1<br>S-curve, 1 lane W0–E+1 | 1× S55, 2× R490-13, 1× F(R213.2-60), 1× F(S43.3+R188.2-60) | 0.5 mm | R188.2 | 2 | ZAF297 |
-| ZAF299 | S-curve, 1 lane W−1–E0<br>60° curve SW−1–E+1<br>60° curve, 1 lane over NE0–W+1 | 1× S55, 2× R490-13, 1× F(R213.2-60), 1× F(S43.3+R188.2-60) | 0.5 mm | R188.2 | 2 | ZAF300 |
-| ZAF300 | 60° curve, 1 lane over W−1–SE0<br>60° curve E−1–NW+1<br>S-curve, 1 lane E0–W+1 | 1× S55, 2× R490-13, 1× F(R213.2-60), 1× F(S43.3+R188.2-60) | 0.5 mm | R188.2 | 2 | ZAF299 |
-| ZAF301 | S-curve, 1 lane W−1–E0<br>60° curve, 1 lane over NE0–W+1<br>60° curve, 1 lane over SW0–E+1 | 1× S55, 2× R490-13, 1× F(R188.2-60+S43.3), 1× F(S43.3+R188.2-60) | 0.5 mm | R188.2 | 2 | ZAF302 |
-| ZAF302 | 60° curve, 1 lane over W−1–SE0<br>60° curve, 1 lane over E−1–NW0<br>S-curve, 1 lane W0–E+1 | 1× S55, 2× R490-13, 2× F(R188.2-60+S43.3) | 0.5 mm | R188.2 | 2 | ZAF301 |
-| ZAF303 | S-curve, 1 lane W−1–E0<br>straight E−1–W+1<br>60° curve SW−1–E+1 | 2× S55, 1× S220, 2× R490-13, 1× F(R213.2-60) | 0.5 mm | R213.2 | 1 | ZAF304 |
-| ZAF304 | straight W−1–E+1<br>60° curve E−1–NW+1<br>S-curve, 1 lane E0–W+1 | 2× S55, 1× S220, 2× R490-13, 1× F(R213.2-60) | 0.5 mm | R213.2 | 1 | ZAF303 |
-| ZAF305 | S-curve, 1 lane W−1–E0<br>straight E−1–W+1<br>60° curve, 1 lane over SW0–E+1 | 2× S55, 1× S220, 2× R490-13, 1× F(S43.3+R188.2-60) | 0.5 mm | R188.2 | 1 | ZAF306 |
-| ZAF306 | straight W−1–E+1<br>60° curve, 1 lane over E−1–NW0<br>S-curve, 1 lane E0–W+1 | 2× S55, 1× S220, 2× R490-13, 1× F(R188.2-60+S43.3) | 0.5 mm | R188.2 | 1 | ZAF305 |
-| ZAF307 | S-curve, 1 lane W−1–E0<br>60° curve, 1 lane over E−1–NW0<br>60° curve SW−1–E+1 | 1× S55, 2× R490-13, 1× F(R213.2-60), 1× F(S43.3+R188.2-60) | 0.5 mm | R188.2 | 2 | ZAF308 |
-| ZAF308 | 60° curve W−1–SE+1<br>S-curve, 1 lane W0–E+1<br>60° curve, 1 lane over NE0–W+1 | 1× S55, 2× R490-13, 1× F(R213.2-60), 1× F(S43.3+R188.2-60) | 0.5 mm | R188.2 | 2 | ZAF307 |
-| ZAF309 | S-curve, 1 lane W−1–E0<br>60° curve, 1 lane over E−1–NW0<br>60° curve, 1 lane over SW0–E+1 | 1× S55, 2× R490-13, 2× F(S43.3+R188.2-60) | 0.5 mm | R188.2 | 2 | ZAF310 |
-| ZAF310 | 60° curve, 1 lane over W−1–SE0<br>S-curve, 1 lane W0–E+1<br>60° curve, 1 lane over NE0–W+1 | 1× S55, 2× R490-13, 2× F(S43.3+R188.2-60) | 0.5 mm | R188.2 | 2 | ZAF309 |
-| ZAF311 | S-curve, 1 lane W−1–E0<br>60° curve E−1–NW+1<br>60° curve SW−1–E+1 | 1× S55, 2× R490-13, 2× F(R213.2-60) | 0.5 mm | R213.2 | 2 | ZAF312 |
-| ZAF312 | 60° curve W−1–SE+1<br>60° curve NE−1–W+1<br>S-curve, 1 lane W0–E+1 | 1× S55, 2× R490-13, 2× F(R213.2-60) | 0.5 mm | R213.2 | 2 | ZAF311 |
-| ZAF313 | S-curve, 1 lane W−1–E0<br>60° curve E−1–NW+1<br>60° curve, 1 lane over SW0–E+1 | 1× S55, 2× R490-13, 1× F(R213.2-60), 1× F(S43.3+R188.2-60) | 0.5 mm | R188.2 | 2 | ZAF314 |
-| ZAF314 | 60° curve, 1 lane over W−1–SE0<br>60° curve NE−1–W+1<br>S-curve, 1 lane W0–E+1 | 1× S55, 2× R490-13, 1× F(R213.2-60), 1× F(S43.3+R188.2-60) | 0.5 mm | R188.2 | 2 | ZAF313 |
-| ZAF315 | straight W−1–E+1<br>60° curve NE−1–W+1<br>60° curve NE0–W0 | 2× S25, 1× S55, 1× S220, 2× R195-30, 1× F(R213.2-60) | 0.1 mm | R195 | 1 | ZAF316 |
-| ZAF316 | straight W−1–E+1<br>60° curve E−1–NW+1<br>60° curve E0–NW0 | 2× S25, 1× S55, 1× S220, 2× R195-30, 1× F(R213.2-60) | 0.1 mm | R195 | 1 | ZAF315 |
-| ZAF317 | straight W−1–E+1<br>60° curve NE−1–W+1<br>straight W0–E0 | 2× S55, 2× S220, 1× F(R213.2-60) | 0.0 mm | R213.2 | 1 | ZAF318 |
-| ZAF318 | straight W−1–E+1<br>60° curve E−1–NW+1<br>straight W0–E0 | 2× S55, 2× S220, 1× F(R213.2-60) | 0.0 mm | R213.2 | 1 | ZAF317 |
-| ZAF319 | straight W−1–E+1<br>straight W0–E0<br>60° curve, 1 lane over NE0–W+1 | 2× S55, 2× S220, 1× F(S43.3+R188.2-60) | 0.0 mm | R188.2 | 1 | ZAF320 |
-| ZAF320 | straight W−1–E+1<br>60° curve, 1 lane over E−1–NW0<br>straight W0–E0 | 2× S55, 2× S220, 1× F(R188.2-60+S43.3) | 0.0 mm | R188.2 | 1 | ZAF319 |
-| ZAF321 | straight W−1–E+1<br>straight E−1–W+1<br>straight W0–E0 | 3× S55, 3× S220 | 0.0 mm | — | — | symmetric |
-| ZAF322 | 60° curve, 1 lane over W−1–SE0<br>60° curve, 1 lane over NE−1–W0<br>60° curve, 1 lane over SE−1–NE0 | 1× F(R188.2-60+S43.3), 2× F(S43.3+R188.2-60) | 0.0 mm | R188.2 | 3 | ZAF323 |
-| ZAF323 | 60° curve, 1 lane over W0–SE+1<br>60° curve, 1 lane over NE0–W+1<br>60° curve, 1 lane over SE0–NE+1 | 2× F(R188.2-60+S43.3), 1× F(S43.3+R188.2-60) | 0.0 mm | R188.2 | 3 | ZAF322 |
-| ZAF324 | 60° curve, 1 lane over W−1–SE0<br>60° curve, 1 lane over NE−1–W0<br>60° curve SE−1–NE+1 | 2× F(R188.2-60+S43.3), 1× F(R213.2-60) | 0.0 mm | R188.2 | 3 | ZAF325 |
-| ZAF325 | 60° curve W−1–SE+1<br>60° curve, 1 lane over NE0–W+1<br>60° curve, 1 lane over SE0–NE+1 | 1× F(R188.2-60+S43.3), 1× F(R213.2-60), 1× F(S43.3+R188.2-60) | 0.0 mm | R188.2 | 3 | ZAF324 |
-| ZAF326 | 60° curve, 1 lane over W−1–SE0<br>60° curve NE−1–W+1<br>60° curve NE0–W0 | 2× S25, 2× R195-30, 1× F(R213.2-60), 1× F(S43.3+R188.2-60) | 0.1 mm | R188.2 | 2 | ZAF327 |
-| ZAF327 | 60° curve W−1–SE+1<br>60° curve W0–SE0<br>60° curve, 1 lane over NE0–W+1 | 2× S25, 2× R195-30, 1× F(R213.2-60), 1× F(S43.3+R188.2-60) | 0.1 mm | R188.2 | 2 | ZAF326 |
-| ZAF328 | 60° curve, 1 lane over W−1–SE0<br>60° curve SE−1–NE+1<br>60° curve NE0–W0 | 2× S25, 2× R195-30, 1× F(R213.2-60), 1× F(S43.3+R188.2-60) | 0.1 mm | R188.2 | 2 | ZAF329 |
-| ZAF329 | 60° curve W−1–SE+1<br>60° curve NE0–W0<br>60° curve, 1 lane over SE0–NE+1 | 2× S25, 2× R195-30, 1× F(R213.2-60), 1× F(S43.3+R188.2-60) | 0.1 mm | R188.2 | 2 | ZAF328 |
-| ZAF330 | 60° curve, 1 lane over W−1–SE0<br>60° curve NE−1–W+1<br>straight W0–E0 | 1× S55, 1× S220, 1× F(R213.2-60), 1× F(S43.3+R188.2-60) | 0.0 mm | R188.2 | 2 | ZAF331 |
-| ZAF331 | 60° curve W−1–SE+1<br>straight W0–E0<br>60° curve, 1 lane over NE0–W+1 | 1× S55, 1× S220, 1× F(R213.2-60), 1× F(S43.3+R188.2-60) | 0.0 mm | R188.2 | 2 | ZAF330 |
-| ZAF332 | 60° curve, 1 lane over W−1–SE0<br>straight W0–E0<br>60° curve, 1 lane over NE0–W+1 | 1× S55, 1× S220, 1× F(R188.2-60+S43.3), 1× F(S43.3+R188.2-60) | 0.0 mm | R188.2 | 2 | symmetric |
-| ZAF333 | 60° curve, 1 lane over W−1–SE0<br>60° curve, 1 lane over E−1–NW0<br>straight W0–E0 | 1× S55, 1× S220, 2× F(R188.2-60+S43.3) | 0.0 mm | R188.2 | 2 | ZAF334 |
-| ZAF334 | straight W0–E0<br>60° curve, 1 lane over NE0–W+1<br>60° curve, 1 lane over SW0–E+1 | 1× S55, 1× S220, 2× F(R188.2-60+S43.3) | 0.0 mm | R188.2 | 2 | ZAF333 |
-| ZAF335 | 60° curve, 1 lane over W−1–SE0<br>60° curve E−1–NW+1<br>straight W0–E0 | 1× S55, 1× S220, 1× F(R213.2-60), 1× F(S43.3+R188.2-60) | 0.0 mm | R188.2 | 2 | ZAF336 |
-| ZAF336 | 60° curve W−1–SE+1<br>straight NW0–SE0<br>60° curve, 1 lane over E0–NW+1 | 1× S55, 1× S220, 1× F(R213.2-60), 1× F(S43.3+R188.2-60) | 0.0 mm | R188.2 | 2 | ZAF335 |
-| ZAF337 | 60° curve, 1 lane over W−1–SE0<br>60° curve NE−1–W+1<br>60° curve SE−1–NE+1 | 2× F(R213.2-60), 1× F(S43.3+R188.2-60) | 0.0 mm | R188.2 | 3 | ZAF338 |
-| ZAF338 | 60° curve W−1–SE+1<br>60° curve NE−1–W+1<br>60° curve, 1 lane over SE0–NE+1 | 2× F(R213.2-60), 1× F(S43.3+R188.2-60) | 0.0 mm | R188.2 | 3 | ZAF337 |
-| ZAF339 | 60° curve, 1 lane over W−1–SE0<br>60° curve SE−1–NE+1<br>60° curve, 1 lane over NE0–W+1 | 1× F(R213.2-60), 2× F(S43.3+R188.2-60) | 0.0 mm | R188.2 | 3 | symmetric |
-| ZAF340 | 60° curve, 1 lane over W−1–SE0<br>60° curve E−1–NW+1<br>60° curve E0–NW0 | 2× S25, 2× R195-30, 1× F(R213.2-60), 1× F(S43.3+R188.2-60) | 0.1 mm | R188.2 | 2 | ZAF341 |
-| ZAF341 | 60° curve W−1–SE+1<br>60° curve W0–SE0<br>60° curve, 1 lane over E0–NW+1 | 2× S25, 2× R195-30, 1× F(R213.2-60), 1× F(S43.3+R188.2-60) | 0.1 mm | R188.2 | 2 | ZAF340 |
-| ZAF342 | 60° curve W−1–SE+1<br>60° curve NE−1–W+1<br>60° curve NE0–W0 | 2× S25, 2× R195-30, 2× F(R213.2-60) | 0.1 mm | R195 | 2 | ZAF343 |
-| ZAF343 | 60° curve W−1–SE+1<br>60° curve NE−1–W+1<br>60° curve W0–SE0 | 2× S25, 2× R195-30, 2× F(R213.2-60) | 0.1 mm | R195 | 2 | ZAF342 |
-| ZAF344 | 60° curve W−1–SE+1<br>60° curve NE−1–W+1<br>60° curve SE0–NE0 | 2× S25, 2× R195-30, 2× F(R213.2-60) | 0.1 mm | R195 | 2 | symmetric |
-| ZAF345 | 60° curve W−1–SE+1<br>60° curve NE−1–W+1<br>straight W0–E0 | 1× S55, 1× S220, 2× F(R213.2-60) | 0.0 mm | R213.2 | 2 | symmetric |
-| ZAF346 | 60° curve W−1–SE+1<br>60° curve E−1–NW+1<br>straight W0–E0 | 1× S55, 1× S220, 2× F(R213.2-60) | 0.0 mm | R213.2 | 2 | ZAF347 |
-| ZAF347 | 60° curve W−1–SE+1<br>60° curve E−1–NW+1<br>straight NW0–SE0 | 1× S55, 1× S220, 2× F(R213.2-60) | 0.0 mm | R213.2 | 2 | ZAF346 |
-| ZAF348 | 60° curve W−1–SE+1<br>60° curve W0–SE0<br>60° curve E0–NW0 | 4× S25, 4× R195-30, 1× F(R213.2-60) | 0.1 mm | R195 | 1 | symmetric |
-| ZAF349 | 60° curve W−1–SE+1<br>60° curve E−1–NW+1<br>60° curve W0–SE0 | 2× S25, 2× R195-30, 2× F(R213.2-60) | 0.1 mm | R195 | 2 | symmetric |
-| ZAF350 | 60° curve W−1–SE+1<br>60° curve NE−1–W+1<br>60° curve SE−1–NE+1 | 3× F(R213.2-60) | 0.0 mm | R213.2 | 3 | symmetric |
-| ZAF351 | 60° curve, 2 lanes over W−1–SE−1<br>60° curve E−1–NW+1<br>S-curve, 1 lane W0–E+1<br>S-curve, 1 lane E0–W+1 | 2× S55, 4× R490-13, 1× F(R163.2-60+S86.6), 1× F(R213.2-60) | 0.5 mm | R163.2 | 2 | ZAF352 |
-| ZAF352 | S-curve, 1 lane W−1–E0<br>S-curve, 1 lane E−1–W0<br>60° curve NE−1–W+1<br>60° curve, 2 lanes over SW+1–E+1 | 2× S55, 4× R490-13, 1× F(R213.2-60), 1× F(S86.6+R163.2-60) | 0.5 mm | R163.2 | 2 | ZAF351 |
-| ZAF353 | 60° curve, 2 lanes over W−1–SE−1<br>60° curve E−1–NW+1<br>S-curve, 1 lane W0–E+1<br>60° curve E0–NW0 | 2× S25, 1× S55, 2× R195-30, 2× R490-13, 1× F(R163.2-60+S86.6), 1× F(R213.2-60) | 0.5 mm | R163.2 | 2 | ZAF354 |
-| ZAF354 | S-curve, 1 lane W−1–E0<br>60° curve NE−1–W+1<br>60° curve NE0–W0<br>60° curve, 2 lanes over SW+1–E+1 | 2× S25, 1× S55, 2× R195-30, 2× R490-13, 1× F(R213.2-60), 1× F(S86.6+R163.2-60) | 0.5 mm | R163.2 | 2 | ZAF353 |
-| ZAF355 | 60° curve, 2 lanes over W−1–SE−1<br>60° curve E−1–NW+1<br>60° curve NW−1–E+1<br>60° curve E0–NW0 | 4× S25, 2× R195-30, 2× R220-30, 1× F(R163.2-60+S86.6), 1× F(R213.2-60) | 0.1 mm | R163.2 | 2 | ZAF356 |
-| ZAF356 | 60° curve W−1–SE+1<br>60° curve SE−1–W+1<br>60° curve W0–SE0<br>60° curve, 2 lanes over E+1–NW+1 | 4× S25, 2× R195-30, 2× R220-30, 1× F(R213.2-60), 1× F(S86.6+R163.2-60) | 0.1 mm | R163.2 | 2 | ZAF355 |
-| ZAF357 | 60° curve, 1 lane over W−1–SE0<br>60° curve E−1–NW+1<br>60° curve, 1 lane over SE−1–W0<br>S-curve, 1 lane E0–W+1 | 2× S25, 1× S55, 1× R195-30, 1× R220-30, 2× R490-13, 1× F(R213.2-60), 1× F(S43.3+R188.2-60) | 0.5 mm | R188.2 | 2 | ZAF358 |
-| ZAF358 | S-curve, 1 lane W−1–E0<br>60° curve SW−1–E+1<br>60° curve, 1 lane over NE0–W+1<br>60° curve, 1 lane over W0–NE+1 | 2× S25, 1× S55, 1× R195-30, 1× R220-30, 2× R490-13, 1× F(R213.2-60), 1× F(S43.3+R188.2-60) | 0.5 mm | R188.2 | 2 | ZAF357 |
-| ZAF359 | 60° curve, 1 lane over W−1–SE0<br>60° curve, 1 lane over E−1–NW0<br>60° curve, 1 lane over NW−1–E0<br>60° curve, 1 lane over SE−1–W0 | 4× S25, 2× R195-30, 2× R220-30, 2× F(R188.2-60+S43.3) | 0.1 mm | R188.2 | 2 | ZAF360 |
-| ZAF360 | 60° curve, 1 lane over W0–SE+1<br>60° curve, 1 lane over E0–NW+1<br>60° curve, 1 lane over NW0–E+1<br>60° curve, 1 lane over SE0–W+1 | 4× S25, 2× R195-30, 2× R220-30, 2× F(R188.2-60+S43.3) | 0.1 mm | R188.2 | 2 | ZAF359 |
-| ZAF361 | 60° curve, 1 lane over W−1–SE0<br>60° curve E−1–NW+1<br>60° curve, 1 lane over NW−1–E0<br>60° curve, 1 lane over SE−1–W0 | 4× S25, 2× R195-30, 2× R220-30, 1× F(R213.2-60), 1× F(S43.3+R188.2-60) | 0.1 mm | R188.2 | 2 | ZAF362 |
-| ZAF362 | 60° curve W−1–SE+1<br>60° curve, 1 lane over E0–NW+1<br>60° curve, 1 lane over NW0–E+1<br>60° curve, 1 lane over SE0–W+1 | 4× S25, 2× R195-30, 2× R220-30, 1× F(R188.2-60+S43.3), 1× F(R213.2-60) | 0.1 mm | R188.2 | 2 | ZAF361 |
-| ZAF363 | 60° curve, 1 lane over W−1–SE0<br>60° curve, 1 lane over E−1–NW0<br>60° curve, 1 lane over NW−1–E0<br>60° curve SE−1–W+1 | 4× S25, 1× R195-30, 3× R220-30, 2× F(S43.3+R188.2-60) | 0.1 mm | R188.2 | 2 | ZAF364 |
-| ZAF364 | 60° curve W−1–NE+1<br>60° curve, 1 lane over NE0–W+1<br>60° curve, 1 lane over SW0–E+1<br>60° curve, 1 lane over E0–SW+1 | 4× S25, 1× R195-30, 3× R220-30, 2× F(S43.3+R188.2-60) | 0.1 mm | R188.2 | 2 | ZAF363 |
-| ZAF365 | 60° curve, 1 lane over W−1–SE0<br>60° curve, 1 lane over SE−1–W0<br>60° curve NW−1–E+1<br>60° curve E0–NW0 | 6× S25, 3× R195-30, 3× R220-30, 1× F(R188.2-60+S43.3) | 0.1 mm | R188.2 | 1 | ZAF366 |
-| ZAF366 | 60° curve W−1–NE+1<br>60° curve NE0–W0<br>60° curve, 1 lane over SW0–E+1<br>60° curve, 1 lane over E0–SW+1 | 6× S25, 3× R195-30, 3× R220-30, 1× F(S43.3+R188.2-60) | 0.1 mm | R188.2 | 1 | ZAF365 |
-| ZAF367 | 60° curve, 1 lane over W−1–SE0<br>60° curve E−1–NW+1<br>60° curve, 1 lane over SE−1–W0<br>60° curve NW−1–E+1 | 4× S25, 1× R195-30, 3× R220-30, 1× F(R213.2-60), 1× F(S43.3+R188.2-60) | 0.1 mm | R188.2 | 2 | ZAF368 |
-| ZAF368 | 60° curve W−1–SE+1<br>60° curve SE−1–W+1<br>60° curve, 1 lane over E0–NW+1<br>60° curve, 1 lane over NW0–E+1 | 4× S25, 1× R195-30, 3× R220-30, 1× F(R188.2-60+S43.3), 1× F(R213.2-60) | 0.1 mm | R188.2 | 2 | ZAF367 |
-| ZAF369 | 60° curve, 1 lane over W−1–SE0<br>60° curve, 1 lane over SE−1–W0<br>60° curve NW−1–E+1<br>60° curve, 1 lane over E0–NW+1 | 4× S25, 1× R195-30, 3× R220-30, 1× F(R188.2-60+S43.3), 1× F(S43.3+R188.2-60) | 0.1 mm | R188.2 | 2 | ZAF370 |
-| ZAF370 | 60° curve, 1 lane over W−1–SE0<br>60° curve SE−1–W+1<br>60° curve, 1 lane over E0–NW+1<br>60° curve, 1 lane over NW0–E+1 | 4× S25, 1× R195-30, 3× R220-30, 1× F(R188.2-60+S43.3), 1× F(S43.3+R188.2-60) | 0.1 mm | R188.2 | 2 | ZAF369 |
-| ZAF371 | 60° curve, 1 lane over W−1–SE0<br>60° curve E−1–NW+1<br>60° curve, 1 lane over SE−1–W0<br>60° curve E0–NW0 | 4× S25, 3× R195-30, 1× R220-30, 1× F(R213.2-60), 1× F(S43.3+R188.2-60) | 0.1 mm | R188.2 | 2 | ZAF372 |
-| ZAF372 | 60° curve W−1–SE+1<br>60° curve W0–SE0<br>60° curve, 1 lane over E0–NW+1<br>60° curve, 1 lane over NW0–E+1 | 4× S25, 3× R195-30, 1× R220-30, 1× F(R213.2-60), 1× F(S43.3+R188.2-60) | 0.1 mm | R188.2 | 2 | ZAF371 |
-| ZAF373 | 60° curve, 1 lane over W−1–SE0<br>60° curve E−1–NW+1<br>60° curve, 1 lane over SE−1–W0<br>60° curve, 1 lane over NW0–E+1 | 4× S25, 2× R195-30, 2× R220-30, 1× F(R213.2-60), 1× F(S43.3+R188.2-60) | 0.1 mm | R188.2 | 2 | ZAF374 |
-| ZAF374 | 60° curve W−1–SE+1<br>60° curve, 1 lane over SE−1–W0<br>60° curve, 1 lane over E0–NW+1<br>60° curve, 1 lane over NW0–E+1 | 4× S25, 2× R195-30, 2× R220-30, 1× F(R213.2-60), 1× F(S43.3+R188.2-60) | 0.1 mm | R188.2 | 2 | ZAF373 |
-| ZAF375 | 60° curve, 1 lane over W−1–SE0<br>60° curve, 1 lane over SE−1–W0<br>60° curve, 1 lane over E0–NW+1<br>60° curve, 1 lane over NW0–E+1 | 4× S25, 2× R195-30, 2× R220-30, 1× F(R188.2-60+S43.3), 1× F(S43.3+R188.2-60) | 0.1 mm | R188.2 | 2 | symmetric |
-| ZAF376 | 60° curve W−1–SE+1<br>60° curve E−1–NW+1<br>60° curve, 1 lane over NW−1–E0<br>S-curve, 1 lane W0–E+1 | 2× S25, 1× S55, 1× R195-30, 1× R220-30, 2× R490-13, 2× F(R213.2-60) | 0.5 mm | R195 | 2 | ZAF377 |
-| ZAF377 | S-curve, 1 lane W−1–E0<br>60° curve NE−1–W+1<br>60° curve SW−1–E+1<br>60° curve, 1 lane over W0–NE+1 | 2× S25, 1× S55, 1× R195-30, 1× R220-30, 2× R490-13, 2× F(R213.2-60) | 0.5 mm | R195 | 2 | ZAF376 |
-| ZAF378 | 60° curve W−1–SE+1<br>60° curve E−1–NW+1<br>60° curve, 1 lane over NW−1–E0<br>60° curve, 1 lane over SE−1–W0 | 4× S25, 2× R195-30, 2× R220-30, 2× F(R213.2-60) | 0.1 mm | R195 | 2 | ZAF379 |
-| ZAF379 | 60° curve W−1–SE+1<br>60° curve E−1–NW+1<br>60° curve, 1 lane over NW0–E+1<br>60° curve, 1 lane over SE0–W+1 | 4× S25, 2× R195-30, 2× R220-30, 2× F(R213.2-60) | 0.1 mm | R195 | 2 | ZAF378 |
-| ZAF380 | 60° curve, 1 lane over W−1–SE0<br>60° curve E−1–NW+1<br>60° curve, 1 lane over NW−1–E0<br>60° curve SE−1–W+1 | 4× S25, 1× R195-30, 3× R220-30, 1× F(R213.2-60), 1× F(S43.3+R188.2-60) | 0.1 mm | R188.2 | 2 | ZAF381 |
-| ZAF381 | 60° curve W−1–SE+1<br>60° curve NW−1–E+1<br>60° curve, 1 lane over E0–NW+1<br>60° curve, 1 lane over SE0–W+1 | 4× S25, 1× R195-30, 3× R220-30, 1× F(R188.2-60+S43.3), 1× F(R213.2-60) | 0.1 mm | R188.2 | 2 | ZAF380 |
-| ZAF382 | 60° curve W−1–SE+1<br>60° curve, 1 lane over SE−1–W0<br>60° curve NW−1–E+1<br>60° curve E0–NW0 | 6× S25, 3× R195-30, 3× R220-30, 1× F(R213.2-60) | 0.1 mm | R195 | 1 | ZAF383 |
-| ZAF383 | 60° curve W−1–SE+1<br>60° curve NW−1–E+1<br>60° curve E0–NW0<br>60° curve, 1 lane over SE0–W+1 | 6× S25, 3× R195-30, 3× R220-30, 1× F(R213.2-60) | 0.1 mm | R195 | 1 | ZAF382 |
-| ZAF384 | 60° curve W−1–SE+1<br>60° curve E−1–NW+1<br>60° curve, 1 lane over NW−1–E0<br>60° curve SE−1–W+1 | 4× S25, 1× R195-30, 3× R220-30, 2× F(R213.2-60) | 0.1 mm | R195 | 2 | ZAF385 |
-| ZAF385 | 60° curve W−1–SE+1<br>60° curve E−1–NW+1<br>60° curve NW−1–E+1<br>60° curve, 1 lane over SE0–W+1 | 4× S25, 1× R195-30, 3× R220-30, 2× F(R213.2-60) | 0.1 mm | R195 | 2 | ZAF384 |
-| ZAF386 | 60° curve W−1–SE+1<br>60° curve, 1 lane over SE−1–W0<br>60° curve NW−1–E+1<br>60° curve, 1 lane over E0–NW+1 | 4× S25, 1× R195-30, 3× R220-30, 1× F(R213.2-60), 1× F(S43.3+R188.2-60) | 0.1 mm | R188.2 | 2 | ZAF387 |
-| ZAF387 | 60° curve, 1 lane over W−1–SE0<br>60° curve E−1–NW+1<br>60° curve SE−1–W+1<br>60° curve, 1 lane over NW0–E+1 | 4× S25, 1× R195-30, 3× R220-30, 1× F(R213.2-60), 1× F(S43.3+R188.2-60) | 0.1 mm | R188.2 | 2 | ZAF386 |
-| ZAF388 | 60° curve W−1–SE+1<br>60° curve E−1–NW+1<br>60° curve, 1 lane over NW−1–E0<br>60° curve W0–SE0 | 4× S25, 3× R195-30, 1× R220-30, 2× F(R213.2-60) | 0.1 mm | R195 | 2 | ZAF389 |
-| ZAF389 | 60° curve W−1–SE+1<br>60° curve E−1–NW+1<br>60° curve W0–SE0<br>60° curve, 1 lane over NW0–E+1 | 4× S25, 3× R195-30, 1× R220-30, 2× F(R213.2-60) | 0.1 mm | R195 | 2 | ZAF388 |
-| ZAF390 | 60° curve W−1–SE+1<br>60° curve E−1–NW+1<br>60° curve, 1 lane over NW−1–E0<br>60° curve, 1 lane over SE0–W+1 | 4× S25, 2× R195-30, 2× R220-30, 2× F(R213.2-60) | 0.1 mm | R195 | 2 | symmetric |
-| ZAF391 | 60° curve W−1–SE+1<br>60° curve, 1 lane over NW−1–E0<br>60° curve SE−1–W+1<br>60° curve W0–SE0 | 6× S25, 3× R195-30, 3× R220-30, 1× F(R213.2-60) | 0.1 mm | R195 | 1 | ZAF392 |
-| ZAF392 | 60° curve W−1–SE+1<br>60° curve SE−1–W+1<br>60° curve W0–SE0<br>60° curve, 1 lane over NW0–E+1 | 6× S25, 3× R195-30, 3× R220-30, 1× F(R213.2-60) | 0.1 mm | R195 | 1 | ZAF391 |
-| ZAF393 | 60° curve, 1 lane over W−1–SE0<br>60° curve E−1–NW+1<br>60° curve SE−1–W+1<br>60° curve E0–NW0 | 4× S25, 2× R195-30, 2× R220-30, 1× F(R213.2-60), 1× F(S43.3+R188.2-60) | 0.1 mm | R188.2 | 2 | ZAF394 |
-| ZAF394 | 60° curve W−1–SE+1<br>60° curve NW−1–E+1<br>60° curve W0–SE0<br>60° curve, 1 lane over E0–NW+1 | 4× S25, 2× R195-30, 2× R220-30, 1× F(R213.2-60), 1× F(S43.3+R188.2-60) | 0.1 mm | R188.2 | 2 | ZAF393 |
-| ZAF395 | 60° curve, 1 lane over W−1–SE0<br>60° curve E−1–NW+1<br>60° curve NW−1–E+1<br>60° curve E0–NW0 | 4× S25, 2× R195-30, 2× R220-30, 1× F(R213.2-60), 1× F(S43.3+R188.2-60) | 0.1 mm | R188.2 | 2 | ZAF396 |
-| ZAF396 | 60° curve W−1–SE+1<br>60° curve SE−1–W+1<br>60° curve W0–SE0<br>60° curve, 1 lane over E0–NW+1 | 4× S25, 2× R195-30, 2× R220-30, 1× F(R213.2-60), 1× F(S43.3+R188.2-60) | 0.1 mm | R188.2 | 2 | ZAF395 |
-| ZAF397 | 60° curve W−1–SE+1<br>60° curve SE−1–W+1<br>60° curve W0–SE0<br>60° curve E0–NW0 | 6× S25, 4× R195-30, 2× R220-30, 1× F(R213.2-60) | 0.1 mm | R195 | 1 | symmetric |
-| ZAF398 | 60° curve W−1–SE+1<br>60° curve E−1–NW+1<br>60° curve NW−1–E+1<br>60° curve E0–NW0 | 4× S25, 2× R195-30, 2× R220-30, 2× F(R213.2-60) | 0.1 mm | R195 | 2 | symmetric |
-| ZAF399 | 60° curve W−1–SE+1<br>60° curve NW−1–E+1<br>60° curve W0–SE0<br>60° curve E0–NW0 | 6× S25, 4× R195-30, 2× R220-30, 1× F(R213.2-60) | 0.1 mm | R195 | 1 | symmetric |
-| ZAF400 | 60° curve W−1–SE+1<br>60° curve E−1–NW+1<br>60° curve NW−1–E+1<br>60° curve W0–SE0 | 4× S25, 2× R195-30, 2× R220-30, 2× F(R213.2-60) | 0.1 mm | R195 | 2 | symmetric |
-| ZAF401 | S-curve, 1 lane W−1–E0<br>60° curve NE−1–W+1<br>60° curve SW−1–E+1<br>60° curve NE0–W0 | 2× S25, 1× S55, 2× R195-30, 2× R490-13, 2× F(R213.2-60) | 0.5 mm | R195 | 2 | ZAF402 |
-| ZAF402 | 60° curve W−1–SE+1<br>60° curve E−1–NW+1<br>S-curve, 1 lane W0–E+1<br>60° curve E0–NW0 | 2× S25, 1× S55, 2× R195-30, 2× R490-13, 2× F(R213.2-60) | 0.5 mm | R195 | 2 | ZAF401 |
-| ZAF403 | S-curve, 1 lane W−1–E0<br>60° curve NE−1–W+1<br>60° curve NE0–W0<br>60° curve, 1 lane over SW0–E+1 | 2× S25, 1× S55, 2× R195-30, 2× R490-13, 1× F(R213.2-60), 1× F(S43.3+R188.2-60) | 0.5 mm | R188.2 | 2 | ZAF404 |
-| ZAF404 | 60° curve, 1 lane over W−1–SE0<br>60° curve E−1–NW+1<br>S-curve, 1 lane W0–E+1<br>60° curve E0–NW0 | 2× S25, 1× S55, 2× R195-30, 2× R490-13, 1× F(R213.2-60), 1× F(S43.3+R188.2-60) | 0.5 mm | R188.2 | 2 | ZAF403 |
-| ZAF405 | S-curve, 1 lane W−1–E0<br>S-curve, 1 lane E−1–W0<br>60° curve NE−1–W+1<br>60° curve SW−1–E+1 | 2× S55, 4× R490-13, 2× F(R213.2-60) | 0.5 mm | R213.2 | 2 | ZAF406 |
-| ZAF406 | 60° curve W−1–SE+1<br>60° curve E−1–NW+1<br>S-curve, 1 lane W0–E+1<br>S-curve, 1 lane E0–W+1 | 2× S55, 4× R490-13, 2× F(R213.2-60) | 0.5 mm | R213.2 | 2 | ZAF405 |
-| ZAF407 | S-curve, 1 lane W−1–E0<br>S-curve, 1 lane E−1–W0<br>60° curve NE−1–W+1<br>60° curve, 1 lane over SW0–E+1 | 2× S55, 4× R490-13, 1× F(R213.2-60), 1× F(S43.3+R188.2-60) | 0.5 mm | R188.2 | 2 | ZAF408 |
-| ZAF408 | 60° curve, 1 lane over W−1–SE0<br>60° curve E−1–NW+1<br>S-curve, 1 lane W0–E+1<br>S-curve, 1 lane E0–W+1 | 2× S55, 4× R490-13, 1× F(R213.2-60), 1× F(S43.3+R188.2-60) | 0.5 mm | R188.2 | 2 | ZAF407 |
-| ZAF409 | 60° curve, 1 lane over W−1–SE0<br>60° curve NE−1–W+1<br>60° curve SE−1–NE+1<br>60° curve NE0–W0 | 2× S25, 2× R195-30, 2× F(R213.2-60), 1× F(S43.3+R188.2-60) | 0.1 mm | R188.2 | 3 | ZAF410 |
-| ZAF410 | 60° curve W−1–SE+1<br>60° curve NE−1–W+1<br>60° curve NE0–W0<br>60° curve, 1 lane over SE0–NE+1 | 2× S25, 2× R195-30, 2× F(R213.2-60), 1× F(S43.3+R188.2-60) | 0.1 mm | R188.2 | 3 | ZAF409 |
-| ZAF411 | 60° curve W−1–SE+1<br>60° curve NE−1–W+1<br>60° curve SE−1–NE+1<br>60° curve W0–SE0 | 2× S25, 2× R195-30, 3× F(R213.2-60) | 0.1 mm | R195 | 3 | symmetric |
-| ZAF412 | 60° curve W−1–SE+1<br>60° curve E−1–NW+1<br>60° curve W0–SE0<br>60° curve E0–NW0 | 4× S25, 4× R195-30, 2× F(R213.2-60) | 0.1 mm | R195 | 2 | symmetric |
-| ZAF413 | 60° curve, 1 lane over W−1–SE0<br>60° curve E−1–NW+1<br>60° curve, 1 lane over SE−1–W0<br>60° curve NW−1–E+1<br>60° curve E0–NW0 | 6× S25, 3× R195-30, 3× R220-30, 1× F(R213.2-60), 1× F(S43.3+R188.2-60) | 0.1 mm | R188.2 | 2 | ZAF414 |
-| ZAF414 | 60° curve W−1–SE+1<br>60° curve SE−1–W+1<br>60° curve W0–SE0<br>60° curve, 1 lane over E0–NW+1<br>60° curve, 1 lane over NW0–E+1 | 6× S25, 3× R195-30, 3× R220-30, 1× F(R213.2-60), 1× F(S43.3+R188.2-60) | 0.1 mm | R188.2 | 2 | ZAF413 |
-| ZAF415 | 60° curve W−1–SE+1<br>60° curve E−1–NW+1<br>60° curve, 1 lane over NW−1–E0<br>60° curve SE−1–W+1<br>60° curve W0–SE0 | 6× S25, 3× R195-30, 3× R220-30, 2× F(R213.2-60) | 0.1 mm | R195 | 2 | ZAF416 |
-| ZAF416 | 60° curve W−1–SE+1<br>60° curve E−1–NW+1<br>60° curve NW−1–E+1<br>60° curve E0–NW0<br>60° curve, 1 lane over SE0–W+1 | 6× S25, 3× R195-30, 3× R220-30, 2× F(R213.2-60) | 0.1 mm | R195 | 2 | ZAF415 |
-| ZAF417 | 60° curve W−1–SE+1<br>60° curve E−1–NW+1<br>60° curve NW−1–E+1<br>60° curve W0–SE0<br>60° curve E0–NW0 | 6× S25, 4× R195-30, 2× R220-30, 2× F(R213.2-60) | 0.1 mm | R195 | 2 | symmetric |
+| ZAF001 | straight W−1–E+1 | 1× S55, 1× S220 | 0.0 mm | — | — | symmetric |
+| ZAF002 | straight W0–E0 | 1× S55, 1× S220 | 0.0 mm | — | — | symmetric |
 
-### Turnouts (134)
+#### 2 tracks (2)
+
+| ID | Tracks | Pieces | Fit error | Tightest curve | Printed | Mirror |
+|---|---|---|---|---|---|---|
+| ZAF003 | straight W−1–E+1<br>straight W0–E0 | 2× S55, 2× S220 | 0.0 mm | — | — | symmetric |
+| ZAF004 | straight W−1–E+1<br>straight E−1–W+1 | 2× S55, 2× S220 | 0.0 mm | — | — | symmetric |
+
+#### 3+ tracks (1)
+
+| ID | Tracks | Pieces | Fit error | Tightest curve | Printed | Mirror |
+|---|---|---|---|---|---|---|
+| ZAF005 | straight W−1–E+1<br>straight E−1–W+1<br>straight W0–E0 | 3× S55, 3× S220 | 0.0 mm | — | — | symmetric |
+
+### Curve (46)
+
+#### 1 track (3)
+
+| ID | Tracks | Pieces | Fit error | Tightest curve | Printed | Mirror |
+|---|---|---|---|---|---|---|
+| ZAF006 | 60° curve W−1–SE+1 | 1× F(R213.2-60) | 0.0 mm | R213.2 | 1 | symmetric |
+| ZAF007 | 60° curve W−1–NE+1 | 2× S25, 2× R220-30 | 0.1 mm | R220 | — | symmetric |
+| ZAF008 | 60° curve W0–SE0 | 2× S25, 2× R195-30 | 0.1 mm | R195 | — | symmetric |
+
+#### 2 tracks (17)
+
+| ID | Tracks | Pieces | Fit error | Tightest curve | Printed | Mirror |
+|---|---|---|---|---|---|---|
+| ZAF009 | 60° curve W−1–SE+1<br>60° curve NE−1–W+1 | 2× F(R213.2-60) | 0.0 mm | R213.2 | 2 | symmetric |
+| ZAF010 | 60° curve W−1–SE+1<br>60° curve E−1–NW+1 | 2× F(R213.2-60) | 0.0 mm | R213.2 | 2 | symmetric |
+| ZAF011 | straight W−1–E+1<br>60° curve NE−1–W+1 | 1× S55, 1× S220, 1× F(R213.2-60) | 0.0 mm | R213.2 | 1 | ZAF012 |
+| ZAF012 | straight W−1–E+1<br>60° curve E−1–NW+1 | 1× S55, 1× S220, 1× F(R213.2-60) | 0.0 mm | R213.2 | 1 | ZAF011 |
+| ZAF013 | 60° curve W−1–SE+1<br>straight W0–E0 | 1× S55, 1× S220, 1× F(R213.2-60) | 0.0 mm | R213.2 | 1 | ZAF014 |
+| ZAF014 | 60° curve W−1–SE+1<br>straight NW0–SE0 | 1× S55, 1× S220, 1× F(R213.2-60) | 0.0 mm | R213.2 | 1 | ZAF013 |
+| ZAF015 | 60° curve W−1–SE+1<br>60° curve SE−1–W+1 | 2× S25, 2× R220-30, 1× F(R213.2-60) | 0.1 mm | R213.2 | 1 | symmetric |
+| ZAF016 | 60° curve W−1–SE+1<br>60° curve NW−1–E+1 | 2× S25, 2× R220-30, 1× F(R213.2-60) | 0.1 mm | R213.2 | 1 | symmetric |
+| ZAF017 | 60° curve W−1–SE+1<br>60° curve NE0–W0 | 2× S25, 2× R195-30, 1× F(R213.2-60) | 0.1 mm | R195 | 1 | ZAF018 |
+| ZAF018 | 60° curve W−1–SE+1<br>60° curve SE0–NE0 | 2× S25, 2× R195-30, 1× F(R213.2-60) | 0.1 mm | R195 | 1 | ZAF017 |
+| ZAF019 | 60° curve W−1–SE+1<br>60° curve W0–SE0 | 2× S25, 2× R195-30, 1× F(R213.2-60) | 0.1 mm | R195 | 1 | symmetric |
+| ZAF020 | 60° curve W−1–SE+1<br>60° curve E0–NW0 | 2× S25, 2× R195-30, 1× F(R213.2-60) | 0.1 mm | R195 | 1 | symmetric |
+| ZAF021 | straight W−1–E+1<br>60° curve NE0–W0 | 2× S25, 1× S55, 1× S220, 2× R195-30 | 0.1 mm | R195 | — | ZAF022 |
+| ZAF022 | straight W−1–E+1<br>60° curve E0–NW0 | 2× S25, 1× S55, 1× S220, 2× R195-30 | 0.1 mm | R195 | — | ZAF021 |
+| ZAF023 | 60° curve W−1–NE+1<br>60° curve NE0–W0 | 4× S25, 2× R195-30, 2× R220-30 | 0.1 mm | R195 | — | symmetric |
+| ZAF024 | 60° curve W−1–NE+1<br>60° curve SW0–E0 | 4× S25, 2× R195-30, 2× R220-30 | 0.1 mm | R195 | — | symmetric |
+| ZAF025 | 60° curve W0–SE0<br>60° curve E0–NW0 | 4× S25, 4× R195-30 | 0.1 mm | R195 | — | symmetric |
+
+#### 3+ tracks (26)
+
+| ID | Tracks | Pieces | Fit error | Tightest curve | Printed | Mirror |
+|---|---|---|---|---|---|---|
+| ZAF026 | 60° curve W−1–SE+1<br>60° curve NE−1–W+1<br>60° curve SE−1–NE+1 | 3× F(R213.2-60) | 0.0 mm | R213.2 | 3 | symmetric |
+| ZAF027 | 60° curve W−1–SE+1<br>60° curve NE−1–W+1<br>straight W0–E0 | 1× S55, 1× S220, 2× F(R213.2-60) | 0.0 mm | R213.2 | 2 | symmetric |
+| ZAF028 | 60° curve W−1–SE+1<br>60° curve E−1–NW+1<br>straight W0–E0 | 1× S55, 1× S220, 2× F(R213.2-60) | 0.0 mm | R213.2 | 2 | ZAF029 |
+| ZAF029 | 60° curve W−1–SE+1<br>60° curve E−1–NW+1<br>straight NW0–SE0 | 1× S55, 1× S220, 2× F(R213.2-60) | 0.0 mm | R213.2 | 2 | ZAF028 |
+| ZAF030 | straight W−1–E+1<br>60° curve NE−1–W+1<br>straight W0–E0 | 2× S55, 2× S220, 1× F(R213.2-60) | 0.0 mm | R213.2 | 1 | ZAF031 |
+| ZAF031 | straight W−1–E+1<br>60° curve E−1–NW+1<br>straight W0–E0 | 2× S55, 2× S220, 1× F(R213.2-60) | 0.0 mm | R213.2 | 1 | ZAF030 |
+| ZAF032 | 60° curve W−1–SE+1<br>60° curve E−1–NW+1<br>60° curve NW−1–E+1 | 2× S25, 2× R220-30, 2× F(R213.2-60) | 0.1 mm | R213.2 | 2 | symmetric |
+| ZAF033 | 60° curve W−1–SE+1<br>60° curve NE−1–W+1<br>60° curve NE0–W0 | 2× S25, 2× R195-30, 2× F(R213.2-60) | 0.1 mm | R195 | 2 | ZAF034 |
+| ZAF034 | 60° curve W−1–SE+1<br>60° curve NE−1–W+1<br>60° curve W0–SE0 | 2× S25, 2× R195-30, 2× F(R213.2-60) | 0.1 mm | R195 | 2 | ZAF033 |
+| ZAF035 | 60° curve W−1–SE+1<br>60° curve NE−1–W+1<br>60° curve SE0–NE0 | 2× S25, 2× R195-30, 2× F(R213.2-60) | 0.1 mm | R195 | 2 | symmetric |
+| ZAF036 | 60° curve W−1–SE+1<br>60° curve E−1–NW+1<br>60° curve W0–SE0 | 2× S25, 2× R195-30, 2× F(R213.2-60) | 0.1 mm | R195 | 2 | symmetric |
+| ZAF037 | straight W−1–E+1<br>60° curve NE−1–W+1<br>60° curve NE0–W0 | 2× S25, 1× S55, 1× S220, 2× R195-30, 1× F(R213.2-60) | 0.1 mm | R195 | 1 | ZAF038 |
+| ZAF038 | straight W−1–E+1<br>60° curve E−1–NW+1<br>60° curve E0–NW0 | 2× S25, 1× S55, 1× S220, 2× R195-30, 1× F(R213.2-60) | 0.1 mm | R195 | 1 | ZAF037 |
+| ZAF039 | 60° curve W−1–SE+1<br>60° curve SE−1–W+1<br>60° curve W0–SE0 | 4× S25, 2× R195-30, 2× R220-30, 1× F(R213.2-60) | 0.1 mm | R195 | 1 | symmetric |
+| ZAF040 | 60° curve W−1–SE+1<br>60° curve NW−1–E+1<br>60° curve E0–NW0 | 4× S25, 2× R195-30, 2× R220-30, 1× F(R213.2-60) | 0.1 mm | R195 | 1 | symmetric |
+| ZAF041 | 60° curve W−1–SE+1<br>60° curve SE−1–W+1<br>60° curve E0–NW0 | 4× S25, 2× R195-30, 2× R220-30, 1× F(R213.2-60) | 0.1 mm | R195 | 1 | symmetric |
+| ZAF042 | 60° curve W−1–SE+1<br>60° curve NW−1–E+1<br>60° curve W0–SE0 | 4× S25, 2× R195-30, 2× R220-30, 1× F(R213.2-60) | 0.1 mm | R195 | 1 | symmetric |
+| ZAF043 | 60° curve W−1–SE+1<br>60° curve W0–SE0<br>60° curve E0–NW0 | 4× S25, 4× R195-30, 1× F(R213.2-60) | 0.1 mm | R195 | 1 | symmetric |
+| ZAF044 | 60° curve W−1–NE+1<br>60° curve NE0–W0<br>60° curve SW0–E0 | 6× S25, 4× R195-30, 2× R220-30 | 0.1 mm | R195 | — | symmetric |
+| ZAF045 | 60° curve W−1–SE+1<br>60° curve NE−1–W+1<br>60° curve SE−1–NE+1<br>60° curve W0–SE0 | 2× S25, 2× R195-30, 3× F(R213.2-60) | 0.1 mm | R195 | 3 | symmetric |
+| ZAF046 | 60° curve W−1–SE+1<br>60° curve E−1–NW+1<br>60° curve NW−1–E+1<br>60° curve E0–NW0 | 4× S25, 2× R195-30, 2× R220-30, 2× F(R213.2-60) | 0.1 mm | R195 | 2 | symmetric |
+| ZAF047 | 60° curve W−1–SE+1<br>60° curve E−1–NW+1<br>60° curve NW−1–E+1<br>60° curve W0–SE0 | 4× S25, 2× R195-30, 2× R220-30, 2× F(R213.2-60) | 0.1 mm | R195 | 2 | symmetric |
+| ZAF048 | 60° curve W−1–SE+1<br>60° curve E−1–NW+1<br>60° curve W0–SE0<br>60° curve E0–NW0 | 4× S25, 4× R195-30, 2× F(R213.2-60) | 0.1 mm | R195 | 2 | symmetric |
+| ZAF049 | 60° curve W−1–SE+1<br>60° curve SE−1–W+1<br>60° curve W0–SE0<br>60° curve E0–NW0 | 6× S25, 4× R195-30, 2× R220-30, 1× F(R213.2-60) | 0.1 mm | R195 | 1 | symmetric |
+| ZAF050 | 60° curve W−1–SE+1<br>60° curve NW−1–E+1<br>60° curve W0–SE0<br>60° curve E0–NW0 | 6× S25, 4× R195-30, 2× R220-30, 1× F(R213.2-60) | 0.1 mm | R195 | 1 | symmetric |
+| ZAF051 | 60° curve W−1–SE+1<br>60° curve E−1–NW+1<br>60° curve NW−1–E+1<br>60° curve W0–SE0<br>60° curve E0–NW0 | 6× S25, 4× R195-30, 2× R220-30, 2× F(R213.2-60) | 0.1 mm | R195 | 2 | symmetric |
+
+### Lane change (366)
+
+#### 1 track (8)
+
+| ID | Tracks | Pieces | Fit error | Tightest curve | Printed | Mirror |
+|---|---|---|---|---|---|---|
+| ZAF052 | 60° curve, 1 lane over W−1–SE0 | 1× F(R188.2-60+S43.3) | 0.0 mm | R188.2 | 1 | ZAF053 |
+| ZAF053 | 60° curve, 1 lane over W0–SE+1 | 1× F(S43.3+R188.2-60) | 0.0 mm | R188.2 | 1 | ZAF052 |
+| ZAF054 | 60° curve, 2 lanes over W−1–SE−1 | 1× F(R163.2-60+S86.6) | 0.0 mm | R163.2 | 1 | ZAF055 |
+| ZAF055 | 60° curve, 2 lanes over W+1–SE+1 | 1× F(S86.6+R163.2-60) | 0.0 mm | R163.2 | 1 | ZAF054 |
+| ZAF056 | S-curve, 1 lane W−1–E0 | 1× S55, 2× R490-13 | 0.5 mm | R490 | — | ZAF057 |
+| ZAF057 | S-curve, 1 lane W0–E+1 | 1× S55, 2× R490-13 | 0.5 mm | R490 | — | ZAF056 |
+| ZAF058 | 60° curve, 1 lane over W−1–NE0 | 2× S25, 1× R195-30, 1× R220-30 | 0.1 mm | R195 | — | ZAF059 |
+| ZAF059 | 60° curve, 1 lane over W0–NE+1 | 2× S25, 1× R195-30, 1× R220-30 | 0.1 mm | R195 | — | ZAF058 |
+
+#### 2 tracks (109)
+
+| ID | Tracks | Pieces | Fit error | Tightest curve | Printed | Mirror |
+|---|---|---|---|---|---|---|
+| ZAF060 | 60° curve, 1 lane over W−1–SE0<br>60° curve, 1 lane over NE−1–W0 | 2× F(R188.2-60+S43.3) | 0.0 mm | R188.2 | 2 | ZAF061 |
+| ZAF061 | 60° curve, 1 lane over W0–SE+1<br>60° curve, 1 lane over NE0–W+1 | 2× F(S43.3+R188.2-60) | 0.0 mm | R188.2 | 2 | ZAF060 |
+| ZAF062 | 60° curve, 1 lane over W−1–SE0<br>60° curve NE−1–W+1 | 1× F(R213.2-60), 1× F(S43.3+R188.2-60) | 0.0 mm | R188.2 | 2 | ZAF063 |
+| ZAF063 | 60° curve W−1–SE+1<br>60° curve, 1 lane over NE0–W+1 | 1× F(R188.2-60+S43.3), 1× F(R213.2-60) | 0.0 mm | R188.2 | 2 | ZAF062 |
+| ZAF064 | 60° curve, 1 lane over W−1–SE0<br>60° curve, 1 lane over NE0–W+1 | 1× F(R188.2-60+S43.3), 1× F(S43.3+R188.2-60) | 0.0 mm | R188.2 | 2 | symmetric |
+| ZAF065 | 60° curve, 1 lane over W−1–SE0<br>60° curve, 1 lane over E−1–NW0 | 2× F(R188.2-60+S43.3) | 0.0 mm | R188.2 | 2 | ZAF066 |
+| ZAF066 | 60° curve, 1 lane over W0–SE+1<br>60° curve, 1 lane over E0–NW+1 | 2× F(S43.3+R188.2-60) | 0.0 mm | R188.2 | 2 | ZAF065 |
+| ZAF067 | 60° curve, 1 lane over W−1–SE0<br>60° curve E−1–NW+1 | 1× F(R213.2-60), 1× F(S43.3+R188.2-60) | 0.0 mm | R188.2 | 2 | ZAF068 |
+| ZAF068 | 60° curve W−1–SE+1<br>60° curve, 1 lane over E0–NW+1 | 1× F(R188.2-60+S43.3), 1× F(R213.2-60) | 0.0 mm | R188.2 | 2 | ZAF067 |
+| ZAF069 | 60° curve, 1 lane over W−1–SE0<br>60° curve, 1 lane over E0–NW+1 | 1× F(R188.2-60+S43.3), 1× F(S43.3+R188.2-60) | 0.0 mm | R188.2 | 2 | symmetric |
+| ZAF070 | 60° curve, 1 lane over W−1–SE0<br>60° curve SE−1–NE+1 | 1× F(R213.2-60), 1× F(S43.3+R188.2-60) | 0.0 mm | R188.2 | 2 | ZAF071 |
+| ZAF071 | 60° curve W−1–SE+1<br>60° curve, 1 lane over SE0–NE+1 | 1× F(R188.2-60+S43.3), 1× F(R213.2-60) | 0.0 mm | R188.2 | 2 | ZAF070 |
+| ZAF072 | 60° curve, 2 lanes over W−1–SE−1<br>60° curve, 1 lane over NE−1–W0 | 1× F(R163.2-60+S86.6), 1× F(S43.3+R188.2-60) | 0.0 mm | R163.2 | 2 | ZAF073 |
+| ZAF073 | 60° curve, 1 lane over W0–SE+1<br>60° curve, 2 lanes over NE+1–W+1 | 1× F(R188.2-60+S43.3), 1× F(S86.6+R163.2-60) | 0.0 mm | R163.2 | 2 | ZAF072 |
+| ZAF074 | 60° curve, 2 lanes over W−1–SE−1<br>60° curve NE−1–W+1 | 1× F(R163.2-60+S86.6), 1× F(R213.2-60) | 0.0 mm | R163.2 | 2 | ZAF075 |
+| ZAF075 | 60° curve W−1–SE+1<br>60° curve, 2 lanes over NE+1–W+1 | 1× F(R213.2-60), 1× F(S86.6+R163.2-60) | 0.0 mm | R163.2 | 2 | ZAF074 |
+| ZAF076 | 60° curve, 2 lanes over W−1–SE−1<br>60° curve, 1 lane over NE0–W+1 | 1× F(R163.2-60+S86.6), 1× F(R188.2-60+S43.3) | 0.0 mm | R163.2 | 2 | ZAF077 |
+| ZAF077 | 60° curve, 1 lane over W−1–SE0<br>60° curve, 2 lanes over NE+1–W+1 | 1× F(S43.3+R188.2-60), 1× F(S86.6+R163.2-60) | 0.0 mm | R163.2 | 2 | ZAF076 |
+| ZAF078 | 60° curve, 2 lanes over W−1–SE−1<br>60° curve, 2 lanes over NE+1–W+1 | 1× F(R163.2-60+S86.6), 1× F(S86.6+R163.2-60) | 0.0 mm | R163.2 | 2 | symmetric |
+| ZAF079 | 60° curve, 2 lanes over W−1–SE−1<br>60° curve, 2 lanes over E−1–NW−1 | 2× F(R163.2-60+S86.6) | 0.0 mm | R163.2 | 2 | ZAF080 |
+| ZAF080 | 60° curve, 2 lanes over W+1–SE+1<br>60° curve, 2 lanes over E+1–NW+1 | 2× F(S86.6+R163.2-60) | 0.0 mm | R163.2 | 2 | ZAF079 |
+| ZAF081 | 60° curve, 2 lanes over W−1–SE−1<br>60° curve, 1 lane over E−1–NW0 | 1× F(R163.2-60+S86.6), 1× F(S43.3+R188.2-60) | 0.0 mm | R163.2 | 2 | ZAF082 |
+| ZAF082 | 60° curve, 1 lane over W0–SE+1<br>60° curve, 2 lanes over E+1–NW+1 | 1× F(R188.2-60+S43.3), 1× F(S86.6+R163.2-60) | 0.0 mm | R163.2 | 2 | ZAF081 |
+| ZAF083 | 60° curve, 2 lanes over W−1–SE−1<br>60° curve E−1–NW+1 | 1× F(R163.2-60+S86.6), 1× F(R213.2-60) | 0.0 mm | R163.2 | 2 | ZAF084 |
+| ZAF084 | 60° curve W−1–SE+1<br>60° curve, 2 lanes over E+1–NW+1 | 1× F(R213.2-60), 1× F(S86.6+R163.2-60) | 0.0 mm | R163.2 | 2 | ZAF083 |
+| ZAF085 | 60° curve, 2 lanes over W−1–SE−1<br>60° curve, 1 lane over E0–NW+1 | 1× F(R163.2-60+S86.6), 1× F(R188.2-60+S43.3) | 0.0 mm | R163.2 | 2 | ZAF086 |
+| ZAF086 | 60° curve, 1 lane over W−1–SE0<br>60° curve, 2 lanes over E+1–NW+1 | 1× F(S43.3+R188.2-60), 1× F(S86.6+R163.2-60) | 0.0 mm | R163.2 | 2 | ZAF085 |
+| ZAF087 | 60° curve, 2 lanes over W−1–SE−1<br>60° curve, 2 lanes over E+1–NW+1 | 1× F(R163.2-60+S86.6), 1× F(S86.6+R163.2-60) | 0.0 mm | R163.2 | 2 | symmetric |
+| ZAF088 | straight W−1–E+1<br>60° curve, 1 lane over NE−1–W0 | 1× S55, 1× S220, 1× F(R188.2-60+S43.3) | 0.0 mm | R188.2 | 1 | ZAF089 |
+| ZAF089 | straight W−1–E+1<br>60° curve, 1 lane over E0–NW+1 | 1× S55, 1× S220, 1× F(S43.3+R188.2-60) | 0.0 mm | R188.2 | 1 | ZAF088 |
+| ZAF090 | straight W−1–E+1<br>60° curve, 1 lane over NE0–W+1 | 1× S55, 1× S220, 1× F(S43.3+R188.2-60) | 0.0 mm | R188.2 | 1 | ZAF091 |
+| ZAF091 | straight W−1–E+1<br>60° curve, 1 lane over E−1–NW0 | 1× S55, 1× S220, 1× F(R188.2-60+S43.3) | 0.0 mm | R188.2 | 1 | ZAF090 |
+| ZAF092 | 60° curve, 1 lane over W−1–SE0<br>straight W0–E0 | 1× S55, 1× S220, 1× F(R188.2-60+S43.3) | 0.0 mm | R188.2 | 1 | ZAF093 |
+| ZAF093 | straight W0–E0<br>60° curve, 1 lane over NE0–W+1 | 1× S55, 1× S220, 1× F(S43.3+R188.2-60) | 0.0 mm | R188.2 | 1 | ZAF092 |
+| ZAF094 | 60° curve, 2 lanes over W−1–SE−1<br>straight W0–E0 | 1× S55, 1× S220, 1× F(R163.2-60+S86.6) | 0.0 mm | R163.2 | 1 | ZAF095 |
+| ZAF095 | straight W0–E0<br>60° curve, 2 lanes over NE+1–W+1 | 1× S55, 1× S220, 1× F(S86.6+R163.2-60) | 0.0 mm | R163.2 | 1 | ZAF094 |
+| ZAF096 | straight W−1–E+1<br>60° curve, 2 lanes over E−1–NW−1 | 1× S55, 1× S220, 1× F(R163.2-60+S86.6) | 0.0 mm | R163.2 | 1 | ZAF097 |
+| ZAF097 | straight W−1–E+1<br>60° curve, 2 lanes over NE+1–W+1 | 1× S55, 1× S220, 1× F(S86.6+R163.2-60) | 0.0 mm | R163.2 | 1 | ZAF096 |
+| ZAF098 | S-curve, 1 lane W−1–E0<br>60° curve NE−1–W+1 | 1× S55, 2× R490-13, 1× F(R213.2-60) | 0.5 mm | R213.2 | 1 | ZAF099 |
+| ZAF099 | 60° curve W−1–SE+1<br>S-curve, 1 lane E0–W+1 | 1× S55, 2× R490-13, 1× F(R213.2-60) | 0.5 mm | R213.2 | 1 | ZAF098 |
+| ZAF100 | S-curve, 1 lane W−1–E0<br>60° curve E−1–NW+1 | 1× S55, 2× R490-13, 1× F(R213.2-60) | 0.5 mm | R213.2 | 1 | ZAF101 |
+| ZAF101 | 60° curve W−1–SE+1<br>S-curve, 1 lane SE0–NW+1 | 1× S55, 2× R490-13, 1× F(R213.2-60) | 0.5 mm | R213.2 | 1 | ZAF100 |
+| ZAF102 | S-curve, 1 lane W−1–E0<br>60° curve SW−1–E+1 | 1× S55, 2× R490-13, 1× F(R213.2-60) | 0.5 mm | R213.2 | 1 | ZAF103 |
+| ZAF103 | 60° curve W−1–SE+1<br>S-curve, 1 lane W0–E+1 | 1× S55, 2× R490-13, 1× F(R213.2-60) | 0.5 mm | R213.2 | 1 | ZAF102 |
+| ZAF104 | S-curve, 1 lane W−1–E0<br>60° curve, 1 lane over NE−1–W0 | 1× S55, 2× R490-13, 1× F(S43.3+R188.2-60) | 0.5 mm | R188.2 | 1 | ZAF105 |
+| ZAF105 | S-curve, 1 lane W0–E+1<br>60° curve, 1 lane over E0–NW+1 | 1× S55, 2× R490-13, 1× F(R188.2-60+S43.3) | 0.5 mm | R188.2 | 1 | ZAF104 |
+| ZAF106 | S-curve, 1 lane W−1–E0<br>60° curve, 1 lane over NE0–W+1 | 1× S55, 2× R490-13, 1× F(R188.2-60+S43.3) | 0.5 mm | R188.2 | 1 | ZAF107 |
+| ZAF107 | 60° curve, 1 lane over W−1–SE0<br>S-curve, 1 lane E0–W+1 | 1× S55, 2× R490-13, 1× F(S43.3+R188.2-60) | 0.5 mm | R188.2 | 1 | ZAF106 |
+| ZAF108 | S-curve, 1 lane W−1–E0<br>60° curve, 1 lane over E−1–NW0 | 1× S55, 2× R490-13, 1× F(S43.3+R188.2-60) | 0.5 mm | R188.2 | 1 | ZAF109 |
+| ZAF109 | S-curve, 1 lane W0–E+1<br>60° curve, 1 lane over NE0–W+1 | 1× S55, 2× R490-13, 1× F(R188.2-60+S43.3) | 0.5 mm | R188.2 | 1 | ZAF108 |
+| ZAF110 | S-curve, 1 lane W−1–E0<br>60° curve, 1 lane over SW0–E+1 | 1× S55, 2× R490-13, 1× F(R188.2-60+S43.3) | 0.5 mm | R188.2 | 1 | ZAF111 |
+| ZAF111 | 60° curve, 1 lane over W−1–SE0<br>S-curve, 1 lane W0–E+1 | 1× S55, 2× R490-13, 1× F(S43.3+R188.2-60) | 0.5 mm | R188.2 | 1 | ZAF110 |
+| ZAF112 | S-curve, 1 lane W−1–E0<br>60° curve, 2 lanes over E−1–NW−1 | 1× S55, 2× R490-13, 1× F(R163.2-60+S86.6) | 0.5 mm | R163.2 | 1 | ZAF113 |
+| ZAF113 | S-curve, 1 lane W0–E+1<br>60° curve, 2 lanes over NE+1–W+1 | 1× S55, 2× R490-13, 1× F(R163.2-60+S86.6) | 0.5 mm | R163.2 | 1 | ZAF112 |
+| ZAF114 | 60° curve, 2 lanes over W−1–SE−1<br>S-curve, 1 lane W0–E+1 | 1× S55, 2× R490-13, 1× F(R163.2-60+S86.6) | 0.5 mm | R163.2 | 1 | ZAF115 |
+| ZAF115 | S-curve, 1 lane W−1–E0<br>60° curve, 2 lanes over SW+1–E+1 | 1× S55, 2× R490-13, 1× F(R163.2-60+S86.6) | 0.5 mm | R163.2 | 1 | ZAF114 |
+| ZAF116 | 60° curve, 2 lanes over W−1–SE−1<br>S-curve, 1 lane E0–W+1 | 1× S55, 2× R490-13, 1× F(R163.2-60+S86.6) | 0.5 mm | R163.2 | 1 | ZAF117 |
+| ZAF117 | S-curve, 1 lane W−1–E0<br>60° curve, 2 lanes over NE+1–W+1 | 1× S55, 2× R490-13, 1× F(R163.2-60+S86.6) | 0.5 mm | R163.2 | 1 | ZAF116 |
+| ZAF118 | S-curve, 1 lane W−1–E0<br>straight E−1–W+1 | 2× S55, 1× S220, 2× R490-13 | 0.5 mm | R490 | — | ZAF119 |
+| ZAF119 | straight W−1–E+1<br>S-curve, 1 lane E0–W+1 | 2× S55, 1× S220, 2× R490-13 | 0.5 mm | R490 | — | ZAF118 |
+| ZAF120 | 60° curve W−1–SE+1<br>60° curve, 1 lane over SE−1–W0 | 2× S25, 1× R195-30, 1× R220-30, 1× F(R213.2-60) | 0.1 mm | R195 | 1 | ZAF121 |
+| ZAF121 | 60° curve W−1–SE+1<br>60° curve, 1 lane over SE0–W+1 | 2× S25, 1× R195-30, 1× R220-30, 1× F(R213.2-60) | 0.1 mm | R195 | 1 | ZAF120 |
+| ZAF122 | 60° curve W−1–SE+1<br>60° curve, 1 lane over NE−1–SE0 | 2× S25, 1× R195-30, 1× R220-30, 1× F(R213.2-60) | 0.1 mm | R195 | 1 | ZAF123 |
+| ZAF123 | 60° curve W−1–SE+1<br>60° curve, 1 lane over W0–NE+1 | 2× S25, 1× R195-30, 1× R220-30, 1× F(R213.2-60) | 0.1 mm | R195 | 1 | ZAF122 |
+| ZAF124 | 60° curve W−1–SE+1<br>60° curve, 1 lane over NW−1–E0 | 2× S25, 1× R195-30, 1× R220-30, 1× F(R213.2-60) | 0.1 mm | R195 | 1 | ZAF125 |
+| ZAF125 | 60° curve W−1–SE+1<br>60° curve, 1 lane over NW0–E+1 | 2× S25, 1× R195-30, 1× R220-30, 1× F(R213.2-60) | 0.1 mm | R195 | 1 | ZAF124 |
+| ZAF126 | 60° curve, 1 lane over W−1–SE0<br>60° curve, 1 lane over SE−1–W0 | 2× S25, 1× R195-30, 1× R220-30, 1× F(R188.2-60+S43.3) | 0.1 mm | R188.2 | 1 | ZAF127 |
+| ZAF127 | 60° curve, 1 lane over W0–SE+1<br>60° curve, 1 lane over SE0–W+1 | 2× S25, 1× R195-30, 1× R220-30, 1× F(S43.3+R188.2-60) | 0.1 mm | R188.2 | 1 | ZAF126 |
+| ZAF128 | 60° curve, 1 lane over W−1–NE0<br>60° curve, 1 lane over SE0–NE+1 | 2× S25, 1× R195-30, 1× R220-30, 1× F(S43.3+R188.2-60) | 0.1 mm | R188.2 | 1 | ZAF129 |
+| ZAF129 | 60° curve, 1 lane over W−1–SE0<br>60° curve, 1 lane over W0–NE+1 | 2× S25, 1× R195-30, 1× R220-30, 1× F(R188.2-60+S43.3) | 0.1 mm | R188.2 | 1 | ZAF128 |
+| ZAF130 | 60° curve, 1 lane over W−1–SE0<br>60° curve, 1 lane over NW−1–E0 | 2× S25, 1× R195-30, 1× R220-30, 1× F(R188.2-60+S43.3) | 0.1 mm | R188.2 | 1 | ZAF131 |
+| ZAF131 | 60° curve, 1 lane over W0–SE+1<br>60° curve, 1 lane over NW0–E+1 | 2× S25, 1× R195-30, 1× R220-30, 1× F(S43.3+R188.2-60) | 0.1 mm | R188.2 | 1 | ZAF130 |
+| ZAF132 | 60° curve, 1 lane over W−1–NE0<br>60° curve, 1 lane over SW0–E+1 | 2× S25, 1× R195-30, 1× R220-30, 1× F(S43.3+R188.2-60) | 0.1 mm | R188.2 | 1 | ZAF133 |
+| ZAF133 | 60° curve, 1 lane over W−1–SE0<br>60° curve, 1 lane over NW0–E+1 | 2× S25, 1× R195-30, 1× R220-30, 1× F(R188.2-60+S43.3) | 0.1 mm | R188.2 | 1 | ZAF132 |
+| ZAF134 | 60° curve, 1 lane over W−1–SE0<br>60° curve SE−1–W+1 | 2× S25, 2× R220-30, 1× F(R188.2-60+S43.3) | 0.1 mm | R188.2 | 1 | ZAF135 |
+| ZAF135 | 60° curve W−1–NE+1<br>60° curve, 1 lane over NE0–W+1 | 2× S25, 2× R220-30, 1× F(S43.3+R188.2-60) | 0.1 mm | R188.2 | 1 | ZAF134 |
+| ZAF136 | 60° curve, 1 lane over W−1–SE0<br>60° curve NW−1–E+1 | 2× S25, 2× R220-30, 1× F(R188.2-60+S43.3) | 0.1 mm | R188.2 | 1 | ZAF137 |
+| ZAF137 | 60° curve W−1–NE+1<br>60° curve, 1 lane over SW0–E+1 | 2× S25, 2× R220-30, 1× F(S43.3+R188.2-60) | 0.1 mm | R188.2 | 1 | ZAF136 |
+| ZAF138 | 60° curve, 1 lane over W−1–SE0<br>60° curve NE0–W0 | 2× S25, 2× R195-30, 1× F(R188.2-60+S43.3) | 0.1 mm | R188.2 | 1 | ZAF139 |
+| ZAF139 | 60° curve W0–SE0<br>60° curve, 1 lane over NE0–W+1 | 2× S25, 2× R195-30, 1× F(S43.3+R188.2-60) | 0.1 mm | R188.2 | 1 | ZAF138 |
+| ZAF140 | 60° curve, 1 lane over W−1–SE0<br>60° curve E0–NW0 | 2× S25, 2× R195-30, 1× F(R188.2-60+S43.3) | 0.1 mm | R188.2 | 1 | ZAF141 |
+| ZAF141 | 60° curve W0–SE0<br>60° curve, 1 lane over E0–NW+1 | 2× S25, 2× R195-30, 1× F(S43.3+R188.2-60) | 0.1 mm | R188.2 | 1 | ZAF140 |
+| ZAF142 | 60° curve, 2 lanes over W−1–SE−1<br>60° curve NE0–W0 | 2× S25, 2× R195-30, 1× F(S86.6+R163.2-60) | 0.1 mm | R163.2 | 1 | ZAF143 |
+| ZAF143 | 60° curve W0–SE0<br>60° curve, 2 lanes over NE+1–W+1 | 2× S25, 2× R195-30, 1× F(R163.2-60+S86.6) | 0.1 mm | R163.2 | 1 | ZAF142 |
+| ZAF144 | 60° curve, 2 lanes over W−1–SE−1<br>60° curve, 1 lane over W0–NE+1 | 2× S25, 1× R195-30, 1× R220-30, 1× F(R163.2-60+S86.6) | 0.1 mm | R163.2 | 1 | ZAF145 |
+| ZAF145 | 60° curve, 1 lane over W−1–NE0<br>60° curve, 2 lanes over SE+1–NE+1 | 2× S25, 1× R195-30, 1× R220-30, 1× F(R163.2-60+S86.6) | 0.1 mm | R163.2 | 1 | ZAF144 |
+| ZAF146 | 60° curve, 2 lanes over W−1–SE−1<br>60° curve, 1 lane over NW−1–E0 | 2× S25, 1× R195-30, 1× R220-30, 1× F(S86.6+R163.2-60) | 0.1 mm | R163.2 | 1 | ZAF147 |
+| ZAF147 | 60° curve, 1 lane over W0–NE+1<br>60° curve, 2 lanes over SW+1–E+1 | 2× S25, 1× R195-30, 1× R220-30, 1× F(R163.2-60+S86.6) | 0.1 mm | R163.2 | 1 | ZAF146 |
+| ZAF148 | 60° curve, 2 lanes over W−1–SE−1<br>60° curve NW−1–E+1 | 2× S25, 2× R220-30, 1× F(S86.6+R163.2-60) | 0.1 mm | R163.2 | 1 | ZAF149 |
+| ZAF149 | 60° curve W−1–NE+1<br>60° curve, 2 lanes over SW+1–E+1 | 2× S25, 2× R220-30, 1× F(R163.2-60+S86.6) | 0.1 mm | R163.2 | 1 | ZAF148 |
+| ZAF150 | 60° curve, 2 lanes over W−1–SE−1<br>60° curve E0–NW0 | 2× S25, 2× R195-30, 1× F(S86.6+R163.2-60) | 0.1 mm | R163.2 | 1 | ZAF151 |
+| ZAF151 | 60° curve W0–SE0<br>60° curve, 2 lanes over E+1–NW+1 | 2× S25, 2× R195-30, 1× F(R163.2-60+S86.6) | 0.1 mm | R163.2 | 1 | ZAF150 |
+| ZAF152 | 60° curve, 2 lanes over W−1–SE−1<br>60° curve, 1 lane over NW0–E+1 | 2× S25, 1× R195-30, 1× R220-30, 1× F(R163.2-60+S86.6) | 0.1 mm | R163.2 | 1 | ZAF153 |
+| ZAF153 | 60° curve, 1 lane over W−1–NE0<br>60° curve, 2 lanes over SW+1–E+1 | 2× S25, 1× R195-30, 1× R220-30, 1× F(R163.2-60+S86.6) | 0.1 mm | R163.2 | 1 | ZAF152 |
+| ZAF154 | S-curve, 1 lane W−1–E0<br>S-curve, 1 lane E−1–W0 | 2× S55, 4× R490-13 | 0.5 mm | R490 | — | ZAF155 |
+| ZAF155 | S-curve, 1 lane W0–E+1<br>S-curve, 1 lane E0–W+1 | 2× S55, 4× R490-13 | 0.5 mm | R490 | — | ZAF154 |
+| ZAF156 | straight W−1–E+1<br>60° curve, 1 lane over NW−1–E0 | 2× S25, 1× S55, 1× S220, 1× R195-30, 1× R220-30 | 0.1 mm | R195 | — | ZAF157 |
+| ZAF157 | straight W−1–E+1<br>60° curve, 1 lane over W0–NE+1 | 2× S25, 1× S55, 1× S220, 1× R195-30, 1× R220-30 | 0.1 mm | R195 | — | ZAF156 |
+| ZAF158 | 60° curve, 1 lane over W−1–NE0<br>S-curve, 1 lane SW0–NE+1 | 2× S25, 1× S55, 1× R195-30, 1× R220-30, 2× R490-13 | 0.5 mm | R195 | — | ZAF159 |
+| ZAF159 | S-curve, 1 lane W−1–E0<br>60° curve, 1 lane over W0–NE+1 | 2× S25, 1× S55, 1× R195-30, 1× R220-30, 2× R490-13 | 0.5 mm | R195 | — | ZAF158 |
+| ZAF160 | S-curve, 1 lane W−1–E0<br>60° curve NE0–W0 | 2× S25, 1× S55, 2× R195-30, 2× R490-13 | 0.5 mm | R195 | — | ZAF161 |
+| ZAF161 | S-curve, 1 lane W0–E+1<br>60° curve E0–NW0 | 2× S25, 1× S55, 2× R195-30, 2× R490-13 | 0.5 mm | R195 | — | ZAF160 |
+| ZAF162 | 60° curve, 1 lane over W−1–NE0<br>60° curve, 1 lane over E−1–SW0 | 4× S25, 2× R195-30, 2× R220-30 | 0.1 mm | R195 | — | ZAF163 |
+| ZAF163 | 60° curve, 1 lane over W0–NE+1<br>60° curve, 1 lane over E0–SW+1 | 4× S25, 2× R195-30, 2× R220-30 | 0.1 mm | R195 | — | ZAF162 |
+| ZAF164 | 60° curve, 1 lane over W−1–NE0<br>60° curve E−1–SW+1 | 4× S25, 1× R195-30, 3× R220-30 | 0.1 mm | R195 | — | ZAF165 |
+| ZAF165 | 60° curve W−1–NE+1<br>60° curve, 1 lane over E0–SW+1 | 4× S25, 1× R195-30, 3× R220-30 | 0.1 mm | R195 | — | ZAF164 |
+| ZAF166 | 60° curve, 1 lane over W−1–NE0<br>60° curve SW0–E0 | 4× S25, 3× R195-30, 1× R220-30 | 0.1 mm | R195 | — | ZAF167 |
+| ZAF167 | 60° curve W0–SE0<br>60° curve, 1 lane over NW0–E+1 | 4× S25, 3× R195-30, 1× R220-30 | 0.1 mm | R195 | — | ZAF166 |
+| ZAF168 | 60° curve, 1 lane over W−1–NE0<br>60° curve, 1 lane over E0–SW+1 | 4× S25, 2× R195-30, 2× R220-30 | 0.1 mm | R195 | — | symmetric |
+
+#### 3+ tracks (249)
+
+| ID | Tracks | Pieces | Fit error | Tightest curve | Printed | Mirror |
+|---|---|---|---|---|---|---|
+| ZAF169 | 60° curve, 1 lane over W−1–SE0<br>60° curve, 1 lane over NE−1–W0<br>60° curve, 1 lane over SE−1–NE0 | 1× F(R188.2-60+S43.3), 2× F(S43.3+R188.2-60) | 0.0 mm | R188.2 | 3 | ZAF170 |
+| ZAF170 | 60° curve, 1 lane over W0–SE+1<br>60° curve, 1 lane over NE0–W+1<br>60° curve, 1 lane over SE0–NE+1 | 2× F(R188.2-60+S43.3), 1× F(S43.3+R188.2-60) | 0.0 mm | R188.2 | 3 | ZAF169 |
+| ZAF171 | 60° curve, 1 lane over W−1–SE0<br>60° curve, 1 lane over NE−1–W0<br>60° curve SE−1–NE+1 | 2× F(R188.2-60+S43.3), 1× F(R213.2-60) | 0.0 mm | R188.2 | 3 | ZAF172 |
+| ZAF172 | 60° curve W−1–SE+1<br>60° curve, 1 lane over NE0–W+1<br>60° curve, 1 lane over SE0–NE+1 | 1× F(R188.2-60+S43.3), 1× F(R213.2-60), 1× F(S43.3+R188.2-60) | 0.0 mm | R188.2 | 3 | ZAF171 |
+| ZAF173 | 60° curve, 1 lane over W−1–SE0<br>60° curve NE−1–W+1<br>60° curve SE−1–NE+1 | 2× F(R213.2-60), 1× F(S43.3+R188.2-60) | 0.0 mm | R188.2 | 3 | ZAF174 |
+| ZAF174 | 60° curve W−1–SE+1<br>60° curve NE−1–W+1<br>60° curve, 1 lane over SE0–NE+1 | 2× F(R213.2-60), 1× F(S43.3+R188.2-60) | 0.0 mm | R188.2 | 3 | ZAF173 |
+| ZAF175 | 60° curve, 1 lane over W−1–SE0<br>60° curve SE−1–NE+1<br>60° curve, 1 lane over NE0–W+1 | 1× F(R213.2-60), 2× F(S43.3+R188.2-60) | 0.0 mm | R188.2 | 3 | symmetric |
+| ZAF176 | 60° curve, 1 lane over W−1–SE0<br>60° curve NE−1–W+1<br>straight W0–E0 | 1× S55, 1× S220, 1× F(R213.2-60), 1× F(S43.3+R188.2-60) | 0.0 mm | R188.2 | 2 | ZAF177 |
+| ZAF177 | 60° curve W−1–SE+1<br>straight W0–E0<br>60° curve, 1 lane over NE0–W+1 | 1× S55, 1× S220, 1× F(R213.2-60), 1× F(S43.3+R188.2-60) | 0.0 mm | R188.2 | 2 | ZAF176 |
+| ZAF178 | 60° curve, 1 lane over W−1–SE0<br>straight W0–E0<br>60° curve, 1 lane over NE0–W+1 | 1× S55, 1× S220, 1× F(R188.2-60+S43.3), 1× F(S43.3+R188.2-60) | 0.0 mm | R188.2 | 2 | symmetric |
+| ZAF179 | 60° curve, 1 lane over W−1–SE0<br>60° curve, 1 lane over E−1–NW0<br>straight W0–E0 | 1× S55, 1× S220, 2× F(R188.2-60+S43.3) | 0.0 mm | R188.2 | 2 | ZAF180 |
+| ZAF180 | straight W0–E0<br>60° curve, 1 lane over NE0–W+1<br>60° curve, 1 lane over SW0–E+1 | 1× S55, 1× S220, 2× F(R188.2-60+S43.3) | 0.0 mm | R188.2 | 2 | ZAF179 |
+| ZAF181 | 60° curve, 1 lane over W−1–SE0<br>60° curve E−1–NW+1<br>straight W0–E0 | 1× S55, 1× S220, 1× F(R213.2-60), 1× F(S43.3+R188.2-60) | 0.0 mm | R188.2 | 2 | ZAF182 |
+| ZAF182 | 60° curve W−1–SE+1<br>straight NW0–SE0<br>60° curve, 1 lane over E0–NW+1 | 1× S55, 1× S220, 1× F(R213.2-60), 1× F(S43.3+R188.2-60) | 0.0 mm | R188.2 | 2 | ZAF181 |
+| ZAF183 | 60° curve, 2 lanes over W−1–SE−1<br>60° curve NE−1–W+1<br>straight W0–E0 | 1× S55, 1× S220, 1× F(R163.2-60+S86.6), 1× F(R213.2-60) | 0.0 mm | R163.2 | 2 | ZAF184 |
+| ZAF184 | 60° curve W−1–SE+1<br>straight W0–E0<br>60° curve, 2 lanes over NE+1–W+1 | 1× S55, 1× S220, 1× F(R213.2-60), 1× F(S86.6+R163.2-60) | 0.0 mm | R163.2 | 2 | ZAF183 |
+| ZAF185 | 60° curve, 2 lanes over W−1–SE−1<br>straight W0–E0<br>60° curve, 1 lane over NE0–W+1 | 1× S55, 1× S220, 1× F(R163.2-60+S86.6), 1× F(S43.3+R188.2-60) | 0.0 mm | R163.2 | 2 | ZAF186 |
+| ZAF186 | 60° curve, 1 lane over W−1–SE0<br>straight W0–E0<br>60° curve, 2 lanes over NE+1–W+1 | 1× S55, 1× S220, 1× F(R188.2-60+S43.3), 1× F(S86.6+R163.2-60) | 0.0 mm | R163.2 | 2 | ZAF185 |
+| ZAF187 | 60° curve, 2 lanes over W−1–SE−1<br>straight W0–E0<br>60° curve, 2 lanes over NE+1–W+1 | 1× S55, 1× S220, 2× F(S86.6+R163.2-60) | 0.0 mm | R163.2 | 2 | symmetric |
+| ZAF188 | 60° curve, 2 lanes over W−1–SE−1<br>60° curve, 2 lanes over E−1–NW−1<br>straight W0–E0 | 1× S55, 1× S220, 2× F(R163.2-60+S86.6) | 0.0 mm | R163.2 | 2 | ZAF189 |
+| ZAF189 | straight W0–E0<br>60° curve, 2 lanes over NE+1–W+1<br>60° curve, 2 lanes over SW+1–E+1 | 1× S55, 1× S220, 2× F(R163.2-60+S86.6) | 0.0 mm | R163.2 | 2 | ZAF188 |
+| ZAF190 | 60° curve, 2 lanes over W−1–SE−1<br>60° curve, 1 lane over E−1–NW0<br>straight W0–E0 | 1× S55, 1× S220, 1× F(R163.2-60+S86.6), 1× F(S43.3+R188.2-60) | 0.0 mm | R163.2 | 2 | ZAF191 |
+| ZAF191 | straight W0–E0<br>60° curve, 1 lane over NE0–W+1<br>60° curve, 2 lanes over SW+1–E+1 | 1× S55, 1× S220, 1× F(S43.3+R188.2-60), 1× F(S86.6+R163.2-60) | 0.0 mm | R163.2 | 2 | ZAF190 |
+| ZAF192 | 60° curve, 2 lanes over W−1–SE−1<br>60° curve E−1–NW+1<br>straight W0–E0 | 1× S55, 1× S220, 1× F(R163.2-60+S86.6), 1× F(R213.2-60) | 0.0 mm | R163.2 | 2 | ZAF193 |
+| ZAF193 | 60° curve W−1–SE+1<br>straight NW0–SE0<br>60° curve, 2 lanes over E+1–NW+1 | 1× S55, 1× S220, 1× F(R213.2-60), 1× F(S86.6+R163.2-60) | 0.0 mm | R163.2 | 2 | ZAF192 |
+| ZAF194 | S-curve, 1 lane W−1–E0<br>60° curve NE−1–W+1<br>60° curve SW−1–E+1 | 1× S55, 2× R490-13, 2× F(R213.2-60) | 0.5 mm | R213.2 | 2 | ZAF195 |
+| ZAF195 | 60° curve W−1–SE+1<br>60° curve E−1–NW+1<br>S-curve, 1 lane W0–E+1 | 1× S55, 2× R490-13, 2× F(R213.2-60) | 0.5 mm | R213.2 | 2 | ZAF194 |
+| ZAF196 | S-curve, 1 lane W−1–E0<br>60° curve E−1–NW+1<br>60° curve SW−1–E+1 | 1× S55, 2× R490-13, 2× F(R213.2-60) | 0.5 mm | R213.2 | 2 | ZAF197 |
+| ZAF197 | 60° curve W−1–SE+1<br>60° curve NE−1–W+1<br>S-curve, 1 lane W0–E+1 | 1× S55, 2× R490-13, 2× F(R213.2-60) | 0.5 mm | R213.2 | 2 | ZAF196 |
+| ZAF198 | S-curve, 1 lane W−1–E0<br>60° curve, 1 lane over NE−1–W0<br>60° curve SW−1–E+1 | 1× S55, 2× R490-13, 1× F(R213.2-60), 1× F(S43.3+R188.2-60) | 0.5 mm | R188.2 | 2 | ZAF199 |
+| ZAF199 | 60° curve W−1–SE+1<br>S-curve, 1 lane W0–E+1<br>60° curve, 1 lane over E0–NW+1 | 1× S55, 2× R490-13, 1× F(R213.2-60), 1× F(S43.3+R188.2-60) | 0.5 mm | R188.2 | 2 | ZAF198 |
+| ZAF200 | S-curve, 1 lane W−1–E0<br>60° curve, 1 lane over NE−1–W0<br>60° curve, 1 lane over SW0–E+1 | 1× S55, 2× R490-13, 2× F(S43.3+R188.2-60) | 0.5 mm | R188.2 | 2 | ZAF201 |
+| ZAF201 | 60° curve, 1 lane over W−1–SE0<br>S-curve, 1 lane W0–E+1<br>60° curve, 1 lane over E0–NW+1 | 1× S55, 2× R490-13, 2× F(S43.3+R188.2-60) | 0.5 mm | R188.2 | 2 | ZAF200 |
+| ZAF202 | S-curve, 1 lane W−1–E0<br>60° curve NE−1–W+1<br>60° curve, 1 lane over SW0–E+1 | 1× S55, 2× R490-13, 1× F(R213.2-60), 1× F(S43.3+R188.2-60) | 0.5 mm | R188.2 | 2 | ZAF203 |
+| ZAF203 | 60° curve, 1 lane over W−1–SE0<br>60° curve E−1–NW+1<br>S-curve, 1 lane W0–E+1 | 1× S55, 2× R490-13, 1× F(R213.2-60), 1× F(S43.3+R188.2-60) | 0.5 mm | R188.2 | 2 | ZAF202 |
+| ZAF204 | S-curve, 1 lane W−1–E0<br>60° curve SW−1–E+1<br>60° curve, 1 lane over NE0–W+1 | 1× S55, 2× R490-13, 1× F(R213.2-60), 1× F(S43.3+R188.2-60) | 0.5 mm | R188.2 | 2 | ZAF205 |
+| ZAF205 | 60° curve, 1 lane over W−1–SE0<br>60° curve E−1–NW+1<br>S-curve, 1 lane E0–W+1 | 1× S55, 2× R490-13, 1× F(R213.2-60), 1× F(S43.3+R188.2-60) | 0.5 mm | R188.2 | 2 | ZAF204 |
+| ZAF206 | S-curve, 1 lane W−1–E0<br>60° curve, 1 lane over NE0–W+1<br>60° curve, 1 lane over SW0–E+1 | 1× S55, 2× R490-13, 1× F(R188.2-60+S43.3), 1× F(S43.3+R188.2-60) | 0.5 mm | R188.2 | 2 | ZAF207 |
+| ZAF207 | 60° curve, 1 lane over W−1–SE0<br>60° curve, 1 lane over E−1–NW0<br>S-curve, 1 lane W0–E+1 | 1× S55, 2× R490-13, 2× F(R188.2-60+S43.3) | 0.5 mm | R188.2 | 2 | ZAF206 |
+| ZAF208 | S-curve, 1 lane W−1–E0<br>60° curve, 1 lane over E−1–NW0<br>60° curve SW−1–E+1 | 1× S55, 2× R490-13, 1× F(R213.2-60), 1× F(S43.3+R188.2-60) | 0.5 mm | R188.2 | 2 | ZAF209 |
+| ZAF209 | 60° curve W−1–SE+1<br>S-curve, 1 lane W0–E+1<br>60° curve, 1 lane over NE0–W+1 | 1× S55, 2× R490-13, 1× F(R213.2-60), 1× F(S43.3+R188.2-60) | 0.5 mm | R188.2 | 2 | ZAF208 |
+| ZAF210 | S-curve, 1 lane W−1–E0<br>60° curve, 1 lane over E−1–NW0<br>60° curve, 1 lane over SW0–E+1 | 1× S55, 2× R490-13, 2× F(S43.3+R188.2-60) | 0.5 mm | R188.2 | 2 | ZAF211 |
+| ZAF211 | 60° curve, 1 lane over W−1–SE0<br>S-curve, 1 lane W0–E+1<br>60° curve, 1 lane over NE0–W+1 | 1× S55, 2× R490-13, 2× F(S43.3+R188.2-60) | 0.5 mm | R188.2 | 2 | ZAF210 |
+| ZAF212 | S-curve, 1 lane W−1–E0<br>60° curve E−1–NW+1<br>60° curve, 1 lane over SW0–E+1 | 1× S55, 2× R490-13, 1× F(R213.2-60), 1× F(S43.3+R188.2-60) | 0.5 mm | R188.2 | 2 | ZAF213 |
+| ZAF213 | 60° curve, 1 lane over W−1–SE0<br>60° curve NE−1–W+1<br>S-curve, 1 lane W0–E+1 | 1× S55, 2× R490-13, 1× F(R213.2-60), 1× F(S43.3+R188.2-60) | 0.5 mm | R188.2 | 2 | ZAF212 |
+| ZAF214 | straight W−1–E+1<br>straight W0–E0<br>60° curve, 1 lane over NE0–W+1 | 2× S55, 2× S220, 1× F(S43.3+R188.2-60) | 0.0 mm | R188.2 | 1 | ZAF215 |
+| ZAF215 | straight W−1–E+1<br>60° curve, 1 lane over E−1–NW0<br>straight W0–E0 | 2× S55, 2× S220, 1× F(R188.2-60+S43.3) | 0.0 mm | R188.2 | 1 | ZAF214 |
+| ZAF216 | S-curve, 1 lane W−1–E0<br>60° curve, 2 lanes over E−1–NW−1<br>60° curve SW−1–E+1 | 1× S55, 2× R490-13, 1× F(R163.2-60+S86.6), 1× F(R213.2-60) | 0.5 mm | R163.2 | 2 | ZAF217 |
+| ZAF217 | 60° curve W−1–SE+1<br>S-curve, 1 lane W0–E+1<br>60° curve, 2 lanes over NE+1–W+1 | 1× S55, 2× R490-13, 1× F(R213.2-60), 1× F(S86.6+R163.2-60) | 0.5 mm | R163.2 | 2 | ZAF216 |
+| ZAF218 | S-curve, 1 lane W−1–E0<br>60° curve, 2 lanes over E−1–NW−1<br>60° curve, 1 lane over SW0–E+1 | 1× S55, 2× R490-13, 1× F(S43.3+R188.2-60), 1× F(S86.6+R163.2-60) | 0.5 mm | R163.2 | 2 | ZAF219 |
+| ZAF219 | 60° curve, 1 lane over W−1–SE0<br>S-curve, 1 lane W0–E+1<br>60° curve, 2 lanes over NE+1–W+1 | 1× S55, 2× R490-13, 1× F(R163.2-60+S86.6), 1× F(S43.3+R188.2-60) | 0.5 mm | R163.2 | 2 | ZAF218 |
+| ZAF220 | S-curve, 1 lane W−1–E0<br>60° curve, 2 lanes over E−1–NW−1<br>60° curve, 2 lanes over SW+1–E+1 | 1× S55, 2× R490-13, 1× F(R163.2-60+S86.6), 1× F(S86.6+R163.2-60) | 0.5 mm | R163.2 | 2 | ZAF221 |
+| ZAF221 | 60° curve, 2 lanes over W−1–SE−1<br>S-curve, 1 lane W0–E+1<br>60° curve, 2 lanes over NE+1–W+1 | 1× S55, 2× R490-13, 1× F(R163.2-60+S86.6), 1× F(S86.6+R163.2-60) | 0.5 mm | R163.2 | 2 | ZAF220 |
+| ZAF222 | straight W−1–E+1<br>60° curve, 2 lanes over E−1–NW−1<br>straight W0–E0 | 2× S55, 2× S220, 1× F(R163.2-60+S86.6) | 0.0 mm | R163.2 | 1 | ZAF223 |
+| ZAF223 | straight W−1–E+1<br>straight W0–E0<br>60° curve, 2 lanes over NE+1–W+1 | 2× S55, 2× S220, 1× F(S86.6+R163.2-60) | 0.0 mm | R163.2 | 1 | ZAF222 |
+| ZAF224 | 60° curve, 2 lanes over W−1–SE−1<br>60° curve NE−1–W+1<br>S-curve, 1 lane W0–E+1 | 1× S55, 2× R490-13, 1× F(R163.2-60+S86.6), 1× F(R213.2-60) | 0.5 mm | R163.2 | 2 | ZAF225 |
+| ZAF225 | S-curve, 1 lane W−1–E0<br>60° curve E−1–NW+1<br>60° curve, 2 lanes over SW+1–E+1 | 1× S55, 2× R490-13, 1× F(R213.2-60), 1× F(S86.6+R163.2-60) | 0.5 mm | R163.2 | 2 | ZAF224 |
+| ZAF226 | 60° curve, 2 lanes over W−1–SE−1<br>S-curve, 1 lane W0–E+1<br>60° curve, 1 lane over NE0–W+1 | 1× S55, 2× R490-13, 1× F(S43.3+R188.2-60), 1× F(S86.6+R163.2-60) | 0.5 mm | R163.2 | 2 | ZAF227 |
+| ZAF227 | S-curve, 1 lane W−1–E0<br>60° curve, 1 lane over E−1–NW0<br>60° curve, 2 lanes over SW+1–E+1 | 1× S55, 2× R490-13, 1× F(R163.2-60+S86.6), 1× F(S43.3+R188.2-60) | 0.5 mm | R163.2 | 2 | ZAF226 |
+| ZAF228 | 60° curve, 2 lanes over W−1–SE−1<br>60° curve, 2 lanes over E−1–NW−1<br>S-curve, 1 lane W0–E+1 | 1× S55, 2× R490-13, 2× F(R163.2-60+S86.6) | 0.5 mm | R163.2 | 2 | ZAF229 |
+| ZAF229 | S-curve, 1 lane W−1–E0<br>60° curve, 2 lanes over NE+1–W+1<br>60° curve, 2 lanes over SW+1–E+1 | 1× S55, 2× R490-13, 1× F(R163.2-60+S86.6), 1× F(S86.6+R163.2-60) | 0.5 mm | R163.2 | 2 | ZAF228 |
+| ZAF230 | 60° curve, 2 lanes over W−1–SE−1<br>60° curve, 1 lane over E−1–NW0<br>S-curve, 1 lane W0–E+1 | 1× S55, 2× R490-13, 1× F(R163.2-60+S86.6), 1× F(S43.3+R188.2-60) | 0.5 mm | R163.2 | 2 | ZAF231 |
+| ZAF231 | S-curve, 1 lane W−1–E0<br>60° curve, 1 lane over NE0–W+1<br>60° curve, 2 lanes over SW+1–E+1 | 1× S55, 2× R490-13, 1× F(R163.2-60+S86.6), 1× F(R188.2-60+S43.3) | 0.5 mm | R163.2 | 2 | ZAF230 |
+| ZAF232 | 60° curve, 2 lanes over W−1–SE−1<br>60° curve E−1–NW+1<br>S-curve, 1 lane W0–E+1 | 1× S55, 2× R490-13, 1× F(R163.2-60+S86.6), 1× F(R213.2-60) | 0.5 mm | R163.2 | 2 | ZAF233 |
+| ZAF233 | S-curve, 1 lane W−1–E0<br>60° curve NE−1–W+1<br>60° curve, 2 lanes over SW+1–E+1 | 1× S55, 2× R490-13, 1× F(R213.2-60), 1× F(S86.6+R163.2-60) | 0.5 mm | R163.2 | 2 | ZAF232 |
+| ZAF234 | 60° curve, 2 lanes over W−1–SE−1<br>S-curve, 1 lane W0–E+1<br>60° curve, 1 lane over E0–NW+1 | 1× S55, 2× R490-13, 1× F(S43.3+R188.2-60), 1× F(S86.6+R163.2-60) | 0.5 mm | R163.2 | 2 | ZAF235 |
+| ZAF235 | S-curve, 1 lane W−1–E0<br>60° curve, 1 lane over NE−1–W0<br>60° curve, 2 lanes over SW+1–E+1 | 1× S55, 2× R490-13, 1× F(R163.2-60+S86.6), 1× F(S43.3+R188.2-60) | 0.5 mm | R163.2 | 2 | ZAF234 |
+| ZAF236 | 60° curve, 2 lanes over W−1–SE−1<br>60° curve, 1 lane over E−1–NW0<br>S-curve, 1 lane E0–W+1 | 1× S55, 2× R490-13, 1× F(R163.2-60+S86.6), 1× F(S43.3+R188.2-60) | 0.5 mm | R163.2 | 2 | ZAF237 |
+| ZAF237 | S-curve, 1 lane W−1–E0<br>60° curve, 1 lane over SW0–E+1<br>60° curve, 2 lanes over NE+1–W+1 | 1× S55, 2× R490-13, 1× F(R163.2-60+S86.6), 1× F(R188.2-60+S43.3) | 0.5 mm | R163.2 | 2 | ZAF236 |
+| ZAF238 | 60° curve, 2 lanes over W−1–SE−1<br>60° curve E−1–NW+1<br>S-curve, 1 lane E0–W+1 | 1× S55, 2× R490-13, 1× F(R163.2-60+S86.6), 1× F(R213.2-60) | 0.5 mm | R163.2 | 2 | ZAF239 |
+| ZAF239 | S-curve, 1 lane W−1–E0<br>60° curve SW−1–E+1<br>60° curve, 2 lanes over NE+1–W+1 | 1× S55, 2× R490-13, 1× F(R213.2-60), 1× F(S86.6+R163.2-60) | 0.5 mm | R163.2 | 2 | ZAF238 |
+| ZAF240 | S-curve, 1 lane W−1–E0<br>straight E−1–W+1<br>60° curve SW−1–E+1 | 2× S55, 1× S220, 2× R490-13, 1× F(R213.2-60) | 0.5 mm | R213.2 | 1 | ZAF241 |
+| ZAF241 | straight W−1–E+1<br>60° curve E−1–NW+1<br>S-curve, 1 lane E0–W+1 | 2× S55, 1× S220, 2× R490-13, 1× F(R213.2-60) | 0.5 mm | R213.2 | 1 | ZAF240 |
+| ZAF242 | 60° curve W−1–SE+1<br>60° curve NE−1–W+1<br>60° curve, 1 lane over SE−1–W0 | 2× S25, 1× R195-30, 1× R220-30, 2× F(R213.2-60) | 0.1 mm | R195 | 2 | ZAF243 |
+| ZAF243 | 60° curve W−1–SE+1<br>60° curve NE−1–W+1<br>60° curve, 1 lane over W0–NE+1 | 2× S25, 1× R195-30, 1× R220-30, 2× F(R213.2-60) | 0.1 mm | R195 | 2 | ZAF242 |
+| ZAF244 | 60° curve W−1–SE+1<br>60° curve E−1–NW+1<br>60° curve, 1 lane over NW−1–E0 | 2× S25, 1× R195-30, 1× R220-30, 2× F(R213.2-60) | 0.1 mm | R195 | 2 | ZAF245 |
+| ZAF245 | 60° curve W−1–SE+1<br>60° curve E−1–NW+1<br>60° curve, 1 lane over NW0–E+1 | 2× S25, 1× R195-30, 1× R220-30, 2× F(R213.2-60) | 0.1 mm | R195 | 2 | ZAF244 |
+| ZAF246 | 60° curve, 1 lane over W−1–SE0<br>60° curve NE−1–W+1<br>60° curve, 1 lane over SE−1–W0 | 2× S25, 1× R195-30, 1× R220-30, 1× F(R213.2-60), 1× F(S43.3+R188.2-60) | 0.1 mm | R188.2 | 2 | ZAF247 |
+| ZAF247 | 60° curve W−1–SE+1<br>60° curve, 1 lane over NE0–W+1<br>60° curve, 1 lane over W0–NE+1 | 2× S25, 1× R195-30, 1× R220-30, 1× F(R188.2-60+S43.3), 1× F(R213.2-60) | 0.1 mm | R188.2 | 2 | ZAF246 |
+| ZAF248 | 60° curve, 1 lane over W−1–SE0<br>60° curve, 1 lane over SE−1–W0<br>60° curve, 1 lane over NE0–W+1 | 2× S25, 1× R195-30, 1× R220-30, 1× F(R188.2-60+S43.3), 1× F(S43.3+R188.2-60) | 0.1 mm | R188.2 | 2 | ZAF249 |
+| ZAF249 | 60° curve, 1 lane over W−1–SE0<br>60° curve, 1 lane over NE0–W+1<br>60° curve, 1 lane over W0–NE+1 | 2× S25, 1× R195-30, 1× R220-30, 1× F(R188.2-60+S43.3), 1× F(S43.3+R188.2-60) | 0.1 mm | R188.2 | 2 | ZAF248 |
+| ZAF250 | 60° curve, 1 lane over W−1–SE0<br>60° curve, 1 lane over E−1–NW0<br>60° curve, 1 lane over NW−1–E0 | 2× S25, 1× R195-30, 1× R220-30, 2× F(R188.2-60+S43.3) | 0.1 mm | R188.2 | 2 | ZAF251 |
+| ZAF251 | 60° curve, 1 lane over W0–SE+1<br>60° curve, 1 lane over E0–NW+1<br>60° curve, 1 lane over NW0–E+1 | 2× S25, 1× R195-30, 1× R220-30, 2× F(R188.2-60+S43.3) | 0.1 mm | R188.2 | 2 | ZAF250 |
+| ZAF252 | 60° curve, 1 lane over W−1–SE0<br>60° curve E−1–NW+1<br>60° curve, 1 lane over SE−1–W0 | 2× S25, 1× R195-30, 1× R220-30, 1× F(R213.2-60), 1× F(S43.3+R188.2-60) | 0.1 mm | R188.2 | 2 | ZAF253 |
+| ZAF253 | 60° curve W−1–SE+1<br>60° curve, 1 lane over E0–NW+1<br>60° curve, 1 lane over NW0–E+1 | 2× S25, 1× R195-30, 1× R220-30, 1× F(R188.2-60+S43.3), 1× F(R213.2-60) | 0.1 mm | R188.2 | 2 | ZAF252 |
+| ZAF254 | 60° curve, 1 lane over W−1–SE0<br>60° curve, 1 lane over SE−1–W0<br>60° curve, 1 lane over E0–NW+1 | 2× S25, 1× R195-30, 1× R220-30, 1× F(R188.2-60+S43.3), 1× F(S43.3+R188.2-60) | 0.1 mm | R188.2 | 2 | ZAF255 |
+| ZAF255 | 60° curve, 1 lane over W−1–SE0<br>60° curve, 1 lane over E0–NW+1<br>60° curve, 1 lane over NW0–E+1 | 2× S25, 1× R195-30, 1× R220-30, 1× F(R188.2-60+S43.3), 1× F(S43.3+R188.2-60) | 0.1 mm | R188.2 | 2 | ZAF254 |
+| ZAF256 | 60° curve W−1–SE+1<br>60° curve, 1 lane over SE−1–W0<br>60° curve, 1 lane over NE0–W+1 | 2× S25, 1× R195-30, 1× R220-30, 1× F(R213.2-60), 1× F(S43.3+R188.2-60) | 0.1 mm | R188.2 | 2 | ZAF257 |
+| ZAF257 | 60° curve, 1 lane over W−1–SE0<br>60° curve NE−1–W+1<br>60° curve, 1 lane over W0–NE+1 | 2× S25, 1× R195-30, 1× R220-30, 1× F(R213.2-60), 1× F(S43.3+R188.2-60) | 0.1 mm | R188.2 | 2 | ZAF256 |
+| ZAF258 | 60° curve, 1 lane over W−1–SE0<br>60° curve E−1–NW+1<br>60° curve, 1 lane over NW−1–E0 | 2× S25, 1× R195-30, 1× R220-30, 1× F(R213.2-60), 1× F(S43.3+R188.2-60) | 0.1 mm | R188.2 | 2 | ZAF259 |
+| ZAF259 | 60° curve W−1–SE+1<br>60° curve, 1 lane over E0–NW+1<br>60° curve, 1 lane over SE0–W+1 | 2× S25, 1× R195-30, 1× R220-30, 1× F(R188.2-60+S43.3), 1× F(R213.2-60) | 0.1 mm | R188.2 | 2 | ZAF258 |
+| ZAF260 | 60° curve W−1–SE+1<br>60° curve, 1 lane over SE−1–W0<br>60° curve, 1 lane over E0–NW+1 | 2× S25, 1× R195-30, 1× R220-30, 1× F(R213.2-60), 1× F(S43.3+R188.2-60) | 0.1 mm | R188.2 | 2 | ZAF261 |
+| ZAF261 | 60° curve, 1 lane over W−1–SE0<br>60° curve E−1–NW+1<br>60° curve, 1 lane over NW0–E+1 | 2× S25, 1× R195-30, 1× R220-30, 1× F(R213.2-60), 1× F(S43.3+R188.2-60) | 0.1 mm | R188.2 | 2 | ZAF260 |
+| ZAF262 | 60° curve, 1 lane over W−1–SE0<br>60° curve, 1 lane over E−1–NW0<br>60° curve NW−1–E+1 | 2× S25, 2× R220-30, 2× F(R188.2-60+S43.3) | 0.1 mm | R188.2 | 2 | ZAF263 |
+| ZAF263 | 60° curve W−1–NE+1<br>60° curve, 1 lane over NE0–W+1<br>60° curve, 1 lane over SW0–E+1 | 2× S25, 2× R220-30, 2× F(S43.3+R188.2-60) | 0.1 mm | R188.2 | 2 | ZAF262 |
+| ZAF264 | 60° curve, 1 lane over W−1–SE0<br>60° curve E−1–NW+1<br>60° curve SE−1–W+1 | 2× S25, 2× R220-30, 1× F(R213.2-60), 1× F(S43.3+R188.2-60) | 0.1 mm | R188.2 | 2 | ZAF265 |
+| ZAF265 | 60° curve W−1–SE+1<br>60° curve NW−1–E+1<br>60° curve, 1 lane over E0–NW+1 | 2× S25, 2× R220-30, 1× F(R188.2-60+S43.3), 1× F(R213.2-60) | 0.1 mm | R188.2 | 2 | ZAF264 |
+| ZAF266 | 60° curve, 1 lane over W−1–SE0<br>60° curve SE−1–W+1<br>60° curve, 1 lane over E0–NW+1 | 2× S25, 2× R220-30, 1× F(R188.2-60+S43.3), 1× F(S43.3+R188.2-60) | 0.1 mm | R188.2 | 2 | ZAF267 |
+| ZAF267 | 60° curve, 1 lane over W−1–SE0<br>60° curve NW−1–E+1<br>60° curve, 1 lane over E0–NW+1 | 2× S25, 2× R220-30, 1× F(R188.2-60+S43.3), 1× F(S43.3+R188.2-60) | 0.1 mm | R188.2 | 2 | ZAF266 |
+| ZAF268 | 60° curve, 1 lane over W−1–SE0<br>60° curve E−1–NW+1<br>60° curve NW−1–E+1 | 2× S25, 2× R220-30, 1× F(R213.2-60), 1× F(S43.3+R188.2-60) | 0.1 mm | R188.2 | 2 | ZAF269 |
+| ZAF269 | 60° curve W−1–SE+1<br>60° curve SE−1–W+1<br>60° curve, 1 lane over E0–NW+1 | 2× S25, 2× R220-30, 1× F(R188.2-60+S43.3), 1× F(R213.2-60) | 0.1 mm | R188.2 | 2 | ZAF268 |
+| ZAF270 | S-curve, 1 lane W−1–E0<br>straight E−1–W+1<br>60° curve, 1 lane over SW0–E+1 | 2× S55, 1× S220, 2× R490-13, 1× F(S43.3+R188.2-60) | 0.5 mm | R188.2 | 1 | ZAF271 |
+| ZAF271 | straight W−1–E+1<br>60° curve, 1 lane over E−1–NW0<br>S-curve, 1 lane E0–W+1 | 2× S55, 1× S220, 2× R490-13, 1× F(R188.2-60+S43.3) | 0.5 mm | R188.2 | 1 | ZAF270 |
+| ZAF272 | 60° curve, 1 lane over W−1–SE0<br>60° curve NE−1–W+1<br>60° curve NE0–W0 | 2× S25, 2× R195-30, 1× F(R213.2-60), 1× F(S43.3+R188.2-60) | 0.1 mm | R188.2 | 2 | ZAF273 |
+| ZAF273 | 60° curve W−1–SE+1<br>60° curve W0–SE0<br>60° curve, 1 lane over NE0–W+1 | 2× S25, 2× R195-30, 1× F(R213.2-60), 1× F(S43.3+R188.2-60) | 0.1 mm | R188.2 | 2 | ZAF272 |
+| ZAF274 | 60° curve, 1 lane over W−1–SE0<br>60° curve SE−1–NE+1<br>60° curve NE0–W0 | 2× S25, 2× R195-30, 1× F(R213.2-60), 1× F(S43.3+R188.2-60) | 0.1 mm | R188.2 | 2 | ZAF275 |
+| ZAF275 | 60° curve W−1–SE+1<br>60° curve NE0–W0<br>60° curve, 1 lane over SE0–NE+1 | 2× S25, 2× R195-30, 1× F(R213.2-60), 1× F(S43.3+R188.2-60) | 0.1 mm | R188.2 | 2 | ZAF274 |
+| ZAF276 | 60° curve, 1 lane over W−1–SE0<br>60° curve E−1–NW+1<br>60° curve E0–NW0 | 2× S25, 2× R195-30, 1× F(R213.2-60), 1× F(S43.3+R188.2-60) | 0.1 mm | R188.2 | 2 | ZAF277 |
+| ZAF277 | 60° curve W−1–SE+1<br>60° curve W0–SE0<br>60° curve, 1 lane over E0–NW+1 | 2× S25, 2× R195-30, 1× F(R213.2-60), 1× F(S43.3+R188.2-60) | 0.1 mm | R188.2 | 2 | ZAF276 |
+| ZAF278 | 60° curve, 2 lanes over W−1–SE−1<br>60° curve NE−1–W+1<br>60° curve NE0–W0 | 2× S25, 2× R195-30, 1× F(R163.2-60+S86.6), 1× F(R213.2-60) | 0.1 mm | R163.2 | 2 | ZAF279 |
+| ZAF279 | 60° curve W−1–SE+1<br>60° curve W0–SE0<br>60° curve, 2 lanes over NE+1–W+1 | 2× S25, 2× R195-30, 1× F(R213.2-60), 1× F(S86.6+R163.2-60) | 0.1 mm | R163.2 | 2 | ZAF278 |
+| ZAF280 | 60° curve, 2 lanes over W−1–SE−1<br>60° curve NE−1–W+1<br>60° curve, 1 lane over W0–NE+1 | 2× S25, 1× R195-30, 1× R220-30, 1× F(R163.2-60+S86.6), 1× F(R213.2-60) | 0.1 mm | R163.2 | 2 | ZAF281 |
+| ZAF281 | 60° curve W−1–SE+1<br>60° curve, 1 lane over SE−1–W0<br>60° curve, 2 lanes over NE+1–W+1 | 2× S25, 1× R195-30, 1× R220-30, 1× F(R213.2-60), 1× F(S86.6+R163.2-60) | 0.1 mm | R163.2 | 2 | ZAF280 |
+| ZAF282 | 60° curve, 2 lanes over W−1–SE−1<br>60° curve, 1 lane over NE0–W+1<br>60° curve, 1 lane over W0–NE+1 | 2× S25, 1× R195-30, 1× R220-30, 1× F(R163.2-60+S86.6), 1× F(R188.2-60+S43.3) | 0.1 mm | R163.2 | 2 | ZAF283 |
+| ZAF283 | 60° curve, 1 lane over W−1–SE0<br>60° curve, 1 lane over SE−1–W0<br>60° curve, 2 lanes over NE+1–W+1 | 2× S25, 1× R195-30, 1× R220-30, 1× F(S43.3+R188.2-60), 1× F(S86.6+R163.2-60) | 0.1 mm | R163.2 | 2 | ZAF282 |
+| ZAF284 | straight W−1–E+1<br>60° curve, 2 lanes over E−1–NW−1<br>S-curve, 1 lane E0–W+1 | 2× S55, 1× S220, 2× R490-13, 1× F(R163.2-60+S86.6) | 0.5 mm | R163.2 | 1 | ZAF285 |
+| ZAF285 | S-curve, 1 lane W−1–E0<br>straight E−1–W+1<br>60° curve, 2 lanes over SW+1–E+1 | 2× S55, 1× S220, 2× R490-13, 1× F(S86.6+R163.2-60) | 0.5 mm | R163.2 | 1 | ZAF284 |
+| ZAF286 | 60° curve, 2 lanes over W−1–SE−1<br>60° curve, 1 lane over E−1–NW0<br>60° curve, 1 lane over NW−1–E0 | 2× S25, 1× R195-30, 1× R220-30, 1× F(R163.2-60+S86.6), 1× F(S43.3+R188.2-60) | 0.1 mm | R163.2 | 2 | ZAF287 |
+| ZAF287 | 60° curve, 1 lane over W0–SE+1<br>60° curve, 1 lane over SE0–W+1<br>60° curve, 2 lanes over E+1–NW+1 | 2× S25, 1× R195-30, 1× R220-30, 1× F(S43.3+R188.2-60), 1× F(S86.6+R163.2-60) | 0.1 mm | R163.2 | 2 | ZAF286 |
+| ZAF288 | 60° curve, 2 lanes over W−1–SE−1<br>60° curve E−1–NW+1<br>60° curve, 1 lane over NW−1–E0 | 2× S25, 1× R195-30, 1× R220-30, 1× F(R163.2-60+S86.6), 1× F(R213.2-60) | 0.1 mm | R163.2 | 2 | ZAF289 |
+| ZAF289 | 60° curve W−1–SE+1<br>60° curve, 1 lane over SE0–W+1<br>60° curve, 2 lanes over E+1–NW+1 | 2× S25, 1× R195-30, 1× R220-30, 1× F(R163.2-60+S86.6), 1× F(R213.2-60) | 0.1 mm | R163.2 | 2 | ZAF288 |
+| ZAF290 | 60° curve, 2 lanes over W−1–SE−1<br>60° curve, 1 lane over E−1–NW0<br>60° curve NW−1–E+1 | 2× S25, 2× R220-30, 1× F(R163.2-60+S86.6), 1× F(S43.3+R188.2-60) | 0.1 mm | R163.2 | 2 | ZAF291 |
+| ZAF291 | 60° curve W−1–NE+1<br>60° curve, 1 lane over NE0–W+1<br>60° curve, 2 lanes over SW+1–E+1 | 2× S25, 2× R220-30, 1× F(R188.2-60+S43.3), 1× F(S86.6+R163.2-60) | 0.1 mm | R163.2 | 2 | ZAF290 |
+| ZAF292 | 60° curve, 2 lanes over W−1–SE−1<br>60° curve E−1–NW+1<br>60° curve NW−1–E+1 | 2× S25, 2× R220-30, 1× F(R163.2-60+S86.6), 1× F(R213.2-60) | 0.1 mm | R163.2 | 2 | ZAF293 |
+| ZAF293 | 60° curve W−1–SE+1<br>60° curve SE−1–W+1<br>60° curve, 2 lanes over E+1–NW+1 | 2× S25, 2× R220-30, 1× F(R213.2-60), 1× F(S86.6+R163.2-60) | 0.1 mm | R163.2 | 2 | ZAF292 |
+| ZAF294 | 60° curve, 2 lanes over W−1–SE−1<br>60° curve NW−1–E+1<br>60° curve, 1 lane over E0–NW+1 | 2× S25, 2× R220-30, 1× F(S43.3+R188.2-60), 1× F(S86.6+R163.2-60) | 0.1 mm | R163.2 | 2 | ZAF295 |
+| ZAF295 | 60° curve, 1 lane over W−1–SE0<br>60° curve SE−1–W+1<br>60° curve, 2 lanes over E+1–NW+1 | 2× S25, 2× R220-30, 1× F(S43.3+R188.2-60), 1× F(S86.6+R163.2-60) | 0.1 mm | R163.2 | 2 | ZAF294 |
+| ZAF296 | 60° curve, 2 lanes over W−1–SE−1<br>60° curve E−1–NW+1<br>60° curve E0–NW0 | 2× S25, 2× R195-30, 1× F(R163.2-60+S86.6), 1× F(R213.2-60) | 0.1 mm | R163.2 | 2 | ZAF297 |
+| ZAF297 | 60° curve W−1–SE+1<br>60° curve W0–SE0<br>60° curve, 2 lanes over E+1–NW+1 | 2× S25, 2× R195-30, 1× F(R213.2-60), 1× F(S86.6+R163.2-60) | 0.1 mm | R163.2 | 2 | ZAF296 |
+| ZAF298 | 60° curve, 2 lanes over W−1–SE−1<br>60° curve E−1–NW+1<br>60° curve, 1 lane over NW0–E+1 | 2× S25, 1× R195-30, 1× R220-30, 1× F(R163.2-60+S86.6), 1× F(R213.2-60) | 0.1 mm | R163.2 | 2 | ZAF299 |
+| ZAF299 | 60° curve W−1–SE+1<br>60° curve, 1 lane over SE−1–W0<br>60° curve, 2 lanes over E+1–NW+1 | 2× S25, 1× R195-30, 1× R220-30, 1× F(R213.2-60), 1× F(S86.6+R163.2-60) | 0.1 mm | R163.2 | 2 | ZAF298 |
+| ZAF300 | 60° curve, 2 lanes over W−1–SE−1<br>60° curve, 1 lane over E0–NW+1<br>60° curve, 1 lane over NW0–E+1 | 2× S25, 1× R195-30, 1× R220-30, 1× F(R163.2-60+S86.6), 1× F(R188.2-60+S43.3) | 0.1 mm | R163.2 | 2 | ZAF301 |
+| ZAF301 | 60° curve, 1 lane over W−1–SE0<br>60° curve, 1 lane over SE−1–W0<br>60° curve, 2 lanes over E+1–NW+1 | 2× S25, 1× R195-30, 1× R220-30, 1× F(S43.3+R188.2-60), 1× F(S86.6+R163.2-60) | 0.1 mm | R163.2 | 2 | ZAF300 |
+| ZAF302 | S-curve, 1 lane W−1–E0<br>S-curve, 1 lane E−1–W0<br>60° curve NE−1–W+1 | 2× S55, 4× R490-13, 1× F(R213.2-60) | 0.5 mm | R213.2 | 1 | ZAF303 |
+| ZAF303 | 60° curve W−1–SE+1<br>S-curve, 1 lane W0–E+1<br>S-curve, 1 lane E0–W+1 | 2× S55, 4× R490-13, 1× F(R213.2-60) | 0.5 mm | R213.2 | 1 | ZAF302 |
+| ZAF304 | straight W−1–E+1<br>60° curve E−1–NW+1<br>60° curve, 1 lane over NW−1–E0 | 2× S25, 1× S55, 1× S220, 1× R195-30, 1× R220-30, 1× F(R213.2-60) | 0.1 mm | R195 | 1 | ZAF305 |
+| ZAF305 | straight W−1–E+1<br>60° curve NE−1–W+1<br>60° curve, 1 lane over W0–NE+1 | 2× S25, 1× S55, 1× S220, 1× R195-30, 1× R220-30, 1× F(R213.2-60) | 0.1 mm | R195 | 1 | ZAF304 |
+| ZAF306 | straight W−1–E+1<br>60° curve, 1 lane over E−1–NW0<br>60° curve, 1 lane over NW−1–E0 | 2× S25, 1× S55, 1× S220, 1× R195-30, 1× R220-30, 1× F(R188.2-60+S43.3) | 0.1 mm | R188.2 | 1 | ZAF307 |
+| ZAF307 | straight W−1–E+1<br>60° curve, 1 lane over NE0–W+1<br>60° curve, 1 lane over W0–NE+1 | 2× S25, 1× S55, 1× S220, 1× R195-30, 1× R220-30, 1× F(R188.2-60+S43.3) | 0.1 mm | R188.2 | 1 | ZAF306 |
+| ZAF308 | S-curve, 1 lane W−1–E0<br>S-curve, 1 lane E−1–W0<br>60° curve, 1 lane over NE0–W+1 | 2× S55, 4× R490-13, 1× F(S43.3+R188.2-60) | 0.5 mm | R188.2 | 1 | ZAF309 |
+| ZAF309 | 60° curve, 1 lane over W−1–SE0<br>S-curve, 1 lane W0–E+1<br>S-curve, 1 lane E0–W+1 | 2× S55, 4× R490-13, 1× F(S43.3+R188.2-60) | 0.5 mm | R188.2 | 1 | ZAF308 |
+| ZAF310 | 60° curve, 2 lanes over W−1–SE−1<br>S-curve, 1 lane W0–E+1<br>S-curve, 1 lane E0–W+1 | 2× S55, 4× R490-13, 1× F(R163.2-60+S86.6) | 0.5 mm | R163.2 | 1 | ZAF311 |
+| ZAF311 | S-curve, 1 lane W−1–E0<br>S-curve, 1 lane E−1–W0<br>60° curve, 2 lanes over NE+1–W+1 | 2× S55, 4× R490-13, 1× F(R163.2-60+S86.6) | 0.5 mm | R163.2 | 1 | ZAF310 |
+| ZAF312 | 60° curve W−1–SE+1<br>60° curve, 1 lane over SE−1–W0<br>S-curve, 1 lane E0–W+1 | 2× S25, 1× S55, 1× R195-30, 1× R220-30, 2× R490-13, 1× F(R213.2-60) | 0.5 mm | R195 | 1 | ZAF313 |
+| ZAF313 | S-curve, 1 lane W−1–E0<br>60° curve NE−1–W+1<br>60° curve, 1 lane over W0–NE+1 | 2× S25, 1× S55, 1× R195-30, 1× R220-30, 2× R490-13, 1× F(R213.2-60) | 0.5 mm | R195 | 1 | ZAF312 |
+| ZAF314 | 60° curve W−1–SE+1<br>60° curve, 1 lane over NW−1–E0<br>S-curve, 1 lane W0–E+1 | 2× S25, 1× S55, 1× R195-30, 1× R220-30, 2× R490-13, 1× F(R213.2-60) | 0.5 mm | R195 | 1 | ZAF315 |
+| ZAF315 | S-curve, 1 lane W−1–E0<br>60° curve SW−1–E+1<br>60° curve, 1 lane over W0–NE+1 | 2× S25, 1× S55, 1× R195-30, 1× R220-30, 2× R490-13, 1× F(R213.2-60) | 0.5 mm | R195 | 1 | ZAF314 |
+| ZAF316 | S-curve, 1 lane W−1–E0<br>60° curve NE−1–W+1<br>60° curve NE0–W0 | 2× S25, 1× S55, 2× R195-30, 2× R490-13, 1× F(R213.2-60) | 0.5 mm | R195 | 1 | ZAF317 |
+| ZAF317 | 60° curve W−1–SE+1<br>S-curve, 1 lane E0–W+1<br>60° curve W0–SE0 | 2× S25, 1× S55, 2× R195-30, 2× R490-13, 1× F(R213.2-60) | 0.5 mm | R195 | 1 | ZAF316 |
+| ZAF318 | S-curve, 1 lane W−1–E0<br>60° curve SW−1–E+1<br>60° curve NE0–W0 | 2× S25, 1× S55, 2× R195-30, 2× R490-13, 1× F(R213.2-60) | 0.5 mm | R195 | 1 | ZAF319 |
+| ZAF319 | 60° curve W−1–SE+1<br>S-curve, 1 lane W0–E+1<br>60° curve E0–NW0 | 2× S25, 1× S55, 2× R195-30, 2× R490-13, 1× F(R213.2-60) | 0.5 mm | R195 | 1 | ZAF318 |
+| ZAF320 | 60° curve, 1 lane over W−1–SE0<br>60° curve, 1 lane over SE−1–W0<br>S-curve, 1 lane E0–W+1 | 2× S25, 1× S55, 1× R195-30, 1× R220-30, 2× R490-13, 1× F(R188.2-60+S43.3) | 0.5 mm | R188.2 | 1 | ZAF321 |
+| ZAF321 | S-curve, 1 lane W−1–E0<br>60° curve, 1 lane over NE0–W+1<br>60° curve, 1 lane over W0–NE+1 | 2× S25, 1× S55, 1× R195-30, 1× R220-30, 2× R490-13, 1× F(R188.2-60+S43.3) | 0.5 mm | R188.2 | 1 | ZAF320 |
+| ZAF322 | S-curve, 1 lane W−1–E0<br>60° curve NE0–W0<br>60° curve, 1 lane over SW0–E+1 | 2× S25, 1× S55, 2× R195-30, 2× R490-13, 1× F(S43.3+R188.2-60) | 0.5 mm | R188.2 | 1 | ZAF323 |
+| ZAF323 | 60° curve, 1 lane over W−1–SE0<br>S-curve, 1 lane W0–E+1<br>60° curve E0–NW0 | 2× S25, 1× S55, 2× R195-30, 2× R490-13, 1× F(S43.3+R188.2-60) | 0.5 mm | R188.2 | 1 | ZAF322 |
+| ZAF324 | 60° curve, 2 lanes over W−1–SE−1<br>S-curve, 1 lane W0–E+1<br>60° curve E0–NW0 | 2× S25, 1× S55, 2× R195-30, 2× R490-13, 1× F(R163.2-60+S86.6) | 0.5 mm | R163.2 | 1 | ZAF325 |
+| ZAF325 | S-curve, 1 lane W−1–E0<br>60° curve NE0–W0<br>60° curve, 2 lanes over SW+1–E+1 | 2× S25, 1× S55, 2× R195-30, 2× R490-13, 1× F(S86.6+R163.2-60) | 0.5 mm | R163.2 | 1 | ZAF324 |
+| ZAF326 | 60° curve W−1–SE+1<br>60° curve, 1 lane over NW−1–E0<br>60° curve, 1 lane over SE−1–W0 | 4× S25, 2× R195-30, 2× R220-30, 1× F(R213.2-60) | 0.1 mm | R195 | 1 | ZAF327 |
+| ZAF327 | 60° curve W−1–SE+1<br>60° curve, 1 lane over NW0–E+1<br>60° curve, 1 lane over SE0–W+1 | 4× S25, 2× R195-30, 2× R220-30, 1× F(R213.2-60) | 0.1 mm | R195 | 1 | ZAF326 |
+| ZAF328 | 60° curve W−1–SE+1<br>60° curve, 1 lane over SE−1–W0<br>60° curve NW−1–E+1 | 4× S25, 1× R195-30, 3× R220-30, 1× F(R213.2-60) | 0.1 mm | R195 | 1 | ZAF329 |
+| ZAF329 | 60° curve W−1–SE+1<br>60° curve NW−1–E+1<br>60° curve, 1 lane over SE0–W+1 | 4× S25, 1× R195-30, 3× R220-30, 1× F(R213.2-60) | 0.1 mm | R195 | 1 | ZAF328 |
+| ZAF330 | 60° curve W−1–SE+1<br>60° curve, 1 lane over SE−1–W0<br>60° curve E0–NW0 | 4× S25, 3× R195-30, 1× R220-30, 1× F(R213.2-60) | 0.1 mm | R195 | 1 | ZAF331 |
+| ZAF331 | 60° curve W−1–SE+1<br>60° curve E0–NW0<br>60° curve, 1 lane over SE0–W+1 | 4× S25, 3× R195-30, 1× R220-30, 1× F(R213.2-60) | 0.1 mm | R195 | 1 | ZAF330 |
+| ZAF332 | 60° curve W−1–SE+1<br>60° curve, 1 lane over SE−1–W0<br>60° curve, 1 lane over NW0–E+1 | 4× S25, 2× R195-30, 2× R220-30, 1× F(R213.2-60) | 0.1 mm | R195 | 1 | ZAF333 |
+| ZAF333 | 60° curve W−1–SE+1<br>60° curve, 1 lane over NW−1–E0<br>60° curve, 1 lane over SE0–W+1 | 4× S25, 2× R195-30, 2× R220-30, 1× F(R213.2-60) | 0.1 mm | R195 | 1 | ZAF332 |
+| ZAF334 | 60° curve W−1–SE+1<br>60° curve, 1 lane over NW−1–E0<br>60° curve SE−1–W+1 | 4× S25, 1× R195-30, 3× R220-30, 1× F(R213.2-60) | 0.1 mm | R195 | 1 | ZAF335 |
+| ZAF335 | 60° curve W−1–SE+1<br>60° curve SE−1–W+1<br>60° curve, 1 lane over NW0–E+1 | 4× S25, 1× R195-30, 3× R220-30, 1× F(R213.2-60) | 0.1 mm | R195 | 1 | ZAF334 |
+| ZAF336 | 60° curve W−1–SE+1<br>60° curve, 1 lane over NW−1–E0<br>60° curve W0–SE0 | 4× S25, 3× R195-30, 1× R220-30, 1× F(R213.2-60) | 0.1 mm | R195 | 1 | ZAF337 |
+| ZAF337 | 60° curve W−1–SE+1<br>60° curve W0–SE0<br>60° curve, 1 lane over NW0–E+1 | 4× S25, 3× R195-30, 1× R220-30, 1× F(R213.2-60) | 0.1 mm | R195 | 1 | ZAF336 |
+| ZAF338 | 60° curve, 1 lane over W−1–SE0<br>60° curve, 1 lane over NW−1–E0<br>60° curve, 1 lane over SE−1–W0 | 4× S25, 2× R195-30, 2× R220-30, 1× F(R188.2-60+S43.3) | 0.1 mm | R188.2 | 1 | ZAF339 |
+| ZAF339 | 60° curve, 1 lane over W0–SE+1<br>60° curve, 1 lane over NW0–E+1<br>60° curve, 1 lane over SE0–W+1 | 4× S25, 2× R195-30, 2× R220-30, 1× F(R188.2-60+S43.3) | 0.1 mm | R188.2 | 1 | ZAF338 |
+| ZAF340 | 60° curve, 1 lane over W−1–SE0<br>60° curve, 1 lane over SE−1–W0<br>60° curve NW−1–E+1 | 4× S25, 1× R195-30, 3× R220-30, 1× F(R188.2-60+S43.3) | 0.1 mm | R188.2 | 1 | ZAF341 |
+| ZAF341 | 60° curve W−1–NE+1<br>60° curve, 1 lane over SW0–E+1<br>60° curve, 1 lane over E0–SW+1 | 4× S25, 1× R195-30, 3× R220-30, 1× F(S43.3+R188.2-60) | 0.1 mm | R188.2 | 1 | ZAF340 |
+| ZAF342 | 60° curve, 1 lane over W−1–SE0<br>60° curve, 1 lane over SE−1–W0<br>60° curve E0–NW0 | 4× S25, 3× R195-30, 1× R220-30, 1× F(R188.2-60+S43.3) | 0.1 mm | R188.2 | 1 | ZAF343 |
+| ZAF343 | 60° curve W0–SE0<br>60° curve, 1 lane over E0–NW+1<br>60° curve, 1 lane over NW0–E+1 | 4× S25, 3× R195-30, 1× R220-30, 1× F(S43.3+R188.2-60) | 0.1 mm | R188.2 | 1 | ZAF342 |
+| ZAF344 | 60° curve, 1 lane over W−1–SE0<br>60° curve, 1 lane over SE−1–W0<br>60° curve, 1 lane over NW0–E+1 | 4× S25, 2× R195-30, 2× R220-30, 1× F(R188.2-60+S43.3) | 0.1 mm | R188.2 | 1 | ZAF345 |
+| ZAF345 | 60° curve, 1 lane over W−1–NE0<br>60° curve, 1 lane over SW0–E+1<br>60° curve, 1 lane over E0–SW+1 | 4× S25, 2× R195-30, 2× R220-30, 1× F(S43.3+R188.2-60) | 0.1 mm | R188.2 | 1 | ZAF344 |
+| ZAF346 | 60° curve, 1 lane over W−1–SE0<br>60° curve, 1 lane over NW−1–E0<br>60° curve SE−1–W+1 | 4× S25, 1× R195-30, 3× R220-30, 1× F(R188.2-60+S43.3) | 0.1 mm | R188.2 | 1 | ZAF347 |
+| ZAF347 | 60° curve W−1–NE+1<br>60° curve, 1 lane over NE0–W+1<br>60° curve, 1 lane over E0–SW+1 | 4× S25, 1× R195-30, 3× R220-30, 1× F(S43.3+R188.2-60) | 0.1 mm | R188.2 | 1 | ZAF346 |
+| ZAF348 | 60° curve, 1 lane over W−1–NE0<br>60° curve E−1–SW+1<br>60° curve, 1 lane over SW0–E+1 | 4× S25, 1× R195-30, 3× R220-30, 1× F(S43.3+R188.2-60) | 0.1 mm | R188.2 | 1 | ZAF349 |
+| ZAF349 | 60° curve, 1 lane over W−1–SE0<br>60° curve SE−1–W+1<br>60° curve, 1 lane over NW0–E+1 | 4× S25, 1× R195-30, 3× R220-30, 1× F(R188.2-60+S43.3) | 0.1 mm | R188.2 | 1 | ZAF348 |
+| ZAF350 | 60° curve, 1 lane over W−1–SE0<br>60° curve SE−1–W+1<br>60° curve E0–NW0 | 4× S25, 2× R195-30, 2× R220-30, 1× F(R188.2-60+S43.3) | 0.1 mm | R188.2 | 1 | ZAF351 |
+| ZAF351 | 60° curve W−1–NE+1<br>60° curve SW0–E0<br>60° curve, 1 lane over NE0–W+1 | 4× S25, 2× R195-30, 2× R220-30, 1× F(S43.3+R188.2-60) | 0.1 mm | R188.2 | 1 | ZAF350 |
+| ZAF352 | 60° curve, 1 lane over W−1–SE0<br>60° curve NW−1–E+1<br>60° curve E0–NW0 | 4× S25, 2× R195-30, 2× R220-30, 1× F(R188.2-60+S43.3) | 0.1 mm | R188.2 | 1 | ZAF353 |
+| ZAF353 | 60° curve W−1–NE+1<br>60° curve NE0–W0<br>60° curve, 1 lane over SW0–E+1 | 4× S25, 2× R195-30, 2× R220-30, 1× F(S43.3+R188.2-60) | 0.1 mm | R188.2 | 1 | ZAF352 |
+| ZAF354 | 60° curve, 2 lanes over W−1–SE−1<br>60° curve NW−1–E+1<br>60° curve E0–NW0 | 4× S25, 2× R195-30, 2× R220-30, 1× F(S86.6+R163.2-60) | 0.1 mm | R163.2 | 1 | ZAF355 |
+| ZAF355 | 60° curve W−1–NE+1<br>60° curve NE0–W0<br>60° curve, 2 lanes over SW+1–E+1 | 4× S25, 2× R195-30, 2× R220-30, 1× F(R163.2-60+S86.6) | 0.1 mm | R163.2 | 1 | ZAF354 |
+| ZAF356 | 60° curve, 1 lane over W−1–NE0<br>60° curve E−1–SW+1<br>60° curve SW0–E0 | 6× S25, 3× R195-30, 3× R220-30 | 0.1 mm | R195 | — | ZAF357 |
+| ZAF357 | 60° curve W−1–NE+1<br>60° curve NE0–W0<br>60° curve, 1 lane over E0–SW+1 | 6× S25, 3× R195-30, 3× R220-30 | 0.1 mm | R195 | — | ZAF356 |
+| ZAF358 | 60° curve, 1 lane over W−1–SE0<br>60° curve NE−1–W+1<br>60° curve SE−1–NE+1<br>60° curve NE0–W0 | 2× S25, 2× R195-30, 2× F(R213.2-60), 1× F(S43.3+R188.2-60) | 0.1 mm | R188.2 | 3 | ZAF359 |
+| ZAF359 | 60° curve W−1–SE+1<br>60° curve NE−1–W+1<br>60° curve NE0–W0<br>60° curve, 1 lane over SE0–NE+1 | 2× S25, 2× R195-30, 2× F(R213.2-60), 1× F(S43.3+R188.2-60) | 0.1 mm | R188.2 | 3 | ZAF358 |
+| ZAF360 | S-curve, 1 lane W−1–E0<br>S-curve, 1 lane E−1–W0<br>60° curve NE−1–W+1<br>60° curve SW−1–E+1 | 2× S55, 4× R490-13, 2× F(R213.2-60) | 0.5 mm | R213.2 | 2 | ZAF361 |
+| ZAF361 | 60° curve W−1–SE+1<br>60° curve E−1–NW+1<br>S-curve, 1 lane W0–E+1<br>S-curve, 1 lane E0–W+1 | 2× S55, 4× R490-13, 2× F(R213.2-60) | 0.5 mm | R213.2 | 2 | ZAF360 |
+| ZAF362 | S-curve, 1 lane W−1–E0<br>S-curve, 1 lane E−1–W0<br>60° curve NE−1–W+1<br>60° curve, 1 lane over SW0–E+1 | 2× S55, 4× R490-13, 1× F(R213.2-60), 1× F(S43.3+R188.2-60) | 0.5 mm | R188.2 | 2 | ZAF363 |
+| ZAF363 | 60° curve, 1 lane over W−1–SE0<br>60° curve E−1–NW+1<br>S-curve, 1 lane W0–E+1<br>S-curve, 1 lane E0–W+1 | 2× S55, 4× R490-13, 1× F(R213.2-60), 1× F(S43.3+R188.2-60) | 0.5 mm | R188.2 | 2 | ZAF362 |
+| ZAF364 | 60° curve, 2 lanes over W−1–SE−1<br>60° curve E−1–NW+1<br>S-curve, 1 lane W0–E+1<br>S-curve, 1 lane E0–W+1 | 2× S55, 4× R490-13, 1× F(R163.2-60+S86.6), 1× F(R213.2-60) | 0.5 mm | R163.2 | 2 | ZAF365 |
+| ZAF365 | S-curve, 1 lane W−1–E0<br>S-curve, 1 lane E−1–W0<br>60° curve NE−1–W+1<br>60° curve, 2 lanes over SW+1–E+1 | 2× S55, 4× R490-13, 1× F(R213.2-60), 1× F(S86.6+R163.2-60) | 0.5 mm | R163.2 | 2 | ZAF364 |
+| ZAF366 | 60° curve W−1–SE+1<br>60° curve E−1–NW+1<br>60° curve, 1 lane over NW−1–E0<br>S-curve, 1 lane W0–E+1 | 2× S25, 1× S55, 1× R195-30, 1× R220-30, 2× R490-13, 2× F(R213.2-60) | 0.5 mm | R195 | 2 | ZAF367 |
+| ZAF367 | S-curve, 1 lane W−1–E0<br>60° curve NE−1–W+1<br>60° curve SW−1–E+1<br>60° curve, 1 lane over W0–NE+1 | 2× S25, 1× S55, 1× R195-30, 1× R220-30, 2× R490-13, 2× F(R213.2-60) | 0.5 mm | R195 | 2 | ZAF366 |
+| ZAF368 | S-curve, 1 lane W−1–E0<br>60° curve NE−1–W+1<br>60° curve SW−1–E+1<br>60° curve NE0–W0 | 2× S25, 1× S55, 2× R195-30, 2× R490-13, 2× F(R213.2-60) | 0.5 mm | R195 | 2 | ZAF369 |
+| ZAF369 | 60° curve W−1–SE+1<br>60° curve E−1–NW+1<br>S-curve, 1 lane W0–E+1<br>60° curve E0–NW0 | 2× S25, 1× S55, 2× R195-30, 2× R490-13, 2× F(R213.2-60) | 0.5 mm | R195 | 2 | ZAF368 |
+| ZAF370 | 60° curve, 1 lane over W−1–SE0<br>60° curve E−1–NW+1<br>60° curve, 1 lane over SE−1–W0<br>S-curve, 1 lane E0–W+1 | 2× S25, 1× S55, 1× R195-30, 1× R220-30, 2× R490-13, 1× F(R213.2-60), 1× F(S43.3+R188.2-60) | 0.5 mm | R188.2 | 2 | ZAF371 |
+| ZAF371 | S-curve, 1 lane W−1–E0<br>60° curve SW−1–E+1<br>60° curve, 1 lane over NE0–W+1<br>60° curve, 1 lane over W0–NE+1 | 2× S25, 1× S55, 1× R195-30, 1× R220-30, 2× R490-13, 1× F(R213.2-60), 1× F(S43.3+R188.2-60) | 0.5 mm | R188.2 | 2 | ZAF370 |
+| ZAF372 | S-curve, 1 lane W−1–E0<br>60° curve NE−1–W+1<br>60° curve NE0–W0<br>60° curve, 1 lane over SW0–E+1 | 2× S25, 1× S55, 2× R195-30, 2× R490-13, 1× F(R213.2-60), 1× F(S43.3+R188.2-60) | 0.5 mm | R188.2 | 2 | ZAF373 |
+| ZAF373 | 60° curve, 1 lane over W−1–SE0<br>60° curve E−1–NW+1<br>S-curve, 1 lane W0–E+1<br>60° curve E0–NW0 | 2× S25, 1× S55, 2× R195-30, 2× R490-13, 1× F(R213.2-60), 1× F(S43.3+R188.2-60) | 0.5 mm | R188.2 | 2 | ZAF372 |
+| ZAF374 | 60° curve, 2 lanes over W−1–SE−1<br>60° curve E−1–NW+1<br>S-curve, 1 lane W0–E+1<br>60° curve E0–NW0 | 2× S25, 1× S55, 2× R195-30, 2× R490-13, 1× F(R163.2-60+S86.6), 1× F(R213.2-60) | 0.5 mm | R163.2 | 2 | ZAF375 |
+| ZAF375 | S-curve, 1 lane W−1–E0<br>60° curve NE−1–W+1<br>60° curve NE0–W0<br>60° curve, 2 lanes over SW+1–E+1 | 2× S25, 1× S55, 2× R195-30, 2× R490-13, 1× F(R213.2-60), 1× F(S86.6+R163.2-60) | 0.5 mm | R163.2 | 2 | ZAF374 |
+| ZAF376 | 60° curve W−1–SE+1<br>60° curve E−1–NW+1<br>60° curve, 1 lane over NW−1–E0<br>60° curve, 1 lane over SE−1–W0 | 4× S25, 2× R195-30, 2× R220-30, 2× F(R213.2-60) | 0.1 mm | R195 | 2 | ZAF377 |
+| ZAF377 | 60° curve W−1–SE+1<br>60° curve E−1–NW+1<br>60° curve, 1 lane over NW0–E+1<br>60° curve, 1 lane over SE0–W+1 | 4× S25, 2× R195-30, 2× R220-30, 2× F(R213.2-60) | 0.1 mm | R195 | 2 | ZAF376 |
+| ZAF378 | 60° curve W−1–SE+1<br>60° curve E−1–NW+1<br>60° curve, 1 lane over NW−1–E0<br>60° curve SE−1–W+1 | 4× S25, 1× R195-30, 3× R220-30, 2× F(R213.2-60) | 0.1 mm | R195 | 2 | ZAF379 |
+| ZAF379 | 60° curve W−1–SE+1<br>60° curve E−1–NW+1<br>60° curve NW−1–E+1<br>60° curve, 1 lane over SE0–W+1 | 4× S25, 1× R195-30, 3× R220-30, 2× F(R213.2-60) | 0.1 mm | R195 | 2 | ZAF378 |
+| ZAF380 | 60° curve W−1–SE+1<br>60° curve E−1–NW+1<br>60° curve, 1 lane over NW−1–E0<br>60° curve W0–SE0 | 4× S25, 3× R195-30, 1× R220-30, 2× F(R213.2-60) | 0.1 mm | R195 | 2 | ZAF381 |
+| ZAF381 | 60° curve W−1–SE+1<br>60° curve E−1–NW+1<br>60° curve W0–SE0<br>60° curve, 1 lane over NW0–E+1 | 4× S25, 3× R195-30, 1× R220-30, 2× F(R213.2-60) | 0.1 mm | R195 | 2 | ZAF380 |
+| ZAF382 | 60° curve W−1–SE+1<br>60° curve E−1–NW+1<br>60° curve, 1 lane over NW−1–E0<br>60° curve, 1 lane over SE0–W+1 | 4× S25, 2× R195-30, 2× R220-30, 2× F(R213.2-60) | 0.1 mm | R195 | 2 | symmetric |
+| ZAF383 | 60° curve, 1 lane over W−1–SE0<br>60° curve, 1 lane over E−1–NW0<br>60° curve, 1 lane over NW−1–E0<br>60° curve, 1 lane over SE−1–W0 | 4× S25, 2× R195-30, 2× R220-30, 2× F(R188.2-60+S43.3) | 0.1 mm | R188.2 | 2 | ZAF384 |
+| ZAF384 | 60° curve, 1 lane over W0–SE+1<br>60° curve, 1 lane over E0–NW+1<br>60° curve, 1 lane over NW0–E+1<br>60° curve, 1 lane over SE0–W+1 | 4× S25, 2× R195-30, 2× R220-30, 2× F(R188.2-60+S43.3) | 0.1 mm | R188.2 | 2 | ZAF383 |
+| ZAF385 | 60° curve, 1 lane over W−1–SE0<br>60° curve E−1–NW+1<br>60° curve, 1 lane over NW−1–E0<br>60° curve, 1 lane over SE−1–W0 | 4× S25, 2× R195-30, 2× R220-30, 1× F(R213.2-60), 1× F(S43.3+R188.2-60) | 0.1 mm | R188.2 | 2 | ZAF386 |
+| ZAF386 | 60° curve W−1–SE+1<br>60° curve, 1 lane over E0–NW+1<br>60° curve, 1 lane over NW0–E+1<br>60° curve, 1 lane over SE0–W+1 | 4× S25, 2× R195-30, 2× R220-30, 1× F(R188.2-60+S43.3), 1× F(R213.2-60) | 0.1 mm | R188.2 | 2 | ZAF385 |
+| ZAF387 | 60° curve, 1 lane over W−1–SE0<br>60° curve, 1 lane over E−1–NW0<br>60° curve, 1 lane over NW−1–E0<br>60° curve SE−1–W+1 | 4× S25, 1× R195-30, 3× R220-30, 2× F(S43.3+R188.2-60) | 0.1 mm | R188.2 | 2 | ZAF388 |
+| ZAF388 | 60° curve W−1–NE+1<br>60° curve, 1 lane over NE0–W+1<br>60° curve, 1 lane over SW0–E+1<br>60° curve, 1 lane over E0–SW+1 | 4× S25, 1× R195-30, 3× R220-30, 2× F(S43.3+R188.2-60) | 0.1 mm | R188.2 | 2 | ZAF387 |
+| ZAF389 | 60° curve, 1 lane over W−1–SE0<br>60° curve E−1–NW+1<br>60° curve, 1 lane over SE−1–W0<br>60° curve NW−1–E+1 | 4× S25, 1× R195-30, 3× R220-30, 1× F(R213.2-60), 1× F(S43.3+R188.2-60) | 0.1 mm | R188.2 | 2 | ZAF390 |
+| ZAF390 | 60° curve W−1–SE+1<br>60° curve SE−1–W+1<br>60° curve, 1 lane over E0–NW+1<br>60° curve, 1 lane over NW0–E+1 | 4× S25, 1× R195-30, 3× R220-30, 1× F(R188.2-60+S43.3), 1× F(R213.2-60) | 0.1 mm | R188.2 | 2 | ZAF389 |
+| ZAF391 | 60° curve, 1 lane over W−1–SE0<br>60° curve, 1 lane over SE−1–W0<br>60° curve NW−1–E+1<br>60° curve, 1 lane over E0–NW+1 | 4× S25, 1× R195-30, 3× R220-30, 1× F(R188.2-60+S43.3), 1× F(S43.3+R188.2-60) | 0.1 mm | R188.2 | 2 | ZAF392 |
+| ZAF392 | 60° curve, 1 lane over W−1–SE0<br>60° curve SE−1–W+1<br>60° curve, 1 lane over E0–NW+1<br>60° curve, 1 lane over NW0–E+1 | 4× S25, 1× R195-30, 3× R220-30, 1× F(R188.2-60+S43.3), 1× F(S43.3+R188.2-60) | 0.1 mm | R188.2 | 2 | ZAF391 |
+| ZAF393 | 60° curve, 1 lane over W−1–SE0<br>60° curve E−1–NW+1<br>60° curve, 1 lane over SE−1–W0<br>60° curve E0–NW0 | 4× S25, 3× R195-30, 1× R220-30, 1× F(R213.2-60), 1× F(S43.3+R188.2-60) | 0.1 mm | R188.2 | 2 | ZAF394 |
+| ZAF394 | 60° curve W−1–SE+1<br>60° curve W0–SE0<br>60° curve, 1 lane over E0–NW+1<br>60° curve, 1 lane over NW0–E+1 | 4× S25, 3× R195-30, 1× R220-30, 1× F(R213.2-60), 1× F(S43.3+R188.2-60) | 0.1 mm | R188.2 | 2 | ZAF393 |
+| ZAF395 | 60° curve, 1 lane over W−1–SE0<br>60° curve E−1–NW+1<br>60° curve, 1 lane over SE−1–W0<br>60° curve, 1 lane over NW0–E+1 | 4× S25, 2× R195-30, 2× R220-30, 1× F(R213.2-60), 1× F(S43.3+R188.2-60) | 0.1 mm | R188.2 | 2 | ZAF396 |
+| ZAF396 | 60° curve W−1–SE+1<br>60° curve, 1 lane over SE−1–W0<br>60° curve, 1 lane over E0–NW+1<br>60° curve, 1 lane over NW0–E+1 | 4× S25, 2× R195-30, 2× R220-30, 1× F(R213.2-60), 1× F(S43.3+R188.2-60) | 0.1 mm | R188.2 | 2 | ZAF395 |
+| ZAF397 | 60° curve, 1 lane over W−1–SE0<br>60° curve, 1 lane over SE−1–W0<br>60° curve, 1 lane over E0–NW+1<br>60° curve, 1 lane over NW0–E+1 | 4× S25, 2× R195-30, 2× R220-30, 1× F(R188.2-60+S43.3), 1× F(S43.3+R188.2-60) | 0.1 mm | R188.2 | 2 | symmetric |
+| ZAF398 | 60° curve, 1 lane over W−1–SE0<br>60° curve E−1–NW+1<br>60° curve, 1 lane over NW−1–E0<br>60° curve SE−1–W+1 | 4× S25, 1× R195-30, 3× R220-30, 1× F(R213.2-60), 1× F(S43.3+R188.2-60) | 0.1 mm | R188.2 | 2 | ZAF399 |
+| ZAF399 | 60° curve W−1–SE+1<br>60° curve NW−1–E+1<br>60° curve, 1 lane over E0–NW+1<br>60° curve, 1 lane over SE0–W+1 | 4× S25, 1× R195-30, 3× R220-30, 1× F(R188.2-60+S43.3), 1× F(R213.2-60) | 0.1 mm | R188.2 | 2 | ZAF398 |
+| ZAF400 | 60° curve W−1–SE+1<br>60° curve, 1 lane over SE−1–W0<br>60° curve NW−1–E+1<br>60° curve, 1 lane over E0–NW+1 | 4× S25, 1× R195-30, 3× R220-30, 1× F(R213.2-60), 1× F(S43.3+R188.2-60) | 0.1 mm | R188.2 | 2 | ZAF401 |
+| ZAF401 | 60° curve, 1 lane over W−1–SE0<br>60° curve E−1–NW+1<br>60° curve SE−1–W+1<br>60° curve, 1 lane over NW0–E+1 | 4× S25, 1× R195-30, 3× R220-30, 1× F(R213.2-60), 1× F(S43.3+R188.2-60) | 0.1 mm | R188.2 | 2 | ZAF400 |
+| ZAF402 | 60° curve, 1 lane over W−1–SE0<br>60° curve E−1–NW+1<br>60° curve SE−1–W+1<br>60° curve E0–NW0 | 4× S25, 2× R195-30, 2× R220-30, 1× F(R213.2-60), 1× F(S43.3+R188.2-60) | 0.1 mm | R188.2 | 2 | ZAF403 |
+| ZAF403 | 60° curve W−1–SE+1<br>60° curve NW−1–E+1<br>60° curve W0–SE0<br>60° curve, 1 lane over E0–NW+1 | 4× S25, 2× R195-30, 2× R220-30, 1× F(R213.2-60), 1× F(S43.3+R188.2-60) | 0.1 mm | R188.2 | 2 | ZAF402 |
+| ZAF404 | 60° curve, 1 lane over W−1–SE0<br>60° curve E−1–NW+1<br>60° curve NW−1–E+1<br>60° curve E0–NW0 | 4× S25, 2× R195-30, 2× R220-30, 1× F(R213.2-60), 1× F(S43.3+R188.2-60) | 0.1 mm | R188.2 | 2 | ZAF405 |
+| ZAF405 | 60° curve W−1–SE+1<br>60° curve SE−1–W+1<br>60° curve W0–SE0<br>60° curve, 1 lane over E0–NW+1 | 4× S25, 2× R195-30, 2× R220-30, 1× F(R213.2-60), 1× F(S43.3+R188.2-60) | 0.1 mm | R188.2 | 2 | ZAF404 |
+| ZAF406 | 60° curve, 2 lanes over W−1–SE−1<br>60° curve E−1–NW+1<br>60° curve NW−1–E+1<br>60° curve E0–NW0 | 4× S25, 2× R195-30, 2× R220-30, 1× F(R163.2-60+S86.6), 1× F(R213.2-60) | 0.1 mm | R163.2 | 2 | ZAF407 |
+| ZAF407 | 60° curve W−1–SE+1<br>60° curve SE−1–W+1<br>60° curve W0–SE0<br>60° curve, 2 lanes over E+1–NW+1 | 4× S25, 2× R195-30, 2× R220-30, 1× F(R213.2-60), 1× F(S86.6+R163.2-60) | 0.1 mm | R163.2 | 2 | ZAF406 |
+| ZAF408 | 60° curve W−1–SE+1<br>60° curve, 1 lane over SE−1–W0<br>60° curve NW−1–E+1<br>60° curve E0–NW0 | 6× S25, 3× R195-30, 3× R220-30, 1× F(R213.2-60) | 0.1 mm | R195 | 1 | ZAF409 |
+| ZAF409 | 60° curve W−1–SE+1<br>60° curve NW−1–E+1<br>60° curve E0–NW0<br>60° curve, 1 lane over SE0–W+1 | 6× S25, 3× R195-30, 3× R220-30, 1× F(R213.2-60) | 0.1 mm | R195 | 1 | ZAF408 |
+| ZAF410 | 60° curve W−1–SE+1<br>60° curve, 1 lane over NW−1–E0<br>60° curve SE−1–W+1<br>60° curve W0–SE0 | 6× S25, 3× R195-30, 3× R220-30, 1× F(R213.2-60) | 0.1 mm | R195 | 1 | ZAF411 |
+| ZAF411 | 60° curve W−1–SE+1<br>60° curve SE−1–W+1<br>60° curve W0–SE0<br>60° curve, 1 lane over NW0–E+1 | 6× S25, 3× R195-30, 3× R220-30, 1× F(R213.2-60) | 0.1 mm | R195 | 1 | ZAF410 |
+| ZAF412 | 60° curve, 1 lane over W−1–SE0<br>60° curve, 1 lane over SE−1–W0<br>60° curve NW−1–E+1<br>60° curve E0–NW0 | 6× S25, 3× R195-30, 3× R220-30, 1× F(R188.2-60+S43.3) | 0.1 mm | R188.2 | 1 | ZAF413 |
+| ZAF413 | 60° curve W−1–NE+1<br>60° curve NE0–W0<br>60° curve, 1 lane over SW0–E+1<br>60° curve, 1 lane over E0–SW+1 | 6× S25, 3× R195-30, 3× R220-30, 1× F(S43.3+R188.2-60) | 0.1 mm | R188.2 | 1 | ZAF412 |
+| ZAF414 | 60° curve W−1–SE+1<br>60° curve E−1–NW+1<br>60° curve, 1 lane over NW−1–E0<br>60° curve SE−1–W+1<br>60° curve W0–SE0 | 6× S25, 3× R195-30, 3× R220-30, 2× F(R213.2-60) | 0.1 mm | R195 | 2 | ZAF415 |
+| ZAF415 | 60° curve W−1–SE+1<br>60° curve E−1–NW+1<br>60° curve NW−1–E+1<br>60° curve E0–NW0<br>60° curve, 1 lane over SE0–W+1 | 6× S25, 3× R195-30, 3× R220-30, 2× F(R213.2-60) | 0.1 mm | R195 | 2 | ZAF414 |
+| ZAF416 | 60° curve, 1 lane over W−1–SE0<br>60° curve E−1–NW+1<br>60° curve, 1 lane over SE−1–W0<br>60° curve NW−1–E+1<br>60° curve E0–NW0 | 6× S25, 3× R195-30, 3× R220-30, 1× F(R213.2-60), 1× F(S43.3+R188.2-60) | 0.1 mm | R188.2 | 2 | ZAF417 |
+| ZAF417 | 60° curve W−1–SE+1<br>60° curve SE−1–W+1<br>60° curve W0–SE0<br>60° curve, 1 lane over E0–NW+1<br>60° curve, 1 lane over NW0–E+1 | 6× S25, 3× R195-30, 3× R220-30, 1× F(R213.2-60), 1× F(S43.3+R188.2-60) | 0.1 mm | R188.2 | 2 | ZAF416 |
+
+### Turnout (134)
+
+#### 1 track (6)
 
 | ID | Tracks | Pieces | Fit error | Tightest curve | Printed | Mirror |
 |---|---|---|---|---|---|---|
@@ -533,175 +586,192 @@ Stock track grey, printed curves blue.
 | ZAF421 | turnout R W+1 → E−1 / E0 | 1× EP490-13R, 1× S55, 1× S110, 1× R490-13 | 0.5 mm | R490 | — | ZAF420 |
 | ZAF422 | turnout L W0 → E0 / NE+1 | 1× EP490-13L, 1× S55, 1× S110, 1× F(R172.6-47+S14.0) | 0.0 mm | R172.6 | 1 | ZAF423 |
 | ZAF423 | turnout R W0 → E0 / SE−1 | 1× EP490-13R, 1× S55, 1× S110, 1× F(R172.6-47+S14.0) | 0.0 mm | R172.6 | 1 | ZAF422 |
-| ZAF424 | 60° curve, 2 lanes over W−1–SE−1<br>turnout L E−1 → W+1 / W0 | 1× EP490-13L, 1× S55, 1× S110, 1× R490-13, 1× F(R163.2-60+S86.6) | 0.5 mm | R163.2 | 1 | ZAF425 |
-| ZAF425 | 60° curve, 2 lanes over W+1–SE+1<br>turnout R NW+1 → SE−1 / SE0 | 1× EP490-13R, 1× S55, 1× S110, 1× R490-13, 1× F(R163.2-60+S86.6) | 0.5 mm | R163.2 | 1 | ZAF424 |
-| ZAF426 | 60° curve, 2 lanes over W−1–SE−1<br>turnout L W0 → E0 / NE+1 | 1× EP490-13L, 1× S55, 1× S110, 1× F(R163.2-60+S86.6), 1× F(R172.6-47+S14.0) | 0.0 mm | R163.2 | 2 | ZAF427 |
-| ZAF427 | 60° curve, 2 lanes over W+1–SE+1<br>turnout R SE0 → NW0 / NE−1 | 1× EP490-13R, 1× S55, 1× S110, 1× F(R172.6-47+S14.0), 1× F(S86.6+R163.2-60) | 0.0 mm | R163.2 | 2 | ZAF426 |
-| ZAF428 | 60° curve, 2 lanes over W−1–SE−1<br>turnout L W0 → E0 / E−1 | 1× EP490-13L, 1× S55, 1× S110, 1× R490-13, 1× F(R163.2-60+S86.6) | 0.5 mm | R163.2 | 1 | ZAF429 |
-| ZAF429 | 60° curve, 2 lanes over W+1–SE+1<br>turnout R SE0 → NW0 / NW+1 | 1× EP490-13R, 1× S55, 1× S110, 1× R490-13, 1× F(R163.2-60+S86.6) | 0.5 mm | R163.2 | 1 | ZAF428 |
-| ZAF430 | 60° curve, 2 lanes over W−1–SE−1<br>turnout R E0 → W0 / W+1 | 1× EP490-13R, 1× S55, 1× S110, 1× R490-13, 1× F(R163.2-60+S86.6) | 0.5 mm | R163.2 | 1 | ZAF431 |
-| ZAF431 | 60° curve, 2 lanes over W+1–SE+1<br>turnout L NW0 → SE0 / SE−1 | 1× EP490-13L, 1× S55, 1× S110, 1× R490-13, 1× F(R163.2-60+S86.6) | 0.5 mm | R163.2 | 1 | ZAF430 |
-| ZAF432 | 60° curve, 2 lanes over W−1–SE−1<br>turnout R E0 → W0 / NW−1 | 1× EP490-13R, 1× S55, 1× S110, 1× F(R163.2-60+S86.6), 1× F(R172.6-47+S14.0) | 0.0 mm | R163.2 | 2 | ZAF433 |
-| ZAF433 | 60° curve, 2 lanes over W+1–SE+1<br>turnout L NW0 → SE0 / E+1 | 1× EP490-13L, 1× S55, 1× S110, 1× F(R172.6-47+S14.0), 1× F(S86.6+R163.2-60) | 0.0 mm | R163.2 | 2 | ZAF432 |
-| ZAF434 | 60° curve, 2 lanes over W−1–SE−1<br>turnout R W0 → E0 / E+1 | 1× EP490-13R, 1× S55, 1× S110, 1× R490-13, 1× F(R163.2-60+S86.6) | 0.5 mm | R163.2 | 1 | ZAF435 |
-| ZAF435 | 60° curve, 2 lanes over W+1–SE+1<br>turnout L SE0 → NW0 / NW−1 | 1× EP490-13L, 1× S55, 1× S110, 1× R490-13, 1× F(R163.2-60+S86.6) | 0.5 mm | R163.2 | 1 | ZAF434 |
-| ZAF436 | 60° curve, 2 lanes over W−1–SE−1<br>turnout R W+1 → E−1 / E0 | 1× EP490-13R, 1× S55, 1× S110, 1× R490-13, 1× F(R163.2-60+S86.6) | 0.5 mm | R163.2 | 1 | ZAF437 |
-| ZAF437 | 60° curve, 2 lanes over W+1–SE+1<br>turnout L SE−1 → NW+1 / NW0 | 1× EP490-13L, 1× S55, 1× S110, 1× R490-13, 1× F(R163.2-60+S86.6) | 0.5 mm | R163.2 | 1 | ZAF436 |
-| ZAF438 | 60° curve, 1 lane over W−1–NE0<br>turnout R NE+1 → SW−1 / SW0 | 1× EP490-13R, 2× S25, 1× S55, 1× S110, 1× R195-30, 1× R220-30, 1× R490-13 | 0.5 mm | R195 | — | ZAF439 |
-| ZAF439 | 60° curve, 1 lane over W0–NE+1<br>turnout L W−1 → E+1 / E0 | 1× EP490-13L, 2× S25, 1× S55, 1× S110, 1× R195-30, 1× R220-30, 1× R490-13 | 0.5 mm | R195 | — | ZAF438 |
-| ZAF440 | S-curve, 1 lane W−1–E0<br>turnout L E−1 → W+1 / W0 | 1× EP490-13L, 2× S55, 1× S110, 3× R490-13 | 0.5 mm | R490 | — | ZAF441 |
-| ZAF441 | S-curve, 1 lane W0–E+1<br>turnout R W+1 → E−1 / E0 | 1× EP490-13R, 2× S55, 1× S110, 3× R490-13 | 0.5 mm | R490 | — | ZAF440 |
-| ZAF442 | straight W−1–E+1<br>turnout L E−1 → W+1 / W0 | 1× EP490-13L, 2× S55, 1× S110, 1× S220, 1× R490-13 | 0.5 mm | R490 | — | ZAF443 |
-| ZAF443 | straight W−1–E+1<br>turnout R W+1 → E−1 / E0 | 1× EP490-13R, 2× S55, 1× S110, 1× S220, 1× R490-13 | 0.5 mm | R490 | — | ZAF442 |
-| ZAF444 | straight W−1–E+1<br>turnout L W0 → E0 / NE+1 | 1× EP490-13L, 2× S55, 1× S110, 1× S220, 1× F(R172.6-47+S14.0) | 0.0 mm | R172.6 | 1 | ZAF445 |
-| ZAF445 | straight W−1–E+1<br>turnout R E0 → W0 / NW−1 | 1× EP490-13R, 2× S55, 1× S110, 1× S220, 1× F(R172.6-47+S14.0) | 0.0 mm | R172.6 | 1 | ZAF444 |
-| ZAF446 | straight W−1–E+1<br>turnout L W0 → E0 / E−1 | 1× EP490-13L, 2× S55, 1× S110, 1× S220, 1× R490-13 | 0.5 mm | R490 | — | ZAF447 |
-| ZAF447 | straight W−1–E+1<br>turnout R E0 → W0 / W+1 | 1× EP490-13R, 2× S55, 1× S110, 1× S220, 1× R490-13 | 0.5 mm | R490 | — | ZAF446 |
-| ZAF448 | 60° curve, 1 lane over W−1–SE0<br>turnout L E−1 → W+1 / W0 | 1× EP490-13L, 1× S55, 1× S110, 1× R490-13, 1× F(S43.3+R188.2-60) | 0.5 mm | R188.2 | 1 | ZAF449 |
-| ZAF449 | 60° curve, 1 lane over W0–SE+1<br>turnout R NW+1 → SE−1 / SE0 | 1× EP490-13R, 1× S55, 1× S110, 1× R490-13, 1× F(R188.2-60+S43.3) | 0.5 mm | R188.2 | 1 | ZAF448 |
-| ZAF450 | 60° curve, 1 lane over W−1–SE0<br>turnout L W0 → E0 / NE+1 | 1× EP490-13L, 1× S55, 1× S110, 1× F(R172.6-47+S14.0), 1× F(S43.3+R188.2-60) | 0.0 mm | R172.6 | 2 | ZAF451 |
-| ZAF451 | 60° curve, 1 lane over W0–SE+1<br>turnout R SE0 → NW0 / NE−1 | 1× EP490-13R, 1× S55, 1× S110, 1× F(R172.6-47+S14.0), 1× F(R188.2-60+S43.3) | 0.0 mm | R172.6 | 2 | ZAF450 |
-| ZAF452 | 60° curve, 1 lane over W−1–SE0<br>turnout L W0 → E0 / E−1 | 1× EP490-13L, 1× S55, 1× S110, 1× R490-13, 1× F(S43.3+R188.2-60) | 0.5 mm | R188.2 | 1 | ZAF453 |
-| ZAF453 | 60° curve, 1 lane over W0–SE+1<br>turnout R SE0 → NW0 / NW+1 | 1× EP490-13R, 1× S55, 1× S110, 1× R490-13, 1× F(R188.2-60+S43.3) | 0.5 mm | R188.2 | 1 | ZAF452 |
-| ZAF454 | 60° curve, 1 lane over W−1–SE0<br>turnout L SE−1 → NW+1 / NW0 | 1× EP490-13L, 1× S55, 1× S110, 1× R490-13, 1× F(S43.3+R188.2-60) | 0.5 mm | R188.2 | 1 | ZAF455 |
-| ZAF455 | 60° curve, 1 lane over W0–SE+1<br>turnout R W+1 → E−1 / E0 | 1× EP490-13R, 1× S55, 1× S110, 1× R490-13, 1× F(R188.2-60+S43.3) | 0.5 mm | R188.2 | 1 | ZAF454 |
-| ZAF456 | 60° curve, 1 lane over W−1–SE0<br>turnout R E0 → W0 / W+1 | 1× EP490-13R, 1× S55, 1× S110, 1× R490-13, 1× F(S43.3+R188.2-60) | 0.5 mm | R188.2 | 1 | ZAF457 |
-| ZAF457 | 60° curve, 1 lane over W0–SE+1<br>turnout L NW0 → SE0 / SE−1 | 1× EP490-13L, 1× S55, 1× S110, 1× R490-13, 1× F(R188.2-60+S43.3) | 0.5 mm | R188.2 | 1 | ZAF456 |
-| ZAF458 | 60° curve, 1 lane over W−1–SE0<br>turnout R E0 → W0 / NW−1 | 1× EP490-13R, 1× S55, 1× S110, 1× F(R172.6-47+S14.0), 1× F(S43.3+R188.2-60) | 0.0 mm | R172.6 | 2 | ZAF459 |
-| ZAF459 | 60° curve, 1 lane over W0–SE+1<br>turnout L NW0 → SE0 / E+1 | 1× EP490-13L, 1× S55, 1× S110, 1× F(R172.6-47+S14.0), 1× F(R188.2-60+S43.3) | 0.0 mm | R172.6 | 2 | ZAF458 |
-| ZAF460 | 60° curve, 1 lane over W−1–SE0<br>turnout R W0 → E0 / E+1 | 1× EP490-13R, 1× S55, 1× S110, 1× R490-13, 1× F(S43.3+R188.2-60) | 0.5 mm | R188.2 | 1 | ZAF461 |
-| ZAF461 | 60° curve, 1 lane over W0–SE+1<br>turnout L SE0 → NW0 / NW−1 | 1× EP490-13L, 1× S55, 1× S110, 1× R490-13, 1× F(R188.2-60+S43.3) | 0.5 mm | R188.2 | 1 | ZAF460 |
-| ZAF462 | 60° curve, 1 lane over W−1–SE0<br>turnout R W+1 → E−1 / E0 | 1× EP490-13R, 1× S55, 1× S110, 1× R490-13, 1× F(S43.3+R188.2-60) | 0.5 mm | R188.2 | 1 | ZAF463 |
-| ZAF463 | 60° curve, 1 lane over W0–SE+1<br>turnout L SE−1 → NW+1 / NW0 | 1× EP490-13L, 1× S55, 1× S110, 1× R490-13, 1× F(R188.2-60+S43.3) | 0.5 mm | R188.2 | 1 | ZAF462 |
-| ZAF464 | 60° curve W−1–SE+1<br>turnout L E−1 → W+1 / W0 | 1× EP490-13L, 1× S55, 1× S110, 1× R490-13, 1× F(R213.2-60) | 0.5 mm | R213.2 | 1 | ZAF465 |
-| ZAF465 | 60° curve W−1–SE+1<br>turnout R NW+1 → SE−1 / SE0 | 1× EP490-13R, 1× S55, 1× S110, 1× R490-13, 1× F(R213.2-60) | 0.5 mm | R213.2 | 1 | ZAF464 |
-| ZAF466 | 60° curve W−1–SE+1<br>turnout L W0 → E0 / NE+1 | 1× EP490-13L, 1× S55, 1× S110, 1× F(R172.6-47+S14.0), 1× F(R213.2-60) | 0.0 mm | R172.6 | 2 | ZAF467 |
-| ZAF467 | 60° curve W−1–SE+1<br>turnout R SE0 → NW0 / NE−1 | 1× EP490-13R, 1× S55, 1× S110, 1× F(R172.6-47+S14.0), 1× F(R213.2-60) | 0.0 mm | R172.6 | 2 | ZAF466 |
-| ZAF468 | 60° curve W−1–SE+1<br>turnout L W0 → E0 / E−1 | 1× EP490-13L, 1× S55, 1× S110, 1× R490-13, 1× F(R213.2-60) | 0.5 mm | R213.2 | 1 | ZAF469 |
-| ZAF469 | 60° curve W−1–SE+1<br>turnout R SE0 → NW0 / NW+1 | 1× EP490-13R, 1× S55, 1× S110, 1× R490-13, 1× F(R213.2-60) | 0.5 mm | R213.2 | 1 | ZAF468 |
-| ZAF470 | 60° curve W−1–SE+1<br>turnout L SE0 → NW0 / W+1 | 1× EP490-13L, 1× S55, 1× S110, 1× F(R172.6-47+S14.0), 1× F(R213.2-60) | 0.0 mm | R172.6 | 2 | ZAF471 |
-| ZAF471 | 60° curve W−1–SE+1<br>turnout R W0 → E0 / SE−1 | 1× EP490-13R, 1× S55, 1× S110, 1× F(R172.6-47+S14.0), 1× F(R213.2-60) | 0.0 mm | R172.6 | 2 | ZAF470 |
-| ZAF472 | 60° curve W−1–SE+1<br>turnout L SE0 → NW0 / NW−1 | 1× EP490-13L, 1× S55, 1× S110, 1× R490-13, 1× F(R213.2-60) | 0.5 mm | R213.2 | 1 | ZAF473 |
-| ZAF473 | 60° curve W−1–SE+1<br>turnout R W0 → E0 / E+1 | 1× EP490-13R, 1× S55, 1× S110, 1× R490-13, 1× F(R213.2-60) | 0.5 mm | R213.2 | 1 | ZAF472 |
-| ZAF474 | 60° curve W−1–SE+1<br>turnout L SE−1 → NW+1 / NW0 | 1× EP490-13L, 1× S55, 1× S110, 1× R490-13, 1× F(R213.2-60) | 0.5 mm | R213.2 | 1 | ZAF475 |
-| ZAF475 | 60° curve W−1–SE+1<br>turnout R W+1 → E−1 / E0 | 1× EP490-13R, 1× S55, 1× S110, 1× R490-13, 1× F(R213.2-60) | 0.5 mm | R213.2 | 1 | ZAF474 |
-| ZAF476 | 60° curve W−1–SE+1<br>turnout L NW0 → SE0 / E+1 | 1× EP490-13L, 1× S55, 1× S110, 1× F(R172.6-47+S14.0), 1× F(R213.2-60) | 0.0 mm | R172.6 | 2 | ZAF477 |
-| ZAF477 | 60° curve W−1–SE+1<br>turnout R E0 → W0 / NW−1 | 1× EP490-13R, 1× S55, 1× S110, 1× F(R172.6-47+S14.0), 1× F(R213.2-60) | 0.0 mm | R172.6 | 2 | ZAF476 |
-| ZAF478 | 60° curve W−1–SE+1<br>turnout L NW0 → SE0 / SE−1 | 1× EP490-13L, 1× S55, 1× S110, 1× R490-13, 1× F(R213.2-60) | 0.5 mm | R213.2 | 1 | ZAF479 |
-| ZAF479 | 60° curve W−1–SE+1<br>turnout R E0 → W0 / W+1 | 1× EP490-13R, 1× S55, 1× S110, 1× R490-13, 1× F(R213.2-60) | 0.5 mm | R213.2 | 1 | ZAF478 |
-| ZAF480 | 60° curve W0–SE0<br>turnout L SE−1 → NW+1 / NW0 | 1× EP490-13L, 2× S25, 1× S55, 1× S110, 2× R195-30, 1× R490-13 | 0.5 mm | R195 | — | ZAF481 |
-| ZAF481 | 60° curve W0–SE0<br>turnout R W+1 → E−1 / E0 | 1× EP490-13R, 2× S25, 1× S55, 1× S110, 2× R195-30, 1× R490-13 | 0.5 mm | R195 | — | ZAF480 |
-| ZAF482 | turnout L W−1 → E+1 / E0<br>turnout L E−1 → W+1 / W0 | 2× EP490-13L, 2× S55, 2× S110, 2× R490-13 | 0.5 mm | R490 | — | ZAF483 |
-| ZAF483 | turnout R W+1 → E−1 / E0<br>turnout R E+1 → W−1 / W0 | 2× EP490-13R, 2× S55, 2× S110, 2× R490-13 | 0.5 mm | R490 | — | ZAF482 |
-| ZAF484 | 60° curve, 2 lanes over W−1–SE−1<br>S-curve, 1 lane W0–E+1<br>turnout R W+1 → E−1 / E0 | 1× EP490-13R, 2× S55, 1× S110, 3× R490-13, 1× F(R163.2-60+S86.6) | 0.5 mm | R163.2 | 1 | ZAF485 |
-| ZAF485 | S-curve, 1 lane W−1–E0<br>60° curve, 2 lanes over SW+1–E+1<br>turnout L E−1 → W+1 / W0 | 1× EP490-13L, 2× S55, 1× S110, 3× R490-13, 1× F(R163.2-60+S86.6) | 0.5 mm | R163.2 | 1 | ZAF484 |
-| ZAF486 | 60° curve, 2 lanes over W−1–SE−1<br>60° curve NE−1–W+1<br>turnout L W0 → E0 / NE+1 | 1× EP490-13L, 1× S55, 1× S110, 1× F(R163.2-60+S86.6), 1× F(R172.6-47+S14.0), 1× F(R213.2-60) | 0.0 mm | R163.2 | 3 | ZAF487 |
-| ZAF487 | 60° curve W−1–SE+1<br>60° curve, 2 lanes over NE+1–W+1<br>turnout R W0 → E0 / SE−1 | 1× EP490-13R, 1× S55, 1× S110, 1× F(R172.6-47+S14.0), 1× F(R213.2-60), 1× F(S86.6+R163.2-60) | 0.0 mm | R163.2 | 3 | ZAF486 |
-| ZAF488 | 60° curve, 2 lanes over W−1–SE−1<br>60° curve NE−1–W+1<br>turnout L W0 → E0 / E−1 | 1× EP490-13L, 1× S55, 1× S110, 1× R490-13, 1× F(R163.2-60+S86.6), 1× F(R213.2-60) | 0.5 mm | R163.2 | 2 | ZAF489 |
-| ZAF489 | 60° curve W−1–SE+1<br>60° curve, 2 lanes over NE+1–W+1<br>turnout R W0 → E0 / E+1 | 1× EP490-13R, 1× S55, 1× S110, 1× R490-13, 1× F(R213.2-60), 1× F(S86.6+R163.2-60) | 0.5 mm | R163.2 | 2 | ZAF488 |
-| ZAF490 | 60° curve, 2 lanes over W−1–SE−1<br>60° curve NE−1–W+1<br>turnout R W0 → E0 / E+1 | 1× EP490-13R, 1× S55, 1× S110, 1× R490-13, 1× F(R163.2-60+S86.6), 1× F(R213.2-60) | 0.5 mm | R163.2 | 2 | ZAF491 |
-| ZAF491 | 60° curve W−1–SE+1<br>60° curve, 2 lanes over NE+1–W+1<br>turnout L W0 → E0 / E−1 | 1× EP490-13L, 1× S55, 1× S110, 1× R490-13, 1× F(R213.2-60), 1× F(S86.6+R163.2-60) | 0.5 mm | R163.2 | 2 | ZAF490 |
-| ZAF492 | 60° curve, 2 lanes over W−1–SE−1<br>60° curve, 1 lane over NE0–W+1<br>turnout L W0 → E0 / E−1 | 1× EP490-13L, 1× S55, 1× S110, 1× R490-13, 1× F(R163.2-60+S86.6), 1× F(R188.2-60+S43.3) | 0.5 mm | R163.2 | 2 | ZAF493 |
-| ZAF493 | 60° curve, 1 lane over W−1–SE0<br>60° curve, 2 lanes over NE+1–W+1<br>turnout R W0 → E0 / E+1 | 1× EP490-13R, 1× S55, 1× S110, 1× R490-13, 1× F(S43.3+R188.2-60), 1× F(S86.6+R163.2-60) | 0.5 mm | R163.2 | 2 | ZAF492 |
-| ZAF494 | 60° curve, 2 lanes over W−1–SE−1<br>60° curve, 1 lane over NE0–W+1<br>turnout R W0 → E0 / E+1 | 1× EP490-13R, 1× S55, 1× S110, 1× R490-13, 1× F(R163.2-60+S86.6), 1× F(R188.2-60+S43.3) | 0.5 mm | R163.2 | 2 | ZAF495 |
-| ZAF495 | 60° curve, 1 lane over W−1–SE0<br>60° curve, 2 lanes over NE+1–W+1<br>turnout L W0 → E0 / E−1 | 1× EP490-13L, 1× S55, 1× S110, 1× R490-13, 1× F(S43.3+R188.2-60), 1× F(S86.6+R163.2-60) | 0.5 mm | R163.2 | 2 | ZAF494 |
-| ZAF496 | 60° curve, 2 lanes over W−1–SE−1<br>60° curve, 2 lanes over NE+1–W+1<br>turnout L W0 → E0 / E−1 | 1× EP490-13L, 1× S55, 1× S110, 1× R490-13, 1× F(R163.2-60+S86.6), 1× F(S86.6+R163.2-60) | 0.5 mm | R163.2 | 2 | ZAF497 |
-| ZAF497 | 60° curve, 2 lanes over W−1–SE−1<br>60° curve, 2 lanes over NE+1–W+1<br>turnout R W0 → E0 / E+1 | 1× EP490-13R, 1× S55, 1× S110, 1× R490-13, 1× F(R163.2-60+S86.6), 1× F(S86.6+R163.2-60) | 0.5 mm | R163.2 | 2 | ZAF496 |
-| ZAF498 | straight W−1–E+1<br>60° curve, 2 lanes over E−1–NW−1<br>turnout R E0 → W0 / W+1 | 1× EP490-13R, 2× S55, 1× S110, 1× S220, 1× R490-13, 1× F(R163.2-60+S86.6) | 0.5 mm | R163.2 | 1 | ZAF499 |
-| ZAF499 | straight W−1–E+1<br>60° curve, 2 lanes over NE+1–W+1<br>turnout L W0 → E0 / E−1 | 1× EP490-13L, 2× S55, 1× S110, 1× S220, 1× R490-13, 1× F(S86.6+R163.2-60) | 0.5 mm | R163.2 | 1 | ZAF498 |
-| ZAF500 | 60° curve, 2 lanes over W−1–SE−1<br>60° curve, 2 lanes over E−1–NW−1<br>turnout R W0 → E0 / E+1 | 1× EP490-13R, 1× S55, 1× S110, 1× R490-13, 2× F(R163.2-60+S86.6) | 0.5 mm | R163.2 | 2 | ZAF501 |
-| ZAF501 | 60° curve, 2 lanes over W+1–SE+1<br>60° curve, 2 lanes over E+1–NW+1<br>turnout L NW0 → SE0 / SE−1 | 1× EP490-13L, 1× S55, 1× S110, 1× R490-13, 2× F(S86.6+R163.2-60) | 0.5 mm | R163.2 | 2 | ZAF500 |
-| ZAF502 | 60° curve, 2 lanes over W−1–SE−1<br>60° curve, 1 lane over E−1–NW0<br>turnout R E0 → W0 / W+1 | 1× EP490-13R, 1× S55, 1× S110, 1× R490-13, 1× F(R163.2-60+S86.6), 1× F(S43.3+R188.2-60) | 0.5 mm | R163.2 | 2 | ZAF503 |
-| ZAF503 | 60° curve, 1 lane over W0–SE+1<br>60° curve, 2 lanes over E+1–NW+1<br>turnout L SE0 → NW0 / NW−1 | 1× EP490-13L, 1× S55, 1× S110, 1× R490-13, 1× F(R188.2-60+S43.3), 1× F(S86.6+R163.2-60) | 0.5 mm | R163.2 | 2 | ZAF502 |
-| ZAF504 | 60° curve, 2 lanes over W−1–SE−1<br>60° curve, 1 lane over E−1–NW0<br>turnout R W0 → E0 / E+1 | 1× EP490-13R, 1× S55, 1× S110, 1× R490-13, 1× F(R163.2-60+S86.6), 1× F(S43.3+R188.2-60) | 0.5 mm | R163.2 | 2 | ZAF505 |
-| ZAF505 | 60° curve, 1 lane over W0–SE+1<br>60° curve, 2 lanes over E+1–NW+1<br>turnout L NW0 → SE0 / SE−1 | 1× EP490-13L, 1× S55, 1× S110, 1× R490-13, 1× F(R188.2-60+S43.3), 1× F(S86.6+R163.2-60) | 0.5 mm | R163.2 | 2 | ZAF504 |
-| ZAF506 | 60° curve, 2 lanes over W−1–SE−1<br>60° curve E−1–NW+1<br>turnout R E0 → W0 / W+1 | 1× EP490-13R, 1× S55, 1× S110, 1× R490-13, 1× F(R163.2-60+S86.6), 1× F(R213.2-60) | 0.5 mm | R163.2 | 2 | ZAF507 |
-| ZAF507 | 60° curve W−1–SE+1<br>60° curve, 2 lanes over E+1–NW+1<br>turnout L SE0 → NW0 / NW−1 | 1× EP490-13L, 1× S55, 1× S110, 1× R490-13, 1× F(R213.2-60), 1× F(S86.6+R163.2-60) | 0.5 mm | R163.2 | 2 | ZAF506 |
-| ZAF508 | 60° curve, 2 lanes over W−1–SE−1<br>60° curve E−1–NW+1<br>turnout R E0 → W0 / NW−1 | 1× EP490-13R, 1× S55, 1× S110, 1× F(R163.2-60+S86.6), 1× F(R172.6-47+S14.0), 1× F(R213.2-60) | 0.0 mm | R163.2 | 3 | ZAF509 |
-| ZAF509 | 60° curve W−1–SE+1<br>60° curve, 2 lanes over E+1–NW+1<br>turnout L SE0 → NW0 / W+1 | 1× EP490-13L, 1× S55, 1× S110, 1× F(R172.6-47+S14.0), 1× F(R213.2-60), 1× F(S86.6+R163.2-60) | 0.0 mm | R163.2 | 3 | ZAF508 |
-| ZAF510 | 60° curve, 2 lanes over W−1–SE−1<br>60° curve E−1–NW+1<br>turnout R W0 → E0 / E+1 | 1× EP490-13R, 1× S55, 1× S110, 1× R490-13, 1× F(R163.2-60+S86.6), 1× F(R213.2-60) | 0.5 mm | R163.2 | 2 | ZAF511 |
-| ZAF511 | 60° curve W−1–SE+1<br>60° curve, 2 lanes over E+1–NW+1<br>turnout L NW0 → SE0 / SE−1 | 1× EP490-13L, 1× S55, 1× S110, 1× R490-13, 1× F(R213.2-60), 1× F(S86.6+R163.2-60) | 0.5 mm | R163.2 | 2 | ZAF510 |
-| ZAF512 | 60° curve, 1 lane over W−1–SE0<br>60° curve, 1 lane over SE−1–W0<br>turnout R W+1 → E−1 / E0 | 1× EP490-13R, 2× S25, 1× S55, 1× S110, 1× R195-30, 1× R220-30, 1× R490-13, 1× F(R188.2-60+S43.3) | 0.5 mm | R188.2 | 1 | ZAF513 |
-| ZAF513 | 60° curve, 1 lane over W0–SE+1<br>60° curve, 1 lane over SE0–W+1<br>turnout L SE−1 → NW+1 / NW0 | 1× EP490-13L, 2× S25, 1× S55, 1× S110, 1× R195-30, 1× R220-30, 1× R490-13, 1× F(S43.3+R188.2-60) | 0.5 mm | R188.2 | 1 | ZAF512 |
-| ZAF514 | 60° curve W−1–SE+1<br>60° curve, 1 lane over SE−1–W0<br>turnout R W+1 → E−1 / E0 | 1× EP490-13R, 2× S25, 1× S55, 1× S110, 1× R195-30, 1× R220-30, 1× R490-13, 1× F(R213.2-60) | 0.5 mm | R195 | 1 | ZAF515 |
-| ZAF515 | 60° curve W−1–SE+1<br>60° curve, 1 lane over SE0–W+1<br>turnout L SE−1 → NW+1 / NW0 | 1× EP490-13L, 2× S25, 1× S55, 1× S110, 1× R195-30, 1× R220-30, 1× R490-13, 1× F(R213.2-60) | 0.5 mm | R195 | 1 | ZAF514 |
-| ZAF516 | S-curve, 1 lane W−1–E0<br>60° curve SW−1–E+1<br>turnout L E−1 → W+1 / W0 | 1× EP490-13L, 2× S55, 1× S110, 3× R490-13, 1× F(R213.2-60) | 0.5 mm | R213.2 | 1 | ZAF517 |
-| ZAF517 | 60° curve W−1–SE+1<br>S-curve, 1 lane W0–E+1<br>turnout R W+1 → E−1 / E0 | 1× EP490-13R, 2× S55, 1× S110, 3× R490-13, 1× F(R213.2-60) | 0.5 mm | R213.2 | 1 | ZAF516 |
-| ZAF518 | S-curve, 1 lane W−1–E0<br>60° curve, 1 lane over SW0–E+1<br>turnout L E−1 → W+1 / W0 | 1× EP490-13L, 2× S55, 1× S110, 3× R490-13, 1× F(R188.2-60+S43.3) | 0.5 mm | R188.2 | 1 | ZAF519 |
-| ZAF519 | 60° curve, 1 lane over W−1–SE0<br>S-curve, 1 lane W0–E+1<br>turnout R W+1 → E−1 / E0 | 1× EP490-13R, 2× S55, 1× S110, 3× R490-13, 1× F(S43.3+R188.2-60) | 0.5 mm | R188.2 | 1 | ZAF518 |
-| ZAF520 | straight W−1–E+1<br>60° curve NE−1–W+1<br>turnout L W0 → E0 / NE+1 | 1× EP490-13L, 2× S55, 1× S110, 1× S220, 1× F(R172.6-47+S14.0), 1× F(R213.2-60) | 0.0 mm | R172.6 | 2 | ZAF521 |
-| ZAF521 | straight W−1–E+1<br>60° curve E−1–NW+1<br>turnout R E0 → W0 / NW−1 | 1× EP490-13R, 2× S55, 1× S110, 1× S220, 1× F(R172.6-47+S14.0), 1× F(R213.2-60) | 0.0 mm | R172.6 | 2 | ZAF520 |
-| ZAF522 | straight W−1–E+1<br>60° curve NE−1–W+1<br>turnout L W0 → E0 / E−1 | 1× EP490-13L, 2× S55, 1× S110, 1× S220, 1× R490-13, 1× F(R213.2-60) | 0.5 mm | R213.2 | 1 | ZAF523 |
-| ZAF523 | straight W−1–E+1<br>60° curve E−1–NW+1<br>turnout R E0 → W0 / W+1 | 1× EP490-13R, 2× S55, 1× S110, 1× S220, 1× R490-13, 1× F(R213.2-60) | 0.5 mm | R213.2 | 1 | ZAF522 |
-| ZAF524 | straight W−1–E+1<br>60° curve, 1 lane over NE0–W+1<br>turnout L W0 → E0 / E−1 | 1× EP490-13L, 2× S55, 1× S110, 1× S220, 1× R490-13, 1× F(S43.3+R188.2-60) | 0.5 mm | R188.2 | 1 | ZAF525 |
-| ZAF525 | straight W−1–E+1<br>60° curve, 1 lane over E−1–NW0<br>turnout R E0 → W0 / W+1 | 1× EP490-13R, 2× S55, 1× S110, 1× S220, 1× R490-13, 1× F(R188.2-60+S43.3) | 0.5 mm | R188.2 | 1 | ZAF524 |
-| ZAF526 | 60° curve, 1 lane over W−1–SE0<br>60° curve NE−1–W+1<br>turnout L W0 → E0 / NE+1 | 1× EP490-13L, 1× S55, 1× S110, 1× F(R172.6-47+S14.0), 1× F(R213.2-60), 1× F(S43.3+R188.2-60) | 0.0 mm | R172.6 | 3 | ZAF527 |
-| ZAF527 | 60° curve W−1–SE+1<br>60° curve, 1 lane over NE0–W+1<br>turnout R W0 → E0 / SE−1 | 1× EP490-13R, 1× S55, 1× S110, 1× F(R172.6-47+S14.0), 1× F(R188.2-60+S43.3), 1× F(R213.2-60) | 0.0 mm | R172.6 | 3 | ZAF526 |
-| ZAF528 | 60° curve, 1 lane over W−1–SE0<br>60° curve NE−1–W+1<br>turnout L W0 → E0 / E−1 | 1× EP490-13L, 1× S55, 1× S110, 1× R490-13, 1× F(R213.2-60), 1× F(S43.3+R188.2-60) | 0.5 mm | R188.2 | 2 | ZAF529 |
-| ZAF529 | 60° curve W−1–SE+1<br>60° curve, 1 lane over NE0–W+1<br>turnout R W0 → E0 / E+1 | 1× EP490-13R, 1× S55, 1× S110, 1× R490-13, 1× F(R188.2-60+S43.3), 1× F(R213.2-60) | 0.5 mm | R188.2 | 2 | ZAF528 |
-| ZAF530 | 60° curve, 1 lane over W−1–SE0<br>60° curve NE−1–W+1<br>turnout R W0 → E0 / E+1 | 1× EP490-13R, 1× S55, 1× S110, 1× R490-13, 1× F(R213.2-60), 1× F(S43.3+R188.2-60) | 0.5 mm | R188.2 | 2 | ZAF531 |
-| ZAF531 | 60° curve W−1–SE+1<br>60° curve, 1 lane over NE0–W+1<br>turnout L W0 → E0 / E−1 | 1× EP490-13L, 1× S55, 1× S110, 1× R490-13, 1× F(R188.2-60+S43.3), 1× F(R213.2-60) | 0.5 mm | R188.2 | 2 | ZAF530 |
-| ZAF532 | 60° curve, 1 lane over W−1–SE0<br>60° curve, 1 lane over NE0–W+1<br>turnout L W0 → E0 / E−1 | 1× EP490-13L, 1× S55, 1× S110, 1× R490-13, 1× F(R188.2-60+S43.3), 1× F(S43.3+R188.2-60) | 0.5 mm | R188.2 | 2 | ZAF533 |
-| ZAF533 | 60° curve, 1 lane over W−1–SE0<br>60° curve, 1 lane over NE0–W+1<br>turnout R W0 → E0 / E+1 | 1× EP490-13R, 1× S55, 1× S110, 1× R490-13, 1× F(R188.2-60+S43.3), 1× F(S43.3+R188.2-60) | 0.5 mm | R188.2 | 2 | ZAF532 |
-| ZAF534 | 60° curve, 1 lane over W−1–SE0<br>60° curve, 1 lane over E−1–NW0<br>turnout R W0 → E0 / E+1 | 1× EP490-13R, 1× S55, 1× S110, 1× R490-13, 2× F(R188.2-60+S43.3) | 0.5 mm | R188.2 | 2 | ZAF535 |
-| ZAF535 | 60° curve, 1 lane over W0–SE+1<br>60° curve, 1 lane over E0–NW+1<br>turnout L NW0 → SE0 / SE−1 | 1× EP490-13L, 1× S55, 1× S110, 1× R490-13, 2× F(S43.3+R188.2-60) | 0.5 mm | R188.2 | 2 | ZAF534 |
-| ZAF536 | 60° curve, 1 lane over W−1–SE0<br>60° curve E−1–NW+1<br>turnout R E0 → W0 / W+1 | 1× EP490-13R, 1× S55, 1× S110, 1× R490-13, 1× F(R213.2-60), 1× F(S43.3+R188.2-60) | 0.5 mm | R188.2 | 2 | ZAF537 |
-| ZAF537 | 60° curve W−1–SE+1<br>60° curve, 1 lane over E0–NW+1<br>turnout L SE0 → NW0 / NW−1 | 1× EP490-13L, 1× S55, 1× S110, 1× R490-13, 1× F(R188.2-60+S43.3), 1× F(R213.2-60) | 0.5 mm | R188.2 | 2 | ZAF536 |
-| ZAF538 | 60° curve, 1 lane over W−1–SE0<br>60° curve E−1–NW+1<br>turnout R E0 → W0 / NW−1 | 1× EP490-13R, 1× S55, 1× S110, 1× F(R172.6-47+S14.0), 1× F(R213.2-60), 1× F(S43.3+R188.2-60) | 0.0 mm | R172.6 | 3 | ZAF539 |
-| ZAF539 | 60° curve W−1–SE+1<br>60° curve, 1 lane over E0–NW+1<br>turnout L SE0 → NW0 / W+1 | 1× EP490-13L, 1× S55, 1× S110, 1× F(R172.6-47+S14.0), 1× F(R188.2-60+S43.3), 1× F(R213.2-60) | 0.0 mm | R172.6 | 3 | ZAF538 |
-| ZAF540 | 60° curve, 1 lane over W−1–SE0<br>60° curve E−1–NW+1<br>turnout R W0 → E0 / E+1 | 1× EP490-13R, 1× S55, 1× S110, 1× R490-13, 1× F(R213.2-60), 1× F(S43.3+R188.2-60) | 0.5 mm | R188.2 | 2 | ZAF541 |
-| ZAF541 | 60° curve W−1–SE+1<br>60° curve, 1 lane over E0–NW+1<br>turnout L NW0 → SE0 / SE−1 | 1× EP490-13L, 1× S55, 1× S110, 1× R490-13, 1× F(R188.2-60+S43.3), 1× F(R213.2-60) | 0.5 mm | R188.2 | 2 | ZAF540 |
-| ZAF542 | 60° curve W−1–SE+1<br>60° curve W0–SE0<br>turnout L SE−1 → NW+1 / NW0 | 1× EP490-13L, 2× S25, 1× S55, 1× S110, 2× R195-30, 1× R490-13, 1× F(R213.2-60) | 0.5 mm | R195 | 1 | ZAF543 |
-| ZAF543 | 60° curve W−1–SE+1<br>60° curve W0–SE0<br>turnout R W+1 → E−1 / E0 | 1× EP490-13R, 2× S25, 1× S55, 1× S110, 2× R195-30, 1× R490-13, 1× F(R213.2-60) | 0.5 mm | R195 | 1 | ZAF542 |
-| ZAF544 | 60° curve W−1–SE+1<br>60° curve NE−1–W+1<br>turnout L W0 → E0 / NE+1 | 1× EP490-13L, 1× S55, 1× S110, 1× F(R172.6-47+S14.0), 2× F(R213.2-60) | 0.0 mm | R172.6 | 3 | ZAF545 |
-| ZAF545 | 60° curve W−1–SE+1<br>60° curve NE−1–W+1<br>turnout R W0 → E0 / SE−1 | 1× EP490-13R, 1× S55, 1× S110, 1× F(R172.6-47+S14.0), 2× F(R213.2-60) | 0.0 mm | R172.6 | 3 | ZAF544 |
-| ZAF546 | 60° curve W−1–SE+1<br>60° curve NE−1–W+1<br>turnout L W0 → E0 / E−1 | 1× EP490-13L, 1× S55, 1× S110, 1× R490-13, 2× F(R213.2-60) | 0.5 mm | R213.2 | 2 | ZAF547 |
-| ZAF547 | 60° curve W−1–SE+1<br>60° curve NE−1–W+1<br>turnout R W0 → E0 / E+1 | 1× EP490-13R, 1× S55, 1× S110, 1× R490-13, 2× F(R213.2-60) | 0.5 mm | R213.2 | 2 | ZAF546 |
-| ZAF548 | 60° curve W−1–SE+1<br>60° curve E−1–NW+1<br>turnout L NW0 → SE0 / E+1 | 1× EP490-13L, 1× S55, 1× S110, 1× F(R172.6-47+S14.0), 2× F(R213.2-60) | 0.0 mm | R172.6 | 3 | ZAF549 |
-| ZAF549 | 60° curve W−1–SE+1<br>60° curve E−1–NW+1<br>turnout R W0 → E0 / SE−1 | 1× EP490-13R, 1× S55, 1× S110, 1× F(R172.6-47+S14.0), 2× F(R213.2-60) | 0.0 mm | R172.6 | 3 | ZAF548 |
-| ZAF550 | 60° curve W−1–SE+1<br>60° curve E−1–NW+1<br>turnout L NW0 → SE0 / SE−1 | 1× EP490-13L, 1× S55, 1× S110, 1× R490-13, 2× F(R213.2-60) | 0.5 mm | R213.2 | 2 | ZAF551 |
-| ZAF551 | 60° curve W−1–SE+1<br>60° curve E−1–NW+1<br>turnout R W0 → E0 / E+1 | 1× EP490-13R, 1× S55, 1× S110, 1× R490-13, 2× F(R213.2-60) | 0.5 mm | R213.2 | 2 | ZAF550 |
 
-### Double crossover (8)
+#### 2 tracks (60)
+
+| ID | Tracks | Pieces | Fit error | Tightest curve | Printed | Mirror |
+|---|---|---|---|---|---|---|
+| ZAF424 | 60° curve W−1–SE+1<br>turnout L E−1 → W+1 / W0 | 1× EP490-13L, 1× S55, 1× S110, 1× R490-13, 1× F(R213.2-60) | 0.5 mm | R213.2 | 1 | ZAF425 |
+| ZAF425 | 60° curve W−1–SE+1<br>turnout R NW+1 → SE−1 / SE0 | 1× EP490-13R, 1× S55, 1× S110, 1× R490-13, 1× F(R213.2-60) | 0.5 mm | R213.2 | 1 | ZAF424 |
+| ZAF426 | 60° curve W−1–SE+1<br>turnout L W0 → E0 / E−1 | 1× EP490-13L, 1× S55, 1× S110, 1× R490-13, 1× F(R213.2-60) | 0.5 mm | R213.2 | 1 | ZAF427 |
+| ZAF427 | 60° curve W−1–SE+1<br>turnout R SE0 → NW0 / NW+1 | 1× EP490-13R, 1× S55, 1× S110, 1× R490-13, 1× F(R213.2-60) | 0.5 mm | R213.2 | 1 | ZAF426 |
+| ZAF428 | 60° curve W−1–SE+1<br>turnout L SE0 → NW0 / NW−1 | 1× EP490-13L, 1× S55, 1× S110, 1× R490-13, 1× F(R213.2-60) | 0.5 mm | R213.2 | 1 | ZAF429 |
+| ZAF429 | 60° curve W−1–SE+1<br>turnout R W0 → E0 / E+1 | 1× EP490-13R, 1× S55, 1× S110, 1× R490-13, 1× F(R213.2-60) | 0.5 mm | R213.2 | 1 | ZAF428 |
+| ZAF430 | 60° curve W−1–SE+1<br>turnout L SE−1 → NW+1 / NW0 | 1× EP490-13L, 1× S55, 1× S110, 1× R490-13, 1× F(R213.2-60) | 0.5 mm | R213.2 | 1 | ZAF431 |
+| ZAF431 | 60° curve W−1–SE+1<br>turnout R W+1 → E−1 / E0 | 1× EP490-13R, 1× S55, 1× S110, 1× R490-13, 1× F(R213.2-60) | 0.5 mm | R213.2 | 1 | ZAF430 |
+| ZAF432 | 60° curve W−1–SE+1<br>turnout L NW0 → SE0 / SE−1 | 1× EP490-13L, 1× S55, 1× S110, 1× R490-13, 1× F(R213.2-60) | 0.5 mm | R213.2 | 1 | ZAF433 |
+| ZAF433 | 60° curve W−1–SE+1<br>turnout R E0 → W0 / W+1 | 1× EP490-13R, 1× S55, 1× S110, 1× R490-13, 1× F(R213.2-60) | 0.5 mm | R213.2 | 1 | ZAF432 |
+| ZAF434 | 60° curve, 1 lane over W−1–SE0<br>turnout L E−1 → W+1 / W0 | 1× EP490-13L, 1× S55, 1× S110, 1× R490-13, 1× F(S43.3+R188.2-60) | 0.5 mm | R188.2 | 1 | ZAF435 |
+| ZAF435 | 60° curve, 1 lane over W0–SE+1<br>turnout R NW+1 → SE−1 / SE0 | 1× EP490-13R, 1× S55, 1× S110, 1× R490-13, 1× F(R188.2-60+S43.3) | 0.5 mm | R188.2 | 1 | ZAF434 |
+| ZAF436 | 60° curve, 1 lane over W−1–SE0<br>turnout L W0 → E0 / E−1 | 1× EP490-13L, 1× S55, 1× S110, 1× R490-13, 1× F(S43.3+R188.2-60) | 0.5 mm | R188.2 | 1 | ZAF437 |
+| ZAF437 | 60° curve, 1 lane over W0–SE+1<br>turnout R SE0 → NW0 / NW+1 | 1× EP490-13R, 1× S55, 1× S110, 1× R490-13, 1× F(R188.2-60+S43.3) | 0.5 mm | R188.2 | 1 | ZAF436 |
+| ZAF438 | 60° curve, 1 lane over W−1–SE0<br>turnout L SE−1 → NW+1 / NW0 | 1× EP490-13L, 1× S55, 1× S110, 1× R490-13, 1× F(S43.3+R188.2-60) | 0.5 mm | R188.2 | 1 | ZAF439 |
+| ZAF439 | 60° curve, 1 lane over W0–SE+1<br>turnout R W+1 → E−1 / E0 | 1× EP490-13R, 1× S55, 1× S110, 1× R490-13, 1× F(R188.2-60+S43.3) | 0.5 mm | R188.2 | 1 | ZAF438 |
+| ZAF440 | 60° curve, 1 lane over W−1–SE0<br>turnout R E0 → W0 / W+1 | 1× EP490-13R, 1× S55, 1× S110, 1× R490-13, 1× F(S43.3+R188.2-60) | 0.5 mm | R188.2 | 1 | ZAF441 |
+| ZAF441 | 60° curve, 1 lane over W0–SE+1<br>turnout L NW0 → SE0 / SE−1 | 1× EP490-13L, 1× S55, 1× S110, 1× R490-13, 1× F(R188.2-60+S43.3) | 0.5 mm | R188.2 | 1 | ZAF440 |
+| ZAF442 | 60° curve, 1 lane over W−1–SE0<br>turnout R W0 → E0 / E+1 | 1× EP490-13R, 1× S55, 1× S110, 1× R490-13, 1× F(S43.3+R188.2-60) | 0.5 mm | R188.2 | 1 | ZAF443 |
+| ZAF443 | 60° curve, 1 lane over W0–SE+1<br>turnout L SE0 → NW0 / NW−1 | 1× EP490-13L, 1× S55, 1× S110, 1× R490-13, 1× F(R188.2-60+S43.3) | 0.5 mm | R188.2 | 1 | ZAF442 |
+| ZAF444 | 60° curve, 1 lane over W−1–SE0<br>turnout R W+1 → E−1 / E0 | 1× EP490-13R, 1× S55, 1× S110, 1× R490-13, 1× F(S43.3+R188.2-60) | 0.5 mm | R188.2 | 1 | ZAF445 |
+| ZAF445 | 60° curve, 1 lane over W0–SE+1<br>turnout L SE−1 → NW+1 / NW0 | 1× EP490-13L, 1× S55, 1× S110, 1× R490-13, 1× F(R188.2-60+S43.3) | 0.5 mm | R188.2 | 1 | ZAF444 |
+| ZAF446 | 60° curve, 1 lane over W−1–SE0<br>turnout L W0 → E0 / NE+1 | 1× EP490-13L, 1× S55, 1× S110, 1× F(R172.6-47+S14.0), 1× F(S43.3+R188.2-60) | 0.0 mm | R172.6 | 2 | ZAF447 |
+| ZAF447 | 60° curve, 1 lane over W0–SE+1<br>turnout R SE0 → NW0 / NE−1 | 1× EP490-13R, 1× S55, 1× S110, 1× F(R172.6-47+S14.0), 1× F(R188.2-60+S43.3) | 0.0 mm | R172.6 | 2 | ZAF446 |
+| ZAF448 | 60° curve, 1 lane over W−1–SE0<br>turnout R E0 → W0 / NW−1 | 1× EP490-13R, 1× S55, 1× S110, 1× F(R172.6-47+S14.0), 1× F(S43.3+R188.2-60) | 0.0 mm | R172.6 | 2 | ZAF449 |
+| ZAF449 | 60° curve, 1 lane over W0–SE+1<br>turnout L NW0 → SE0 / E+1 | 1× EP490-13L, 1× S55, 1× S110, 1× F(R172.6-47+S14.0), 1× F(R188.2-60+S43.3) | 0.0 mm | R172.6 | 2 | ZAF448 |
+| ZAF450 | 60° curve W−1–SE+1<br>turnout L W0 → E0 / NE+1 | 1× EP490-13L, 1× S55, 1× S110, 1× F(R172.6-47+S14.0), 1× F(R213.2-60) | 0.0 mm | R172.6 | 2 | ZAF451 |
+| ZAF451 | 60° curve W−1–SE+1<br>turnout R SE0 → NW0 / NE−1 | 1× EP490-13R, 1× S55, 1× S110, 1× F(R172.6-47+S14.0), 1× F(R213.2-60) | 0.0 mm | R172.6 | 2 | ZAF450 |
+| ZAF452 | 60° curve W−1–SE+1<br>turnout L SE0 → NW0 / W+1 | 1× EP490-13L, 1× S55, 1× S110, 1× F(R172.6-47+S14.0), 1× F(R213.2-60) | 0.0 mm | R172.6 | 2 | ZAF453 |
+| ZAF453 | 60° curve W−1–SE+1<br>turnout R W0 → E0 / SE−1 | 1× EP490-13R, 1× S55, 1× S110, 1× F(R172.6-47+S14.0), 1× F(R213.2-60) | 0.0 mm | R172.6 | 2 | ZAF452 |
+| ZAF454 | 60° curve W−1–SE+1<br>turnout L NW0 → SE0 / E+1 | 1× EP490-13L, 1× S55, 1× S110, 1× F(R172.6-47+S14.0), 1× F(R213.2-60) | 0.0 mm | R172.6 | 2 | ZAF455 |
+| ZAF455 | 60° curve W−1–SE+1<br>turnout R E0 → W0 / NW−1 | 1× EP490-13R, 1× S55, 1× S110, 1× F(R172.6-47+S14.0), 1× F(R213.2-60) | 0.0 mm | R172.6 | 2 | ZAF454 |
+| ZAF456 | 60° curve, 2 lanes over W−1–SE−1<br>turnout L E−1 → W+1 / W0 | 1× EP490-13L, 1× S55, 1× S110, 1× R490-13, 1× F(R163.2-60+S86.6) | 0.5 mm | R163.2 | 1 | ZAF457 |
+| ZAF457 | 60° curve, 2 lanes over W+1–SE+1<br>turnout R NW+1 → SE−1 / SE0 | 1× EP490-13R, 1× S55, 1× S110, 1× R490-13, 1× F(R163.2-60+S86.6) | 0.5 mm | R163.2 | 1 | ZAF456 |
+| ZAF458 | 60° curve, 2 lanes over W−1–SE−1<br>turnout L W0 → E0 / NE+1 | 1× EP490-13L, 1× S55, 1× S110, 1× F(R163.2-60+S86.6), 1× F(R172.6-47+S14.0) | 0.0 mm | R163.2 | 2 | ZAF459 |
+| ZAF459 | 60° curve, 2 lanes over W+1–SE+1<br>turnout R SE0 → NW0 / NE−1 | 1× EP490-13R, 1× S55, 1× S110, 1× F(R172.6-47+S14.0), 1× F(S86.6+R163.2-60) | 0.0 mm | R163.2 | 2 | ZAF458 |
+| ZAF460 | 60° curve, 2 lanes over W−1–SE−1<br>turnout L W0 → E0 / E−1 | 1× EP490-13L, 1× S55, 1× S110, 1× R490-13, 1× F(R163.2-60+S86.6) | 0.5 mm | R163.2 | 1 | ZAF461 |
+| ZAF461 | 60° curve, 2 lanes over W+1–SE+1<br>turnout R SE0 → NW0 / NW+1 | 1× EP490-13R, 1× S55, 1× S110, 1× R490-13, 1× F(R163.2-60+S86.6) | 0.5 mm | R163.2 | 1 | ZAF460 |
+| ZAF462 | 60° curve, 2 lanes over W−1–SE−1<br>turnout R E0 → W0 / W+1 | 1× EP490-13R, 1× S55, 1× S110, 1× R490-13, 1× F(R163.2-60+S86.6) | 0.5 mm | R163.2 | 1 | ZAF463 |
+| ZAF463 | 60° curve, 2 lanes over W+1–SE+1<br>turnout L NW0 → SE0 / SE−1 | 1× EP490-13L, 1× S55, 1× S110, 1× R490-13, 1× F(R163.2-60+S86.6) | 0.5 mm | R163.2 | 1 | ZAF462 |
+| ZAF464 | 60° curve, 2 lanes over W−1–SE−1<br>turnout R E0 → W0 / NW−1 | 1× EP490-13R, 1× S55, 1× S110, 1× F(R163.2-60+S86.6), 1× F(R172.6-47+S14.0) | 0.0 mm | R163.2 | 2 | ZAF465 |
+| ZAF465 | 60° curve, 2 lanes over W+1–SE+1<br>turnout L NW0 → SE0 / E+1 | 1× EP490-13L, 1× S55, 1× S110, 1× F(R172.6-47+S14.0), 1× F(S86.6+R163.2-60) | 0.0 mm | R163.2 | 2 | ZAF464 |
+| ZAF466 | 60° curve, 2 lanes over W−1–SE−1<br>turnout R W0 → E0 / E+1 | 1× EP490-13R, 1× S55, 1× S110, 1× R490-13, 1× F(R163.2-60+S86.6) | 0.5 mm | R163.2 | 1 | ZAF467 |
+| ZAF467 | 60° curve, 2 lanes over W+1–SE+1<br>turnout L SE0 → NW0 / NW−1 | 1× EP490-13L, 1× S55, 1× S110, 1× R490-13, 1× F(R163.2-60+S86.6) | 0.5 mm | R163.2 | 1 | ZAF466 |
+| ZAF468 | 60° curve, 2 lanes over W−1–SE−1<br>turnout R W+1 → E−1 / E0 | 1× EP490-13R, 1× S55, 1× S110, 1× R490-13, 1× F(R163.2-60+S86.6) | 0.5 mm | R163.2 | 1 | ZAF469 |
+| ZAF469 | 60° curve, 2 lanes over W+1–SE+1<br>turnout L SE−1 → NW+1 / NW0 | 1× EP490-13L, 1× S55, 1× S110, 1× R490-13, 1× F(R163.2-60+S86.6) | 0.5 mm | R163.2 | 1 | ZAF468 |
+| ZAF470 | straight W−1–E+1<br>turnout L E−1 → W+1 / W0 | 1× EP490-13L, 2× S55, 1× S110, 1× S220, 1× R490-13 | 0.5 mm | R490 | — | ZAF471 |
+| ZAF471 | straight W−1–E+1<br>turnout R W+1 → E−1 / E0 | 1× EP490-13R, 2× S55, 1× S110, 1× S220, 1× R490-13 | 0.5 mm | R490 | — | ZAF470 |
+| ZAF472 | straight W−1–E+1<br>turnout L W0 → E0 / E−1 | 1× EP490-13L, 2× S55, 1× S110, 1× S220, 1× R490-13 | 0.5 mm | R490 | — | ZAF473 |
+| ZAF473 | straight W−1–E+1<br>turnout R E0 → W0 / W+1 | 1× EP490-13R, 2× S55, 1× S110, 1× S220, 1× R490-13 | 0.5 mm | R490 | — | ZAF472 |
+| ZAF474 | straight W−1–E+1<br>turnout L W0 → E0 / NE+1 | 1× EP490-13L, 2× S55, 1× S110, 1× S220, 1× F(R172.6-47+S14.0) | 0.0 mm | R172.6 | 1 | ZAF475 |
+| ZAF475 | straight W−1–E+1<br>turnout R E0 → W0 / NW−1 | 1× EP490-13R, 2× S55, 1× S110, 1× S220, 1× F(R172.6-47+S14.0) | 0.0 mm | R172.6 | 1 | ZAF474 |
+| ZAF476 | S-curve, 1 lane W−1–E0<br>turnout L E−1 → W+1 / W0 | 1× EP490-13L, 2× S55, 1× S110, 3× R490-13 | 0.5 mm | R490 | — | ZAF477 |
+| ZAF477 | S-curve, 1 lane W0–E+1<br>turnout R W+1 → E−1 / E0 | 1× EP490-13R, 2× S55, 1× S110, 3× R490-13 | 0.5 mm | R490 | — | ZAF476 |
+| ZAF478 | turnout L W−1 → E+1 / E0<br>turnout L E−1 → W+1 / W0 | 2× EP490-13L, 2× S55, 2× S110, 2× R490-13 | 0.5 mm | R490 | — | ZAF479 |
+| ZAF479 | turnout R W+1 → E−1 / E0<br>turnout R E+1 → W−1 / W0 | 2× EP490-13R, 2× S55, 2× S110, 2× R490-13 | 0.5 mm | R490 | — | ZAF478 |
+| ZAF480 | 60° curve, 1 lane over W−1–NE0<br>turnout R NE+1 → SW−1 / SW0 | 1× EP490-13R, 2× S25, 1× S55, 1× S110, 1× R195-30, 1× R220-30, 1× R490-13 | 0.5 mm | R195 | — | ZAF481 |
+| ZAF481 | 60° curve, 1 lane over W0–NE+1<br>turnout L W−1 → E+1 / E0 | 1× EP490-13L, 2× S25, 1× S55, 1× S110, 1× R195-30, 1× R220-30, 1× R490-13 | 0.5 mm | R195 | — | ZAF480 |
+| ZAF482 | 60° curve W0–SE0<br>turnout L SE−1 → NW+1 / NW0 | 1× EP490-13L, 2× S25, 1× S55, 1× S110, 2× R195-30, 1× R490-13 | 0.5 mm | R195 | — | ZAF483 |
+| ZAF483 | 60° curve W0–SE0<br>turnout R W+1 → E−1 / E0 | 1× EP490-13R, 2× S25, 1× S55, 1× S110, 2× R195-30, 1× R490-13 | 0.5 mm | R195 | — | ZAF482 |
+
+#### 3+ tracks (68)
+
+| ID | Tracks | Pieces | Fit error | Tightest curve | Printed | Mirror |
+|---|---|---|---|---|---|---|
+| ZAF484 | 60° curve W−1–SE+1<br>60° curve NE−1–W+1<br>turnout L W0 → E0 / E−1 | 1× EP490-13L, 1× S55, 1× S110, 1× R490-13, 2× F(R213.2-60) | 0.5 mm | R213.2 | 2 | ZAF485 |
+| ZAF485 | 60° curve W−1–SE+1<br>60° curve NE−1–W+1<br>turnout R W0 → E0 / E+1 | 1× EP490-13R, 1× S55, 1× S110, 1× R490-13, 2× F(R213.2-60) | 0.5 mm | R213.2 | 2 | ZAF484 |
+| ZAF486 | 60° curve W−1–SE+1<br>60° curve E−1–NW+1<br>turnout L NW0 → SE0 / SE−1 | 1× EP490-13L, 1× S55, 1× S110, 1× R490-13, 2× F(R213.2-60) | 0.5 mm | R213.2 | 2 | ZAF487 |
+| ZAF487 | 60° curve W−1–SE+1<br>60° curve E−1–NW+1<br>turnout R W0 → E0 / E+1 | 1× EP490-13R, 1× S55, 1× S110, 1× R490-13, 2× F(R213.2-60) | 0.5 mm | R213.2 | 2 | ZAF486 |
+| ZAF488 | 60° curve, 1 lane over W−1–SE0<br>60° curve NE−1–W+1<br>turnout L W0 → E0 / E−1 | 1× EP490-13L, 1× S55, 1× S110, 1× R490-13, 1× F(R213.2-60), 1× F(S43.3+R188.2-60) | 0.5 mm | R188.2 | 2 | ZAF489 |
+| ZAF489 | 60° curve W−1–SE+1<br>60° curve, 1 lane over NE0–W+1<br>turnout R W0 → E0 / E+1 | 1× EP490-13R, 1× S55, 1× S110, 1× R490-13, 1× F(R188.2-60+S43.3), 1× F(R213.2-60) | 0.5 mm | R188.2 | 2 | ZAF488 |
+| ZAF490 | 60° curve, 1 lane over W−1–SE0<br>60° curve NE−1–W+1<br>turnout R W0 → E0 / E+1 | 1× EP490-13R, 1× S55, 1× S110, 1× R490-13, 1× F(R213.2-60), 1× F(S43.3+R188.2-60) | 0.5 mm | R188.2 | 2 | ZAF491 |
+| ZAF491 | 60° curve W−1–SE+1<br>60° curve, 1 lane over NE0–W+1<br>turnout L W0 → E0 / E−1 | 1× EP490-13L, 1× S55, 1× S110, 1× R490-13, 1× F(R188.2-60+S43.3), 1× F(R213.2-60) | 0.5 mm | R188.2 | 2 | ZAF490 |
+| ZAF492 | 60° curve, 1 lane over W−1–SE0<br>60° curve, 1 lane over NE0–W+1<br>turnout L W0 → E0 / E−1 | 1× EP490-13L, 1× S55, 1× S110, 1× R490-13, 1× F(R188.2-60+S43.3), 1× F(S43.3+R188.2-60) | 0.5 mm | R188.2 | 2 | ZAF493 |
+| ZAF493 | 60° curve, 1 lane over W−1–SE0<br>60° curve, 1 lane over NE0–W+1<br>turnout R W0 → E0 / E+1 | 1× EP490-13R, 1× S55, 1× S110, 1× R490-13, 1× F(R188.2-60+S43.3), 1× F(S43.3+R188.2-60) | 0.5 mm | R188.2 | 2 | ZAF492 |
+| ZAF494 | 60° curve, 1 lane over W−1–SE0<br>60° curve, 1 lane over E−1–NW0<br>turnout R W0 → E0 / E+1 | 1× EP490-13R, 1× S55, 1× S110, 1× R490-13, 2× F(R188.2-60+S43.3) | 0.5 mm | R188.2 | 2 | ZAF495 |
+| ZAF495 | 60° curve, 1 lane over W0–SE+1<br>60° curve, 1 lane over E0–NW+1<br>turnout L NW0 → SE0 / SE−1 | 1× EP490-13L, 1× S55, 1× S110, 1× R490-13, 2× F(S43.3+R188.2-60) | 0.5 mm | R188.2 | 2 | ZAF494 |
+| ZAF496 | 60° curve, 1 lane over W−1–SE0<br>60° curve E−1–NW+1<br>turnout R E0 → W0 / W+1 | 1× EP490-13R, 1× S55, 1× S110, 1× R490-13, 1× F(R213.2-60), 1× F(S43.3+R188.2-60) | 0.5 mm | R188.2 | 2 | ZAF497 |
+| ZAF497 | 60° curve W−1–SE+1<br>60° curve, 1 lane over E0–NW+1<br>turnout L SE0 → NW0 / NW−1 | 1× EP490-13L, 1× S55, 1× S110, 1× R490-13, 1× F(R188.2-60+S43.3), 1× F(R213.2-60) | 0.5 mm | R188.2 | 2 | ZAF496 |
+| ZAF498 | 60° curve, 1 lane over W−1–SE0<br>60° curve E−1–NW+1<br>turnout R W0 → E0 / E+1 | 1× EP490-13R, 1× S55, 1× S110, 1× R490-13, 1× F(R213.2-60), 1× F(S43.3+R188.2-60) | 0.5 mm | R188.2 | 2 | ZAF499 |
+| ZAF499 | 60° curve W−1–SE+1<br>60° curve, 1 lane over E0–NW+1<br>turnout L NW0 → SE0 / SE−1 | 1× EP490-13L, 1× S55, 1× S110, 1× R490-13, 1× F(R188.2-60+S43.3), 1× F(R213.2-60) | 0.5 mm | R188.2 | 2 | ZAF498 |
+| ZAF500 | 60° curve, 1 lane over W−1–SE0<br>60° curve NE−1–W+1<br>turnout L W0 → E0 / NE+1 | 1× EP490-13L, 1× S55, 1× S110, 1× F(R172.6-47+S14.0), 1× F(R213.2-60), 1× F(S43.3+R188.2-60) | 0.0 mm | R172.6 | 3 | ZAF501 |
+| ZAF501 | 60° curve W−1–SE+1<br>60° curve, 1 lane over NE0–W+1<br>turnout R W0 → E0 / SE−1 | 1× EP490-13R, 1× S55, 1× S110, 1× F(R172.6-47+S14.0), 1× F(R188.2-60+S43.3), 1× F(R213.2-60) | 0.0 mm | R172.6 | 3 | ZAF500 |
+| ZAF502 | 60° curve, 1 lane over W−1–SE0<br>60° curve E−1–NW+1<br>turnout R E0 → W0 / NW−1 | 1× EP490-13R, 1× S55, 1× S110, 1× F(R172.6-47+S14.0), 1× F(R213.2-60), 1× F(S43.3+R188.2-60) | 0.0 mm | R172.6 | 3 | ZAF503 |
+| ZAF503 | 60° curve W−1–SE+1<br>60° curve, 1 lane over E0–NW+1<br>turnout L SE0 → NW0 / W+1 | 1× EP490-13L, 1× S55, 1× S110, 1× F(R172.6-47+S14.0), 1× F(R188.2-60+S43.3), 1× F(R213.2-60) | 0.0 mm | R172.6 | 3 | ZAF502 |
+| ZAF504 | 60° curve W−1–SE+1<br>60° curve NE−1–W+1<br>turnout L W0 → E0 / NE+1 | 1× EP490-13L, 1× S55, 1× S110, 1× F(R172.6-47+S14.0), 2× F(R213.2-60) | 0.0 mm | R172.6 | 3 | ZAF505 |
+| ZAF505 | 60° curve W−1–SE+1<br>60° curve NE−1–W+1<br>turnout R W0 → E0 / SE−1 | 1× EP490-13R, 1× S55, 1× S110, 1× F(R172.6-47+S14.0), 2× F(R213.2-60) | 0.0 mm | R172.6 | 3 | ZAF504 |
+| ZAF506 | 60° curve W−1–SE+1<br>60° curve E−1–NW+1<br>turnout L NW0 → SE0 / E+1 | 1× EP490-13L, 1× S55, 1× S110, 1× F(R172.6-47+S14.0), 2× F(R213.2-60) | 0.0 mm | R172.6 | 3 | ZAF507 |
+| ZAF507 | 60° curve W−1–SE+1<br>60° curve E−1–NW+1<br>turnout R W0 → E0 / SE−1 | 1× EP490-13R, 1× S55, 1× S110, 1× F(R172.6-47+S14.0), 2× F(R213.2-60) | 0.0 mm | R172.6 | 3 | ZAF506 |
+| ZAF508 | 60° curve, 2 lanes over W−1–SE−1<br>60° curve NE−1–W+1<br>turnout L W0 → E0 / NE+1 | 1× EP490-13L, 1× S55, 1× S110, 1× F(R163.2-60+S86.6), 1× F(R172.6-47+S14.0), 1× F(R213.2-60) | 0.0 mm | R163.2 | 3 | ZAF509 |
+| ZAF509 | 60° curve W−1–SE+1<br>60° curve, 2 lanes over NE+1–W+1<br>turnout R W0 → E0 / SE−1 | 1× EP490-13R, 1× S55, 1× S110, 1× F(R172.6-47+S14.0), 1× F(R213.2-60), 1× F(S86.6+R163.2-60) | 0.0 mm | R163.2 | 3 | ZAF508 |
+| ZAF510 | 60° curve, 2 lanes over W−1–SE−1<br>60° curve NE−1–W+1<br>turnout L W0 → E0 / E−1 | 1× EP490-13L, 1× S55, 1× S110, 1× R490-13, 1× F(R163.2-60+S86.6), 1× F(R213.2-60) | 0.5 mm | R163.2 | 2 | ZAF511 |
+| ZAF511 | 60° curve W−1–SE+1<br>60° curve, 2 lanes over NE+1–W+1<br>turnout R W0 → E0 / E+1 | 1× EP490-13R, 1× S55, 1× S110, 1× R490-13, 1× F(R213.2-60), 1× F(S86.6+R163.2-60) | 0.5 mm | R163.2 | 2 | ZAF510 |
+| ZAF512 | 60° curve, 2 lanes over W−1–SE−1<br>60° curve NE−1–W+1<br>turnout R W0 → E0 / E+1 | 1× EP490-13R, 1× S55, 1× S110, 1× R490-13, 1× F(R163.2-60+S86.6), 1× F(R213.2-60) | 0.5 mm | R163.2 | 2 | ZAF513 |
+| ZAF513 | 60° curve W−1–SE+1<br>60° curve, 2 lanes over NE+1–W+1<br>turnout L W0 → E0 / E−1 | 1× EP490-13L, 1× S55, 1× S110, 1× R490-13, 1× F(R213.2-60), 1× F(S86.6+R163.2-60) | 0.5 mm | R163.2 | 2 | ZAF512 |
+| ZAF514 | 60° curve, 2 lanes over W−1–SE−1<br>60° curve, 1 lane over NE0–W+1<br>turnout L W0 → E0 / E−1 | 1× EP490-13L, 1× S55, 1× S110, 1× R490-13, 1× F(R163.2-60+S86.6), 1× F(R188.2-60+S43.3) | 0.5 mm | R163.2 | 2 | ZAF515 |
+| ZAF515 | 60° curve, 1 lane over W−1–SE0<br>60° curve, 2 lanes over NE+1–W+1<br>turnout R W0 → E0 / E+1 | 1× EP490-13R, 1× S55, 1× S110, 1× R490-13, 1× F(S43.3+R188.2-60), 1× F(S86.6+R163.2-60) | 0.5 mm | R163.2 | 2 | ZAF514 |
+| ZAF516 | 60° curve, 2 lanes over W−1–SE−1<br>60° curve, 1 lane over NE0–W+1<br>turnout R W0 → E0 / E+1 | 1× EP490-13R, 1× S55, 1× S110, 1× R490-13, 1× F(R163.2-60+S86.6), 1× F(R188.2-60+S43.3) | 0.5 mm | R163.2 | 2 | ZAF517 |
+| ZAF517 | 60° curve, 1 lane over W−1–SE0<br>60° curve, 2 lanes over NE+1–W+1<br>turnout L W0 → E0 / E−1 | 1× EP490-13L, 1× S55, 1× S110, 1× R490-13, 1× F(S43.3+R188.2-60), 1× F(S86.6+R163.2-60) | 0.5 mm | R163.2 | 2 | ZAF516 |
+| ZAF518 | 60° curve, 2 lanes over W−1–SE−1<br>60° curve, 2 lanes over NE+1–W+1<br>turnout L W0 → E0 / E−1 | 1× EP490-13L, 1× S55, 1× S110, 1× R490-13, 1× F(R163.2-60+S86.6), 1× F(S86.6+R163.2-60) | 0.5 mm | R163.2 | 2 | ZAF519 |
+| ZAF519 | 60° curve, 2 lanes over W−1–SE−1<br>60° curve, 2 lanes over NE+1–W+1<br>turnout R W0 → E0 / E+1 | 1× EP490-13R, 1× S55, 1× S110, 1× R490-13, 1× F(R163.2-60+S86.6), 1× F(S86.6+R163.2-60) | 0.5 mm | R163.2 | 2 | ZAF518 |
+| ZAF520 | 60° curve, 2 lanes over W−1–SE−1<br>60° curve, 2 lanes over E−1–NW−1<br>turnout R W0 → E0 / E+1 | 1× EP490-13R, 1× S55, 1× S110, 1× R490-13, 2× F(R163.2-60+S86.6) | 0.5 mm | R163.2 | 2 | ZAF521 |
+| ZAF521 | 60° curve, 2 lanes over W+1–SE+1<br>60° curve, 2 lanes over E+1–NW+1<br>turnout L NW0 → SE0 / SE−1 | 1× EP490-13L, 1× S55, 1× S110, 1× R490-13, 2× F(S86.6+R163.2-60) | 0.5 mm | R163.2 | 2 | ZAF520 |
+| ZAF522 | 60° curve, 2 lanes over W−1–SE−1<br>60° curve, 1 lane over E−1–NW0<br>turnout R E0 → W0 / W+1 | 1× EP490-13R, 1× S55, 1× S110, 1× R490-13, 1× F(R163.2-60+S86.6), 1× F(S43.3+R188.2-60) | 0.5 mm | R163.2 | 2 | ZAF523 |
+| ZAF523 | 60° curve, 1 lane over W0–SE+1<br>60° curve, 2 lanes over E+1–NW+1<br>turnout L SE0 → NW0 / NW−1 | 1× EP490-13L, 1× S55, 1× S110, 1× R490-13, 1× F(R188.2-60+S43.3), 1× F(S86.6+R163.2-60) | 0.5 mm | R163.2 | 2 | ZAF522 |
+| ZAF524 | 60° curve, 2 lanes over W−1–SE−1<br>60° curve, 1 lane over E−1–NW0<br>turnout R W0 → E0 / E+1 | 1× EP490-13R, 1× S55, 1× S110, 1× R490-13, 1× F(R163.2-60+S86.6), 1× F(S43.3+R188.2-60) | 0.5 mm | R163.2 | 2 | ZAF525 |
+| ZAF525 | 60° curve, 1 lane over W0–SE+1<br>60° curve, 2 lanes over E+1–NW+1<br>turnout L NW0 → SE0 / SE−1 | 1× EP490-13L, 1× S55, 1× S110, 1× R490-13, 1× F(R188.2-60+S43.3), 1× F(S86.6+R163.2-60) | 0.5 mm | R163.2 | 2 | ZAF524 |
+| ZAF526 | 60° curve, 2 lanes over W−1–SE−1<br>60° curve E−1–NW+1<br>turnout R E0 → W0 / W+1 | 1× EP490-13R, 1× S55, 1× S110, 1× R490-13, 1× F(R163.2-60+S86.6), 1× F(R213.2-60) | 0.5 mm | R163.2 | 2 | ZAF527 |
+| ZAF527 | 60° curve W−1–SE+1<br>60° curve, 2 lanes over E+1–NW+1<br>turnout L SE0 → NW0 / NW−1 | 1× EP490-13L, 1× S55, 1× S110, 1× R490-13, 1× F(R213.2-60), 1× F(S86.6+R163.2-60) | 0.5 mm | R163.2 | 2 | ZAF526 |
+| ZAF528 | 60° curve, 2 lanes over W−1–SE−1<br>60° curve E−1–NW+1<br>turnout R E0 → W0 / NW−1 | 1× EP490-13R, 1× S55, 1× S110, 1× F(R163.2-60+S86.6), 1× F(R172.6-47+S14.0), 1× F(R213.2-60) | 0.0 mm | R163.2 | 3 | ZAF529 |
+| ZAF529 | 60° curve W−1–SE+1<br>60° curve, 2 lanes over E+1–NW+1<br>turnout L SE0 → NW0 / W+1 | 1× EP490-13L, 1× S55, 1× S110, 1× F(R172.6-47+S14.0), 1× F(R213.2-60), 1× F(S86.6+R163.2-60) | 0.0 mm | R163.2 | 3 | ZAF528 |
+| ZAF530 | 60° curve, 2 lanes over W−1–SE−1<br>60° curve E−1–NW+1<br>turnout R W0 → E0 / E+1 | 1× EP490-13R, 1× S55, 1× S110, 1× R490-13, 1× F(R163.2-60+S86.6), 1× F(R213.2-60) | 0.5 mm | R163.2 | 2 | ZAF531 |
+| ZAF531 | 60° curve W−1–SE+1<br>60° curve, 2 lanes over E+1–NW+1<br>turnout L NW0 → SE0 / SE−1 | 1× EP490-13L, 1× S55, 1× S110, 1× R490-13, 1× F(R213.2-60), 1× F(S86.6+R163.2-60) | 0.5 mm | R163.2 | 2 | ZAF530 |
+| ZAF532 | straight W−1–E+1<br>60° curve NE−1–W+1<br>turnout L W0 → E0 / E−1 | 1× EP490-13L, 2× S55, 1× S110, 1× S220, 1× R490-13, 1× F(R213.2-60) | 0.5 mm | R213.2 | 1 | ZAF533 |
+| ZAF533 | straight W−1–E+1<br>60° curve E−1–NW+1<br>turnout R E0 → W0 / W+1 | 1× EP490-13R, 2× S55, 1× S110, 1× S220, 1× R490-13, 1× F(R213.2-60) | 0.5 mm | R213.2 | 1 | ZAF532 |
+| ZAF534 | straight W−1–E+1<br>60° curve, 1 lane over NE0–W+1<br>turnout L W0 → E0 / E−1 | 1× EP490-13L, 2× S55, 1× S110, 1× S220, 1× R490-13, 1× F(S43.3+R188.2-60) | 0.5 mm | R188.2 | 1 | ZAF535 |
+| ZAF535 | straight W−1–E+1<br>60° curve, 1 lane over E−1–NW0<br>turnout R E0 → W0 / W+1 | 1× EP490-13R, 2× S55, 1× S110, 1× S220, 1× R490-13, 1× F(R188.2-60+S43.3) | 0.5 mm | R188.2 | 1 | ZAF534 |
+| ZAF536 | straight W−1–E+1<br>60° curve NE−1–W+1<br>turnout L W0 → E0 / NE+1 | 1× EP490-13L, 2× S55, 1× S110, 1× S220, 1× F(R172.6-47+S14.0), 1× F(R213.2-60) | 0.0 mm | R172.6 | 2 | ZAF537 |
+| ZAF537 | straight W−1–E+1<br>60° curve E−1–NW+1<br>turnout R E0 → W0 / NW−1 | 1× EP490-13R, 2× S55, 1× S110, 1× S220, 1× F(R172.6-47+S14.0), 1× F(R213.2-60) | 0.0 mm | R172.6 | 2 | ZAF536 |
+| ZAF538 | straight W−1–E+1<br>60° curve, 2 lanes over E−1–NW−1<br>turnout R E0 → W0 / W+1 | 1× EP490-13R, 2× S55, 1× S110, 1× S220, 1× R490-13, 1× F(R163.2-60+S86.6) | 0.5 mm | R163.2 | 1 | ZAF539 |
+| ZAF539 | straight W−1–E+1<br>60° curve, 2 lanes over NE+1–W+1<br>turnout L W0 → E0 / E−1 | 1× EP490-13L, 2× S55, 1× S110, 1× S220, 1× R490-13, 1× F(S86.6+R163.2-60) | 0.5 mm | R163.2 | 1 | ZAF538 |
+| ZAF540 | S-curve, 1 lane W−1–E0<br>60° curve SW−1–E+1<br>turnout L E−1 → W+1 / W0 | 1× EP490-13L, 2× S55, 1× S110, 3× R490-13, 1× F(R213.2-60) | 0.5 mm | R213.2 | 1 | ZAF541 |
+| ZAF541 | 60° curve W−1–SE+1<br>S-curve, 1 lane W0–E+1<br>turnout R W+1 → E−1 / E0 | 1× EP490-13R, 2× S55, 1× S110, 3× R490-13, 1× F(R213.2-60) | 0.5 mm | R213.2 | 1 | ZAF540 |
+| ZAF542 | S-curve, 1 lane W−1–E0<br>60° curve, 1 lane over SW0–E+1<br>turnout L E−1 → W+1 / W0 | 1× EP490-13L, 2× S55, 1× S110, 3× R490-13, 1× F(R188.2-60+S43.3) | 0.5 mm | R188.2 | 1 | ZAF543 |
+| ZAF543 | 60° curve, 1 lane over W−1–SE0<br>S-curve, 1 lane W0–E+1<br>turnout R W+1 → E−1 / E0 | 1× EP490-13R, 2× S55, 1× S110, 3× R490-13, 1× F(S43.3+R188.2-60) | 0.5 mm | R188.2 | 1 | ZAF542 |
+| ZAF544 | 60° curve, 2 lanes over W−1–SE−1<br>S-curve, 1 lane W0–E+1<br>turnout R W+1 → E−1 / E0 | 1× EP490-13R, 2× S55, 1× S110, 3× R490-13, 1× F(R163.2-60+S86.6) | 0.5 mm | R163.2 | 1 | ZAF545 |
+| ZAF545 | S-curve, 1 lane W−1–E0<br>60° curve, 2 lanes over SW+1–E+1<br>turnout L E−1 → W+1 / W0 | 1× EP490-13L, 2× S55, 1× S110, 3× R490-13, 1× F(R163.2-60+S86.6) | 0.5 mm | R163.2 | 1 | ZAF544 |
+| ZAF546 | 60° curve W−1–SE+1<br>60° curve, 1 lane over SE−1–W0<br>turnout R W+1 → E−1 / E0 | 1× EP490-13R, 2× S25, 1× S55, 1× S110, 1× R195-30, 1× R220-30, 1× R490-13, 1× F(R213.2-60) | 0.5 mm | R195 | 1 | ZAF547 |
+| ZAF547 | 60° curve W−1–SE+1<br>60° curve, 1 lane over SE0–W+1<br>turnout L SE−1 → NW+1 / NW0 | 1× EP490-13L, 2× S25, 1× S55, 1× S110, 1× R195-30, 1× R220-30, 1× R490-13, 1× F(R213.2-60) | 0.5 mm | R195 | 1 | ZAF546 |
+| ZAF548 | 60° curve W−1–SE+1<br>60° curve W0–SE0<br>turnout L SE−1 → NW+1 / NW0 | 1× EP490-13L, 2× S25, 1× S55, 1× S110, 2× R195-30, 1× R490-13, 1× F(R213.2-60) | 0.5 mm | R195 | 1 | ZAF549 |
+| ZAF549 | 60° curve W−1–SE+1<br>60° curve W0–SE0<br>turnout R W+1 → E−1 / E0 | 1× EP490-13R, 2× S25, 1× S55, 1× S110, 2× R195-30, 1× R490-13, 1× F(R213.2-60) | 0.5 mm | R195 | 1 | ZAF548 |
+| ZAF550 | 60° curve, 1 lane over W−1–SE0<br>60° curve, 1 lane over SE−1–W0<br>turnout R W+1 → E−1 / E0 | 1× EP490-13R, 2× S25, 1× S55, 1× S110, 1× R195-30, 1× R220-30, 1× R490-13, 1× F(R188.2-60+S43.3) | 0.5 mm | R188.2 | 1 | ZAF551 |
+| ZAF551 | 60° curve, 1 lane over W0–SE+1<br>60° curve, 1 lane over SE0–W+1<br>turnout L SE−1 → NW+1 / NW0 | 1× EP490-13L, 2× S25, 1× S55, 1× S110, 1× R195-30, 1× R220-30, 1× R490-13, 1× F(S43.3+R188.2-60) | 0.5 mm | R188.2 | 1 | ZAF550 |
+
+### Crossing (37)
+
+#### 1 track (8)
 
 | ID | Tracks | Pieces | Fit error | Tightest curve | Printed | Mirror |
 |---|---|---|---|---|---|---|
 | ZAF552 | double crossover W−1 → E+1 / W0 / E0 | 1× DX220, 2× S55 | 0.0 mm | — | — | symmetric |
-| ZAF553 | 60° curve W−1–SE+1<br>double crossover SE−1 → NW+1 / SE0 / NW0 | 1× DX220, 2× S55, 1× F(R213.2-60) | 0.0 mm | R213.2 | 1 | ZAF554 |
-| ZAF554 | 60° curve W−1–SE+1<br>double crossover E−1 → W+1 / E0 / W0 | 1× DX220, 2× S55, 1× F(R213.2-60) | 0.0 mm | R213.2 | 1 | ZAF553 |
-| ZAF555 | 60° curve, 1 lane over W0–SE+1<br>double crossover SE−1 → NW+1 / SE0 / NW0 | 1× DX220, 2× S55, 1× F(S43.3+R188.2-60) | 0.0 mm | R188.2 | 1 | ZAF556 |
-| ZAF556 | 60° curve, 1 lane over W−1–SE0<br>double crossover E−1 → W+1 / E0 / W0 | 1× DX220, 2× S55, 1× F(R188.2-60+S43.3) | 0.0 mm | R188.2 | 1 | ZAF555 |
-| ZAF557 | 60° curve, 2 lanes over W+1–SE+1<br>double crossover SE−1 → NW+1 / SE0 / NW0 | 1× DX220, 2× S55, 1× F(S86.6+R163.2-60) | 0.0 mm | R163.2 | 1 | ZAF558 |
-| ZAF558 | 60° curve, 2 lanes over W−1–SE−1<br>double crossover E−1 → W+1 / E0 / W0 | 1× DX220, 2× S55, 1× F(R163.2-60+S86.6) | 0.0 mm | R163.2 | 1 | ZAF557 |
-| ZAF559 | straight W−1–E+1<br>double crossover E−1 → W+1 / E0 / W0 | 1× DX220, 3× S55, 1× S220 | 0.0 mm | — | — | symmetric |
+| ZAF553 | 90° crossing W0 → SE−1 / NW−1 / SW+1 | 1× X90, 1× S55, 1× F(R149.6-60+S36.7), 2× F(S17.9+R152.3-30) | 0.0 mm | R149.6 | 3 | ZAF554 |
+| ZAF554 | 90° crossing W0 → NE+1 / NW−1 / SW+1 | 1× X90, 1× S55, 1× F(R149.6-60+S36.7), 2× F(S17.9+R152.3-30) | 0.0 mm | R149.6 | 3 | ZAF553 |
+| ZAF555 | 90° crossing W0 → E0 / NW+1 / SW−1 | 1× X90, 1× S25, 2× S112.8, 2× F(R222.7-30+S8.9) | 0.6 mm | R222.7 | 2 | symmetric |
+| ZAF556 | 90° crossing W−1 → E+1 / NW0 / SW−1 | 1× X90, 10× S25, 1× F(R208.3-30+S31.7), 1× F(S11.6+R165.0-30) | 0.0 mm | R165 | 2 | ZAF557 |
+| ZAF557 | 90° crossing W−1 → E+1 / NE0 / SE+1 | 1× X90, 10× S25, 1× F(R208.3-30+S31.7), 1× F(S11.6+R165.0-30) | 0.0 mm | R165 | 2 | ZAF556 |
+| ZAF558 | 90° crossing W−1 → E+1 / NW+1 / SW−1 | 1× X90, 10× S25, 1× F(S11.6+R165.0-30), 1× F(S61.6+R165.0-30) | 0.0 mm | R165 | 2 | ZAF559 |
+| ZAF559 | 90° crossing W−1 → E+1 / NE−1 / SE+1 | 1× X90, 10× S25, 1× F(S11.6+R165.0-30), 1× F(S61.6+R165.0-30) | 0.0 mm | R165 | 2 | ZAF558 |
 
-### Crossings (29)
+#### 2 tracks (23)
 
 | ID | Tracks | Pieces | Fit error | Tightest curve | Printed | Mirror |
 |---|---|---|---|---|---|---|
-| ZAF560 | 90° crossing W−1 → E+1 / NW0 / SW−1 | 1× X90, 10× S25, 1× F(R208.3-30+S31.7), 1× F(S11.6+R165.0-30) | 0.0 mm | R165 | 2 | ZAF561 |
-| ZAF561 | 90° crossing W−1 → E+1 / NE0 / SE+1 | 1× X90, 10× S25, 1× F(R208.3-30+S31.7), 1× F(S11.6+R165.0-30) | 0.0 mm | R165 | 2 | ZAF560 |
-| ZAF562 | 90° crossing W−1 → E+1 / NW+1 / SW−1 | 1× X90, 10× S25, 1× F(S11.6+R165.0-30), 1× F(S61.6+R165.0-30) | 0.0 mm | R165 | 2 | ZAF563 |
-| ZAF563 | 90° crossing W−1 → E+1 / NE−1 / SE+1 | 1× X90, 10× S25, 1× F(S11.6+R165.0-30), 1× F(S61.6+R165.0-30) | 0.0 mm | R165 | 2 | ZAF562 |
-| ZAF564 | 90° crossing W0 → E0 / NW+1 / SW−1 | 1× X90, 1× S25, 2× S112.8, 2× F(R222.7-30+S8.9) | 0.6 mm | R222.7 | 2 | symmetric |
-| ZAF565 | 90° crossing W0 → SE−1 / NW−1 / SW+1 | 1× X90, 1× S55, 1× F(R149.6-60+S36.7), 2× F(S17.9+R152.3-30) | 0.0 mm | R149.6 | 3 | ZAF566 |
-| ZAF566 | 90° crossing W0 → NE+1 / NW−1 / SW+1 | 1× X90, 1× S55, 1× F(R149.6-60+S36.7), 2× F(S17.9+R152.3-30) | 0.0 mm | R149.6 | 3 | ZAF565 |
-| ZAF567 | 60° curve W−1–SE+1<br>90° crossing E−1 → W+1 / SE0 / NE−1 | 1× X90, 10× S25, 1× F(R208.3-30+S31.7), 1× F(R213.2-60), 1× F(S11.6+R165.0-30) | 0.0 mm | R165 | 3 | ZAF568 |
-| ZAF568 | 60° curve W−1–SE+1<br>90° crossing SE−1 → NW+1 / W0 / NE+1 | 1× X90, 10× S25, 1× F(R208.3-30+S31.7), 1× F(R213.2-60), 1× F(S11.6+R165.0-30) | 0.0 mm | R165 | 3 | ZAF567 |
-| ZAF569 | 60° curve, 1 lane over W0–SE+1<br>90° crossing E−1 → W+1 / SE0 / NE−1 | 1× X90, 10× S25, 1× F(R208.3-30+S31.7), 1× F(S11.6+R165.0-30), 1× F(S43.3+R188.2-60) | 0.0 mm | R165 | 3 | ZAF570 |
-| ZAF570 | 60° curve, 1 lane over W−1–SE0<br>90° crossing SE−1 → NW+1 / W0 / NE+1 | 1× X90, 10× S25, 1× F(R188.2-60+S43.3), 1× F(R208.3-30+S31.7), 1× F(S11.6+R165.0-30) | 0.0 mm | R165 | 3 | ZAF569 |
-| ZAF571 | 60° curve, 1 lane over W−1–SE0<br>90° crossing E0 → NW−1 / SE−1 / NE+1 | 1× X90, 1× S55, 1× F(R149.6-60+S36.7), 2× F(S17.9+R152.3-30), 1× F(S43.3+R188.2-60) | 0.0 mm | R149.6 | 4 | ZAF572 |
-| ZAF572 | 60° curve, 1 lane over W0–SE+1<br>90° crossing NW0 → E+1 / NE−1 / W+1 | 1× X90, 1× S55, 1× F(R149.6-60+S36.7), 1× F(R188.2-60+S43.3), 2× F(S17.9+R152.3-30) | 0.0 mm | R149.6 | 4 | ZAF571 |
-| ZAF573 | 60° curve W0–SE0<br>90° crossing E0 → NW−1 / SE−1 / NE+1 | 1× X90, 2× S25, 1× S55, 2× R195-30, 1× F(R149.6-60+S36.7), 2× F(S17.9+R152.3-30) | 0.1 mm | R149.6 | 3 | ZAF574 |
-| ZAF574 | 60° curve W0–SE0<br>90° crossing NW0 → E+1 / NE−1 / W+1 | 1× X90, 2× S25, 1× S55, 2× R195-30, 1× F(R149.6-60+S36.7), 2× F(S17.9+R152.3-30) | 0.1 mm | R149.6 | 3 | ZAF573 |
-| ZAF575 | 60° curve, 1 lane over W0–NE+1<br>90° crossing SW0 → E−1 / W−1 / SE+1 | 1× X90, 2× S25, 1× S55, 1× R195-30, 1× R220-30, 1× F(R149.6-60+S36.7), 2× F(S17.9+R152.3-30) | 0.1 mm | R149.6 | 3 | ZAF576 |
-| ZAF576 | 60° curve, 1 lane over W−1–NE0<br>90° crossing E0 → SW+1 / SE−1 / NE+1 | 1× X90, 2× S25, 1× S55, 1× R195-30, 1× R220-30, 1× F(R149.6-60+S36.7), 2× F(S17.9+R152.3-30) | 0.1 mm | R149.6 | 3 | ZAF575 |
-| ZAF577 | 60° curve W−1–SE+1<br>90° crossing E0 → NW−1 / SE−1 / NE+1 | 1× X90, 1× S55, 1× F(R149.6-60+S36.7), 1× F(R213.2-60), 2× F(S17.9+R152.3-30) | 0.0 mm | R149.6 | 4 | ZAF578 |
-| ZAF578 | 60° curve W−1–SE+1<br>90° crossing NW0 → E+1 / NE−1 / W+1 | 1× X90, 1× S55, 1× F(R149.6-60+S36.7), 1× F(R213.2-60), 2× F(S17.9+R152.3-30) | 0.0 mm | R149.6 | 4 | ZAF577 |
-| ZAF579 | 60° curve, 1 lane over W0–SE+1<br>90° crossing E0 → NW−1 / SE−1 / NE+1 | 1× X90, 1× S55, 1× F(R149.6-60+S36.7), 1× F(R188.2-60+S43.3), 2× F(S17.9+R152.3-30) | 0.0 mm | R149.6 | 4 | ZAF580 |
-| ZAF580 | 60° curve, 1 lane over W−1–SE0<br>90° crossing NW0 → E+1 / NE−1 / W+1 | 1× X90, 1× S55, 1× F(R149.6-60+S36.7), 2× F(S17.9+R152.3-30), 1× F(S43.3+R188.2-60) | 0.0 mm | R149.6 | 4 | ZAF579 |
-| ZAF581 | 60° curve, 2 lanes over W+1–SE+1<br>90° crossing E0 → NW−1 / SE−1 / NE+1 | 1× X90, 1× S55, 1× F(R149.6-60+S36.7), 2× F(S17.9+R152.3-30), 1× F(S86.6+R163.2-60) | 0.0 mm | R149.6 | 4 | ZAF582 |
-| ZAF582 | 60° curve, 2 lanes over W−1–SE−1<br>90° crossing NW0 → E+1 / NE−1 / W+1 | 1× X90, 1× S55, 1× F(R149.6-60+S36.7), 1× F(R163.2-60+S86.6), 2× F(S17.9+R152.3-30) | 0.0 mm | R149.6 | 4 | ZAF581 |
+| ZAF560 | 60° curve W−1–SE+1<br>double crossover SE−1 → NW+1 / SE0 / NW0 | 1× DX220, 2× S55, 1× F(R213.2-60) | 0.0 mm | R213.2 | 1 | ZAF561 |
+| ZAF561 | 60° curve W−1–SE+1<br>double crossover E−1 → W+1 / E0 / W0 | 1× DX220, 2× S55, 1× F(R213.2-60) | 0.0 mm | R213.2 | 1 | ZAF560 |
+| ZAF562 | 60° curve, 1 lane over W0–SE+1<br>double crossover SE−1 → NW+1 / SE0 / NW0 | 1× DX220, 2× S55, 1× F(S43.3+R188.2-60) | 0.0 mm | R188.2 | 1 | ZAF563 |
+| ZAF563 | 60° curve, 1 lane over W−1–SE0<br>double crossover E−1 → W+1 / E0 / W0 | 1× DX220, 2× S55, 1× F(R188.2-60+S43.3) | 0.0 mm | R188.2 | 1 | ZAF562 |
+| ZAF564 | 60° curve, 2 lanes over W+1–SE+1<br>double crossover SE−1 → NW+1 / SE0 / NW0 | 1× DX220, 2× S55, 1× F(S86.6+R163.2-60) | 0.0 mm | R163.2 | 1 | ZAF565 |
+| ZAF565 | 60° curve, 2 lanes over W−1–SE−1<br>double crossover E−1 → W+1 / E0 / W0 | 1× DX220, 2× S55, 1× F(R163.2-60+S86.6) | 0.0 mm | R163.2 | 1 | ZAF564 |
+| ZAF566 | straight W−1–E+1<br>double crossover E−1 → W+1 / E0 / W0 | 1× DX220, 3× S55, 1× S220 | 0.0 mm | — | — | symmetric |
+| ZAF567 | 60° curve, 1 lane over W−1–SE0<br>90° crossing E0 → NW−1 / SE−1 / NE+1 | 1× X90, 1× S55, 1× F(R149.6-60+S36.7), 2× F(S17.9+R152.3-30), 1× F(S43.3+R188.2-60) | 0.0 mm | R149.6 | 4 | ZAF568 |
+| ZAF568 | 60° curve, 1 lane over W0–SE+1<br>90° crossing NW0 → E+1 / NE−1 / W+1 | 1× X90, 1× S55, 1× F(R149.6-60+S36.7), 1× F(R188.2-60+S43.3), 2× F(S17.9+R152.3-30) | 0.0 mm | R149.6 | 4 | ZAF567 |
+| ZAF569 | 60° curve W−1–SE+1<br>90° crossing E0 → NW−1 / SE−1 / NE+1 | 1× X90, 1× S55, 1× F(R149.6-60+S36.7), 1× F(R213.2-60), 2× F(S17.9+R152.3-30) | 0.0 mm | R149.6 | 4 | ZAF570 |
+| ZAF570 | 60° curve W−1–SE+1<br>90° crossing NW0 → E+1 / NE−1 / W+1 | 1× X90, 1× S55, 1× F(R149.6-60+S36.7), 1× F(R213.2-60), 2× F(S17.9+R152.3-30) | 0.0 mm | R149.6 | 4 | ZAF569 |
+| ZAF571 | 60° curve, 1 lane over W0–SE+1<br>90° crossing E0 → NW−1 / SE−1 / NE+1 | 1× X90, 1× S55, 1× F(R149.6-60+S36.7), 1× F(R188.2-60+S43.3), 2× F(S17.9+R152.3-30) | 0.0 mm | R149.6 | 4 | ZAF572 |
+| ZAF572 | 60° curve, 1 lane over W−1–SE0<br>90° crossing NW0 → E+1 / NE−1 / W+1 | 1× X90, 1× S55, 1× F(R149.6-60+S36.7), 2× F(S17.9+R152.3-30), 1× F(S43.3+R188.2-60) | 0.0 mm | R149.6 | 4 | ZAF571 |
+| ZAF573 | 60° curve, 2 lanes over W+1–SE+1<br>90° crossing E0 → NW−1 / SE−1 / NE+1 | 1× X90, 1× S55, 1× F(R149.6-60+S36.7), 2× F(S17.9+R152.3-30), 1× F(S86.6+R163.2-60) | 0.0 mm | R149.6 | 4 | ZAF574 |
+| ZAF574 | 60° curve, 2 lanes over W−1–SE−1<br>90° crossing NW0 → E+1 / NE−1 / W+1 | 1× X90, 1× S55, 1× F(R149.6-60+S36.7), 1× F(R163.2-60+S86.6), 2× F(S17.9+R152.3-30) | 0.0 mm | R149.6 | 4 | ZAF573 |
+| ZAF575 | 60° curve W0–SE0<br>90° crossing E0 → NW−1 / SE−1 / NE+1 | 1× X90, 2× S25, 1× S55, 2× R195-30, 1× F(R149.6-60+S36.7), 2× F(S17.9+R152.3-30) | 0.1 mm | R149.6 | 3 | ZAF576 |
+| ZAF576 | 60° curve W0–SE0<br>90° crossing NW0 → E+1 / NE−1 / W+1 | 1× X90, 2× S25, 1× S55, 2× R195-30, 1× F(R149.6-60+S36.7), 2× F(S17.9+R152.3-30) | 0.1 mm | R149.6 | 3 | ZAF575 |
+| ZAF577 | 60° curve, 1 lane over W0–NE+1<br>90° crossing SW0 → E−1 / W−1 / SE+1 | 1× X90, 2× S25, 1× S55, 1× R195-30, 1× R220-30, 1× F(R149.6-60+S36.7), 2× F(S17.9+R152.3-30) | 0.1 mm | R149.6 | 3 | ZAF578 |
+| ZAF578 | 60° curve, 1 lane over W−1–NE0<br>90° crossing E0 → SW+1 / SE−1 / NE+1 | 1× X90, 2× S25, 1× S55, 1× R195-30, 1× R220-30, 1× F(R149.6-60+S36.7), 2× F(S17.9+R152.3-30) | 0.1 mm | R149.6 | 3 | ZAF577 |
+| ZAF579 | 60° curve W−1–SE+1<br>90° crossing E−1 → W+1 / SE0 / NE−1 | 1× X90, 10× S25, 1× F(R208.3-30+S31.7), 1× F(R213.2-60), 1× F(S11.6+R165.0-30) | 0.0 mm | R165 | 3 | ZAF580 |
+| ZAF580 | 60° curve W−1–SE+1<br>90° crossing SE−1 → NW+1 / W0 / NE+1 | 1× X90, 10× S25, 1× F(R208.3-30+S31.7), 1× F(R213.2-60), 1× F(S11.6+R165.0-30) | 0.0 mm | R165 | 3 | ZAF579 |
+| ZAF581 | 60° curve, 1 lane over W0–SE+1<br>90° crossing E−1 → W+1 / SE0 / NE−1 | 1× X90, 10× S25, 1× F(R208.3-30+S31.7), 1× F(S11.6+R165.0-30), 1× F(S43.3+R188.2-60) | 0.0 mm | R165 | 3 | ZAF582 |
+| ZAF582 | 60° curve, 1 lane over W−1–SE0<br>90° crossing SE−1 → NW+1 / W0 / NE+1 | 1× X90, 10× S25, 1× F(R188.2-60+S43.3), 1× F(R208.3-30+S31.7), 1× F(S11.6+R165.0-30) | 0.0 mm | R165 | 3 | ZAF581 |
+
+#### 3+ tracks (6)
+
+| ID | Tracks | Pieces | Fit error | Tightest curve | Printed | Mirror |
+|---|---|---|---|---|---|---|
 | ZAF583 | 60° curve W−1–SE+1<br>60° curve W0–SE0<br>90° crossing E0 → NW−1 / SE−1 / NE+1 | 1× X90, 2× S25, 1× S55, 2× R195-30, 1× F(R149.6-60+S36.7), 1× F(R213.2-60), 2× F(S17.9+R152.3-30) | 0.1 mm | R149.6 | 4 | ZAF584 |
 | ZAF584 | 60° curve W−1–SE+1<br>60° curve W0–SE0<br>90° crossing NW0 → E+1 / NE−1 / W+1 | 1× X90, 2× S25, 1× S55, 2× R195-30, 1× F(R149.6-60+S36.7), 1× F(R213.2-60), 2× F(S17.9+R152.3-30) | 0.1 mm | R149.6 | 4 | ZAF583 |
 | ZAF585 | 60° curve W−1–SE+1<br>60° curve, 1 lane over SE0–W+1<br>90° crossing E0 → NW−1 / SE−1 / NE+1 | 1× X90, 2× S25, 1× S55, 1× R195-30, 1× R220-30, 1× F(R149.6-60+S36.7), 1× F(R213.2-60), 2× F(S17.9+R152.3-30) | 0.1 mm | R149.6 | 4 | ZAF586 |

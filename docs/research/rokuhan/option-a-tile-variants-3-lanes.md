@@ -27,10 +27,11 @@ north). Connections in step 1 are normalised to start on W.
 | Junction connections | 6 |
 | Crossings that fit | 0 |
 | Tiles (rotations merged) | 54: 14 symmetric + 20 L/R pairs |
-| Plain track tiles | 36 |
-| Turnouts tiles | 16 |
-| Double crossover tiles | 2 |
-| Crossings tiles | 0 |
+| Straight tiles (1 / 2 / 3+ tracks) | 5 (2 / 2 / 1) |
+| Curve tiles (1 / 2 / 3+ tracks) | 8 (2 / 5 / 1) |
+| Lane change tiles (1 / 2 / 3+ tracks) | 23 (4 / 17 / 2) |
+| Turnout tiles (1 / 2 / 3+ tracks) | 16 (4 / 12 / 0) |
+| Crossing tiles (1 / 2 / 3+ tracks) | 2 (1 / 1 / 0) |
 
 ## Step 1: connections
 
@@ -71,52 +72,104 @@ Best variant per junction and port pattern (up to 3 variants kept per pattern fo
 
 ## Step 2: tiles
 
+Grouped as the planner's palette will be (milestone 5.3 of [PLAN.md](../../PLAN.md)): by the tile's main feature, the
+strongest of its tracks (crossing > turnout > lane change > curve > straight; lane change means S-tracks and curves that
+change lane), then by number of tracks, simplest first. A tile and its mirror image are next to each other.
+
 ![All tiles](option-a-gallery-3-lanes.svg)
 
 All stock track (grey): this option uses no printed curves.
 
-### Plain track (36)
+### Straight (5)
+
+#### 1 track (2)
 
 | ID | Tracks | Pieces | Fit error | Tightest curve | Mirror |
 |---|---|---|---|---|---|
-| ZA001 | 60° curve, 1 lane over W−1–NE0 | 2× S25, 1× R195-30, 1× R220-30 | 0.1 mm | R195 | ZA002 |
-| ZA002 | 60° curve, 1 lane over W0–NE+1 | 2× S25, 1× R195-30, 1× R220-30 | 0.1 mm | R195 | ZA001 |
-| ZA003 | 60° curve W−1–NE+1 | 2× S25, 2× R220-30 | 0.1 mm | R220 | symmetric |
-| ZA004 | S-curve, 1 lane W−1–E0 | 1× S55, 2× R490-13 | 0.5 mm | R490 | ZA005 |
-| ZA005 | S-curve, 1 lane W0–E+1 | 1× S55, 2× R490-13 | 0.5 mm | R490 | ZA004 |
-| ZA006 | straight W−1–E+1 | 1× S55, 1× S220 | 0.0 mm | — | symmetric |
-| ZA007 | 60° curve W0–SE0 | 2× S25, 2× R195-30 | 0.1 mm | R195 | symmetric |
-| ZA008 | straight W0–E0 | 1× S55, 1× S220 | 0.0 mm | — | symmetric |
-| ZA009 | straight W−1–E+1<br>60° curve, 1 lane over NW−1–E0 | 2× S25, 1× S55, 1× S220, 1× R195-30, 1× R220-30 | 0.1 mm | R195 | ZA010 |
-| ZA010 | straight W−1–E+1<br>60° curve, 1 lane over W0–NE+1 | 2× S25, 1× S55, 1× S220, 1× R195-30, 1× R220-30 | 0.1 mm | R195 | ZA009 |
-| ZA011 | 60° curve, 1 lane over W−1–NE0<br>S-curve, 1 lane SW0–NE+1 | 2× S25, 1× S55, 1× R195-30, 1× R220-30, 2× R490-13 | 0.5 mm | R195 | ZA012 |
-| ZA012 | S-curve, 1 lane W−1–E0<br>60° curve, 1 lane over W0–NE+1 | 2× S25, 1× S55, 1× R195-30, 1× R220-30, 2× R490-13 | 0.5 mm | R195 | ZA011 |
-| ZA013 | 60° curve, 1 lane over W−1–NE0<br>60° curve, 1 lane over E−1–SW0 | 4× S25, 2× R195-30, 2× R220-30 | 0.1 mm | R195 | ZA014 |
-| ZA014 | 60° curve, 1 lane over W0–NE+1<br>60° curve, 1 lane over E0–SW+1 | 4× S25, 2× R195-30, 2× R220-30 | 0.1 mm | R195 | ZA013 |
-| ZA015 | 60° curve, 1 lane over W−1–NE0<br>60° curve E−1–SW+1 | 4× S25, 1× R195-30, 3× R220-30 | 0.1 mm | R195 | ZA016 |
-| ZA016 | 60° curve W−1–NE+1<br>60° curve, 1 lane over E0–SW+1 | 4× S25, 1× R195-30, 3× R220-30 | 0.1 mm | R195 | ZA015 |
-| ZA017 | 60° curve, 1 lane over W−1–NE0<br>60° curve SW0–E0 | 4× S25, 3× R195-30, 1× R220-30 | 0.1 mm | R195 | ZA018 |
-| ZA018 | 60° curve W0–SE0<br>60° curve, 1 lane over NW0–E+1 | 4× S25, 3× R195-30, 1× R220-30 | 0.1 mm | R195 | ZA017 |
-| ZA019 | 60° curve, 1 lane over W−1–NE0<br>60° curve, 1 lane over E0–SW+1 | 4× S25, 2× R195-30, 2× R220-30 | 0.1 mm | R195 | symmetric |
-| ZA020 | 60° curve W−1–NE+1<br>60° curve NE0–W0 | 4× S25, 2× R195-30, 2× R220-30 | 0.1 mm | R195 | symmetric |
-| ZA021 | 60° curve W−1–NE+1<br>60° curve SW0–E0 | 4× S25, 2× R195-30, 2× R220-30 | 0.1 mm | R195 | symmetric |
-| ZA022 | S-curve, 1 lane W−1–E0<br>60° curve NE0–W0 | 2× S25, 1× S55, 2× R195-30, 2× R490-13 | 0.5 mm | R195 | ZA023 |
-| ZA023 | S-curve, 1 lane W0–E+1<br>60° curve E0–NW0 | 2× S25, 1× S55, 2× R195-30, 2× R490-13 | 0.5 mm | R195 | ZA022 |
-| ZA024 | S-curve, 1 lane W−1–E0<br>S-curve, 1 lane E−1–W0 | 2× S55, 4× R490-13 | 0.5 mm | R490 | ZA025 |
-| ZA025 | S-curve, 1 lane W0–E+1<br>S-curve, 1 lane E0–W+1 | 2× S55, 4× R490-13 | 0.5 mm | R490 | ZA024 |
-| ZA026 | S-curve, 1 lane W−1–E0<br>straight E−1–W+1 | 2× S55, 1× S220, 2× R490-13 | 0.5 mm | R490 | ZA027 |
-| ZA027 | straight W−1–E+1<br>S-curve, 1 lane E0–W+1 | 2× S55, 1× S220, 2× R490-13 | 0.5 mm | R490 | ZA026 |
-| ZA028 | straight W−1–E+1<br>60° curve NE0–W0 | 2× S25, 1× S55, 1× S220, 2× R195-30 | 0.1 mm | R195 | ZA029 |
-| ZA029 | straight W−1–E+1<br>60° curve E0–NW0 | 2× S25, 1× S55, 1× S220, 2× R195-30 | 0.1 mm | R195 | ZA028 |
-| ZA030 | straight W−1–E+1<br>straight W0–E0 | 2× S55, 2× S220 | 0.0 mm | — | symmetric |
-| ZA031 | straight W−1–E+1<br>straight E−1–W+1 | 2× S55, 2× S220 | 0.0 mm | — | symmetric |
-| ZA032 | 60° curve W0–SE0<br>60° curve E0–NW0 | 4× S25, 4× R195-30 | 0.1 mm | R195 | symmetric |
-| ZA033 | 60° curve, 1 lane over W−1–NE0<br>60° curve E−1–SW+1<br>60° curve SW0–E0 | 6× S25, 3× R195-30, 3× R220-30 | 0.1 mm | R195 | ZA034 |
-| ZA034 | 60° curve W−1–NE+1<br>60° curve NE0–W0<br>60° curve, 1 lane over E0–SW+1 | 6× S25, 3× R195-30, 3× R220-30 | 0.1 mm | R195 | ZA033 |
-| ZA035 | 60° curve W−1–NE+1<br>60° curve NE0–W0<br>60° curve SW0–E0 | 6× S25, 4× R195-30, 2× R220-30 | 0.1 mm | R195 | symmetric |
-| ZA036 | straight W−1–E+1<br>straight E−1–W+1<br>straight W0–E0 | 3× S55, 3× S220 | 0.0 mm | — | symmetric |
+| ZA001 | straight W−1–E+1 | 1× S55, 1× S220 | 0.0 mm | — | symmetric |
+| ZA002 | straight W0–E0 | 1× S55, 1× S220 | 0.0 mm | — | symmetric |
 
-### Turnouts (16)
+#### 2 tracks (2)
+
+| ID | Tracks | Pieces | Fit error | Tightest curve | Mirror |
+|---|---|---|---|---|---|
+| ZA003 | straight W−1–E+1<br>straight W0–E0 | 2× S55, 2× S220 | 0.0 mm | — | symmetric |
+| ZA004 | straight W−1–E+1<br>straight E−1–W+1 | 2× S55, 2× S220 | 0.0 mm | — | symmetric |
+
+#### 3+ tracks (1)
+
+| ID | Tracks | Pieces | Fit error | Tightest curve | Mirror |
+|---|---|---|---|---|---|
+| ZA005 | straight W−1–E+1<br>straight E−1–W+1<br>straight W0–E0 | 3× S55, 3× S220 | 0.0 mm | — | symmetric |
+
+### Curve (8)
+
+#### 1 track (2)
+
+| ID | Tracks | Pieces | Fit error | Tightest curve | Mirror |
+|---|---|---|---|---|---|
+| ZA006 | 60° curve W−1–NE+1 | 2× S25, 2× R220-30 | 0.1 mm | R220 | symmetric |
+| ZA007 | 60° curve W0–SE0 | 2× S25, 2× R195-30 | 0.1 mm | R195 | symmetric |
+
+#### 2 tracks (5)
+
+| ID | Tracks | Pieces | Fit error | Tightest curve | Mirror |
+|---|---|---|---|---|---|
+| ZA008 | straight W−1–E+1<br>60° curve NE0–W0 | 2× S25, 1× S55, 1× S220, 2× R195-30 | 0.1 mm | R195 | ZA009 |
+| ZA009 | straight W−1–E+1<br>60° curve E0–NW0 | 2× S25, 1× S55, 1× S220, 2× R195-30 | 0.1 mm | R195 | ZA008 |
+| ZA010 | 60° curve W−1–NE+1<br>60° curve NE0–W0 | 4× S25, 2× R195-30, 2× R220-30 | 0.1 mm | R195 | symmetric |
+| ZA011 | 60° curve W−1–NE+1<br>60° curve SW0–E0 | 4× S25, 2× R195-30, 2× R220-30 | 0.1 mm | R195 | symmetric |
+| ZA012 | 60° curve W0–SE0<br>60° curve E0–NW0 | 4× S25, 4× R195-30 | 0.1 mm | R195 | symmetric |
+
+#### 3+ tracks (1)
+
+| ID | Tracks | Pieces | Fit error | Tightest curve | Mirror |
+|---|---|---|---|---|---|
+| ZA013 | 60° curve W−1–NE+1<br>60° curve NE0–W0<br>60° curve SW0–E0 | 6× S25, 4× R195-30, 2× R220-30 | 0.1 mm | R195 | symmetric |
+
+### Lane change (23)
+
+#### 1 track (4)
+
+| ID | Tracks | Pieces | Fit error | Tightest curve | Mirror |
+|---|---|---|---|---|---|
+| ZA014 | S-curve, 1 lane W−1–E0 | 1× S55, 2× R490-13 | 0.5 mm | R490 | ZA015 |
+| ZA015 | S-curve, 1 lane W0–E+1 | 1× S55, 2× R490-13 | 0.5 mm | R490 | ZA014 |
+| ZA016 | 60° curve, 1 lane over W−1–NE0 | 2× S25, 1× R195-30, 1× R220-30 | 0.1 mm | R195 | ZA017 |
+| ZA017 | 60° curve, 1 lane over W0–NE+1 | 2× S25, 1× R195-30, 1× R220-30 | 0.1 mm | R195 | ZA016 |
+
+#### 2 tracks (17)
+
+| ID | Tracks | Pieces | Fit error | Tightest curve | Mirror |
+|---|---|---|---|---|---|
+| ZA018 | S-curve, 1 lane W−1–E0<br>straight E−1–W+1 | 2× S55, 1× S220, 2× R490-13 | 0.5 mm | R490 | ZA019 |
+| ZA019 | straight W−1–E+1<br>S-curve, 1 lane E0–W+1 | 2× S55, 1× S220, 2× R490-13 | 0.5 mm | R490 | ZA018 |
+| ZA020 | S-curve, 1 lane W−1–E0<br>S-curve, 1 lane E−1–W0 | 2× S55, 4× R490-13 | 0.5 mm | R490 | ZA021 |
+| ZA021 | S-curve, 1 lane W0–E+1<br>S-curve, 1 lane E0–W+1 | 2× S55, 4× R490-13 | 0.5 mm | R490 | ZA020 |
+| ZA022 | straight W−1–E+1<br>60° curve, 1 lane over NW−1–E0 | 2× S25, 1× S55, 1× S220, 1× R195-30, 1× R220-30 | 0.1 mm | R195 | ZA023 |
+| ZA023 | straight W−1–E+1<br>60° curve, 1 lane over W0–NE+1 | 2× S25, 1× S55, 1× S220, 1× R195-30, 1× R220-30 | 0.1 mm | R195 | ZA022 |
+| ZA024 | 60° curve, 1 lane over W−1–NE0<br>S-curve, 1 lane SW0–NE+1 | 2× S25, 1× S55, 1× R195-30, 1× R220-30, 2× R490-13 | 0.5 mm | R195 | ZA025 |
+| ZA025 | S-curve, 1 lane W−1–E0<br>60° curve, 1 lane over W0–NE+1 | 2× S25, 1× S55, 1× R195-30, 1× R220-30, 2× R490-13 | 0.5 mm | R195 | ZA024 |
+| ZA026 | S-curve, 1 lane W−1–E0<br>60° curve NE0–W0 | 2× S25, 1× S55, 2× R195-30, 2× R490-13 | 0.5 mm | R195 | ZA027 |
+| ZA027 | S-curve, 1 lane W0–E+1<br>60° curve E0–NW0 | 2× S25, 1× S55, 2× R195-30, 2× R490-13 | 0.5 mm | R195 | ZA026 |
+| ZA028 | 60° curve, 1 lane over W−1–NE0<br>60° curve, 1 lane over E−1–SW0 | 4× S25, 2× R195-30, 2× R220-30 | 0.1 mm | R195 | ZA029 |
+| ZA029 | 60° curve, 1 lane over W0–NE+1<br>60° curve, 1 lane over E0–SW+1 | 4× S25, 2× R195-30, 2× R220-30 | 0.1 mm | R195 | ZA028 |
+| ZA030 | 60° curve, 1 lane over W−1–NE0<br>60° curve E−1–SW+1 | 4× S25, 1× R195-30, 3× R220-30 | 0.1 mm | R195 | ZA031 |
+| ZA031 | 60° curve W−1–NE+1<br>60° curve, 1 lane over E0–SW+1 | 4× S25, 1× R195-30, 3× R220-30 | 0.1 mm | R195 | ZA030 |
+| ZA032 | 60° curve, 1 lane over W−1–NE0<br>60° curve SW0–E0 | 4× S25, 3× R195-30, 1× R220-30 | 0.1 mm | R195 | ZA033 |
+| ZA033 | 60° curve W0–SE0<br>60° curve, 1 lane over NW0–E+1 | 4× S25, 3× R195-30, 1× R220-30 | 0.1 mm | R195 | ZA032 |
+| ZA034 | 60° curve, 1 lane over W−1–NE0<br>60° curve, 1 lane over E0–SW+1 | 4× S25, 2× R195-30, 2× R220-30 | 0.1 mm | R195 | symmetric |
+
+#### 3+ tracks (2)
+
+| ID | Tracks | Pieces | Fit error | Tightest curve | Mirror |
+|---|---|---|---|---|---|
+| ZA035 | 60° curve, 1 lane over W−1–NE0<br>60° curve E−1–SW+1<br>60° curve SW0–E0 | 6× S25, 3× R195-30, 3× R220-30 | 0.1 mm | R195 | ZA036 |
+| ZA036 | 60° curve W−1–NE+1<br>60° curve NE0–W0<br>60° curve, 1 lane over E0–SW+1 | 6× S25, 3× R195-30, 3× R220-30 | 0.1 mm | R195 | ZA035 |
+
+### Turnout (16)
+
+#### 1 track (4)
 
 | ID | Tracks | Pieces | Fit error | Tightest curve | Mirror |
 |---|---|---|---|---|---|
@@ -124,26 +177,37 @@ All stock track (grey): this option uses no printed curves.
 | ZA038 | turnout R W0 → E0 / E+1 | 1× EP490-13R, 1× S55, 1× S110, 1× R490-13 | 0.5 mm | R490 | ZA037 |
 | ZA039 | turnout L W−1 → E+1 / E0 | 1× EP490-13L, 1× S55, 1× S110, 1× R490-13 | 0.5 mm | R490 | ZA040 |
 | ZA040 | turnout R W+1 → E−1 / E0 | 1× EP490-13R, 1× S55, 1× S110, 1× R490-13 | 0.5 mm | R490 | ZA039 |
-| ZA041 | 60° curve, 1 lane over W−1–NE0<br>turnout R NE+1 → SW−1 / SW0 | 1× EP490-13R, 2× S25, 1× S55, 1× S110, 1× R195-30, 1× R220-30, 1× R490-13 | 0.5 mm | R195 | ZA042 |
-| ZA042 | 60° curve, 1 lane over W0–NE+1<br>turnout L W−1 → E+1 / E0 | 1× EP490-13L, 2× S25, 1× S55, 1× S110, 1× R195-30, 1× R220-30, 1× R490-13 | 0.5 mm | R195 | ZA041 |
-| ZA043 | S-curve, 1 lane W−1–E0<br>turnout L E−1 → W+1 / W0 | 1× EP490-13L, 2× S55, 1× S110, 3× R490-13 | 0.5 mm | R490 | ZA044 |
-| ZA044 | S-curve, 1 lane W0–E+1<br>turnout R W+1 → E−1 / E0 | 1× EP490-13R, 2× S55, 1× S110, 3× R490-13 | 0.5 mm | R490 | ZA043 |
-| ZA045 | straight W−1–E+1<br>turnout L E−1 → W+1 / W0 | 1× EP490-13L, 2× S55, 1× S110, 1× S220, 1× R490-13 | 0.5 mm | R490 | ZA046 |
-| ZA046 | straight W−1–E+1<br>turnout R W+1 → E−1 / E0 | 1× EP490-13R, 2× S55, 1× S110, 1× S220, 1× R490-13 | 0.5 mm | R490 | ZA045 |
-| ZA047 | straight W−1–E+1<br>turnout L W0 → E0 / E−1 | 1× EP490-13L, 2× S55, 1× S110, 1× S220, 1× R490-13 | 0.5 mm | R490 | ZA048 |
-| ZA048 | straight W−1–E+1<br>turnout R E0 → W0 / W+1 | 1× EP490-13R, 2× S55, 1× S110, 1× S220, 1× R490-13 | 0.5 mm | R490 | ZA047 |
-| ZA049 | 60° curve W0–SE0<br>turnout L SE−1 → NW+1 / NW0 | 1× EP490-13L, 2× S25, 1× S55, 1× S110, 2× R195-30, 1× R490-13 | 0.5 mm | R195 | ZA050 |
-| ZA050 | 60° curve W0–SE0<br>turnout R W+1 → E−1 / E0 | 1× EP490-13R, 2× S25, 1× S55, 1× S110, 2× R195-30, 1× R490-13 | 0.5 mm | R195 | ZA049 |
-| ZA051 | turnout L W−1 → E+1 / E0<br>turnout L E−1 → W+1 / W0 | 2× EP490-13L, 2× S55, 2× S110, 2× R490-13 | 0.5 mm | R490 | ZA052 |
-| ZA052 | turnout R W+1 → E−1 / E0<br>turnout R E+1 → W−1 / W0 | 2× EP490-13R, 2× S55, 2× S110, 2× R490-13 | 0.5 mm | R490 | ZA051 |
 
-### Double crossover (2)
+#### 2 tracks (12)
+
+| ID | Tracks | Pieces | Fit error | Tightest curve | Mirror |
+|---|---|---|---|---|---|
+| ZA041 | straight W−1–E+1<br>turnout L E−1 → W+1 / W0 | 1× EP490-13L, 2× S55, 1× S110, 1× S220, 1× R490-13 | 0.5 mm | R490 | ZA042 |
+| ZA042 | straight W−1–E+1<br>turnout R W+1 → E−1 / E0 | 1× EP490-13R, 2× S55, 1× S110, 1× S220, 1× R490-13 | 0.5 mm | R490 | ZA041 |
+| ZA043 | straight W−1–E+1<br>turnout L W0 → E0 / E−1 | 1× EP490-13L, 2× S55, 1× S110, 1× S220, 1× R490-13 | 0.5 mm | R490 | ZA044 |
+| ZA044 | straight W−1–E+1<br>turnout R E0 → W0 / W+1 | 1× EP490-13R, 2× S55, 1× S110, 1× S220, 1× R490-13 | 0.5 mm | R490 | ZA043 |
+| ZA045 | S-curve, 1 lane W−1–E0<br>turnout L E−1 → W+1 / W0 | 1× EP490-13L, 2× S55, 1× S110, 3× R490-13 | 0.5 mm | R490 | ZA046 |
+| ZA046 | S-curve, 1 lane W0–E+1<br>turnout R W+1 → E−1 / E0 | 1× EP490-13R, 2× S55, 1× S110, 3× R490-13 | 0.5 mm | R490 | ZA045 |
+| ZA047 | turnout L W−1 → E+1 / E0<br>turnout L E−1 → W+1 / W0 | 2× EP490-13L, 2× S55, 2× S110, 2× R490-13 | 0.5 mm | R490 | ZA048 |
+| ZA048 | turnout R W+1 → E−1 / E0<br>turnout R E+1 → W−1 / W0 | 2× EP490-13R, 2× S55, 2× S110, 2× R490-13 | 0.5 mm | R490 | ZA047 |
+| ZA049 | 60° curve, 1 lane over W−1–NE0<br>turnout R NE+1 → SW−1 / SW0 | 1× EP490-13R, 2× S25, 1× S55, 1× S110, 1× R195-30, 1× R220-30, 1× R490-13 | 0.5 mm | R195 | ZA050 |
+| ZA050 | 60° curve, 1 lane over W0–NE+1<br>turnout L W−1 → E+1 / E0 | 1× EP490-13L, 2× S25, 1× S55, 1× S110, 1× R195-30, 1× R220-30, 1× R490-13 | 0.5 mm | R195 | ZA049 |
+| ZA051 | 60° curve W0–SE0<br>turnout L SE−1 → NW+1 / NW0 | 1× EP490-13L, 2× S25, 1× S55, 1× S110, 2× R195-30, 1× R490-13 | 0.5 mm | R195 | ZA052 |
+| ZA052 | 60° curve W0–SE0<br>turnout R W+1 → E−1 / E0 | 1× EP490-13R, 2× S25, 1× S55, 1× S110, 2× R195-30, 1× R490-13 | 0.5 mm | R195 | ZA051 |
+
+### Crossing (2)
+
+#### 1 track (1)
 
 | ID | Tracks | Pieces | Fit error | Tightest curve | Mirror |
 |---|---|---|---|---|---|
 | ZA053 | double crossover W−1 → E+1 / W0 / E0 | 1× DX220, 2× S55 | 0.0 mm | — | symmetric |
-| ZA054 | straight W−1–E+1<br>double crossover E−1 → W+1 / E0 / W0 | 1× DX220, 3× S55, 1× S220 | 0.0 mm | — | symmetric |
 
+#### 2 tracks (1)
+
+| ID | Tracks | Pieces | Fit error | Tightest curve | Mirror |
+|---|---|---|---|---|---|
+| ZA054 | straight W−1–E+1<br>double crossover E−1 → W+1 / E0 / W0 | 1× DX220, 3× S55, 1× S220 | 0.0 mm | — | symmetric |
 
 ## Pieces
 

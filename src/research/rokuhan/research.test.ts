@@ -3,7 +3,7 @@ import { portPose, type Port } from '../../geometry/ports';
 import { topologyKey } from '../shared/tileKey';
 import { combine, placements, type Tile } from './combine';
 import { allConnections, type Connection } from './connections';
-import { flexLength, trackType } from './report';
+import { connectionFeature, flexLength, mainFeature, trackBand, trackType } from './report';
 import {
   isFlex,
   makeContext,
@@ -97,6 +97,40 @@ describe('report wording, Rokuhan Z', () => {
     expect(trackType([{ edge: 3, offset: 0 }, { edge: 0, offset: -1 }])).toBe('S-curve, 1 lane');
     expect(trackType([{ edge: 3, offset: 1 }, { edge: 5, offset: -1 }])).toBe('60° curve');
     expect(trackType([{ edge: 3, offset: 0 }, { edge: 5, offset: 1 }])).toBe('60° curve, 1 lane over');
+  });
+});
+
+describe('tile grouping by main feature, Rokuhan Z', () => {
+  const W0 = { edge: 3, offset: 0 } as const;
+  const track = (...ports: Port[]) => ({ kind: 'track', family: 'track' as const, ports });
+  const straight = track(W0, { edge: 0, offset: 0 });
+  const curve = track(W0, { edge: 5, offset: 0 });
+  const sTrack = track(W0, { edge: 0, offset: -1 });
+  const laneChangeCurve = track(W0, { edge: 5, offset: 1 });
+  const turnout = { kind: 'turnout L', family: 'turnout' as const, ports: [W0, { edge: 0, offset: 0 }, { edge: 0, offset: -1 }] as Port[] };
+  const crossover = { kind: 'double crossover', family: 'crossover' as const, ports: [W0, { edge: 0, offset: 0 }] as Port[] };
+  const crossing = { kind: '90° crossing', family: 'crossing' as const, ports: [W0, { edge: 0, offset: 0 }] as Port[] };
+
+  it('names what each connection does', () => {
+    expect(connectionFeature(straight)).toBe('straight');
+    expect(connectionFeature(curve)).toBe('curve');
+    expect(connectionFeature(sTrack)).toBe('lane change');
+    expect(connectionFeature(laneChangeCurve)).toBe('lane change');
+    expect(connectionFeature(turnout)).toBe('turnout');
+    expect(connectionFeature(crossover)).toBe('crossing');
+    expect(connectionFeature(crossing)).toBe('crossing');
+  });
+
+  it('files a mixed tile under its strongest feature: crossing > turnout > lane change > curve > straight', () => {
+    expect(mainFeature([straight, straight])).toBe('straight');
+    expect(mainFeature([straight, curve])).toBe('curve');
+    expect(mainFeature([curve, laneChangeCurve])).toBe('lane change');
+    expect(mainFeature([sTrack, turnout])).toBe('turnout');
+    expect(mainFeature([turnout, crossing])).toBe('crossing');
+  });
+
+  it('bands tiles by track count: 1, 2, 3 or more', () => {
+    expect([1, 2, 3, 4, 6].map(trackBand)).toEqual(['1 track', '2 tracks', '3+ tracks', '3+ tracks', '3+ tracks']);
   });
 });
 

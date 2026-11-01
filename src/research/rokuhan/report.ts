@@ -6,10 +6,10 @@ import { hexCorners } from '../../geometry/hex';
 import { advance, deg, rotatePose, type Pose } from '../../geometry/pose';
 import type { Port } from '../../geometry/ports';
 import { routePath } from '../../geometry/svg';
-import type { Pieces } from '../shared/pieces';
+import { pieceCount, type Pieces } from '../shared/pieces';
 import { topologyKey } from '../shared/tileKey';
 import type { Placement, Tile } from './combine';
-import { score, type Connection, type Track } from './connections';
+import { score, type Connection, type Family, type Track } from './connections';
 import { CROSSINGS, CURVES, DOUBLE_CROSSOVER, FLEX, LEFT_OUT, STRAIGHTS, TURNOUT } from './lineup';
 import { isFlex, type Rules } from './search';
 
@@ -89,28 +89,67 @@ function tileSvg(hex: string, t: Tile): string {
   ].join('');
 }
 
-/** All tiles in a grid of `columns`, labelled with their IDs. Stock track is grey, printed curves blue. */
+/**
+ * All tiles in a grid of `columns`, labelled with their IDs, under a heading for each main feature and track count (the
+ * order of `numberTiles`). Stock track is grey, printed curves blue.
+ */
 export function gallerySvg(rules: Rules, tiles: Numbered[], columns = 8): string {
   const size = hexSize(rules.grid);
   const hex = `M${hexCorners(rules.grid).map((c) => `${c.x.toFixed(1)} ${c.y.toFixed(1)}`).join(' L')} Z`;
   const cell = { w: 2 * size + 24, h: 2 * size + 56 };
-  const rows = Math.ceil(tiles.length / columns);
+  const headingHeight = 64;
   const w = columns * cell.w;
-  const h = rows * cell.h;
-  const body = tiles
-    .map(({ id, tile }, i) => {
+  const parts: string[] = [];
+  let top = 0;
+  for (const group of tileGroups(tiles)) {
+    parts.push(`<text x="24" y="${(top + 46).toFixed(1)}" font-family="sans-serif" font-size="36" font-weight="bold">${group.title}, ${group.band} (${group.tiles.length})</text>`);
+    top += headingHeight;
+    group.tiles.forEach(({ id, tile }, i) => {
       const x = (i % columns) * cell.w + cell.w / 2;
-      const y = Math.floor(i / columns) * cell.h + size + 8;
-      return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})">${tileSvg(hex, tile)}<text y="${(size + 34).toFixed(1)}" text-anchor="middle" font-family="sans-serif" font-size="26">${id}</text></g>`;
-    })
-    .join('\n');
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w.toFixed(0)} ${h.toFixed(0)}" width="${(w / 2).toFixed(0)}" height="${(h / 2).toFixed(0)}">\n<rect width="100%" height="100%" fill="#9fc7bd"/>\n${body}\n</svg>\n`;
+      const y = top + Math.floor(i / columns) * cell.h + size + 8;
+      parts.push(`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})">${tileSvg(hex, tile)}<text y="${(size + 34).toFixed(1)}" text-anchor="middle" font-family="sans-serif" font-size="26">${id}</text></g>`);
+    });
+    top += Math.ceil(group.tiles.length / columns) * cell.h;
+  }
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w.toFixed(0)} ${top.toFixed(0)}" width="${(w / 2).toFixed(0)}" height="${(top / 2).toFixed(0)}">\n<rect width="100%" height="100%" fill="#9fc7bd"/>\n${parts.join('\n')}\n</svg>\n`;
 }
 
 // ---------------------------------------------------------------------------------------------------------------
 // Markdown
 
-const FAMILY_ORDER = ['track', 'turnout', 'crossover', 'crossing'];
+// ---------------------------------------------------------------------------------------------------------------
+// Grouping: by main feature, then by number of tracks (as the planner's palette, milestone 5.3 of docs/PLAN.md)
+
+/** What a tile is mainly for, strongest first: a tile with several kinds of track goes under the first that it has. */
+export const FEATURES = [
+  { feature: 'crossing', title: 'Crossing' },
+  { feature: 'turnout', title: 'Turnout' },
+  { feature: 'lane change', title: 'Lane change' },
+  { feature: 'curve', title: 'Curve' },
+  { feature: 'straight', title: 'Straight' },
+] as const;
+export type Feature = (typeof FEATURES)[number]['feature'];
+
+/**
+ * What one connection does: a crossing or the double crossover is 'crossing', any turnout 'turnout', and plain track
+ * 'straight', 'curve' (a 60° curve keeping its lane) or 'lane change' (S-tracks and 60° curves that change lane).
+ */
+export function connectionFeature(c: { kind: string; family: Family; ports: Port[] }): Feature {
+  if (c.family === 'crossing' || c.family === 'crossover') return 'crossing';
+  if (c.family === 'turnout') return 'turnout';
+  const type = trackType(c.ports);
+  return type === 'straight' ? 'straight' : type === '60° curve' ? 'curve' : 'lane change';
+}
+
+/** A tile's main feature: the strongest of its connections' features (crossing > turnout > lane change > curve > straight). */
+export function mainFeature(items: { kind: string; family: Family; ports: Port[] }[]): Feature {
+  const features = new Set(items.map(connectionFeature));
+  return FEATURES.find((f) => features.has(f.feature))!.feature;
+}
+
+/** The track count band a tile is filtered by: '1 track', '2 tracks' or '3+ tracks' (connections, not rails). */
+export const trackBand = (tracks: number) => (tracks === 1 ? '1 track' : tracks === 2 ? '2 tracks' : '3+ tracks');
+const BANDS = ['1 track', '2 tracks', '3+ tracks'];
 
 export interface Numbered {
   id: string;
@@ -118,21 +157,39 @@ export interface Numbered {
   companion?: string;
 }
 
-/** The junction a tile is built around, or 'track' for plain track only. */
-export const primaryFamily = (t: Tile): string => t.families.find((f) => f !== 'track') ?? 'track';
-
-/** IDs Z001… (or `prefix` + 001…) in order: plain track first, then by junction, then by number of connections. */
+/**
+ * IDs Z001… (or `prefix` + 001…) in browsing order: by main feature (straight first, crossing last), then by track
+ * count band, then simplest first (fewest tracks, fewest pieces, largest tightest radius). A tile and its mirror image
+ * sort together.
+ */
 export function numberTiles(tiles: Tile[], prefix = 'Z'): Numbered[] {
-  const familyRank = (t: Tile) => Math.max(...t.families.map((f) => FAMILY_ORDER.indexOf(f)));
+  const featureRank = (t: Tile) => FEATURES.length - 1 - FEATURES.findIndex((f) => f.feature === mainFeature(t.placements));
+  const pair = (t: Tile) => (t.key < t.mirrorKey ? t.key : t.mirrorKey);
   const sorted = [...tiles].sort(
     (a, b) =>
-      familyRank(a) - familyRank(b) ||
+      featureRank(a) - featureRank(b) ||
       a.placements.length - b.placements.length ||
-      (a.key < a.mirrorKey ? a.key : a.mirrorKey).localeCompare(b.key < b.mirrorKey ? b.key : b.mirrorKey) ||
+      pieceCount(a.pieces) - pieceCount(b.pieces) ||
+      b.minRadius - a.minRadius ||
+      pair(a).localeCompare(pair(b)) ||
       a.key.localeCompare(b.key),
   );
   const ids = new Map(sorted.map((t, i) => [t.key, `${prefix}${String(i + 1).padStart(3, '0')}`]));
   return sorted.map((t) => ({ id: ids.get(t.key)!, tile: t, companion: t.mirrorKey === t.key ? undefined : ids.get(t.mirrorKey) }));
+}
+
+/** Numbered tiles split into their feature and track count groups, in browsing order; empty groups left out. */
+function tileGroups(tiles: Numbered[]): { title: string; band: string; tiles: Numbered[] }[] {
+  return [...FEATURES]
+    .reverse()
+    .flatMap(({ feature, title }) =>
+      BANDS.map((band) => ({
+        title,
+        band,
+        tiles: tiles.filter((t) => mainFeature(t.tile.placements) === feature && trackBand(t.tile.placements.length) === band),
+      })),
+    )
+    .filter((g) => g.tiles.length);
 }
 
 function connectionTable(conns: Connection[], all: Connection[]): string {
@@ -191,21 +248,22 @@ export interface ReportInput {
   gallery: string;
 }
 
-const GROUPS: { family: string; title: string }[] = [
-  { family: 'track', title: 'Plain track' },
-  { family: 'turnout', title: 'Turnouts' },
-  { family: 'crossover', title: 'Double crossover' },
-  { family: 'crossing', title: 'Crossings' },
-];
 
 export function reportMarkdown({ title, rules, connections, tiles, maxConnections, gallery }: ReportInput): string {
   const { grid } = rules;
   const count = (f: (t: Numbered) => boolean) => tiles.filter(f).length;
   const lanes = Array.from({ length: 2 * grid.maxOffset + 1 }, (_, i) => fmtPort({ edge: 3, offset: i - grid.maxOffset }).slice(1));
-  const sections = GROUPS.map(({ family, title: heading }) => {
-    const list = tiles.filter((t) => primaryFamily(t.tile) === family);
-    return list.length ? `### ${heading} (${list.length})\n\n${tileTable(list, rules.printed)}\n` : '';
-  }).join('\n');
+  const groups = tileGroups(tiles);
+  const sections = [...FEATURES]
+    .reverse()
+    .map(({ title: heading }) => {
+      const mine = groups.filter((g) => g.title === heading);
+      if (!mine.length) return '';
+      const n = mine.reduce((sum, g) => sum + g.tiles.length, 0);
+      return `### ${heading} (${n})\n\n${mine.map((g) => `#### ${g.band} (${g.tiles.length})\n\n${tileTable(g.tiles, rules.printed)}\n`).join('\n')}`;
+    })
+    .filter(Boolean)
+    .join('\n');
 
   return `# ${title}
 
@@ -241,7 +299,13 @@ R190.5, F(S43.3+R165.5-60) the same with 43.3 mm of straight flex track before t
 | Junction connections | ${new Set(connections.junctions.map((c) => topologyKey(c.kind, c.ports))).size} |
 | Crossings that fit | ${connections.junctions.filter((c) => c.family === 'crossing').length} |
 | Tiles (rotations merged) | ${tiles.length}: ${count((t) => !t.companion)} symmetric + ${count((t) => !!t.companion) / 2} L/R pairs |
-${GROUPS.map(({ family, title: heading }) => `| ${heading} tiles | ${count((t) => primaryFamily(t.tile) === family)} |`).join('\n')}
+${[...FEATURES]
+  .reverse()
+  .map(({ feature, title: heading }) => {
+    const inBand = (b: string) => count((t) => mainFeature(t.tile.placements) === feature && trackBand(t.tile.placements.length) === b);
+    return `| ${heading} tiles (1 / 2 / 3+ tracks) | ${count((t) => mainFeature(t.tile.placements) === feature)} (${BANDS.map(inBand).join(' / ')}) |`;
+  })
+  .join('\n')}
 ${rules.printed ? `| Tiles with no printed curve | ${count((t) => t.tile.printed === 0)} |\n` : ''}
 ## Step 1: connections
 
@@ -258,6 +322,10 @@ Best variant per junction and port pattern (up to 3 variants kept per pattern fo
 ${connectionTable(connections.junctions, connections.junctions)}
 
 ## Step 2: tiles
+
+Grouped as the planner's palette will be (milestone 5.3 of [PLAN.md](../../PLAN.md)): by the tile's main feature, the
+strongest of its tracks (crossing > turnout > lane change > curve > straight; lane change means S-tracks and curves that
+change lane), then by number of tracks, simplest first. A tile and its mirror image are next to each other.
 
 ![All tiles](${gallery})
 ${rules.printed ? '\nStock track grey, printed curves blue.\n' : '\nAll stock track (grey): this option uses no printed curves.\n'}
