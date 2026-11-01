@@ -144,8 +144,11 @@ describe('bill of materials, Rokuhan Z', () => {
     expect(b.packs.map((p) => [p.item, p.packs])).toEqual([['R016', 4]]);
   });
 
-  it('uses one guide shape for the lane-change curve in either hand', () => {
-    expect(bom('lane-curve-L', 'lane-curve-R').guides).toEqual([{ name: 'S43.3 + R165.5 60°', qty: 2 }]);
+  it('counts the lane-change curve guides by hand, as they are mirror images that cannot be turned over', () => {
+    expect(bom('lane-curve-L', 'lane-curve-R', 'lane-curve-L').guides).toEqual([
+      { name: 'S43.3 + R165.5 60°, left', qty: 2 },
+      { name: 'S43.3 + R165.5 60°, right', qty: 1 },
+    ]);
   });
 
   it('counts a turnout as the turnout pack, its cut straight included, and an R490-13° return', () => {

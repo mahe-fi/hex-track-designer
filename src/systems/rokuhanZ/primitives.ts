@@ -44,12 +44,14 @@ const builders: { [K in RokuhanPrimitive['kind']]: (p: Extract<RokuhanPrimitive,
     const r = curveRadius(p.dir, p.offset);
     t.flex('R016', [arc(r, 60)], p.dir, `R${r} 60°`);
   },
+  // A plain arc's guide serves both hands (run the other way, it turns the other way), but this one doesn't: its
+  // straight comes first, and the guide can't be turned over (its walls are on top). So the hand is in its name.
   laneCurve60: (p, t) =>
     t.flex(
       'R016',
       [line(LANE_CHANGE_STRAIGHT), arc(LANE_CHANGE_RADIUS, 60)],
       p.dir,
-      `S${LANE_CHANGE_STRAIGHT} + R${LANE_CHANGE_RADIUS} 60°`,
+      `S${LANE_CHANGE_STRAIGHT} + R${LANE_CHANGE_RADIUS} 60°, ${p.dir === 'L' ? 'left' : 'right'}`,
     ),
   sTrack: (p, t) => {
     const back = p.dir === 'L' ? 'R' : 'L';
@@ -78,5 +80,6 @@ export function primitiveAssembly(p: RokuhanPrimitive): Assembly {
 export const ROKUHAN_Z_PRIMITIVES: PrimitiveSet = {
   kinds: Object.keys(builders),
   plainTrack: ['straight', 'curve60', 'laneCurve60', 'sTrack'],
+  spacerShapes: { straight: 'straight', curve60: 'curve', laneCurve60: 'lane-curve', sTrack: 's-track' },
   assembly: (p: Primitive) => primitiveAssembly(p as RokuhanPrimitive),
 };

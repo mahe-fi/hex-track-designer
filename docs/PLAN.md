@@ -259,7 +259,7 @@ src/
              build them), recipes, tiles.json with
              68 tiles including a trackless scenery tile and right-hand variants as mirrorOf),
              rokuhanZ/ (Rokuhan Z, option B: the same parts, printed curves as R016 flex track on a named guide,
-             tiles.json with 21 tiles)
+             tiles.json with 53 tiles)
   geometry/  grid.ts (a system's hex size, lane spacing, lane limit, snap tolerance), hex.ts (axial coords, pixel <-> hex,
              rotation about a hex, bounds), pose.ts (poses, line/arc/shift segments), ports.ts (edge + lane offset),
              track.ts (turtle builder from a piece table, sampling), primitives.ts (placements, mirroring, start pose,
@@ -287,6 +287,8 @@ src/
              Notice, download.ts
 scripts/     research.ts (regenerates docs/research), research-rokuhan.ts (regenerates docs/research/rokuhan)
 e2e/         Playwright smoke tests (*.e2e.ts) and helpers
+models/      OpenSCAD models for printed parts (CC BY-NC-SA 4.0, models/LICENSE): curve-guide/ (flex track guides);
+             the layout phase 7's customizer builds on
 ```
 
 Everything outside `ui/` (and `export/pdf.ts`) is plain TypeScript with no React or DOM dependency and has unit tests

@@ -49,7 +49,7 @@ describe('primitives, Rokuhan Z', () => {
 
   it('changes lane in a 60° curve: 43.3 mm of straight flex, then R165.5, ending one lane in', () => {
     const a = primitiveAssembly({ kind: 'laneCurve60', dir: 'L' });
-    expect(a.pieces.map((p) => [p.code, p.guide])).toEqual([['R016', 'S43.3 + R165.5 60°']]);
+    expect(a.pieces.map((p) => [p.code, p.guide])).toEqual([['R016', 'S43.3 + R165.5 60°, left']]);
     // Research Z053: W0 to NE+1.
     expect(ports({ kind: 'laneCurve60', dir: 'L' })).toEqual([
       { edge: 3, offset: 0 },

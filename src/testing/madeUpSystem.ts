@@ -38,6 +38,7 @@ const parts: TrackSystemParts = {
   primitives: {
     kinds: ['straight', 'curve60'],
     plainTrack: ['straight', 'curve60'],
+    spacerShapes: { straight: 'straight', curve60: 'curve' },
     assembly: (p: Primitive) =>
       buildAssembly(pieces, startPose(grid, p.offset ?? 0), (t) => {
         if (p.kind === 'straight') t.straight('S200');

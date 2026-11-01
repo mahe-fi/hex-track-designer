@@ -35,6 +35,14 @@ describe('spacer names, KATO N', () => {
   });
 });
 
+describe('spacer names, Rokuhan Z', () => {
+  it('names a lane-change curve by its radius and which way it turns uphill', () => {
+    expect(spacerName(spacer({ shape: 'lane-curve', radius: 165.5, hand: 'right', length: 216.6 }))).toBe(
+      'Lane-change curve R165.5, turns right',
+    );
+  });
+});
+
 describe('ramp parts, KATO N', () => {
   it('lists a base tile and a spacer for every ramp tile, low end first, with its heights', () => {
     // 60 mm over 2 × 248 mm: each straight rises 30 mm.

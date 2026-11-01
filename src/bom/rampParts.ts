@@ -32,14 +32,18 @@ export interface RampParts {
 /**
  * A spacer's name for the parts list: its shape and size, and for curves and S-tracks which way it turns or shifts
  * going uphill (left and right ones are mirror images). E.g. "Straight 248 mm", "Curve R249, turns left".
+ * A lane-change curve is named by its tightest radius.
  */
 export function spacerName(s: RampSpacer): string {
-  const going = s.hand ? `, ${s.shape === 'curve' ? 'turns' : 'shifts'} ${s.hand}` : '';
+  const turns = s.shape === 'curve' || s.shape === 'lane-curve';
+  const going = s.hand ? `, ${turns ? 'turns' : 'shifts'} ${s.hand}` : '';
   switch (s.shape) {
     case 'straight':
       return `Straight ${+s.length.toFixed(1)} mm`;
     case 'curve':
       return `Curve R${s.radius}${going}`;
+    case 'lane-curve':
+      return `Lane-change curve R${s.radius}${going}`;
     case 's-track':
       return `S-track R${s.radius}${going}`;
     case 'wide-s':

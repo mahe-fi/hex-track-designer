@@ -16,14 +16,18 @@ const parts: TrackSystemParts = {
   categories: [
     { id: 'straight', label: 'Straight' },
     { id: 'curve', label: 'Curves' },
+    { id: 'curve-combo', label: 'Curve combos' },
     { id: 'lane-change', label: 'Lane change' },
+    { id: 's-track-combo', label: 'S-track combos' },
     { id: 'turnout', label: 'Turnouts' },
+    { id: 'turnout-combo', label: 'Turnout combos' },
     { id: 'crossover', label: 'Crossover' },
     { id: 'scenery', label: 'Scenery' },
   ],
-  // Provisional until milestone Z.5 works out Z levels, ramps and tile hardware: HEX TRAK's level spacing, tiles, posts,
-  // curve drag and grade limit. The track half-width is half the 22 mm the tile research keeps between tracks.
-  sizes: { levelSpacing: 60, tileThickness: 10, postSide: 8, trackHalfWidth: 11, curveDrag: 4.445, defaultGradeLimit: 5 },
+  // docs/background/clearances-z.md (decided 2026-11-01): levels 50 mm apart and 10 mm tiles leave at least 34 mm over
+  // the lower rail; NMRA Modern's Z clearance outline is 24 mm wide (12 mm each side); curve drag is N's rule scaled by
+  // gauge; 4% for short trains. HEX TRAK's 8 mm posts.
+  sizes: { levelSpacing: 50, tileThickness: 10, postSide: 8, trackHalfWidth: 12, curveDrag: 3.2, defaultGradeLimit: 4 },
   recipes: ROKUHAN_Z_RECIPES,
   vendor: 'Rokuhan',
   packs: ROKUHAN_Z_PACKS,
