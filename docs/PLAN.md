@@ -11,7 +11,7 @@ All outside sources, and where they were downloaded from, are listed in [`backgr
 
 | Topic | Phase 1 (MVP, done) | Phase 2 | Phase 3 | Phase 4 |
 |---|---|---|---|---|
-| Editing | Place, move, rotate, mirror, delete | Undo/redo, copy, multi-select, layout names | — | — (tile editor: phase 7) |
+| Editing | Place, move, rotate, mirror, delete | Undo/redo, copy, multi-select, layout names | — | — (tile editor: phase 8) |
 | Levels | One level | — | Two levels with ramp tiles (draft first, then build) | — |
 | BOM | Quantities of individual KATO pieces | — | — | Rounding up to packs (no prices or shop links) |
 | Storage | Local only: browser autosave + JSON import/export | — | — | — (no sharing tools) |
@@ -404,7 +404,7 @@ primitives lay, so new tiles need no BOM changes.
 - **4.2** Tight-radius info: show the tightest radius in a layout, and possibly warn below KATO's R249 (see §8).
 
 Dropped 2026-10-26: share links and other sharing tools, and PNG/SVG export (the PDF export is enough). Dropped
-2026-11-01: R183 curves (the old 4.4). The tile editor (the old 4.2) moved to phase 7.
+2026-11-01: R183 curves (the old 4.4). The tile editor (the old 4.2) moved to phase 8.
 
 **Phase 5**: flex track (added 2026-11-01)
 
@@ -436,19 +436,15 @@ possible. Whether to use flex track is the user's choice; the switch for it come
   needs 12 mm), and for Rokuhan Z five lanes multiply the tiles far beyond a reviewable catalog. The Rokuhan five-lane
   research stays in `docs/research/rokuhan/` as research only.
 
-**Phase 6**: publication and parametric models in the browser (added 2026-11-01)
+**Phase 6**: publication (added 2026-11-01)
 
-First the repository goes public with a GitHub Pages site (6.1). Then a static customizer site on those Pages: anyone can
-open a model page, set its OpenSCAD Customizer parameters, preview it in 3D and download an STL, with OpenSCAD running in
-the browser as WebAssembly. Each model is also published on Printables with default STLs and a link back. The
-customizer plan, with its technical decisions, repo layout, CI and risks, is
-[`openscad-customizer.md`](openscad-customizer.md); its phases become milestones 6.2–6.7.
+The repository goes public, with a GitHub Pages site. It comes before the OpenSCAD customizer (phase 7), which needs both.
 
-- **6.1 Prepare the repository for publication and set up GitHub Pages.** Before any OpenSCAD work. On 2026-11-01 the
-  repository is **private**, has **no `LICENSE`** file, and **GitHub Pages is not enabled**; the customizer plan assumes
-  all three are done.
+- **6.1 Prepare the repository for publication and set up GitHub Pages.** On 2026-11-01 the repository is
+  **private**, has **no `LICENSE`** file, and **GitHub Pages is not enabled**; the customizer plan (phase 7) assumes all
+  three are done.
   - *Licences:* a root `LICENSE` for the code (MIT, as the customizer plan says) and a README section on which licence
-    covers what; models get theirs (CC BY-NC-SA 4.0) in 6.2.
+    covers what; models get theirs (CC BY-NC-SA 4.0) in 7.1.
   - *Review what becomes public:* the whole history, not just the latest commit. No third-party documents (PDFs, scans,
     catalog pages: AGENTS.md already forbids them, so check that none ever slipped in), no secrets, no personal data
     beyond what the owner chooses to show, no machine-specific paths. Check how the HEX TRAK name and deck, and KATO's and
@@ -462,16 +458,23 @@ customizer plan, with its technical decisions, repo layout, CI and risks, is
   - *The owner, not an agent,* makes the repository public, enables Pages with GitHub Actions as the source and changes
     any other repository setting. An agent prepares everything else and stops at those steps.
   - Done when the repository is public and the designer app runs from its Pages URL.
-- **6.2 Spike:** prove WASM rendering (pinned OpenSCAD snapshot, BOSL2, no `SharedArrayBuffer`), dump the parameter
+**Phase 7**: parametric models in the browser (added 2026-11-01)
+
+A static customizer site on the Pages of phase 6: anyone can open a model page, set its OpenSCAD Customizer parameters,
+preview it in 3D and download an STL, with OpenSCAD running in the browser as WebAssembly. Each model is also published
+on Printables with default STLs and a link back. The plan, with its technical decisions, repo layout, CI and risks, is
+[`openscad-customizer.md`](openscad-customizer.md); its phases become milestones 7.1–7.6.
+
+- **7.1 Spike:** prove WASM rendering (pinned OpenSCAD snapshot, BOSL2, no `SharedArrayBuffer`), dump the parameter
   export format, decide on reusing `openscad-playground`'s runner; answers in `docs/decisions.md`. Also adds the model
   licence (`models/LICENSE`) and third-party notices.
-- **6.3 Worker and render client:** a fresh WASM instance per render in a worker, cancel and timeout, `-D` serialisation
+- **7.2 Worker and render client:** a fresh WASM instance per render in a worker, cancel and timeout, `-D` serialisation
   with validation.
-- **6.4 Customizer page:** form from `params.json`, debounced render, three.js viewer with dimensions in mm, presets,
+- **7.3 Customizer page:** form from `params.json`, debounced render, three.js viewer with dimensions in mm, presets,
   share links, STL and parameter-set downloads.
-- **6.5 Multi-model build and gallery:** adding a model is adding a folder under `models/`.
-- **6.6 Printables bundle:** CI renders each preset to STL plus a thumbnail; uploading stays manual.
-- **6.7 Hardening** (optional): offline cache, 3MF export, render-time warning.
+- **7.4 Multi-model build and gallery:** adding a model is adding a folder under `models/`.
+- **7.5 Printables bundle:** CI renders each preset to STL plus a thumbnail; uploading stays manual.
+- **7.6 Hardening** (optional): offline cache, 3MF export, render-time warning.
 
 *Fitting the customizer plan to this repository* (these override the plan document where they differ):
 
@@ -483,9 +486,9 @@ customizer plan, with its technical decisions, repo layout, CI and risks, is
 - *Likely first models:* the printed parts in [`tile-design.md`](tile-design.md), such as ramp spacers and the Rokuhan
   curve guides (Z.5).
 
-**Phase 7**: tile editor (moved from phase 4 on 2026-11-01)
+**Phase 8**: tile editor (moved from phase 4 on 2026-11-01)
 
-- **7.1 Tile editor.** Compose custom tiles from primitives and save them to a user catalog. It comes after phase 5 and
+- **8.1 Tile editor.** Compose custom tiles from primitives and save them to a user catalog. It comes after phase 5 and
   after the palette work (Z.6) has reached `main`, so custom tiles can use flex track and land in the palette's tabs
   like catalog tiles.
 
