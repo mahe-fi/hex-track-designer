@@ -1,8 +1,11 @@
 # Going public: publication plan
 
-What has to happen before the repository `mahe-fi/hex-trak-designer` goes public. This is phase 6 of
-[`PLAN.md`](PLAN.md); it comes before the OpenSCAD customizer (phase 7), which needs a public repository with GitHub Pages.
-Setting up the Pages site itself is ordinary work and isn't planned here.
+What has to happen before the repository `mahe-fi/hex-trak-designer` goes public, and the GitHub Pages site it opens
+with. This is phase 6 of [`PLAN.md`](PLAN.md); it comes before the OpenSCAD customizer (phase 7), which adds its pages to
+the same site.
+
+**The site's focus from the start: the designer app and documentation of the track systems.** The app is at the site
+root; the documentation sits beside it; the customizer joins later under its own path.
 
 ## Where things stand (2026-11-01)
 
@@ -107,7 +110,39 @@ build.
   AGENTS.md and CLAUDE.md stay: they describe how the project is developed.
 - **On GitHub:** the repository description, topics and homepage URL.
 
-### 6.6 Repository settings and going public (owner)
+### 6.6 GitHub Pages site
+
+The site's frame, so it is ready to go live the moment the repository is public (Pages needs a public repository on the
+current plan).
+
+- **Layout of the site** at `https://mahe-fi.github.io/hex-trak-designer/`:
+  - `/` the designer app, as it runs today;
+  - `/docs/` the documentation of 6.7;
+  - later `/models/` for the OpenSCAD customizer (phase 7), which the customizer plan had at the root.
+- **Build:** one workflow builds the app with Vite's `base` set to the site path, builds the documentation, and deploys
+  both from `main` after the CI checks pass (`actions/deploy-pages`, least permissions, pinned actions as in `ci.yml`).
+- **Links between them:** the app links to the documentation and the licence notices (6.3), and the documentation links
+  back to the app.
+- **Checks:** the e2e tests run against the built site under its subpath too, so a wrong `base` or a broken asset path
+  fails CI, not the live site.
+
+### 6.7 Site content: documenting the track systems
+
+Documentation for people building layouts, not for developers. It draws on what `docs/` already holds (written for
+planning), rewritten for that reader.
+
+- **What HEX TRAK is**, with the credit and links agreed in 6.1, and how the designer helps.
+- **Each track system the app supports:** KATO N first; Rokuhan Z once it is in the app. For each: hex size, lanes,
+  tracks and curves, the tile catalog with pictures, the parts list and packs, what is stock track and what is printed.
+- **Building the tiles:** the printed parts (tile, ramp spacers, level supports, curve guides) from
+  [`tile-design.md`](tile-design.md) and [`multi-level.md`](multi-level.md), with links to the models once phase 7 exists.
+- **Using the designer:** placing, levels and ramps, the parts list, PDF export, saving and importing layouts.
+- **Format:** Markdown in the repository, built into static pages by the Pages workflow. Which tool builds them is
+  decided in this milestone; keep it small and in the same Vite and pnpm setup. Pictures are generated from the app's
+  own code where possible (as the research galleries are), so they stay right when the catalog changes.
+- **Done when** a builder who has never seen the repository can learn the system and start a layout from the site.
+
+### 6.8 Repository settings and going public (owner)
 
 An agent prepares this list as a checklist; the owner works through it.
 
@@ -116,8 +151,10 @@ An agent prepares this list as a checklist; the owner works through it.
    CodeQL default setup or the workflow from 6.4.
 3. Actions: the default `GITHUB_TOKEN` read-only, approval needed before workflows from forks run.
 4. Features: issues on or off as the contribution policy says; wiki and projects off.
-5. Make the repository public, then enable GitHub Pages with GitHub Actions as the source.
-6. After going public: open the repository and the site while logged out, check that only the intended branches are
+5. Make the repository public, then enable GitHub Pages with GitHub Actions as the source; the workflow from 6.6
+   deploys the site.
+6. After going public: open the repository and the site (app and documentation) while logged out, check that only the intended branches are
    visible, and read the secret scanning results.
 
-Done when the repository is public, the checklist is complete, and the HEX TRAK credit is as agreed in 6.1.
+Done when the repository is public, the site is live with the app and the documentation, the checklist is complete,
+and the HEX TRAK credit is as agreed in 6.1.

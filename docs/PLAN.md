@@ -449,13 +449,19 @@ GitHub Pages. The plan, with where things stand and who does what, is [`publicat
 - **6.4 Security review and hardening:** untrusted layout files, no unsafe HTML, a Content Security Policy, dependency
   alerts, workflow permissions, CodeQL, `SECURITY.md`.
 - **6.5 Documentation for outside readers:** README, contribution policy, a review of every document.
-- **6.6 Repository settings and going public:** the owner's checklist.
+- **6.6 GitHub Pages site:** the designer app at the site root, documentation beside it, deployed from `main`.
+- **6.7 Site content:** documentation of the track systems for builders: HEX TRAK, KATO N (Rokuhan Z later), building the
+  tiles, using the designer.
+- **6.8 Repository settings and going public:** the owner's checklist; the site goes live with it.
+
+The site's focus from the start is the designer app and the documentation of the systems; the customizer (phase 7)
+joins it later under its own path.
 
 **Phase 7**: parametric models in the browser (added 2026-11-01)
 
-A static customizer site on GitHub Pages, once the repository is public (phase 6): anyone can open a model page, set its OpenSCAD Customizer parameters,
-preview it in 3D and download an STL, with OpenSCAD running in the browser as WebAssembly. Each model is also published
-on Printables with default STLs and a link back. The plan, with its technical decisions, repo layout, CI and risks, is
+A customizer on the GitHub Pages site of phase 6, under its own path: anyone can open a model page, set its OpenSCAD
+Customizer parameters, preview it in 3D and download an STL, with OpenSCAD running in the browser as WebAssembly. Each
+model is also published on Printables with default STLs and a link back. The plan, with its technical decisions, repo layout, CI and risks, is
 [`openscad-customizer.md`](openscad-customizer.md); its phases become milestones 7.1–7.6.
 
 - **7.1 Spike:** prove WASM rendering (pinned OpenSCAD snapshot, BOSL2, no `SharedArrayBuffer`), dump the parameter
@@ -475,7 +481,8 @@ on Printables with default STLs and a link back. The plan, with its technical de
   (AGENTS.md).
 - The designer app already sits at the repo root with its own Vite config, `e2e/` and `ci.yml`. The customizer goes in
   its own folder (`app/`, as the plan says) with its own Vite config and tests, and the existing CI is extended, not
-  replaced. The Pages workflow builds both sites. *To decide:* which one is at the site root (the customizer plan puts its gallery there).
+  replaced. The Pages workflow from 6.6 builds it too. The customizer lives under `/models/`, not at the site root as
+  its plan says: the root is the designer app (decided 2026-11-01).
 - *Likely first models:* the printed parts in [`tile-design.md`](tile-design.md), such as ramp spacers and the Rokuhan
   curve guides (Z.5).
 
