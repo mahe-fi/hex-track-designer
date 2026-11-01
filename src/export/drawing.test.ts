@@ -57,9 +57,10 @@ describe('layout drawing, KATO N', () => {
   });
 
   it('draws level 1 over level 0, tinted, whatever the list order', () => {
+    // The PDF's level colours in docs/palette.md: near-white for level 0, blue for level 1.
     const { svg } = layoutSvg(system, [tile('up', 'straight', 0, 0, 0, 1), tile('down', 'straight', 0, 0)])!;
-    const ground = svg.indexOf('fill="#fdc690"');
-    const upper = svg.indexOf('fill="#c9c3ef"');
+    const ground = svg.indexOf('fill="#fbfaf6"');
+    const upper = svg.indexOf('fill="#c8d9ef"');
     expect(ground).toBeGreaterThan(-1);
     expect(upper).toBeGreaterThan(ground);
   });
@@ -67,7 +68,7 @@ describe('layout drawing, KATO N', () => {
   it('makes the base of a tile over another see-through, but not of a level 1 tile with nothing below', () => {
     const { svg } = layoutSvg(system, [tile('down', 'straight', 0, 0), tile('up', 'straight', 0, 0, 0, 1), tile('alone', 'straight', 1, 0, 0, 1)])!;
     expect(svg.match(/fill-opacity="0.45"/g)).toHaveLength(1);
-    expect(svg).toMatch(/<g transform="translate\(0 0\)"><path d="[^"]+" fill="#c9c3ef"[^>]*fill-opacity="0.45"\/>/);
+    expect(svg).toMatch(/<g transform="translate\(0 0\)"><path d="[^"]+" fill="#c8d9ef"[^>]*fill-opacity="0.45"\/>/);
   });
 
   it('labels the tiles it is given labels for, e.g. ramp tile numbers', () => {
