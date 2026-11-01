@@ -47,7 +47,7 @@ describe('primitives, KATO N', () => {
     ]);
   });
 
-  it('refuses R183 curves (phase 4)', () => {
+  it('refuses R183 curves', () => {
     expect(() => primitiveAssembly({ kind: 'curve60', dir: 'L', offset: 1 })).toThrow(/radius 183/);
   });
 
