@@ -31,6 +31,8 @@ export interface PaletteOptions {
   tracks: TrackFilter;
   /** Show tiles that use flex track. */
   flex: boolean;
+  /** If given, show only these tile ids ("fits here"): a left/right pair shows when either hand is listed. */
+  only?: ReadonlySet<string>;
 }
 
 /** A run of tiles in a tab under one section heading (none for the tiles without a section, which come first). */
@@ -114,13 +116,15 @@ function passesTracks(tracks: number, filter: TrackFilter): boolean {
 /**
  * The palette: tabs in PALETTE_TABS order, each with its tiles in groups by section, and empty tabs left out. A
  * left/right pair shows once, as the catalog's original (its mirror image is a press of F away). Within a group the
- * simplest come first: fewest pieces, then the widest tightest curve, then catalog order.
+ * simplest come first: fewest pieces, then the widest tightest curve, then catalog order. With `only`, the tiles not
+ * listed are hidden too, scenery included.
  */
 export function paletteTabs(system: TrackSystem, options: PaletteOptions): PaletteTab[] {
   const sectionOrder = system.primitives.sections ?? [];
   const shown = system.tiles
     .map((tile, index) => ({ tile, index, f: facts(system, tile) }))
-    .filter(({ tile, f }) => !tile.mirrored && passesTracks(f.tracks, options.tracks) && (options.flex || !f.flex));
+    .filter(({ tile, f }) => !tile.mirrored && passesTracks(f.tracks, options.tracks) && (options.flex || !f.flex))
+    .filter(({ tile }) => !options.only || options.only.has(tile.id) || (tile.companionId !== undefined && options.only.has(tile.companionId)));
   return PALETTE_TABS.map(({ id, label }) => {
     const inTab = shown
       .filter(({ f }) => f.tab === id)

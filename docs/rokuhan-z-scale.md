@@ -437,12 +437,12 @@ conflicts resolved in `z-scale` first (AGENTS.md, Git workflow).
     counts them as before.
   - Flex track and the track count filter are **saved per layout** (decided 2026-11-01), in the layout file and its
     autosave, so a layout opens with the settings it was made with.
-  - *"Fits here"* (was milestone 5.4 of PLAN.md). Select an empty hex next to open track ends, and the palette shows
-    only the tiles whose ports match those ends, in any rotation and either hand, across all tabs: choosing among the
-    few tiles that connect instead of hundreds. It **overrides the track count filter** (decided 2026-11-01); the flex
-    switch still applies, since it says whether the layout uses flex track at all. Clearing the selection brings back
-    the tabs and filters. Plain logic on ports, from the connection check (milestone 1.6 of PLAN.md), tested without
-    the UI.
+  - *"Fits here"* (was milestone 5.4 of PLAN.md). Select an empty hex next to open track ends, and the palette hides
+    the tiles whose ports don't match those ends in any rotation or either hand: choosing among the few tiles that
+    connect instead of hundreds. It **keeps the usual tabs and filters** (decided 2026-11-01, replacing a separate
+    list that overrode the track count filter); a tab with no fitting tile is left out. Clearing the selection shows
+    every tile again. Plain logic on ports, from the connection check (milestone 1.6 of PLAN.md), tested without the
+    UI.
 
   ✔ Done 2026-11-01:
   - The Rokuhan catalog has every three-lane tile of the research, 154 with the scenery tile (97 palette entries). The
@@ -454,5 +454,6 @@ conflicts resolved in `z-scale` first (AGENTS.md, Git workflow).
   - Flex track is teal-green on the canvas and in the thumbnails, in light and dark mode; the PDF keeps one colour.
   - *Fits here* (`src/state/fitsHere.ts`): a click on an empty hex picks it when open track ends on the active level
     face it (a ramp counts at its height at that edge). Every such end must be met, and no track may run into a
-    neighbour with none there. Each fitting rotation is its own entry, turned to fit; a click puts it on the hex.
-    Show all, a click elsewhere, selecting tiles or changing level drops the pick.
+    neighbour with none there. The tabs show only the entries with a fit (`only` in `paletteTabs`), each drawn in the
+    hand and rotation that fits; a click puts it on the hex, and R or F turns it afterwards when more than one way
+    fits. Show all, a click elsewhere, selecting tiles or changing level drops the pick.

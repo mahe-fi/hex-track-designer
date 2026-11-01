@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
-import { paletteTabs, simplestFirst, TRACK_FILTERS, usesFlex, type PaletteTabId, type TrackFilter } from '../catalog/palette';
-import { tileType } from '../catalog/tiles';
-import { fitsFor, hexNeeds, type Fit } from '../state/fitsHere';
+import { paletteTabs, TRACK_FILTERS, usesFlex, type PaletteTabId, type TrackFilter } from '../catalog/palette';
+import { tileType, type TileType } from '../catalog/tiles';
+import { entryFit, fitsFor, hexNeeds, type Fit } from '../state/fitsHere';
 import { useEditor } from '../state/editorStore';
 import { TileThumbnail } from './HexTile';
 import { systemOf } from '../state/document';
@@ -17,18 +17,22 @@ export function Palette() {
   const doc = useEditor((s) => s.doc);
   const targetHex = useEditor((s) => s.targetHex);
   const activeLevel = useEditor((s) => s.activeLevel);
-  // "Fits here": with an empty hex picked, the tiles that connect to the track ends around it, whatever the track
-  // filter says (flex track still counts), simplest first.
-  const fits = useMemo(() => {
-    if (!targetHex) return null;
-    const all = fitsFor(system, hexNeeds(system, doc, targetHex, activeLevel));
-    return all
-      .filter((f) => flexTrack || !usesFlex(system, tileType(system, f.typeId)))
-      .sort((a, b) => simplestFirst(system, tileType(system, a.typeId), tileType(system, b.typeId)));
-  }, [system, doc, targetHex, activeLevel, flexTrack]);
+  // "Fits here": with an empty hex picked, the usual tabs show only the tiles that connect to the track ends around it.
+  const fits = useMemo(
+    () => (targetHex ? fitsFor(system, hexNeeds(system, doc, targetHex, activeLevel)) : null),
+    [system, doc, targetHex, activeLevel],
+  );
   const hasFlex = useMemo(() => system.tiles.some((t) => usesFlex(system, t)), [system]);
-  const tabs = useMemo(() => paletteTabs(system, { tracks: trackFilter, flex: flexTrack }), [system, trackFilter, flexTrack]);
-  const [chosen, setChosen] = useState<PaletteTabId>(tabs[0].id);
+  const tabs = useMemo(
+    () =>
+      paletteTabs(system, {
+        tracks: trackFilter,
+        flex: flexTrack,
+        only: fits ? new Set(fits.map((f) => f.typeId)) : undefined,
+      }),
+    [system, trackFilter, flexTrack, fits],
+  );
+  const [chosen, setChosen] = useState<PaletteTabId>('straight');
   // A filter can empty the chosen tab; the first one stands in until it has tiles again.
   const active = tabs.find((tab) => tab.id === chosen) ?? tabs[0];
 
@@ -40,7 +44,6 @@ export function Palette() {
             <button
               key={f}
               aria-pressed={trackFilter === f}
-              disabled={fits !== null}
               onClick={() => setTrackFilter(f)}
               title={
                 f === 'all'
@@ -59,9 +62,17 @@ export function Palette() {
           </label>
         )}
       </div>
-      {fits ? (
-        <FitsList fits={fits} onShowAll={() => pickHex(null)} onPlace={placeFit} startDrag={startPaletteDrag} />
-      ) : (
+      {fits && (
+        <div className="palette-fits-header" role="status">
+          <span>
+            Fits here <span className="count">{tabs.reduce((n, tab) => n + tab.count, 0)}</span>
+          </span>
+          <button onClick={() => pickHex(null)} title="Back to every tile (or click elsewhere on the layout)">
+            Show all
+          </button>
+        </div>
+      )}
+      {active ? (
         <>
           <div className="palette-tabs" role="tablist">
             {tabs.map((tab) => (
@@ -84,78 +95,60 @@ export function Palette() {
                 {group.section && <h3 className="palette-section">{group.section}</h3>}
                 <ul>
                   {group.tiles.map((t) => (
-                    <li
+                    <PaletteItem
                       key={t.id}
-                      className="palette-item"
-                      title={`${t.name}: drag onto the layout${t.companionId ? ' (F mirrors it)' : ''}`}
-                      onPointerDown={(e) => {
-                        if (e.button !== 0) return;
-                        e.preventDefault();
-                        startPaletteDrag(t.id, { x: e.clientX, y: e.clientY });
-                      }}
-                    >
-                      <TileThumbnail tile={t} />
-                      <span>{t.name}</span>
-                    </li>
+                      tile={t}
+                      fit={fits ? entryFit(fits, t) : undefined}
+                      onPlace={placeFit}
+                      startDrag={startPaletteDrag}
+                    />
                   ))}
                 </ul>
               </section>
             ))}
           </div>
         </>
+      ) : (
+        <p className="palette-empty">
+          No tile joins the track here with these filters (try All tracks or flex track on, or the ends can't be met at
+          once).
+        </p>
       )}
     </nav>
   );
 }
 
-/** The tiles that fit the picked hex, each in the rotation it fits: a click puts it there, a drag works as usual. */
-function FitsList({
-  fits,
-  onShowAll,
+/**
+ * A palette entry. Normally a drag puts the tile on the layout. With a hex picked ("fits here") it shows the hand and
+ * rotation that fits there: a click puts it on the hex, a drag starts turned that way.
+ */
+function PaletteItem({
+  tile,
+  fit,
   onPlace,
   startDrag,
 }: {
-  fits: Fit[];
-  onShowAll: () => void;
+  tile: TileType;
+  fit: Fit | undefined;
   onPlace: (fit: Fit) => void;
-  startDrag: (typeId: string, pointer: { x: number; y: number }, rotation: number) => void;
+  startDrag: (typeId: string, pointer: { x: number; y: number }, rotation?: number) => void;
 }) {
   const system = useEditor((s) => systemOf(s.doc));
+  const shown = fit ? tileType(system, fit.typeId) : tile;
+  const mirror = shown.companionId ? ' (F mirrors it)' : '';
   return (
-    <section aria-label="Fits here">
-      <div className="palette-fits-header">
-        <span>
-          Fits here <span className="count">{fits.length}</span>
-        </span>
-        <button onClick={onShowAll} title="Back to every tile (or click elsewhere on the layout)">
-          Show all
-        </button>
-      </div>
-      {fits.length === 0 ? (
-        <p className="palette-empty">No tile joins the track here (flex track is off, or the ends can't be met at once).</p>
-      ) : (
-        <ul>
-          {fits.map((f) => {
-            const t = tileType(system, f.typeId);
-            return (
-              <li
-                key={`${f.typeId}:${f.rotation}`}
-                className="palette-item"
-                title={`${t.name}: click to put it here`}
-                onPointerDown={(e) => {
-                  if (e.button !== 0) return;
-                  e.preventDefault();
-                  startDrag(f.typeId, { x: e.clientX, y: e.clientY }, f.rotation);
-                }}
-                onClick={() => onPlace(f)}
-              >
-                <TileThumbnail tile={t} rotation={f.rotation} />
-                <span>{t.name}</span>
-              </li>
-            );
-          })}
-        </ul>
-      )}
-    </section>
+    <li
+      className="palette-item"
+      title={fit ? `${shown.name}: click to put it here${mirror}` : `${shown.name}: drag onto the layout${mirror}`}
+      onPointerDown={(e) => {
+        if (e.button !== 0) return;
+        e.preventDefault();
+        startDrag(shown.id, { x: e.clientX, y: e.clientY }, fit?.rotation);
+      }}
+      onClick={fit ? () => onPlace(fit) : undefined}
+    >
+      <TileThumbnail tile={shown} rotation={fit?.rotation} />
+      <span>{shown.name}</span>
+    </li>
   );
 }

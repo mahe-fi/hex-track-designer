@@ -39,6 +39,10 @@ describe.each(TEST_SYSTEMS)('palette, $name', (sys) => {
     }
   });
 
+  it('shows nothing when no tile is listed', () => {
+    expect(paletteTabs(system, { ...ALL, only: new Set() })).toEqual([]);
+  });
+
   it('hides tiles with flex track when flex track is off', () => {
     const shown = paletteTabs(system, { tracks: 'all', flex: false }).flatMap((tab) => ids(tab)!);
     expect(shown.filter((id) => usesFlex(system, tileType(system, id)))).toEqual([]);
@@ -82,6 +86,12 @@ describe('palette, KATO N', () => {
     expect(trackCount(kato, tileType(kato, 'crossover-parallel-L'))).toBe(3);
     expect(trackCount(kato, tileType(kato, 'turnout4-L'))).toBe(1);
     expect(trackCount(kato, tileType(kato, 'turnout4-parallel-L'))).toBe(2);
+  });
+
+  it('shows only the listed tiles, a left/right pair as its original when either hand is listed, and no scenery', () => {
+    const tabs = paletteTabs(kato, { ...ALL, only: new Set(['turnout4-R', 'straight']) });
+    expect(tabs.flatMap((t) => ids(t))).toEqual(['straight', 'turnout4-L']);
+    expect(tabs.map((t) => t.count)).toEqual([1, 1]);
   });
 
   it('has no flex track', () => {

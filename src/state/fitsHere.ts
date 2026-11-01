@@ -68,3 +68,11 @@ export function fitsFor(system: TrackSystem, needs: HexNeeds, candidates: readon
       .map((rotation) => ({ typeId: t.id, rotation })),
   );
 }
+
+/**
+ * The fit to use for a palette entry, which shows a left/right pair as one tile: the tile's own first fit, else its
+ * mirror image's. Undefined when neither hand fits.
+ */
+export function entryFit(fits: readonly Fit[], tile: TileType): Fit | undefined {
+  return fits.find((f) => f.typeId === tile.id) ?? fits.find((f) => f.typeId === tile.companionId);
+}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { fitsFor, hexNeeds } from './fitsHere';
+import { entryFit, fitsFor, hexNeeds } from './fitsHere';
 import type { PlacedTile } from './layout';
 import { tilePorts, tileType } from '../catalog/tiles';
 import { KATO_N, ROKUHAN_Z } from '../testing/systems';
@@ -53,6 +53,20 @@ describe('fits here, KATO N', () => {
       expect(ports, f.typeId).toEqual(expect.arrayContaining([{ edge: 3, offset: 0 }, { edge: 0, offset: 0 }]));
     }
     expect(fits).toContainEqual({ typeId: 'straight', rotation: 0 });
+  });
+});
+
+describe('fits here, palette entries, KATO N', () => {
+  // The palette shows a left/right pair as its original; its entry uses whichever hand fits.
+  const left = tileType(kato, 'turnout4-L');
+  const right = tileType(kato, 'turnout4-R');
+
+  it('uses the tile itself when it fits, else its mirror image', () => {
+    expect(right.companionId).toBe('turnout4-L');
+    const both = [{ typeId: 'turnout4-R', rotation: 3 }, { typeId: 'turnout4-L', rotation: 1 }];
+    expect(entryFit(both, left)).toEqual({ typeId: 'turnout4-L', rotation: 1 });
+    expect(entryFit([{ typeId: 'turnout4-R', rotation: 3 }], left)).toEqual({ typeId: 'turnout4-R', rotation: 3 });
+    expect(entryFit([{ typeId: 'straight', rotation: 0 }], left)).toBeUndefined();
   });
 });
 
