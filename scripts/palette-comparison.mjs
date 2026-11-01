@@ -82,6 +82,22 @@ const EXTRA_CSS = {
   `,
 };
 
+/**
+ * The PDF's colours, as `src/export/drawing.ts` writes them, and their drafting counterparts. The PDF is for paper, so
+ * it has one palette whatever the screen's mode.
+ */
+const PDF_COLOURS = {
+  current: {},
+  drafting: {
+    'fill="#fdc690" stroke="#222"': 'fill="#fbfaf6" stroke="#39424b"',
+    'fill="#c9c3ef" stroke="#222"': 'fill="#d9e6f6" stroke="#39424b"',
+    'stroke="#8f8a88"': 'stroke="#454b52"',
+    'stroke="#c9bfbc"': 'stroke="#aeb5bd"',
+    'stroke="#222"': 'stroke="#1d2228"',
+    'fill="#1a1a1a"': 'fill="#1b2026"',
+  },
+};
+
 const tile = (id, typeId, q, r, rotation = 0, level = 0) => ({ id, typeId, q, r, rotation, level });
 
 /**
@@ -123,11 +139,40 @@ async function clickHex(page, q, r) {
   await page.mouse.click(p.x, p.y);
 }
 
+/**
+ * The PDF's layout drawing in each of PDF_COLOURS, in colour and in grey (as a black-and-white printer gives it), drawn
+ * by the app's own layoutSvg with the ramp tiles numbered as the PDF numbers them.
+ */
+async function pdfDrawings(server, browser) {
+  const { layoutSvg } = await server.ssrLoadModule('/src/export/drawing.ts');
+  const { findTrackSystem } = await server.ssrLoadModule('/src/systems/index.ts');
+  const labels = new Map(LAYOUT.ramps[0].tileIds.map((id, i) => [id, `A${i + 1}`]));
+  const { svg } = layoutSvg(findTrackSystem('kato-n'), LAYOUT.tiles, labels);
+  const recolour = (map) => Object.entries(map).reduce((text, [from, to]) => text.replaceAll(from, to), svg);
+  const sized = (text) => text.replace(/width="[\d.]+mm" height="[\d.]+mm"/, 'width="520"');
+  const panel = (caption, text, grey) =>
+    `<figure style="margin:0"><figcaption style="font:15px sans-serif;color:#333;margin-bottom:6px">${caption}</figcaption>` +
+    `<div style="background:#fff;border:1px solid #bbb;padding:16px;${grey ? 'filter:grayscale(1)' : ''}">${sized(text)}</div></figure>`;
+  const panels = Object.entries(PDF_COLOURS).flatMap(([name, map]) => [
+    panel(`${name}, colour`, recolour(map), false),
+    panel(`${name}, printed in grey`, recolour(map), true),
+  ]);
+  const page = await browser.newPage({ viewport: { width: 1400, height: 1000 } });
+  await page.setContent(
+    `<html><body style="margin:0;background:#f4f4f4"><div id="f" style="display:inline-grid;grid-template-columns:auto auto;` +
+      `gap:20px;padding:20px">${panels.join('')}</div></body></html>`,
+  );
+  await page.locator('#f').screenshot({ path: new URL('pdf.png', OUT).pathname });
+  await page.close();
+  console.log('wrote pdf');
+}
+
 async function main() {
   const server = await createServer({ server: { port: PORT, strictPort: true }, logLevel: 'error' });
   await server.listen();
   const browser = await firefox.launch();
   try {
+    await pdfDrawings(server, browser);
     for (const [name, vars] of Object.entries(PALETTES)) {
       const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
       await page.addInitScript((text) => window.localStorage.setItem('hex-trak-designer/layout', text), JSON.stringify(LAYOUT));

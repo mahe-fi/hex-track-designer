@@ -58,6 +58,23 @@ Birch-plywood tiles on a dark slate ground, sage for level 1, dark track bed wit
 
 ![Workbench palette, close up](palette/workbench-close.png)
 
+## PDF
+
+The PDF's layout drawing has its own colours (in `src/export/drawing.ts`), and stays light in either screen mode, as it
+is for paper. Below is the app's own drawing of the same layout, as the PDF prints it (ramp tiles numbered A1–A4, no
+grid, selection or end marks), in the current colours and in drafting colours, each also in grey as a black-and-white
+printer gives it.
+
+![The PDF drawing in each palette, in colour and in grey](palette/pdf.png)
+
+- **Current:** in grey the peach tiles turn mid-grey, so the grey track has little contrast, and level 1 can hardly be
+  told from level 0.
+- **Drafting:** the dark track stands out on near-white in colour and in grey, and the pages use far less ink.
+  Level 1 is faint in grey; a stronger blue for the PDF (around `#c8d9ef`) would help.
+
+PDF colours for drafting: tile `#fbfaf6`, level 1 `#d9e6f6`, outline `#39424b`, bed `#454b52`, rails `#aeb5bd`, joints
+`#1d2228`, labels `#1b2026`.
+
 ## Values
 
 Variables in `:root` of `src/index.css`. The panel, text and notice colours change little; the canvas carries the look.
@@ -84,8 +101,6 @@ Variables in `:root` of `src/index.css`. The panel, text and notice colours chan
 
 ## Not shown here
 
-- **The PDF** has its own colours in `src/export/drawing.ts` (peach and lavender hexes, grey track); it follows whichever
-  palette is chosen.
 - **Printed (flex) track** gets a colour of its own in milestone Z.6 (`z-scale` branch); a teal-green such as `#2b8a7e`
   would suit either candidate.
 - **The steep-ramp mustard** (`#b58900`) is easier to tell from the open-end orange than the current colour, but is a
