@@ -259,7 +259,7 @@ src/
              build them), recipes, tiles.json with
              68 tiles including a trackless scenery tile and right-hand variants as mirrorOf),
              rokuhanZ/ (Rokuhan Z, option B: the same parts, printed curves as R016 flex track on a named guide,
-             tiles.json with 21 tiles)
+             tiles.json with 53 tiles)
   geometry/  grid.ts (a system's hex size, lane spacing, lane limit, snap tolerance), hex.ts (axial coords, pixel <-> hex,
              rotation about a hex, bounds), pose.ts (poses, line/arc/shift segments), ports.ts (edge + lane offset),
              track.ts (turtle builder from a piece table, sampling), primitives.ts (placements, mirroring, start pose,

@@ -16,8 +16,11 @@ const parts: TrackSystemParts = {
   categories: [
     { id: 'straight', label: 'Straight' },
     { id: 'curve', label: 'Curves' },
+    { id: 'curve-combo', label: 'Curve combos' },
     { id: 'lane-change', label: 'Lane change' },
+    { id: 's-track-combo', label: 'S-track combos' },
     { id: 'turnout', label: 'Turnouts' },
+    { id: 'turnout-combo', label: 'Turnout combos' },
     { id: 'crossover', label: 'Crossover' },
     { id: 'scenery', label: 'Scenery' },
   ],

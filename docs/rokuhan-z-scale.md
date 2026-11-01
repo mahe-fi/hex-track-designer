@@ -386,6 +386,13 @@ conflicts resolved in `z-scale` first (AGENTS.md, Git workflow).
   ✔ Done 2026-11-01, in `src/systems/rokuhanZ/`. Decisions: option B, three lanes; the first catalog recommended by the
   research (Z001, Z002, Z007, Z009, Z013, Z022, Z027, Z052–Z055, Z116–Z119, Z124/Z125, Z138/Z139, Z150) plus a scenery
   tile, 21 in all; the R165.5 inner curves stay in until the test fit (Z.2) says otherwise; Classic Track numbers.
+  Widened in Z.5 (2026-11-01) to KATO's kinds of combination wherever Rokuhan has them: 53 tiles, 36 of them in 18
+  left/right pairs. Added: double, triple and outer-lane straights; single R215.5 and R165.5 curves; curves with
+  parallel straights; R215.5 opposite R190.5, and a double curve with a curve opposite; the lane-change curve with an
+  outer straight; double S-track, S-track with a straight or a curve; turnouts with a parallel straight, from the outer
+  lane with a straight, and with an S-track; the double crossover with a straight or an R165.5 curve on the third lane
+  (research tiles Z003–Z006, Z008, Z010–Z012, Z020, Z021, Z026, Z032–Z035, Z060, Z061, Z069–Z072, Z079, Z080,
+  Z120–Z123, Z136, Z137, Z151–Z153). The palette gets combo tabs as KATO's has; Z.6 reorganises it.
   - *Printed curves* are R016 flex track, one per curve, laid bent on a printed guide; the parts list counts R016 packs and
     lists the guides by shape (R165.5, R190.5 and R215.5 60°, and S43.3 + R165.5 60° for the lane-change curve in either
     hand).
