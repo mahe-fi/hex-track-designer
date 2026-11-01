@@ -97,6 +97,14 @@ export function usesFlex(system: TrackSystem, t: TileType): boolean {
   return facts(system, t).flex;
 }
 
+/** Simplest first: fewer pieces, then a wider tightest curve (straight track first). Ties keep their order. */
+export function simplestFirst(system: TrackSystem, a: TileType, b: TileType): number {
+  const fa = facts(system, a);
+  const fb = facts(system, b);
+  if (fa.pieces !== fb.pieces) return fa.pieces - fb.pieces;
+  return fa.minRadius === fb.minRadius ? 0 : fb.minRadius > fa.minRadius ? 1 : -1;
+}
+
 /** Whether a tile passes the track filter; scenery tiles always do. */
 function passesTracks(tracks: number, filter: TrackFilter): boolean {
   if (filter === 'all' || tracks === 0) return true;
@@ -116,7 +124,7 @@ export function paletteTabs(system: TrackSystem, options: PaletteOptions): Palet
   return PALETTE_TABS.map(({ id, label }) => {
     const inTab = shown
       .filter(({ f }) => f.tab === id)
-      .sort((a, b) => a.f.pieces - b.f.pieces || b.f.minRadius - a.f.minRadius || a.index - b.index);
+      .sort((a, b) => simplestFirst(system, a.tile, b.tile) || a.index - b.index);
     // No section first, then the system's order; any section it doesn't list comes last.
     const rank = (s: string | undefined) => (s === undefined ? -1 : sectionOrder.includes(s) ? sectionOrder.indexOf(s) : sectionOrder.length);
     const sections = [...new Set(inTab.map(({ f }) => f.section))].sort((x, y) => rank(x) - rank(y));

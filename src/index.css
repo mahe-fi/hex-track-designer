@@ -601,6 +601,43 @@ body {
   pointer-events: none;
 }
 
+/* The empty hex picked for "fits here". */
+.fit-target {
+  fill: var(--select);
+  fill-opacity: 0.12;
+  stroke: var(--select);
+  stroke-width: 3;
+  stroke-dasharray: 8 6;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+
+.palette-fits-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.palette-fits-header button {
+  padding: 3px 8px;
+  font: inherit;
+  font-weight: normal;
+  border: 1px solid var(--panel-border);
+  border-radius: 6px;
+  background: var(--control);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.palette-empty {
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
 .end-open,
 .end-mismatch {
   stroke-width: 4;

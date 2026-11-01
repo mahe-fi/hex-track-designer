@@ -4,6 +4,7 @@ import { hexToPixel, type Axial } from '../geometry/hex';
 import { KATO_N } from '../systems/katoN';
 import type { TrackSystem } from '../systems/types';
 import type { TrackFilter } from '../catalog/palette';
+import { hexNeeds, type Fit } from './fitsHere';
 import type { Point } from '../geometry/pose';
 import { DEFAULT_VIEW, fitView, zoomAt, type Size, type View } from './view';
 import { cleanName, emptyDoc, readDoc, systemOf, type LayoutDoc } from './document';
@@ -48,6 +49,8 @@ export interface EditorState {
   history: History<LayoutDoc>;
   /** Ids of the selected tiles, in the order they were selected. Always a connected group (see selection.ts). */
   selectedIds: string[];
+  /** An empty hex the user picked to see the tiles that fit there ("fits here"); null when none. */
+  targetHex: Axial | null;
   drag: DragState | null;
   /** The level new tiles land on, and the one a click prefers where both levels have a tile (see tileAt). */
   activeLevel: number;
@@ -65,6 +68,13 @@ export interface EditorState {
 
   /** Select exactly these tiles (none for an empty list). */
   select(ids: string[]): void;
+  /**
+   * Click on an empty hex: clears the selection, and picks the hex for "fits here" when open track ends on the active
+   * level face it (otherwise picks nothing). Null clears the pick.
+   */
+  pickHex(hex: Axial | null): void;
+  /** Put a tile that fits on the picked hex, on the active level, and select it. */
+  placeFit(fit: Fit): void;
   /**
    * Add a tile to the selection, or take it out if it's already in (Shift-click). Ignored when the selection would
    * stop being connected: a tile that doesn't border it, or one whose removal would split it.
@@ -92,7 +102,7 @@ export interface EditorState {
    */
   moveSelectionLevel(step: 1 | -1): void;
   /** Start dragging a new tile from the palette, onto the active level. */
-  startPaletteDrag(typeId: string, pointer: Point): void;
+  startPaletteDrag(typeId: string, pointer: Point, rotation?: number): void;
   /**
    * Start dragging a placed tile. If it's selected, the whole selection comes along; otherwise it alone is
    * selected and dragged. The tiles move, or with `copy` copies are dragged and the originals stay put.
@@ -176,6 +186,7 @@ export const useEditor = create<EditorState>((set, get) => {
     doc: emptyDoc(KATO_N),
     history: emptyHistory(),
     selectedIds: [],
+    targetHex: null,
     drag: null,
     activeLevel: 0,
     clipboard: null,
@@ -186,7 +197,21 @@ export const useEditor = create<EditorState>((set, get) => {
     partsOpen: false,
     notice: null,
 
-    select: (ids) => set({ selectedIds: ids }),
+    select: (ids) => set({ selectedIds: ids, targetHex: null }),
+
+    pickHex: (hex) => {
+      const { doc, activeLevel } = get();
+      const open = hex && hexNeeds(systemOf(doc), doc, hex, activeLevel).required.length > 0;
+      set({ selectedIds: [], targetHex: open ? hex : null });
+    },
+
+    placeFit: ({ typeId, rotation }) => {
+      const { doc, targetHex, activeLevel } = get();
+      if (!targetHex) return;
+      const tiles = paletteDrag(typeId, activeLevel).map((t) => ({ ...t, rotation }));
+      const dropped = drop(systemOf(doc), doc, { tiles, pointer: { x: 0, y: 0 }, hex: targetHex });
+      if (dropped) commit(dropped.layout, { selectedIds: dropped.ids, targetHex: null });
+    },
 
     toggleSelected: (id) => {
       const next = toggledSelection(get().doc, get().selectedIds, id);
@@ -227,9 +252,10 @@ export const useEditor = create<EditorState>((set, get) => {
 
     closeMenu: () => set({ menu: null }),
 
-    setActiveLevel: (activeLevel) => set({ activeLevel }),
+    // What fits a hex depends on the level, so a pick doesn't carry over.
+    setActiveLevel: (activeLevel) => set({ activeLevel, targetHex: null }),
 
-    toggleActiveLevel: () => set({ activeLevel: (get().activeLevel + 1) % LEVELS.length }),
+    toggleActiveLevel: () => set({ activeLevel: (get().activeLevel + 1) % LEVELS.length, targetHex: null }),
 
     moveSelectionLevel: (step) => {
       const { doc, selectedIds } = get();
@@ -240,8 +266,11 @@ export const useEditor = create<EditorState>((set, get) => {
       commit(moveGroupToLevel(doc, selectedIds, level), { activeLevel: level });
     },
 
-    startPaletteDrag: (typeId, pointer) =>
-      set({ drag: { tiles: paletteDrag(typeId, get().activeLevel), pointer, hex: null }, selectedIds: [] }),
+    startPaletteDrag: (typeId, pointer, rotation = 0) =>
+      set({
+        drag: { tiles: paletteDrag(typeId, get().activeLevel).map((t) => ({ ...t, rotation })), pointer, hex: null },
+        selectedIds: [],
+      }),
 
     startTileDrag: (id, pointer, copy) => {
       const { doc, selectedIds } = get();
@@ -249,7 +278,7 @@ export const useEditor = create<EditorState>((set, get) => {
       if (!anchor) return;
       const ids = selectedIds.includes(id) ? selectedIds : [id];
       const group = doc.tiles.filter((t) => ids.includes(t.id));
-      set({ drag: { tiles: layoutDrag(group, anchor, copy, doc.ramps), pointer, hex: null }, selectedIds: ids });
+      set({ drag: { tiles: layoutDrag(group, anchor, copy, doc.ramps), pointer, hex: null }, selectedIds: ids, targetHex: null });
     },
 
     updateDrag: (pointer, hex) => {
@@ -261,7 +290,7 @@ export const useEditor = create<EditorState>((set, get) => {
       const dropped = drop(systemOf(get().doc), get().doc, get().drag);
       if (dropped) {
         const { layout, ids, ramps } = dropped;
-        commit({ ...layout, ramps: [...layout.ramps, ...ramps] }, { drag: null, selectedIds: ids });
+        commit({ ...layout, ramps: [...layout.ramps, ...ramps] }, { drag: null, selectedIds: ids, targetHex: null });
       } else set({ drag: null });
     },
 
@@ -344,14 +373,14 @@ export const useEditor = create<EditorState>((set, get) => {
 
     loadDoc: (data) => {
       const { doc, dropped } = readDoc(data);
-      commit(doc, { selectedIds: [], drag: null });
+      commit(doc, { selectedIds: [], targetHex: null, drag: null });
       return dropped;
     },
 
     newLayout: (system) => {
       const { doc } = get();
       const fresh = !system || system.id === doc.systemId ? { ...doc, name: '', tiles: [], ramps: [] } : emptyDoc(system);
-      commit(fresh, { selectedIds: [], drag: null });
+      commit(fresh, { selectedIds: [], targetHex: null, drag: null });
     },
 
     undo: () => restore(undo(get().history, get().doc)),

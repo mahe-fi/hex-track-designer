@@ -42,7 +42,7 @@ export type RampHeights = ReadonlyMap<string, Pick<RampTile, 'entryEdge' | 'exit
  * Height of a tile's surface at an edge, in mm above level 0: its level's height, or on a ramp the track height at its
  * entry or exit edge, and halfway between at the other edges (there's no track there, so only the rough height counts).
  */
-function heightAt(system: TrackSystem, t: PlacedTile, e: Edge, ramps: RampHeights): number {
+export function heightAt(system: TrackSystem, t: PlacedTile, e: Edge, ramps: RampHeights): number {
   const r = ramps.get(t.id);
   if (!r) return t.level * system.sizes.levelSpacing;
   if (e === r.entryEdge) return r.entryHeight;

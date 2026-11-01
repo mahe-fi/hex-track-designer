@@ -21,7 +21,7 @@ function dropNew(typeId: string, q: number, r: number, rotateSteps = 0) {
 }
 
 describe('editor store', () => {
-  beforeEach(() => useEditor.setState({ doc: emptyDoc(system), selectedIds: [], clipboard: null, menu: null, drag: null, view: DEFAULT_VIEW, canvasSize: { width: 800, height: 600 }, history: emptyHistory(), notice: null, activeLevel: 0 }));
+  beforeEach(() => useEditor.setState({ doc: emptyDoc(system), selectedIds: [], clipboard: null, menu: null, drag: null, view: DEFAULT_VIEW, canvasSize: { width: 800, height: 600 }, history: emptyHistory(), notice: null, activeLevel: 0, targetHex: null }));
 
   describe('new layout', () => {
     it('keeps the build options and grade limit in the same track system', () => {
@@ -48,6 +48,39 @@ describe('editor store', () => {
       s().undo();
       expect(s().doc.systemId).toBe(KATO_N.id);
       expect(s().doc.tiles.map((t) => t.typeId)).toEqual(['straight']);
+    });
+  });
+
+  describe('fits here', () => {
+    it('picks an empty hex only when an open track end faces it on the active level', () => {
+      dropNew('straight', 0, 0); // open ends on its west and east edges
+      s().pickHex({ q: 1, r: 0 });
+      expect(s().targetHex).toEqual({ q: 1, r: 0 });
+      expect(s().selectedIds).toEqual([]);
+      s().pickHex({ q: 3, r: 3 });
+      expect(s().targetHex).toBeNull();
+      s().pickHex({ q: 1, r: 0 });
+      s().setActiveLevel(1);
+      expect(s().targetHex).toBeNull();
+    });
+
+    it('puts a fitting tile on the picked hex as one undo step, selects it and drops the pick', () => {
+      dropNew('straight', 0, 0);
+      s().pickHex({ q: 1, r: 0 });
+      s().placeFit({ typeId: 'curve-r216', rotation: 0 });
+      const placed = s().doc.tiles[1];
+      expect(placed).toMatchObject({ typeId: 'curve-r216', q: 1, r: 0, rotation: 0, level: 0 });
+      expect(s().selectedIds).toEqual([placed.id]);
+      expect(s().targetHex).toBeNull();
+      s().undo();
+      expect(s().doc.tiles).toHaveLength(1);
+    });
+
+    it('drops the pick when tiles are selected', () => {
+      dropNew('straight', 0, 0);
+      s().pickHex({ q: 1, r: 0 });
+      s().select([s().doc.tiles[0].id]);
+      expect(s().targetHex).toBeNull();
     });
   });
 
