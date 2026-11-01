@@ -1,7 +1,7 @@
 import type { RampSpacer, RampState } from '../state/ramps';
 
 // What to make for the ramps (docs/multi-level.md §2.6, §4): every ramp tile is a plain base tile (the scenery tile)
-// with a spacer under each of its tracks. Spacers are made to measure, so they're listed one by one, tile by tile.
+// with a spacer under each climbing track, and a flat one under level track on the upper level. Spacers are made to measure, so they're listed one by one, tile by tile.
 
 /** A height in mm as shown: rounded to 0.1 mm (docs/multi-level.md §2.3). */
 export const formatMm = (mm: number) => `${+mm.toFixed(1)} mm`;
@@ -24,15 +24,16 @@ export type RampPartsList =
 /** Everything to make for the ramps. */
 export interface RampParts {
   ramps: RampPartsList[];
-  /** Base tiles (one per ramp tile) and spacers (one per track), over the working ramps. */
+  /** Base tiles (one per ramp tile) and spacers (see RampTile.spacers), over the working ramps. */
   baseTiles: number;
   spacers: number;
 }
 
 /**
  * A spacer's name for the parts list: its shape and size, and for curves and S-tracks which way it turns or shifts
- * going uphill (left and right ones are mirror images). E.g. "Straight 248 mm", "Curve R249, turns left".
- * A lane-change curve is named by its tightest radius.
+ * going uphill (left and right ones are mirror images). E.g. "Straight 248 mm", "Curve R249, turns left". A flat
+ * spacer, under level track, has no hand: it serves either way round. A lane-change curve is named by its tightest
+ * radius.
  */
 export function spacerName(s: RampSpacer): string {
   const turns = s.shape === 'curve' || s.shape === 'lane-curve';
@@ -69,7 +70,9 @@ export function rampParts(states: readonly RampState[]): RampParts {
  * only, as the PDF's built-in fonts can't show arrows.
  */
 export function rampTileText(letter: string, index: number, spacers: readonly SpacerPart[]): string {
-  const parts = spacers.map((s) => `${s.name}: ${formatMm(s.baseHeight)} to ${formatMm(s.topHeight)}`);
+  const parts = spacers.map((s) =>
+    s.baseHeight === s.topHeight ? `${s.name}: flat, ${formatMm(s.baseHeight)}` : `${s.name}: ${formatMm(s.baseHeight)} to ${formatMm(s.topHeight)}`,
+  );
   return `${letter}${index + 1}  base tile + ${spacers.length === 1 ? 'spacer' : `${spacers.length} spacers`} ${parts.join('; ')}`;
 }
 

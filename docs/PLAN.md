@@ -399,6 +399,11 @@ primitives lay, so new tiles need no BOM changes.
 - **3.5 Level supports.** ✔ Done 2026-10-26 (draft §2.7): a raised tile stands on six hexagonal posts of its own (50 mm,
   8 mm sides), in sockets in the tile corners, on a tile below. The parts list counts the posts, and the parts list and
   status line flag raised tiles with nothing under them. A catalog test keeps every track clear of the posts.
+- **3.6 Level track on ramp tiles.** ✔ Done 2026-11-01 (draft §2.2, §2.6): a ramp tile can carry level track beside the
+  climbing track, such as a straight + curve tile whose straight climbs while its curve stays level, or double track
+  with one track climbing. A track climbs when it runs the whole ramp from track on one level to track on another; the
+  others stay on the level their ends meet (the low one when they meet none), the upper level on a flat full-height
+  spacer. Level track may leave through a side edge. Connections compare heights per track end, not per tile edge.
 
 **Phase 4**
 

@@ -1,7 +1,7 @@
 import { distinctRotations, tilePorts, type TileType } from '../catalog/tiles';
 import { hexKey, neighbor, oppositeEdge, type Axial, type Edge } from '../geometry/hex';
 import { matingPort, portKey, type Port } from '../geometry/ports';
-import { checkConnections, heightAt } from './connections';
+import { checkConnections, heightsAt, portHeight } from './connections';
 import { overlappingIds } from './layout';
 import { HEIGHT_TOLERANCE, rampStates, rampTilesById, type RampLayout } from './ramps';
 import type { TrackSystem } from '../systems/types';
@@ -36,12 +36,12 @@ export function hexNeeds(system: TrackSystem, layout: RampLayout, hex: Axial, le
   const target = hexKey(hex);
   const required = checkConnections(system, layout.tiles, ramps)
     .filter((e) => e.status === 'open' && hexKey(neighbor(e.hex, e.port.edge)) === target)
-    .filter((e) => atHeight(heightAt(system, byId.get(e.tileId)!, e.port.edge, ramps)))
+    .filter((e) => atHeight(portHeight(system, byId.get(e.tileId)!, e.port, ramps)))
     .map((e) => matingPort(e.port));
   const parked = overlappingIds(layout.tiles);
   const closedEdges = ([0, 1, 2, 3, 4, 5] as Edge[]).filter((e) => {
     const n = hexKey(neighbor(hex, e));
-    return layout.tiles.some((t) => !parked.has(t.id) && hexKey(t) === n && atHeight(heightAt(system, t, oppositeEdge(e), ramps)));
+    return layout.tiles.some((t) => !parked.has(t.id) && hexKey(t) === n && heightsAt(system, t, oppositeEdge(e), ramps).some(atHeight));
   });
   // An open end faces the hex from a neighbour, so that edge is closed too: no other ports may go there.
   for (const p of required) if (!closedEdges.includes(p.edge)) closedEdges.push(p.edge);

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { billOfMaterials, bomText } from './aggregate';
-import { rampParts, rampPartsText, spacerName, type RampParts } from './rampParts';
+import { rampParts, rampPartsText, rampTileText, spacerName, type RampParts } from './rampParts';
 import { partsRows } from '../export/pages';
 import { rampStates, type RampSpacer } from '../state/ramps';
 import type { PlacedTile } from '../state/layout';
@@ -96,5 +96,28 @@ describe('ramp parts, KATO N', () => {
     }
     const noRamps: RampParts = { ramps: [], baseTiles: 0, spacers: 0 };
     expect(partsRows(bom, {}, { ramps: noRamps }).some((r) => r.kind === 'heading' && r.text === 'Ramp parts')).toBe(false);
+  });
+});
+
+describe('ramp parts with level track on the tile, KATO N', () => {
+  it('lists a flat spacer for level track on the upper level, and none for level track on the base', () => {
+    // Double straight on one tile: lane 0 climbs from a level 0 straight to a level 1 double straight; lane +1 runs
+    // from a level 1 offset straight to it, so it stays on level 1, 60 mm above the base.
+    const tiles = [
+      tile('g', -1),
+      tile('u', -1, 'straight-offset', 1),
+      tile('d', 0, 'straight-double'),
+      tile('east', 1, 'straight-double', 1),
+    ];
+    const parts = rampParts(rampStates(system, { tiles, ramps: [{ id: 'r', tileIds: ['d'] }], gradeLimit: 5 }));
+    expect(parts.spacers).toBe(2);
+    const ramp = parts.ramps[0];
+    expect(ramp.problem === undefined && rampTileText('A', 0, ramp.tiles[0])).toBe(
+      'A1  base tile + 2 spacers Straight 248 mm: 0 mm to 60 mm; Straight 248 mm: flat, 60 mm',
+    );
+    // With lane +1 meeting nothing at either end (a level 1 single straight to the east), it lies on the base: no spacer.
+    const single = [tile('g', -1), tile('d', 0, 'straight-double'), tile('east', 1, 'straight', 1)];
+    const base = rampParts(rampStates(system, { tiles: single, ramps: [{ id: 'r', tileIds: ['d'] }], gradeLimit: 5 }));
+    expect(base.spacers).toBe(1);
   });
 });

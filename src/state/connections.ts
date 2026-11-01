@@ -36,23 +36,40 @@ function portsOf(system: TrackSystem, t: PlacedTile): Port[] {
 }
 
 /** Ramp tiles' edges and heights by tile id, as rampStates gives them. */
-export type RampHeights = ReadonlyMap<string, Pick<RampTile, 'entryEdge' | 'exitEdge' | 'entryHeight' | 'exitHeight'>>;
+export type RampHeights = ReadonlyMap<string, Pick<RampTile, 'entryEdge' | 'exitEdge' | 'entryHeight' | 'exitHeight' | 'levelPorts'>>;
 
 /**
- * Height of a tile's surface at an edge, in mm above level 0: its level's height, or on a ramp the track height at its
- * entry or exit edge, and halfway between at the other edges (there's no track there, so only the rough height counts).
+ * Height of a track end of a tile, in mm above level 0: its level's height; on a ramp tile, the height of a level
+ * track there, or of the climbing track at its entry or exit edge.
  */
-export function heightAt(system: TrackSystem, t: PlacedTile, e: Edge, ramps: RampHeights): number {
+export function portHeight(system: TrackSystem, t: PlacedTile, port: Port, ramps: RampHeights): number {
   const r = ramps.get(t.id);
   if (!r) return t.level * system.sizes.levelSpacing;
+  return r.levelPorts.get(portKey(port)) ?? edgeHeight(r, port.edge);
+}
+
+/** A ramp tile's climbing track height at an edge: at its entry or exit, halfway between elsewhere (a rough height). */
+function edgeHeight(r: Pick<RampTile, 'entryEdge' | 'exitEdge' | 'entryHeight' | 'exitHeight'>, e: Edge): number {
   if (e === r.entryEdge) return r.entryHeight;
   if (e === r.exitEdge) return r.exitHeight;
   return (r.entryHeight + r.exitHeight) / 2;
 }
 
 /**
+ * The heights a tile presents at an edge, in mm above level 0: those of its track ends there, or its rough surface
+ * height where no track crosses (its level's, or a ramp's halfway height). A ramp tile with level track beside the
+ * climbing track has more than one.
+ */
+export function heightsAt(system: TrackSystem, t: PlacedTile, e: Edge, ramps: RampHeights): number[] {
+  const r = ramps.get(t.id);
+  if (!r) return [t.level * system.sizes.levelSpacing];
+  const ends = portsOf(system, t).filter((p) => p.edge === e);
+  return ends.length > 0 ? ends.map((p) => portHeight(system, t, p, ramps)) : [edgeHeight(r, e)];
+}
+
+/**
  * Check every track end on the layout against the neighbouring tile at the same height: on the same level, or the
- * matching end of a ramp. A tile at another height is no neighbour, so an end facing only that is open. Tiles lying on
+ * matching end of a ramp (climbing or level track). A tile at another height is no neighbour, so an end facing only that is open. Tiles lying on
  * top of other tiles (see overlappingIds) are left out: they're marked as overlapping instead, and the tile underneath
  * is checked.
  */
@@ -63,13 +80,14 @@ export function checkConnections(system: TrackSystem, tiles: readonly PlacedTile
   for (const t of base) byHex.set(hexKey(t), [...(byHex.get(hexKey(t)) ?? []), t]);
   return base.flatMap((t) =>
     portsOf(system, t).map((port) => {
-      const height = heightAt(system, t, port.edge, ramps);
+      const height = portHeight(system, t, port, ramps);
+      const near = (h: number) => Math.abs(h - height) < HEIGHT_TOLERANCE;
       const facing = oppositeEdge(port.edge);
-      const other = byHex
-        .get(hexKey(neighbor(t, port.edge)))
-        ?.find((o) => Math.abs(heightAt(system, o, facing, ramps) - height) < HEIGHT_TOLERANCE);
+      const others = byHex.get(hexKey(neighbor(t, port.edge))) ?? [];
       const wanted = portKey(matingPort(port));
-      const status: EndStatus = !other ? 'open' : portsOf(system, other).some((p) => portKey(p) === wanted) ? 'connected' : 'mismatch';
+      const meets = others.some((o) => portsOf(system, o).some((p) => portKey(p) === wanted && near(portHeight(system, o, p, ramps))));
+      const blocked = others.some((o) => heightsAt(system, o, facing, ramps).some(near));
+      const status: EndStatus = meets ? 'connected' : blocked ? 'mismatch' : 'open';
       return { tileId: t.id, hex: { q: t.q, r: t.r }, port, status };
     }),
   );

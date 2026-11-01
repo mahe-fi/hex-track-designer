@@ -132,3 +132,29 @@ test('makes a ramp down from level 1, tinted by height and without the level 1 s
   await page.mouse.click(5, 300); // away from the canvas, so the selection outline doesn't hide the tints
   await page.screenshot({ path: 'test-results/ramp-down.png' });
 });
+
+test('climbs the straight of a straight + curve tile while its curve stays level', async ({ page }) => {
+  // The tile at (0,0): a curve W0 → NE0 and a straight W−1 → E+1. West: a level 0 double straight meeting both. East:
+  // a level 1 R249 curve meeting the straight. North-east: a level 0 straight meeting the curve.
+  const t = (id: string, typeId: string, q: number, r: number, rotation: number, level: number) => ({ id, typeId, q, r, rotation, level });
+  await openWithLayout(page, {
+    tiles: [
+      t('west', 'straight-double', -1, 0, 3, 0),
+      t('x', 'curve-r216-outer-straight-L', 0, 0, 0, 0),
+      t('east', 'curve-r249', 1, 0, 0, 1),
+      t('ne', 'straight', 1, -1, 2, 0),
+    ],
+  });
+  await clickHex(page, 0, 0);
+  await menu(page, 0, /^Make ramp/);
+  expect((await saved(page)).ramps).toEqual([{ id: expect.any(String), tileIds: ['x'] }]);
+  // Everything joins up: only the far ends of the west, east and north-east tiles are open, and nothing mismatches.
+  await expect(status(page)).toContainText('4 open ends');
+  await expect(status(page)).not.toContainText('mismatch');
+  await expect(status(page)).not.toContainText('broken');
+  await page.screenshot({ path: 'test-results/ramp-mixed.png' });
+  // One spacer, under the straight.
+  const table = page.getByRole('complementary', { name: 'Parts list' }).getByRole('table', { name: /Ramp A/ });
+  await expect(table.locator('tbody tr')).toHaveCount(1);
+  await expect(table.locator('tbody tr').first()).toHaveText(/A1\s*Straight 248 mm\s*0 mm\s*60 mm/);
+});

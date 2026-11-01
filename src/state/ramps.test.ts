@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { checkConnections } from './connections';
 import type { PlacedTile } from './layout';
 import {
-  chainEdges,
   chainOrder,
+  chainRuns,
   conflictIds,
   curveDrag,
   makeRamp,
@@ -37,7 +37,9 @@ const layout = (tiles: PlacedTile[], ramps: RampLayout['ramps'] = [], gradeLimit
   gradeLimit,
 });
 const ids = (tiles: PlacedTile[]) => tiles.map((t) => t.id);
-const problemOf = (r: ReturnType<typeof chainEdges>) => ('problem' in r ? r.problem : null);
+const problemOf = (r: ReturnType<typeof chainRuns>) => ('problem' in r ? r.problem : null);
+/** The edges each run goes through, tile by tile, as [tile, from edge, to edge]. */
+const runEdges = (r: ReturnType<typeof chainRuns>) => ('problem' in r ? r.problem : r.runs.map((run) => run.map((p) => [p.tile, p.from.edge, p.to.edge])));
 /** The ramp's tile ids, low end first, after making it from `selected`; or the problem. */
 const made = (tiles: PlacedTile[], selected: string[], ramps: RampLayout['ramps'] = []) => {
   const result = makeRamp(system, layout(tiles, ramps), selected);
@@ -86,7 +88,7 @@ describe('ordering a selection as a run of track', () => {
     ];
     const order = ids(chainOrder(system, [loop[3], loop[0], loop[5], loop[1], loop[4], loop[2]])!);
     expect([order, [...order].reverse()]).toContainEqual(['a', 'c1', 'c2', 'c3', 'c4', 'b']);
-    expect(problemOf(chainEdges(system, loop))).toBeNull();
+    expect(problemOf(chainRuns(system, loop))).toBeNull();
   });
 
   it('refuses track that closes into a loop, which has no ends', () => {
@@ -105,67 +107,61 @@ describe('ordering a selection as a run of track', () => {
   });
 });
 
-describe('checking a run of track', () => {
-  it('finds the edges the track runs through: W in, E out along a row of straights', () => {
-    const result = chainEdges(system, row(3));
-    expect('tiles' in result && result.tiles.map((t) => [t.entryEdge, t.exitEdge])).toEqual([
-      [3, 0],
-      [3, 0],
-      [3, 0],
+describe('following the track through a chain', () => {
+  it('follows the track W to E along a row of straights, as one run', () => {
+    expect(runEdges(chainRuns(system, row(3)))).toEqual([
+      [
+        [0, 3, 0],
+        [1, 3, 0],
+        [2, 3, 0],
+      ],
     ]);
   });
 
   it('follows the track round a curve', () => {
     // A straight at (0,0); a curve at (1,0) from W to NE (edges 3 → 5); then (2,-1), NE of the curve, a straight turned
     // twice to run SW–NE (edges 2 and 5).
-    const result = chainEdges(system, [tile('a', 0, 0), tile('b', 1, 0, 'curve-r216'), tile('c', 2, -1, 'straight', 2)]);
-    expect('tiles' in result && result.tiles.map((t) => [t.entryEdge, t.exitEdge])).toEqual([
-      [3, 0],
-      [3, 5],
-      [2, 5],
+    expect(runEdges(chainRuns(system, [tile('a', 0, 0), tile('b', 1, 0, 'curve-r216'), tile('c', 2, -1, 'straight', 2)]))).toEqual([
+      [
+        [0, 3, 0],
+        [1, 3, 5],
+        [2, 2, 5],
+      ],
     ]);
   });
 
-  it('takes double track, a single tile, and tiles on different levels', () => {
-    const double = [0, 1, 2].map((q) => tile(`d${q}`, q, 0, 'straight-double'));
-    expect(problemOf(chainEdges(system, double))).toBeNull();
-    const single = chainEdges(system, [tile('a', 0, 0, 'curve-r216')]);
-    expect('tiles' in single && [single.tiles[0].entryEdge, single.tiles[0].exitEdge]).toEqual([3, 5]);
-    expect(problemOf(chainEdges(system, [tile('a', 0, 0), tile('b', 1, 0, 'straight', 0, 1)]))).toBeNull();
+  it('finds a run per track of double track, and takes a single tile and tiles on different levels', () => {
+    const double = chainRuns(system, [0, 1, 2].map((q) => tile(`d${q}`, q, 0, 'straight-double')));
+    expect('runs' in double && double.runs.map((run) => run.length)).toEqual([3, 3]);
+    expect(runEdges(chainRuns(system, [tile('a', 0, 0, 'curve-r216')]))).toEqual([[[0, 3, 5]]]);
+    expect(problemOf(chainRuns(system, [tile('a', 0, 0), tile('b', 1, 0, 'straight', 0, 1)]))).toBeNull();
+  });
+
+  it('ends a run where its track leaves through a side edge, and starts another', () => {
+    // The curve at (1,0) leaves NE (edge 5), not E towards the third tile: runs straight + curve, then the third straight.
+    expect(runEdges(chainRuns(system, [tile('a', 0, 0), tile('b', 1, 0, 'curve-r216'), tile('c', 2, 0)]))).toEqual([
+      [
+        [0, 3, 0],
+        [1, 3, 5],
+      ],
+      [[2, 3, 0]],
+    ]);
   });
 
   it('refuses tiles that are not neighbours, or two on one hex', () => {
-    expect(problemOf(chainEdges(system, [tile('a', 0, 0), tile('b', 2, 0)]))).toBe(
+    expect(problemOf(chainRuns(system, [tile('a', 0, 0), tile('b', 2, 0)]))).toBe(
       "tile 1 (Straight) and tile 2 (Straight) don't share an edge.",
     );
-    expect(problemOf(chainEdges(system, [tile('a', 0, 0), tile('b', 1, 0), tile('c', 0, 0)]))).toBe(
+    expect(problemOf(chainRuns(system, [tile('a', 0, 0), tile('b', 1, 0), tile('c', 0, 0)]))).toBe(
       'tile 1 (Straight) and tile 3 (Straight) are on the same hex.',
     );
   });
 
   it('refuses junctions, and scenery tiles with no track', () => {
-    expect(problemOf(chainEdges(system, [tile('a', 0, 0), tile('t', 1, 0, 'turnout4-L')]))).toBe(
+    expect(problemOf(chainRuns(system, [tile('a', 0, 0), tile('t', 1, 0, 'turnout4-L')]))).toBe(
       "tile 2 (#4 turnout, left) has a turnout, crossover or wye; ramps can't.",
     );
-    expect(problemOf(chainEdges(system, [tile('a', 0, 0), tile('x', 1, 0, 'scenery')]))).toBe('tile 2 (Scenery) has no track.');
-  });
-
-  it('refuses track leaving through a side edge', () => {
-    // The curve at (1,0) leaves NE (edge 5), not E towards the third tile.
-    expect(problemOf(chainEdges(system, [tile('a', 0, 0), tile('b', 1, 0, 'curve-r216'), tile('c', 2, 0)]))).toBe(
-      'Track leaves tile 2 (Curve R216) through a side edge; on a ramp all track runs along the chain.',
-    );
-    // A tile with track between other edges: a straight turned to run SW–NE in an east-west chain.
-    expect(problemOf(chainEdges(system, [tile('a', 0, 0), tile('b', 1, 0, 'straight', 2), tile('c', 2, 0)]))).toBe(
-      'Track leaves tile 2 (Straight) through a side edge; on a ramp all track runs along the chain.',
-    );
-  });
-
-  it('refuses track that changes lane at a joint', () => {
-    // The plain straight leaves at E 0; the offset straight comes in at W +1, which meets E −1.
-    expect(problemOf(chainEdges(system, [tile('a', 0, 0), tile('b', 1, 0, 'straight-offset')]))).toBe(
-      "The track doesn't line up between tile 1 (Straight) and tile 2 (Straight, offset).",
-    );
+    expect(problemOf(chainRuns(system, [tile('a', 0, 0), tile('x', 1, 0, 'scenery')]))).toBe('tile 2 (Scenery) has no track.');
   });
 });
 
@@ -219,6 +215,21 @@ describe('making a ramp', () => {
       'connected',
     ]);
     expect(conflictIds(l).size).toBe(0); // nothing above or below the ramp tiles themselves
+  });
+
+  it('needs track through the whole run: none may leave through a side edge or change lane at a joint', () => {
+    // The curve at (1,0) leaves NE (edge 5), not E towards the third tile: as a selection, no run of track; as a ramp
+    // whose middle tile was swapped for the curve, broken.
+    const tiles = [tile('ground', -1, 0), tile('a', 0, 0), tile('b', 1, 0, 'curve-r216'), tile('c', 2, 0), tile('upper', 3, 0, 'straight', 0, 1)];
+    expect(made(tiles, ['a', 'b', 'c'])).toMatch(/^The tiles don't form one run of track/);
+    expect(rampStates(system, layout(tiles, [{ id: 'r', tileIds: ['a', 'b', 'c'] }]))[0].problem).toBe(
+      'No track runs through the whole ramp: it leaves tile 2 (Curve R216) through a side edge.',
+    );
+    // The plain straight leaves at E 0; the offset straight comes in at W +1, which meets E −1.
+    const shifted = [tile('ground', -1, 0), tile('a', 0, 0), tile('b', 1, 0, 'straight-offset'), tile('upper', 2, 0, 'straight', 0, 1)];
+    expect(rampStates(system, layout(shifted, [{ id: 'r', tileIds: ['a', 'b'] }]))[0].problem).toBe(
+      "The track doesn't line up between tile 1 (Straight) and tile 2 (Straight, offset).",
+    );
   });
 
   it('needs the track to run into a tile at both ends, on different levels', () => {
@@ -332,7 +343,13 @@ describe('ramp heights and grades, KATO N', () => {
   });
 
   it('puts a spacer under each track of double track, both between the same heights', () => {
-    const tiles = [tile('ground', -1, 0), tile('d0', 0, 0, 'straight-double'), tile('d1', 1, 0, 'straight-double'), tile('upper', 2, 0, 'straight', 0, 1)];
+    // Both tracks run from level 0 to level 1, so both climb (see the level track tests below for one that doesn't).
+    const tiles = [
+      tile('ground', -1, 0, 'straight-double'),
+      tile('d0', 0, 0, 'straight-double'),
+      tile('d1', 1, 0, 'straight-double'),
+      tile('upper', 2, 0, 'straight-double', 0, 1),
+    ];
     const [state] = rampStates(system, layout(tiles, [{ id: 'r', tileIds: ['d0', 'd1'] }]));
     expect(state.tiles.map((t) => t.spacers.map((s) => [s.shape, s.baseHeight, s.topHeight]))).toEqual([
       [
@@ -378,7 +395,7 @@ describe('ramp heights and grades, KATO N', () => {
     const states = rampStates(system, layout(tiles, ramps));
     expect(states.map((s) => [s.letter, s.problem, s.tiles.length])).toEqual([
       ['A', 'A tile of the ramp was deleted.', 0],
-      ['B', 'Track leaves tile 2 (Straight) through a side edge; on a ramp all track runs along the chain.', 0],
+      ['B', "The track doesn't line up between tile 1 (Straight) and tile 2 (Straight).", 0],
       ['C', "The track at one end of tile 1 (Straight) doesn't run into another tile. A ramp joins track on one level to track on another.", 0],
     ]);
   });
@@ -439,5 +456,92 @@ describe('connections on ramps', () => {
       'connected',
       'connected',
     ]);
+  });
+});
+
+describe('ramp tiles with level track beside the climbing track, KATO N', () => {
+  const statusOf = (l: RampLayout, id: string, edge: number, offset: number) =>
+    checkConnections(system, l.tiles, rampTilesById(rampStates(system, l))).find(
+      (e) => e.tileId === id && e.port.edge === edge && e.port.offset === offset,
+    )?.status;
+
+  it('climbs the straight of a straight + curve tile and keeps its curve level', () => {
+    // The tile at (0,0): a curve W0 → NE0 and a straight W−1 → E+1. To the west, a level 0 double straight turned
+    // round (E ports 0 and +1) meets both; to the east a level 1 straight on the outer lanes meets the straight only.
+    const tiles = [
+      tile('west', -1, 0, 'straight-double', 3),
+      tile('x', 0, 0, 'curve-r216-outer-straight-L'),
+      tile('east', 1, 0, 'straight-outer-lanes', 0, 1),
+    ];
+    const l = made(tiles, ['x']) as RampLayout;
+    const [state] = rampStates(system, l);
+    expect(state.problem).toBeNull();
+    const [x] = state.tiles;
+    // Track order: the curve, then the straight. Only the straight climbs, and gets a spacer, 0 to 60 mm.
+    expect(x.rising).toEqual([false, true]);
+    expect(x.spacers.map((sp) => [sp.shape, sp.baseHeight, sp.topHeight])).toEqual([['straight', 0, 60]]);
+    // The grade is the straight's alone: 60 ÷ 248.
+    expect(state.grade).toBeCloseTo(60 / 248, 6);
+    // The curve meets the west tile on level 0; the straight meets it at 0 mm and the east tile at 60 mm.
+    expect([statusOf(l, 'x', 3, 0), statusOf(l, 'x', 3, -1), statusOf(l, 'x', 0, 1)]).toEqual(['connected', 'connected', 'connected']);
+    // The curve's NE end leads nowhere: open.
+    expect(statusOf(l, 'x', 5, 0)).toBe('open');
+  });
+
+  it('keeps level track on the upper level on a flat spacer the full level height', () => {
+    // Double straight (W0 → E0, W+1 → E−1) on two tiles. West: lane 0 meets a level 0 straight, lane +1 a level 1
+    // offset straight on the same hex. East: a level 1 double straight meets both. Lane 0 climbs; lane +1 stays on level 1.
+    const tiles = [
+      tile('g', -1, 0),
+      tile('u', -1, 0, 'straight-offset', 0, 1),
+      tile('d0', 0, 0, 'straight-double'),
+      tile('d1', 1, 0, 'straight-double'),
+      tile('east', 2, 0, 'straight-double', 0, 1),
+    ];
+    const l = made(tiles, ['d0', 'd1']) as RampLayout;
+    const [state] = rampStates(system, l);
+    expect(state.problem).toBeNull();
+    expect(state.tiles.map((t) => t.rising)).toEqual([
+      [true, false],
+      [true, false],
+    ]);
+    // 60 mm over two straights: 30 mm each; the level track's spacers are flat at 60 mm.
+    expect(state.tiles.map((t) => t.spacers.map((sp) => [sp.baseHeight, sp.topHeight, sp.hand]))).toEqual([
+      [
+        [0, 30, null],
+        [60, 60, null],
+      ],
+      [
+        [30, 60, null],
+        [60, 60, null],
+      ],
+    ]);
+    expect([statusOf(l, 'd0', 3, 0), statusOf(l, 'd0', 3, 1), statusOf(l, 'd1', 0, 0), statusOf(l, 'd1', 0, -1)]).toEqual([
+      'connected',
+      'connected',
+      'connected',
+      'connected',
+    ]);
+    // Between the two ramp tiles, the climbing track meets at 30 mm and the level track at 60 mm.
+    expect([statusOf(l, 'd0', 0, 0), statusOf(l, 'd0', 0, -1)]).toEqual(['connected', 'connected']);
+  });
+
+  it('refuses tracks that climb opposite ways', () => {
+    // West: lane 0 on level 0, lane +1 on level 1; east the other way round.
+    const tiles = [
+      tile('g', -1, 0),
+      tile('u', -1, 0, 'straight-offset', 0, 1),
+      tile('d0', 0, 0, 'straight-double'),
+      tile('e1', 1, 0, 'straight', 0, 1),
+      tile('e0', 1, 0, 'straight-offset'), // W+1 meets the double straight's E−1
+    ];
+    expect(made(tiles, ['d0'])).toBe("The ramp's tracks climb different ways.");
+  });
+
+  it('still makes double track climb together when both tracks join the two levels', () => {
+    const tiles = [tile('g', -1, 0, 'straight-double'), tile('d0', 0, 0, 'straight-double'), tile('u', 1, 0, 'straight-double', 0, 1)];
+    const [state] = rampStates(system, made(tiles, ['d0']) as RampLayout);
+    expect(state.tiles[0].rising).toEqual([true, true]);
+    expect(state.tiles[0].spacers).toHaveLength(2);
   });
 });

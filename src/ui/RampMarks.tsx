@@ -38,10 +38,11 @@ function nearEdge(g: Grid, e: Edge): Point {
   return { x: p.x * k - down * Math.sin(p.heading) * LABEL_ALONG, y: p.y * k + down * Math.cos(p.heading) * LABEL_ALONG };
 }
 
-/** Chevrons pointing uphill along each track of a ramp tile, as path data in mm around the hex centre. */
+/** Chevrons pointing uphill along each climbing track of a ramp tile, as path data in mm around the hex centre. */
 function chevrons(system: TrackSystem, tile: PlacedTile, ramp: RampTile): string {
   const tracks = tileTracks(system, tileType(system, tile.typeId), tile.rotation) ?? [];
   return tracks
+    .filter((_, k) => ramp.rising[k])
     .flatMap((track) => {
       const path = track.ends[0].edge === ramp.entryEdge ? track.path : [...track.path].reverse();
       return [1 / 3, 2 / 3].map((f) => {

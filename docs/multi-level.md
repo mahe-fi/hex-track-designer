@@ -52,8 +52,13 @@ way, or shows as not joined up (§2.5). There is no Reverse ramp.
   one rule about other tiles is that nothing lies above or below a ramp tile (§2.4).
 - **Track runs through it:** between each pair of neighbouring tiles, track crosses the shared edge, and the connection
   check finds it connected (no mismatched lanes).
-- **No side exits:** every track in a ramp tile runs from the edge it shares with the previous tile to the edge it
-  shares with the next. A track leaving through another edge would end at no defined height.
+- **Climbing and level track (decided 2026-11-01, replacing "no side exits"):** a track that runs through the whole
+  ramp and joins a tile on one level at one end and a tile on another level at the other **climbs**; every other track
+  on the ramp's tiles **stays level**, on the level its ends meet, or the low level when they meet nothing. So a straight
+  + curve tile can climb its straight while its curve stays level, and double track can carry one climbing and one
+  level track. At least one track must climb; climbing tracks all climb the same way, between the same edges of each
+  tile. Level track may leave through any edge. Which tracks climb is worked out from the ends after every change, like
+  the low end. *(Before, every track of a ramp tile climbed and none could leave through a side edge.)*
 - **No junctions:** no turnouts, crossovers or wyes (uneven pickup, and cars roll away). That leaves straights, curves
   and S-tracks of any kind. **R216 curves are allowed now**; the grade check (§2.3) warns when they make a ramp too steep.
 - **Ignores parked tiles:** tiles overlapping the chain (red, §2.4) don't count in these checks.
@@ -69,8 +74,8 @@ length, and each tile rises its track length × the grade. A curve tile, with lo
 little more; the grade doesn't jump where a straight meets a curve. Heights are interpolated tile by tile, so every ramp
 tile has its own entry and exit height.
 
-- **Parallel tracks** (double straight, double curve, wide S) share the tile's edge heights, so the tile rises by the
-  mean of its track lengths × the grade. Each track's own grade is that rise over its own length, so an inner track
+- **Parallel climbing tracks** (double straight, double curve, wide S) share the tile's edge heights, so the tile rises
+  by the mean of their track lengths × the grade; level track beside them doesn't count. Each track's own grade is that rise over its own length, so an inner track
   is a little steeper than an outer one.
 - **Curve drag:** a curve pulls like extra grade, about 4.445 mm ÷ the radius in mm (clearances.md): +1.8% on R249,
   +2.1% on R216. A track's **effective grade** is its grade plus its curve drag; a tile shows the highest over its
@@ -126,9 +131,12 @@ and its ends are checked again (§2.1, §2.2):
 Replaces the stacked base + spacer + wedge design of 2026-10-23. Every ramp tile is:
 
 - **one base tile**: the plain scenery tile (no track), standing on the ramp's low level, and
-- **one ramp spacer under each track**: a strip of plastic as wide as the track and shaped like it, on which the track
-  sits. Its top climbs evenly from its **base height** (the track height at the tile's lower edge) to its **top height**
-  (at the upper edge), measured from the base tile's top. It is flat across the track.
+- **one ramp spacer under each climbing track**: a strip of plastic as wide as the track and shaped like it, on which
+  the track sits. Its top climbs evenly from its **base height** (the track height at the tile's lower edge) to its
+  **top height** (at the upper edge), measured from the base tile's top. It is flat across the track.
+- **level track** (§2.2, added 2026-11-01) lies on the base tile when it is on the ramp's low level, with no spacer; on
+  the upper level it sits on a **flat spacer** the full level height (60 mm), the same shape either way round, listed as
+  "flat, 60 mm".
 
 Spacer **variants** follow the track: straight (248 mm), curve R216 or R249 (60°), S-track (2 × R481 15°) and wide S
 (4 × R249 15°). Curve spacers also differ by which way they turn going uphill, because a left-turning one is the mirror
@@ -136,7 +144,7 @@ image of a right-turning one; an S-track turned end for end is the same shape, s
 Each spacer is made to measure from a **parameterised CAD model** (shape, hand, base height, top height), so any ramp
 works and nothing needs printing in advance.
 
-The planner only needs the edge heights for this, so the construction doesn't change the data model; it decides the
+The planner only needs the edge heights for this (and the level of each level track), so the construction doesn't change the data model; it decides the
 parts list (§4). Outside the planner, for the CAD side: the spacer can't be truly zero thick at the very bottom of a
 ramp, so the first spacer may need a recess or a slightly lowered base tile there to keep the track level at the joint;
 and level 1 tiles over level 0 track need supports with 44 mm of clearance.
