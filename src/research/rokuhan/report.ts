@@ -118,7 +118,7 @@ export function gallerySvg(rules: Rules, tiles: Numbered[], columns = 8): string
 // Markdown
 
 // ---------------------------------------------------------------------------------------------------------------
-// Grouping: by main feature, then by number of tracks (as the planner's palette, milestone 5.3 of docs/PLAN.md)
+// Grouping: by main feature, then by number of tracks (as the planner's palette, milestone Z.6 of docs/rokuhan-z-scale.md)
 
 /** What a tile is mainly for, strongest first: a tile with several kinds of track goes under the first that it has. */
 export const FEATURES = [
@@ -323,7 +323,7 @@ ${connectionTable(connections.junctions, connections.junctions)}
 
 ## Step 2: tiles
 
-Grouped as the planner's palette will be (milestone 5.3 of [PLAN.md](../../PLAN.md)): by the tile's main feature, the
+Grouped as the planner's palette will be (milestone Z.6 of [rokuhan-z-scale.md](../../rokuhan-z-scale.md)): by the tile's main feature, the
 strongest of its tracks (crossing > turnout > lane change > curve > straight; lane change means S-tracks and curves that
 change lane), then by number of tracks, simplest first. A tile and its mirror image are next to each other.
 
