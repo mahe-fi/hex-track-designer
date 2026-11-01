@@ -18,7 +18,7 @@ test('places a tile dragged from the palette and lists its pieces', async ({ pag
 
 test('places tiles from another palette tab', async ({ page }) => {
   await openApp(page);
-  await page.getByRole('tab', { name: /Curves/ }).click();
+  await page.getByRole('tab', { name: /Curve/ }).click();
   await placeTile(page, 'Curve R216', 1, -1);
   expect(await savedTiles(page)).toEqual([{ typeId: 'curve-r216', q: 1, r: -1, rotation: 0 }]);
 });

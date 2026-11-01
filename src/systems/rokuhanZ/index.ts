@@ -13,17 +13,6 @@ const parts: TrackSystemParts = {
   grid: ROKUHAN_Z_GRID,
   pieces: ROKUHAN_Z_PIECES,
   primitives: ROKUHAN_Z_PRIMITIVES,
-  categories: [
-    { id: 'straight', label: 'Straight' },
-    { id: 'curve', label: 'Curves' },
-    { id: 'curve-combo', label: 'Curve combos' },
-    { id: 'lane-change', label: 'Lane change' },
-    { id: 's-track-combo', label: 'S-track combos' },
-    { id: 'turnout', label: 'Turnouts' },
-    { id: 'turnout-combo', label: 'Turnout combos' },
-    { id: 'crossover', label: 'Crossover' },
-    { id: 'scenery', label: 'Scenery' },
-  ],
   // docs/background/clearances-z.md (decided 2026-11-01): levels 50 mm apart and 10 mm tiles leave at least 34 mm over
   // the lower rail; NMRA Modern's Z clearance outline is 24 mm wide (12 mm each side); curve drag is N's rule scaled by
   // gauge; 4% for short trains. HEX TRAK's 8 mm posts.

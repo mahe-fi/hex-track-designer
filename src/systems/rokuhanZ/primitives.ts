@@ -81,5 +81,13 @@ export const ROKUHAN_Z_PRIMITIVES: PrimitiveSet = {
   kinds: Object.keys(builders),
   plainTrack: ['straight', 'curve60', 'laneCurve60', 'sTrack'],
   spacerShapes: { straight: 'straight', curve60: 'curve', laneCurve60: 'lane-curve', sTrack: 's-track' },
+  features: {
+    straight: { feature: 'straight' },
+    curve60: { feature: 'curve' },
+    laneCurve60: { feature: 'lane-change' },
+    sTrack: { feature: 'lane-change' },
+    turnout: { feature: 'turnout' },
+    doubleCrossover: { feature: 'crossing', tracks: 2 },
+  },
   assembly: (p: Primitive) => primitiveAssembly(p as RokuhanPrimitive),
 };

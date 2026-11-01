@@ -60,6 +60,7 @@ export function Canvas() {
   const view = useEditor((s) => s.view);
   const drag = useEditor((s) => s.drag);
   const selectedIds = useEditor((s) => s.selectedIds);
+  const targetHex = useEditor((s) => s.targetHex);
   const activeLevel = useEditor((s) => s.activeLevel);
   const system = useEditor((s) => systemOf(s.doc));
   const hexGrid = system.grid;
@@ -145,8 +146,12 @@ export function Canvas() {
 
   const onPointerUp = () => {
     const editor = useEditor.getState();
-    // A click on empty space clears the selection.
-    if (panRef.current && !panRef.current.moved) editor.select([]);
+    // A click on empty space clears the selection, and on an empty hex next to open track ends picks it for "fits here".
+    const p = panRef.current;
+    if (p && !p.moved) {
+      const hex = clientToHex(svgRef.current, p.x, p.y);
+      editor.pickHex(hex && !tileAt(editor.doc, hex, editor.activeLevel) ? hex : null);
+    }
     if (pressRef.current?.wasSelected) editor.select([pressRef.current.id]);
     panRef.current = null;
     pressRef.current = null;
@@ -262,6 +267,13 @@ export function Canvas() {
             const c = hexToPixel(hexGrid, t);
             return <path key={t.id} className="selection" transform={`translate(${c.x} ${c.y})`} d={outline} />;
           })}
+        {!drag && targetHex && (
+          <path
+            className="fit-target"
+            transform={`translate(${hexToPixel(hexGrid, targetHex).x} ${hexToPixel(hexGrid, targetHex).y})`}
+            d={outline}
+          />
+        )}
         {/* Drawn over the selection outline so ends on a selected tile stay visible. */}
         <g pointerEvents="none">
           {looseEnds.map((e) => {

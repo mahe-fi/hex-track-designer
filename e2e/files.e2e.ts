@@ -42,6 +42,8 @@ test('exports the layout as a file named after it, and imports it again', async 
     ramps: [],
     bomPrefs: { S248: '4xS62' },
     gradeLimit: 5,
+    trackFilter: 'all',
+    flexTrack: true,
   });
 
   // Start again, then bring the file back.

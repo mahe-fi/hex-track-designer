@@ -2,6 +2,7 @@ import { tileAssembly, tileType, type TileType } from '../catalog/tiles';
 import { apothem, hexSize, type Grid } from '../geometry/grid';
 import { hexToPixel, type Axial, type Bounds } from '../geometry/hex';
 import { assemblyPaths, hexOutlinePath, jointPoses, jointTick } from '../geometry/svg';
+import { pieceRoutes } from '../geometry/track';
 import { aboveIds, drawingOrder, type PlacedTile } from '../state/layout';
 import type { TrackSystem } from '../systems/types';
 
@@ -9,6 +10,8 @@ import type { TrackSystem } from '../systems/types';
 export interface TileDrawing {
   /** One path per route of each piece; drawn twice, as the grey bed and the lighter rail on top. */
   tracks: string[];
+  /** For each of `tracks`, whether it is flex track on a printed guide (drawn in its own colour on screen). */
+  flex: boolean[];
   /** Ticks across the track where two pieces meet. */
   joints: string[];
 }
@@ -16,7 +19,11 @@ export interface TileDrawing {
 /** What a tile type looks like at a rotation (in 60° steps clockwise). */
 export function tileDrawing(system: TrackSystem, tile: TileType, rotation = 0): TileDrawing {
   const asm = tileAssembly(system, tile, rotation);
-  return { tracks: assemblyPaths(asm), joints: jointPoses(asm).map((p) => jointTick(p)) };
+  return {
+    tracks: assemblyPaths(asm),
+    flex: asm.pieces.flatMap((p) => pieceRoutes(p).map(() => p.guide !== undefined)),
+    joints: jointPoses(asm).map((p) => jointTick(p)),
+  };
 }
 
 /**

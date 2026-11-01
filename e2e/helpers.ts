@@ -42,6 +42,8 @@ export interface SavedLayout {
   ramps?: { id: string; tileIds: string[] }[];
   bomPrefs: Record<string, string>;
   gradeLimit?: number;
+  trackFilter?: string | number;
+  flexTrack?: boolean;
 }
 
 /** Open the app with nothing saved. */

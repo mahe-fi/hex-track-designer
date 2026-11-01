@@ -11,7 +11,7 @@ test('starts a Rokuhan Z layout and lists its flex track, printed guides and til
 
   // A straight and a curve, side by side: the curve's west end meets the straight's east end.
   await placeTile(page, 'Straight', 0, 0, ROKUHAN_Z);
-  await page.getByRole('tab', { name: 'Curves' }).click();
+  await page.getByRole('tab', { name: /Curve/ }).click();
   await placeTile(page, 'Curve R190.5', 1, 0, ROKUHAN_Z);
   expect((await saved(page)).tiles.map((t) => [t.typeId, t.q, t.r])).toEqual([
     ['straight', 0, 0],
