@@ -1,16 +1,18 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import { portPose } from '../geometry/ports';
+import { portPose } from '../../geometry/ports';
 import { combine, placements, type Tile } from './combine';
-import { allConnections, topologyKey } from './connections';
+import { allConnections } from './connections';
 import { STRAIGHTS } from './lineup';
 import { catalogKeys } from './report';
-import { makeContext, PHASE1_RULES, routesFrom, runTable } from './search';
-import { gridOf, KATO_N } from '../testing/systems';
+import { makeContext, PHASE1_RULES, routesFrom } from './search';
+import { runTable } from '../shared/runs';
+import { topologyKey } from '../shared/tileKey';
+import { gridOf, KATO_N } from '../../testing/systems';
 
 const fromWest = (offset: number) => ({ ...portPose(gridOf(KATO_N), { edge: 3, offset }), heading: 0 });
 
 describe('straight runs, KATO N', () => {
-  const table = runTable(STRAIGHTS, 300);
+  const table = runTable(STRAIGHTS, 300, 2);
   const run = (l: number) => table.find((r) => r.length === l)?.pieces;
 
   it('builds every length from the fewest KATO straights', () => {

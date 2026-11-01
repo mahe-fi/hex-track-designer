@@ -1,5 +1,7 @@
 # Tile variant research (milestone 1.4)
 
+KATO N. For Rokuhan Z (milestone Z.3), see [`rokuhan/README.md`](rokuhan/README.md).
+
 Which HEX TRAK tiles can be built from the KATO Unitrack lineup, instead of relying on the deck's examples ("many (NOT all!!)")?
 
 - **Data:** [tile-variants.md](tile-variants.md), with every connection and tile and its pieces and fit, plus [gallery.svg](gallery.svg).

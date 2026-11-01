@@ -10,7 +10,7 @@ const shift = (lateral: number): Segment => ({ kind: 'shift', lateral });
 
 const defs: PieceDef[] = [
   // Plain straights and curves of the single-track lineup (docs/background/kato-unitrack-lineup.md), longest and widest
-  // first. The tile research (src/research/lineup.ts) searches them in this order.
+  // first. The tile research (src/research/kato/lineup.ts) searches them in this order.
   { code: 'S248', item: '20-000', group: 'straight', description: 'Straight 248 mm', routes: [[line(248)]] },
   { code: 'S186', item: '20-010', group: 'straight', description: 'Straight 186 mm', routes: [[line(186)]] },
   { code: 'S124', item: '20-020', group: 'straight', description: 'Straight 124 mm', routes: [[line(124)]] },
