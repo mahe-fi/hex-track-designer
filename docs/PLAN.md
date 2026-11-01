@@ -11,20 +11,20 @@ All outside sources, and where they were downloaded from, are listed in [`backgr
 
 | Topic | Phase 1 (MVP, done) | Phase 2 | Phase 3 | Phase 4 |
 |---|---|---|---|---|
-| Editing | Place, move, rotate, mirror, delete | Undo/redo, copy, multi-select, layout names | — | Tile editor |
+| Editing | Place, move, rotate, mirror, delete | Undo/redo, copy, multi-select, layout names | — | — (tile editor: phase 6) |
 | Levels | One level | — | Two levels with ramp tiles (draft first, then build) | — |
 | BOM | Quantities of individual KATO pieces | — | — | Rounding up to packs (no prices or shop links) |
 | Storage | Local only: browser autosave + JSON import/export | — | — | — (no sharing tools) |
 | Export | **PDF**: layout image, list of track pieces, hex count | — | — | — (PDF only; no PNG/SVG export) |
 | Parallel tracks | **At most 3 per hex** (port offsets −1, 0, +1) | — | — | — |
-| R183 | **Not included** | — | — | R183 curves (cut-track tiles and/or the uncut 3-module 180° set) |
+| R183 | **Not included** | — | — | — (dropped 2026-11-01) |
 | Part data | Part numbers in §1, checked against KATO lineup | — | — | Pack contents in §1 |
 
 **What the R183 exclusion means:** with offsets limited to −1…+1, the only curve radii are R183, R216 and R249.
 Dropping R183 leaves single curves (R216, or R249 at an offset) and the double curve R249 + R216.
 There are no triple-track curves, and that is fine: an S-track tile can move the outer track of a
 three-track section onto an inner position before a curve, so three-track sections can still turn.
-Supporting triple curves (R183) is phase 4.
+R183 curves were planned for phase 4 and dropped on 2026-11-01, so KATO N has no triple curves.
 
 ---
 
@@ -59,7 +59,7 @@ either at the edge's midpoint or offset from it in **33 mm steps** (KATO double-
 | 20-220 / 20-221 | EP481-15L/R | #4 turnout L / R | turnout + S64 ×2, R481-15 ×1, S60L ×1, S60R ×1 | #4 turnout assembly (+ 20-040) |
 | 20-222 | EP481-15Y | #2 wye turnout | turnout only | wye module (+ 2× 20-160, not included) |
 | 20-230 / 20-231 | SX248L/R | Double-track **single** crossover L / R, 248 mm | 1 | crossover modules (not 20-210 WX310, which is 310 mm) |
-| *(phase 4)* 20-172 | R183-45 | Curve R183 45° | 4 | R183 curves |
+| *(not used)* 20-172 | R183-45 | Curve R183 45° | 4 | R183 curves |
 
 The phase 1 parts list counts **individual pieces** (for example "S29 × 3"). Pack numbers like 20-091 belong to phase 4,
 where pieces are rounded up to packs.
@@ -229,7 +229,7 @@ Phase 4 adds rounding up to pack sizes.
   used as the PDF title and for file names (`kitchen-loop-2026-10-21.json`; unnamed layouts are `hex-trak-layout-…`).
 - **Connection check:** after each change, mark mismatched or dangling ports (a red tick at the edge),
   plus a status line such as "3 open track ends". This is advice only, because open ends are normal for stub sidings.
-- **Info:** layout footprint (bounding box in metres), tile count, minimum radius used (milestone 4.3).
+- **Info:** layout footprint (bounding box in metres), tile count, minimum radius used (milestone 4.2).
 - **Persistence (local only):** autosave to localStorage, plus JSON file import and export.
 - **PDF export:** a page showing the layout drawing (vector, at the largest standard scale from 1:5 to 1:200 that fits A4,
   with date, hex count, footprint and a scale bar), followed by the track-piece list (part no., KATO number, description,
@@ -244,7 +244,7 @@ Client-only single-page app with no backend.
 
 | Concern | Choice | Why |
 |---|---|---|
-| Build | Vite + TypeScript, **pnpm**, Node major version in `.nvmrc` (nvm) | fast, no setup |
+| Build | Vite + TypeScript, **pnpm**, Node major version in `.nvmrc` | fast, no setup |
 | UI | React 19 | widely used |
 | Rendering | SVG | layouts have hundreds of tiles at most; SVG gives exact arcs, hit-testing, crisp zoom and easy export |
 | State | Zustand (no immer) | small; every document change goes through one `commit()`, which records the undo step |
@@ -317,13 +317,13 @@ primitives lay, so new tiles need no BOM changes.
     every end within the snap tolerance (3 mm) of a port; separate tracks at least 30 mm apart; track centres at least 12 mm inside
     the hex edge away from the ports.
   - *Restrictions (user decisions):* **no variable-length track** (S78S expansion track); **no compact curves as plain track** (R150-45,
-    R117-45; the compact turnouts keep their own R150 curve); **no R183** (phase 4).
+    R117-45; the compact turnouts keep their own R150 curve); **no R183** (dropped for good on 2026-11-01).
   - *Method:* step 1 finds every piece sequence joining two ports (up to 3 arcs), plus routes through one turnout, wye, crossing or
     crossover; step 2 combines non-conflicting connections into tiles, merges rotations and pairs mirror images. Chained junctions
     (a turnout on another turnout's branch) are not searched.
   - *Result:* 76 tiles (12 symmetric + 32 L/R pairs). All 19 catalog tiles and all 11 tiles on the `m5-full-catalog` branch are among
     them; 46 are new, in four groups (A plain track, B #4 variants, C #6 turnout, D compact turnout variants). No crossing fits.
-  - The search is code (`src/research/kato/`), so it can be rerun when the rules change, for example when R183 arrives in phase 4.
+  - The search is code (`src/research/kato/`), so it can be rerun when the rules change, for example with flex track in phase 5 (milestone 5.1).
 - **1.5 Full catalog.** ✔ Done in two passes on branch `m5-full-catalog`:
   - *First pass:* 11 tiles (#4 turnouts plain / with a parallel straight / with an outer straight, wye, crossovers plain / with a
     parallel straight) plus in-place mirroring (F key / Mirror button), all confirmed by milestone 1.4.
@@ -401,11 +401,10 @@ primitives lay, so new tiles need no BOM changes.
   with the packs to buy and the spare pieces they leave, then the pieces used. Packs are bought for the piece they're
   sold for first, so track that comes with another pack (the S64s and S60s in #4 turnout packs) isn't bought twice.
   No prices or shop links.
-- **4.2** Tile editor (compose custom tiles from primitives and save them to a user catalog).
-- **4.3** Tight-radius info: show the tightest radius in a layout, and possibly warn below KATO's R249 (see §8).
-- **4.4** R183 curves, which enable triple-track curves.
+- **4.2** Tight-radius info: show the tightest radius in a layout, and possibly warn below KATO's R249 (see §8).
 
-Dropped 2026-10-26: share links and other sharing tools, and PNG/SVG export (the PDF export is enough).
+Dropped 2026-10-26: share links and other sharing tools, and PNG/SVG export (the PDF export is enough). Dropped
+2026-11-01: R183 curves (the old 4.4). The tile editor (the old 4.2) moved to phase 6.
 
 **Phase 5**: flex track and a palette for large catalogs (added 2026-11-01)
 
@@ -454,6 +453,11 @@ possible. Whether to use flex track is the user's choice, so the planner offers 
   needs 12 mm), and for Rokuhan Z five lanes multiply the tiles far beyond a reviewable catalog. The Rokuhan five-lane
   research stays in `docs/research/rokuhan/` as research only.
 
+**Phase 6**: tile editor (moved from phase 4 on 2026-11-01)
+
+- **6.1 Tile editor.** Compose custom tiles from primitives and save them to a user catalog. It comes after phase 5, so
+  custom tiles can use flex track and land in the palette's tabs (milestone 5.3) like catalog tiles.
+
 ---
 
 ## 7a. Tile design
@@ -469,11 +473,11 @@ for level support posts, ramp spacers) is collected in [`tile-design.md`](tile-d
 - **Rolling stock on tight curves:** KATO's catalog says Unitrack Compact (R150 compact turnouts, R183 and tighter curves) isn't suitable for
   standard N-gauge vehicles, and that **R249 is the minimum radius for any vehicle that doesn't state its own**. HEX TRAK's standard R216 curve
   is tighter than that, and its compact turnouts use R150. The deck acknowledges this ("sharp curves will limit the locomotives and rolling stock").
-  Should the planner show the tightest radius in a layout, or warn about it? (Deferred to milestone 4.3.)
+  Should the planner show the tightest radius in a layout, or warn about it? (Deferred to milestone 4.2.)
 - **Module base size:** is the physical base exactly 248 mm across flats, or larger? This only affects the footprint figure.
 
 Decided: individual pieces only (rounding up to packs in phase 4; no prices, shop links, sharing tools or image export), local storage only, PDF export in phase 1,
-at most 3 parallel tracks (confirmed for every track system on 2026-11-01), no R183 in phase 1. Triple-track sections turn by using S-tracks to merge onto the inner positions.
+at most 3 parallel tracks (confirmed for every track system on 2026-11-01), no R183 (dropped for good on 2026-11-01). Triple-track sections turn by using S-tracks to merge onto the inner positions.
 
 ## 9. Z scale with Rokuhan track
 
