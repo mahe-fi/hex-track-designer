@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { checkConnections } from './connections';
+import { levelSupports } from '../bom/levelSupports';
 import type { PlacedTile } from './layout';
 import {
   chainOrder,
@@ -524,6 +525,33 @@ describe('ramp tiles with level track beside the climbing track, KATO N', () => 
     ]);
     // Between the two ramp tiles, the climbing track meets at 30 mm and the level track at 60 mm.
     expect([statusOf(l, 'd0', 0, 0), statusOf(l, 'd0', 0, -1)]).toEqual(['connected', 'connected']);
+  });
+
+  it('climbs one of two parallel straights onto a level 1 tile lying over the level 0 track the other keeps to', () => {
+    // From level 0 track to the west, a double straight (W0 → E0, W+1 → E−1). East, on one hex: a level 0 straight
+    // carrying lane 0 on, and above it a level 1 offset straight (W+1) that only lane +1's end meets.
+    const tiles = [
+      tile('west', -1, 0, 'straight-double'),
+      tile('d', 0, 0, 'straight-double'),
+      tile('below', 1, 0),
+      tile('above', 1, 0, 'straight-offset', 0, 1),
+    ];
+    const l = made(tiles, ['d']) as RampLayout;
+    const [state] = rampStates(system, l);
+    expect(state.problem).toBeNull();
+    expect(state.tiles[0].rising).toEqual([false, true]);
+    expect(state.tiles[0].spacers.map((sp) => [sp.baseHeight, sp.topHeight])).toEqual([[0, 60]]);
+    // Lane 0 meets the level 0 straight at 0 mm, lane +1 the level 1 tile at 60 mm, and both meet the west tile at 0.
+    expect([statusOf(l, 'd', 0, 0), statusOf(l, 'd', 0, -1), statusOf(l, 'below', 3, 0), statusOf(l, 'above', 3, 1)]).toEqual([
+      'connected',
+      'connected',
+      'connected',
+      'connected',
+    ]);
+    expect([statusOf(l, 'd', 3, 0), statusOf(l, 'd', 3, 1)]).toEqual(['connected', 'connected']);
+    // Levels crossing on the east hex is fine: it isn't a ramp hex. The level 1 tile stands on the level 0 one.
+    expect(conflictIds(l).size).toBe(0);
+    expect(levelSupports(system, l).unsupported).toEqual([]);
   });
 
   it('refuses tracks that climb opposite ways', () => {
