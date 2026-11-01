@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { portKey, rotatePort, type Port } from '../../geometry/ports';
 import { tilePorts, tileTracks, tileType } from '../../catalog/tiles';
@@ -80,6 +81,22 @@ describe('tile catalog, Rokuhan Z', () => {
     ['double-crossover-curve-R', 'Z153', 'W−1 SE+1 E−1 W+1 E0 W0'],
   ])('%s has the ports of research tile %s', (id, _researchId, ports) => {
     expect(hasPorts(id, research(ports))).toBe(true);
+  });
+
+  // The rest of the research's three-lane tiles, taken in whole in Z.6: their ids are the research's (z014 for Z014),
+  // and their ports are read from the research data file.
+  const researchPorts = new Map(
+    [...readFileSync('docs/research/rokuhan/tile-variants-3-lanes.md', 'utf8').matchAll(/^\| (Z\d{3}) \| ([^|]+) \|/gm)].map(
+      ([, id, tracks]) => [id, [...tracks.matchAll(/\b(NE|NW|SE|SW|E|W)[+−]?\d/g)].map((m) => m[0]).join(' ')],
+    ),
+  );
+  it.each(system.tiles.filter((t) => /^z\d{3}$/.test(t.id)).map((t) => [t.id]))('%s has the ports of its research tile', (id) => {
+    expect(hasPorts(id, research(researchPorts.get(id.toUpperCase())!))).toBe(true);
+  });
+
+  it('has every tile of the research, 153, and a scenery tile', () => {
+    expect(researchPorts.size).toBe(153);
+    expect(system.tiles).toHaveLength(154);
   });
 
   it('measures the lane-change curve as 43.3 mm + 165.5 · π/3 = 216.6 mm of flex track, at R165.5', () => {

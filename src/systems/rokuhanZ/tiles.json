@@ -391,6 +391,813 @@
     "mirrorOf": "double-crossover-curve-L"
   },
   {
+    "id": "z014",
+    "name": "Curves R165.5 + R215.5 (a)",
+    "category": "curve-combo",
+    "primitives": [
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "curve60", "dir": "L", "offset": -1 }, "rotation": 4 }
+    ]
+  },
+  {
+    "id": "z015",
+    "name": "Curves R165.5 + R215.5 (b)",
+    "category": "curve-combo",
+    "primitives": [
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "curve60", "dir": "L", "offset": -1 }, "rotation": 1 }
+    ]
+  },
+  {
+    "id": "z016",
+    "name": "Curve R165.5 + straight",
+    "category": "curve-combo",
+    "primitives": [
+      { "prim": { "kind": "straight", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 2 }
+    ]
+  },
+  {
+    "id": "z017",
+    "name": "Curve R165.5 + straight, mirrored",
+    "mirrorOf": "z016"
+  },
+  {
+    "id": "z018",
+    "name": "Curves R165.5 + R190.5 (a)",
+    "category": "curve-combo",
+    "primitives": [
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "curve60", "dir": "L", "offset": 0 }, "rotation": 0 }
+    ]
+  },
+  {
+    "id": "z019",
+    "name": "Curves R165.5 + R190.5 (a), mirrored",
+    "mirrorOf": "z018"
+  },
+  {
+    "id": "z023",
+    "name": "Curves 2 × R165.5 (a)",
+    "category": "curve-combo",
+    "primitives": [
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 2 }
+    ]
+  },
+  {
+    "id": "z024",
+    "name": "Curves R165.5 + R190.5 (b)",
+    "category": "curve-combo",
+    "primitives": [
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "curve60", "dir": "L", "offset": 0 }, "rotation": 1 }
+    ]
+  },
+  {
+    "id": "z025",
+    "name": "Curves 2 × R165.5 (b)",
+    "category": "curve-combo",
+    "primitives": [
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 3 }
+    ]
+  },
+  {
+    "id": "z028",
+    "name": "Curves R165.5 + R190.5 + R215.5 (a)",
+    "category": "curve-combo",
+    "primitives": [
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "curve60", "dir": "L", "offset": -1 }, "rotation": 1 },
+      { "prim": { "kind": "curve60", "dir": "L", "offset": 0 }, "rotation": 1 }
+    ]
+  },
+  {
+    "id": "z029",
+    "name": "Curves R165.5 + R190.5 + R215.5 (b)",
+    "category": "curve-combo",
+    "primitives": [
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "curve60", "dir": "L", "offset": -1 }, "rotation": 4 },
+      { "prim": { "kind": "curve60", "dir": "L", "offset": 0 }, "rotation": 1 }
+    ]
+  },
+  {
+    "id": "z030",
+    "name": "Curves 2 × R165.5 + R215.5",
+    "category": "curve-combo",
+    "primitives": [
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 3 },
+      { "prim": { "kind": "curve60", "dir": "L", "offset": -1 }, "rotation": 1 }
+    ]
+  },
+  {
+    "id": "z031",
+    "name": "Curves R165.5 + R190.5 + R215.5 (c)",
+    "category": "curve-combo",
+    "primitives": [
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "curve60", "dir": "L", "offset": -1 }, "rotation": 1 },
+      { "prim": { "kind": "curve60", "dir": "L", "offset": 0 }, "rotation": 4 }
+    ]
+  },
+  {
+    "id": "z036",
+    "name": "Curves 2 × R165.5 + R190.5 (a)",
+    "category": "curve-combo",
+    "primitives": [
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 2 },
+      { "prim": { "kind": "curve60", "dir": "L", "offset": 0 }, "rotation": 0 }
+    ]
+  },
+  {
+    "id": "z037",
+    "name": "Curves 2 × R165.5 + R190.5 (a), mirrored",
+    "mirrorOf": "z036"
+  },
+  {
+    "id": "z038",
+    "name": "Curves 2 × R165.5 + R190.5 (b)",
+    "category": "curve-combo",
+    "primitives": [
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 2 },
+      { "prim": { "kind": "curve60", "dir": "L", "offset": 0 }, "rotation": 2 }
+    ]
+  },
+  {
+    "id": "z039",
+    "name": "Curves 2 × R165.5 + straight (a)",
+    "category": "curve-combo",
+    "primitives": [
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 2 },
+      { "prim": { "kind": "straight", "offset": 0 }, "rotation": 0 }
+    ]
+  },
+  {
+    "id": "z040",
+    "name": "Curves 2 × R165.5 + straight (b)",
+    "category": "curve-combo",
+    "primitives": [
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 3 },
+      { "prim": { "kind": "straight", "offset": 0 }, "rotation": 0 }
+    ]
+  },
+  {
+    "id": "z041",
+    "name": "Curves 2 × R165.5 + straight (b), mirrored",
+    "mirrorOf": "z040"
+  },
+  {
+    "id": "z042",
+    "name": "Curves R165.5 + 2 × R190.5",
+    "category": "curve-combo",
+    "primitives": [
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "curve60", "dir": "L", "offset": 0 }, "rotation": 4 },
+      { "prim": { "kind": "curve60", "dir": "L", "offset": 0 }, "rotation": 1 }
+    ]
+  },
+  {
+    "id": "z043",
+    "name": "Curves 2 × R165.5 + R190.5 (c)",
+    "category": "curve-combo",
+    "primitives": [
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 3 },
+      { "prim": { "kind": "curve60", "dir": "L", "offset": 0 }, "rotation": 4 }
+    ]
+  },
+  {
+    "id": "z044",
+    "name": "Curves 3 × R165.5",
+    "category": "curve-combo",
+    "primitives": [
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 2 },
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 4 }
+    ]
+  },
+  {
+    "id": "z045",
+    "name": "Curves R165.5 + 2 × R190.5 + R215.5 (a)",
+    "category": "curve-combo",
+    "primitives": [
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "curve60", "dir": "L", "offset": -1 }, "rotation": 4 },
+      { "prim": { "kind": "curve60", "dir": "L", "offset": 0 }, "rotation": 4 },
+      { "prim": { "kind": "curve60", "dir": "L", "offset": 0 }, "rotation": 1 }
+    ]
+  },
+  {
+    "id": "z046",
+    "name": "Curves 2 × R165.5 + R190.5 + R215.5 (a)",
+    "category": "curve-combo",
+    "primitives": [
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 3 },
+      { "prim": { "kind": "curve60", "dir": "L", "offset": -1 }, "rotation": 1 },
+      { "prim": { "kind": "curve60", "dir": "L", "offset": 0 }, "rotation": 1 }
+    ]
+  },
+  {
+    "id": "z047",
+    "name": "Curves R165.5 + 2 × R190.5 + R215.5 (b)",
+    "category": "curve-combo",
+    "primitives": [
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "curve60", "dir": "L", "offset": -1 }, "rotation": 1 },
+      { "prim": { "kind": "curve60", "dir": "L", "offset": 0 }, "rotation": 4 },
+      { "prim": { "kind": "curve60", "dir": "L", "offset": 0 }, "rotation": 1 }
+    ]
+  },
+  {
+    "id": "z048",
+    "name": "Curves 2 × R165.5 + R190.5 + R215.5 (b)",
+    "category": "curve-combo",
+    "primitives": [
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 3 },
+      { "prim": { "kind": "curve60", "dir": "L", "offset": -1 }, "rotation": 1 },
+      { "prim": { "kind": "curve60", "dir": "L", "offset": 0 }, "rotation": 4 }
+    ]
+  },
+  {
+    "id": "z049",
+    "name": "Curves 3 × R165.5 + R190.5",
+    "category": "curve-combo",
+    "primitives": [
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 2 },
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 4 },
+      { "prim": { "kind": "curve60", "dir": "L", "offset": 0 }, "rotation": 4 }
+    ]
+  },
+  {
+    "id": "z050",
+    "name": "Curves 2 × R165.5 + 2 × R190.5",
+    "category": "curve-combo",
+    "primitives": [
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 3 },
+      { "prim": { "kind": "curve60", "dir": "L", "offset": 0 }, "rotation": 4 },
+      { "prim": { "kind": "curve60", "dir": "L", "offset": 0 }, "rotation": 1 }
+    ]
+  },
+  {
+    "id": "z051",
+    "name": "Curves 2 × R165.5 + 2 × R190.5 + R215.5",
+    "category": "curve-combo",
+    "primitives": [
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 3 },
+      { "prim": { "kind": "curve60", "dir": "L", "offset": -1 }, "rotation": 1 },
+      { "prim": { "kind": "curve60", "dir": "L", "offset": 0 }, "rotation": 4 },
+      { "prim": { "kind": "curve60", "dir": "L", "offset": 0 }, "rotation": 1 }
+    ]
+  },
+  {
+    "id": "z056",
+    "name": "Lane-change curve + curve R165.5 (a)",
+    "category": "s-track-combo",
+    "primitives": [
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "laneCurve60", "dir": "R" }, "rotation": 0 }
+    ]
+  },
+  {
+    "id": "z057",
+    "name": "Lane-change curve + curve R165.5 (a), mirrored",
+    "mirrorOf": "z056"
+  },
+  {
+    "id": "z058",
+    "name": "Lane-change curve + curve R165.5 (b)",
+    "category": "s-track-combo",
+    "primitives": [
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "laneCurve60", "dir": "R" }, "rotation": 4 }
+    ]
+  },
+  {
+    "id": "z059",
+    "name": "Lane-change curve + curve R165.5 (b), mirrored",
+    "mirrorOf": "z058"
+  },
+  {
+    "id": "z062",
+    "name": "2 lane-change curves (a)",
+    "category": "s-track-combo",
+    "primitives": [
+      { "prim": { "kind": "laneCurve60", "dir": "R" }, "rotation": 2 },
+      { "prim": { "kind": "laneCurve60", "dir": "R" }, "rotation": 5 }
+    ]
+  },
+  {
+    "id": "z063",
+    "name": "2 lane-change curves (a), mirrored",
+    "mirrorOf": "z062"
+  },
+  {
+    "id": "z064",
+    "name": "Lane-change curve + curve R190.5",
+    "category": "s-track-combo",
+    "primitives": [
+      { "prim": { "kind": "laneCurve60", "dir": "R" }, "rotation": 2 },
+      { "prim": { "kind": "curve60", "dir": "L", "offset": 0 }, "rotation": 3 }
+    ]
+  },
+  {
+    "id": "z065",
+    "name": "Lane-change curve + curve R190.5, mirrored",
+    "mirrorOf": "z064"
+  },
+  {
+    "id": "z066",
+    "name": "2 lane-change curves (b)",
+    "category": "s-track-combo",
+    "primitives": [
+      { "prim": { "kind": "laneCurve60", "dir": "R" }, "rotation": 2 },
+      { "prim": { "kind": "laneCurve60", "dir": "L" }, "rotation": 3 }
+    ]
+  },
+  {
+    "id": "z067",
+    "name": "Lane-change curve + curve R165.5 (c)",
+    "category": "s-track-combo",
+    "primitives": [
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "laneCurve60", "dir": "R" }, "rotation": 3 }
+    ]
+  },
+  {
+    "id": "z068",
+    "name": "Lane-change curve + curve R165.5 (c), mirrored",
+    "mirrorOf": "z067"
+  },
+  {
+    "id": "z073",
+    "name": "S-track + curve R165.5 (a)",
+    "category": "s-track-combo",
+    "primitives": [
+      { "prim": { "kind": "sTrack", "dir": "L", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 2 }
+    ]
+  },
+  {
+    "id": "z074",
+    "name": "S-track + curve R165.5 (a), mirrored",
+    "mirrorOf": "z073"
+  },
+  {
+    "id": "z075",
+    "name": "S-track + curve R165.5 (b)",
+    "category": "s-track-combo",
+    "primitives": [
+      { "prim": { "kind": "sTrack", "dir": "L", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 3 }
+    ]
+  },
+  {
+    "id": "z076",
+    "name": "S-track + curve R165.5 (b), mirrored",
+    "mirrorOf": "z075"
+  },
+  {
+    "id": "z077",
+    "name": "S-track + curve R165.5 (c)",
+    "category": "s-track-combo",
+    "primitives": [
+      { "prim": { "kind": "sTrack", "dir": "L", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 5 }
+    ]
+  },
+  {
+    "id": "z078",
+    "name": "S-track + curve R165.5 (c), mirrored",
+    "mirrorOf": "z077"
+  },
+  {
+    "id": "z081",
+    "name": "Lane-change curve + curves 2 × R165.5 (a)",
+    "category": "s-track-combo",
+    "primitives": [
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 2 },
+      { "prim": { "kind": "laneCurve60", "dir": "R" }, "rotation": 0 }
+    ]
+  },
+  {
+    "id": "z082",
+    "name": "Lane-change curve + curves 2 × R165.5 (a), mirrored",
+    "mirrorOf": "z081"
+  },
+  {
+    "id": "z083",
+    "name": "Lane-change curve + curve R165.5 + straight",
+    "category": "s-track-combo",
+    "primitives": [
+      { "prim": { "kind": "straight", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 3 },
+      { "prim": { "kind": "laneCurve60", "dir": "R" }, "rotation": 3 }
+    ]
+  },
+  {
+    "id": "z084",
+    "name": "Lane-change curve + curve R165.5 + straight, mirrored",
+    "mirrorOf": "z083"
+  },
+  {
+    "id": "z085",
+    "name": "2 lane-change curves + curve R165.5 (a)",
+    "category": "s-track-combo",
+    "primitives": [
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "laneCurve60", "dir": "R" }, "rotation": 3 },
+      { "prim": { "kind": "laneCurve60", "dir": "R" }, "rotation": 0 }
+    ]
+  },
+  {
+    "id": "z086",
+    "name": "2 lane-change curves + curve R165.5 (a), mirrored",
+    "mirrorOf": "z085"
+  },
+  {
+    "id": "z087",
+    "name": "Lane-change curve + curves R165.5 + R190.5 (a)",
+    "category": "s-track-combo",
+    "primitives": [
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "laneCurve60", "dir": "R" }, "rotation": 0 },
+      { "prim": { "kind": "curve60", "dir": "L", "offset": 0 }, "rotation": 1 }
+    ]
+  },
+  {
+    "id": "z088",
+    "name": "Lane-change curve + curves R165.5 + R190.5 (a), mirrored",
+    "mirrorOf": "z087"
+  },
+  {
+    "id": "z089",
+    "name": "2 lane-change curves + curve R165.5 (b)",
+    "category": "s-track-combo",
+    "primitives": [
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "laneCurve60", "dir": "R" }, "rotation": 0 },
+      { "prim": { "kind": "laneCurve60", "dir": "L" }, "rotation": 1 }
+    ]
+  },
+  {
+    "id": "z090",
+    "name": "2 lane-change curves + curve R165.5 (b), mirrored",
+    "mirrorOf": "z089"
+  },
+  {
+    "id": "z091",
+    "name": "Lane-change curve + curves 2 × R165.5 (b)",
+    "category": "s-track-combo",
+    "primitives": [
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 3 },
+      { "prim": { "kind": "laneCurve60", "dir": "R" }, "rotation": 3 }
+    ]
+  },
+  {
+    "id": "z092",
+    "name": "Lane-change curve + curves 2 × R165.5 (b), mirrored",
+    "mirrorOf": "z091"
+  },
+  {
+    "id": "z093",
+    "name": "Lane-change curve + curves R165.5 + R190.5 (b)",
+    "category": "s-track-combo",
+    "primitives": [
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "laneCurve60", "dir": "R" }, "rotation": 3 },
+      { "prim": { "kind": "curve60", "dir": "L", "offset": 0 }, "rotation": 4 }
+    ]
+  },
+  {
+    "id": "z094",
+    "name": "Lane-change curve + curves R165.5 + R190.5 (b), mirrored",
+    "mirrorOf": "z093"
+  },
+  {
+    "id": "z095",
+    "name": "S-track + curves R165.5 + R190.5 (a)",
+    "category": "s-track-combo",
+    "primitives": [
+      { "prim": { "kind": "sTrack", "dir": "L", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 2 },
+      { "prim": { "kind": "curve60", "dir": "L", "offset": 0 }, "rotation": 0 }
+    ]
+  },
+  {
+    "id": "z096",
+    "name": "S-track + curves R165.5 + R190.5 (a), mirrored",
+    "mirrorOf": "z095"
+  },
+  {
+    "id": "z097",
+    "name": "S-track + curves R165.5 + R190.5 (b)",
+    "category": "s-track-combo",
+    "primitives": [
+      { "prim": { "kind": "sTrack", "dir": "L", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 5 },
+      { "prim": { "kind": "curve60", "dir": "L", "offset": 0 }, "rotation": 0 }
+    ]
+  },
+  {
+    "id": "z098",
+    "name": "S-track + curves R165.5 + R190.5 (b), mirrored",
+    "mirrorOf": "z097"
+  },
+  {
+    "id": "z099",
+    "name": "S-track + curves 2 × R165.5 (a)",
+    "category": "s-track-combo",
+    "primitives": [
+      { "prim": { "kind": "sTrack", "dir": "L", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 2 },
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 5 }
+    ]
+  },
+  {
+    "id": "z100",
+    "name": "S-track + curves 2 × R165.5 (a), mirrored",
+    "mirrorOf": "z099"
+  },
+  {
+    "id": "z101",
+    "name": "S-track + curve R165.5 + straight",
+    "category": "s-track-combo",
+    "primitives": [
+      { "prim": { "kind": "sTrack", "dir": "L", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "straight", "offset": -1 }, "rotation": 3 },
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 5 }
+    ]
+  },
+  {
+    "id": "z102",
+    "name": "S-track + curve R165.5 + straight, mirrored",
+    "mirrorOf": "z101"
+  },
+  {
+    "id": "z103",
+    "name": "S-track + curves 2 × R165.5 (b)",
+    "category": "s-track-combo",
+    "primitives": [
+      { "prim": { "kind": "sTrack", "dir": "L", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 3 },
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 5 }
+    ]
+  },
+  {
+    "id": "z104",
+    "name": "S-track + curves 2 × R165.5 (b), mirrored",
+    "mirrorOf": "z103"
+  },
+  {
+    "id": "z105",
+    "name": "2 S-tracks + curve R165.5",
+    "category": "s-track-combo",
+    "primitives": [
+      { "prim": { "kind": "sTrack", "dir": "L", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "sTrack", "dir": "L", "offset": -1 }, "rotation": 3 },
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 2 }
+    ]
+  },
+  {
+    "id": "z106",
+    "name": "2 S-tracks + curve R165.5, mirrored",
+    "mirrorOf": "z105"
+  },
+  {
+    "id": "z107",
+    "name": "2 lane-change curves + curves 2 × R165.5 (a)",
+    "category": "s-track-combo",
+    "primitives": [
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 3 },
+      { "prim": { "kind": "laneCurve60", "dir": "R" }, "rotation": 3 },
+      { "prim": { "kind": "laneCurve60", "dir": "R" }, "rotation": 0 }
+    ]
+  },
+  {
+    "id": "z108",
+    "name": "2 lane-change curves + curves 2 × R165.5 (a), mirrored",
+    "mirrorOf": "z107"
+  },
+  {
+    "id": "z109",
+    "name": "Lane-change curve + curves 2 × R165.5 + R190.5",
+    "category": "s-track-combo",
+    "primitives": [
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 3 },
+      { "prim": { "kind": "laneCurve60", "dir": "R" }, "rotation": 3 },
+      { "prim": { "kind": "curve60", "dir": "L", "offset": 0 }, "rotation": 4 }
+    ]
+  },
+  {
+    "id": "z110",
+    "name": "Lane-change curve + curves 2 × R165.5 + R190.5, mirrored",
+    "mirrorOf": "z109"
+  },
+  {
+    "id": "z111",
+    "name": "2 lane-change curves + curves 2 × R165.5 (b)",
+    "category": "s-track-combo",
+    "primitives": [
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 3 },
+      { "prim": { "kind": "laneCurve60", "dir": "R" }, "rotation": 3 },
+      { "prim": { "kind": "laneCurve60", "dir": "L" }, "rotation": 4 }
+    ]
+  },
+  {
+    "id": "z112",
+    "name": "S-track + curves 2 × R165.5 + R190.5",
+    "category": "s-track-combo",
+    "primitives": [
+      { "prim": { "kind": "sTrack", "dir": "L", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 2 },
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 5 },
+      { "prim": { "kind": "curve60", "dir": "L", "offset": 0 }, "rotation": 0 }
+    ]
+  },
+  {
+    "id": "z113",
+    "name": "S-track + curves 2 × R165.5 + R190.5, mirrored",
+    "mirrorOf": "z112"
+  },
+  {
+    "id": "z114",
+    "name": "2 S-tracks + curves 2 × R165.5",
+    "category": "s-track-combo",
+    "primitives": [
+      { "prim": { "kind": "sTrack", "dir": "L", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "sTrack", "dir": "L", "offset": -1 }, "rotation": 3 },
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 2 },
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 5 }
+    ]
+  },
+  {
+    "id": "z115",
+    "name": "2 S-tracks + curves 2 × R165.5, mirrored",
+    "mirrorOf": "z114"
+  },
+  {
+    "id": "z126",
+    "name": "Turnout + curve R165.5 (a)",
+    "category": "turnout-combo",
+    "primitives": [
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "turnout", "hand": "L", "offset": -1 }, "rotation": 3 }
+    ]
+  },
+  {
+    "id": "z127",
+    "name": "Turnout + curve R165.5 (a), mirrored",
+    "mirrorOf": "z126"
+  },
+  {
+    "id": "z128",
+    "name": "Turnout + curve R165.5 (b)",
+    "category": "turnout-combo",
+    "primitives": [
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "turnout", "hand": "L", "offset": 0 }, "rotation": 0 }
+    ]
+  },
+  {
+    "id": "z129",
+    "name": "Turnout + curve R165.5 (b), mirrored",
+    "mirrorOf": "z128"
+  },
+  {
+    "id": "z130",
+    "name": "Turnout + curve R165.5 (c)",
+    "category": "turnout-combo",
+    "primitives": [
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "turnout", "hand": "L", "offset": 0 }, "rotation": 4 }
+    ]
+  },
+  {
+    "id": "z131",
+    "name": "Turnout + curve R165.5 (c), mirrored",
+    "mirrorOf": "z130"
+  },
+  {
+    "id": "z132",
+    "name": "Turnout + curve R165.5 (d)",
+    "category": "turnout-combo",
+    "primitives": [
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "turnout", "hand": "L", "offset": -1 }, "rotation": 4 }
+    ]
+  },
+  {
+    "id": "z133",
+    "name": "Turnout + curve R165.5 (d), mirrored",
+    "mirrorOf": "z132"
+  },
+  {
+    "id": "z134",
+    "name": "Turnout + curve R165.5 (e)",
+    "category": "turnout-combo",
+    "primitives": [
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "turnout", "hand": "L", "offset": 0 }, "rotation": 1 }
+    ]
+  },
+  {
+    "id": "z135",
+    "name": "Turnout + curve R165.5 (e), mirrored",
+    "mirrorOf": "z134"
+  },
+  {
+    "id": "z140",
+    "name": "Turnout + curve R165.5 + straight",
+    "category": "turnout-combo",
+    "primitives": [
+      { "prim": { "kind": "straight", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 2 },
+      { "prim": { "kind": "turnout", "hand": "L", "offset": 0 }, "rotation": 0 }
+    ]
+  },
+  {
+    "id": "z141",
+    "name": "Turnout + curve R165.5 + straight, mirrored",
+    "mirrorOf": "z140"
+  },
+  {
+    "id": "z142",
+    "name": "Turnout + curves R165.5 + R190.5",
+    "category": "turnout-combo",
+    "primitives": [
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "curve60", "dir": "L", "offset": 0 }, "rotation": 4 },
+      { "prim": { "kind": "turnout", "hand": "L", "offset": -1 }, "rotation": 4 }
+    ]
+  },
+  {
+    "id": "z143",
+    "name": "Turnout + curves R165.5 + R190.5, mirrored",
+    "mirrorOf": "z142"
+  },
+  {
+    "id": "z144",
+    "name": "Turnout + curves 2 × R165.5 (a)",
+    "category": "turnout-combo",
+    "primitives": [
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 2 },
+      { "prim": { "kind": "turnout", "hand": "L", "offset": 0 }, "rotation": 0 }
+    ]
+  },
+  {
+    "id": "z145",
+    "name": "Turnout + curves 2 × R165.5 (a), mirrored",
+    "mirrorOf": "z144"
+  },
+  {
+    "id": "z146",
+    "name": "Turnout + curves 2 × R165.5 (b)",
+    "category": "turnout-combo",
+    "primitives": [
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 3 },
+      { "prim": { "kind": "turnout", "hand": "L", "offset": 0 }, "rotation": 1 }
+    ]
+  },
+  {
+    "id": "z147",
+    "name": "Turnout + curves 2 × R165.5 (b), mirrored",
+    "mirrorOf": "z146"
+  },
+  {
+    "id": "z148",
+    "name": "Turnout + S-track + curve R165.5",
+    "category": "turnout-combo",
+    "primitives": [
+      { "prim": { "kind": "sTrack", "dir": "L", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 5 },
+      { "prim": { "kind": "turnout", "hand": "L", "offset": -1 }, "rotation": 3 }
+    ]
+  },
+  {
+    "id": "z149",
+    "name": "Turnout + S-track + curve R165.5, mirrored",
+    "mirrorOf": "z148"
+  },
+  {
     "id": "scenery",
     "name": "Scenery",
     "category": "scenery",
