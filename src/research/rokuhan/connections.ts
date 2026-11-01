@@ -156,10 +156,8 @@ function combineBranches(
 
 const VARIANTS_PER_TOPOLOGY = 3;
 const ROUTES_PER_PORT = 2;
-/** Longest straight before a turnout or crossing: with the 110 mm turnout it fills the hex. */
-const MAX_LEAD = 110;
-
-const leads = (ctx: SearchContext) => ctx.runs.filter((r) => r.length <= MAX_LEAD);
+/** Straights before a turnout or crossing: at most as long as leaves room for the 110 mm turnout in the hex. */
+const leads = (ctx: SearchContext) => ctx.runs.filter((r) => r.length <= ctx.rules.grid.acrossFlats - TURNOUT.straight);
 const leadTrack = (start: Pose, length: number): Track => ({ start, segs: length ? [{ kind: 'line', length }] : [] });
 
 /** The 110 mm turnout, left and right hand, after any lead-in, with both routes continued to ports. */

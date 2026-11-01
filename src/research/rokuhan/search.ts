@@ -16,12 +16,14 @@ import { sampleRoute } from '../../geometry/track';
 import { insideDistance } from '../shared/hexFit';
 import { addPieces, pieceCount, type Pieces } from '../shared/pieces';
 import { nearestRun, nearRuns, runTable, type RunOption } from '../shared/runs';
-import { CURVES, FLEX, ROKUHAN_B_GRID, STRAIGHTS } from './lineup';
+import { CURVES, FLEX, ROKUHAN_A_GRID, ROKUHAN_B_GRID, STRAIGHTS } from './lineup';
 
 /** Spacing (mm) of the points used to check clearance and the hex edge. */
 export const SAMPLE_STEP = 4;
 
 export interface Rules {
+  /** The study's option letter ('A', 'B'), used in report wording and tile IDs. */
+  option: string;
   grid: Grid;
   /** Max distance (mm) between a route's end and its port. */
   tolerance: number;
@@ -44,6 +46,7 @@ export interface Rules {
  * keeps 8 mm from the hex edge. 290 mm of centreline covers a 60° curve on the outermost lane (R240.5: 252 mm).
  */
 export const OPTION_B_RULES: Rules = {
+  option: 'B',
   grid: ROKUHAN_B_GRID,
   tolerance: ROKUHAN_B_GRID.snapTolerance,
   clearance: 22,
@@ -56,6 +59,26 @@ export const OPTION_B_RULES: Rules = {
 
 /** Option B with three lanes (−1 to +1), as HEX TRAK: the other choice left open in §9 of the study. */
 export const OPTION_B_THREE_LANE_RULES: Rules = { ...OPTION_B_RULES, grid: { ...ROKUHAN_B_GRID, maxOffset: 1 } };
+
+/**
+ * Option A (docs/rokuhan-z-scale.md §3): 275 mm hex, stock track only, five lanes. Clearance and roadbed as option B.
+ * 360 mm of centreline covers a 60° curve on the outermost lane (S25 + R245-60 + S25: 307 mm) and a turnout with a
+ * three-arc continuation, in the same proportion to the hex as option B's 290 mm.
+ */
+export const OPTION_A_RULES: Rules = {
+  option: 'A',
+  grid: ROKUHAN_A_GRID,
+  tolerance: ROKUHAN_A_GRID.snapTolerance,
+  clearance: 22,
+  bedMargin: 8,
+  maxPath: 360,
+  maxArcs: 3,
+  maxBranchArcs: 2,
+  printed: false,
+};
+
+/** Option A with three lanes (−1 to +1). */
+export const OPTION_A_THREE_LANE_RULES: Rules = { ...OPTION_A_RULES, grid: { ...ROKUHAN_A_GRID, maxOffset: 1 } };
 
 /**
  * The code of a printed curve: R016 flex track laid as an arc of `radius` mm turning `angle`°, with a straight of

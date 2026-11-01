@@ -276,8 +276,8 @@ src/
              view.ts (pan/zoom maths), wheel.ts (wheel: rotate or zoom),
              shortcuts.ts (keyboard), connections.ts (open/mismatched track ends), persistence.ts (file format, autosave, import)
   export/    drawing.ts (print SVG, layout bounds), pages.ts (scale, page plan, parts rows), pdf.ts (jsPDF glue, browser only)
-  research/  tile-variant searches: kato/ (KATO N, behind docs/research; `pnpm research`), rokuhan/ (Rokuhan Z with
-             printed curves, behind docs/research/rokuhan; `pnpm research:rokuhan`), shared/ (piece counts, straight
+  research/  tile-variant searches: kato/ (KATO N, behind docs/research; `pnpm research`), rokuhan/ (Rokuhan Z, options A
+             and B, behind docs/research/rokuhan; `pnpm research:rokuhan`), shared/ (piece counts, straight
              runs, tile keys); tested by `pnpm test:research`
   testing/   reference figures for each track system (systems.ts), the app's systems for them (appSystems.ts), and a
              made-up test system (madeUpSystem.ts)

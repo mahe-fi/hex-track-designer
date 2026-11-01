@@ -121,8 +121,8 @@ export interface Numbered {
 /** The junction a tile is built around, or 'track' for plain track only. */
 export const primaryFamily = (t: Tile): string => t.families.find((f) => f !== 'track') ?? 'track';
 
-/** IDs Z001… in order: plain track first, then by junction, then by number of connections. */
-export function numberTiles(tiles: Tile[]): Numbered[] {
+/** IDs Z001… (or `prefix` + 001…) in order: plain track first, then by junction, then by number of connections. */
+export function numberTiles(tiles: Tile[], prefix = 'Z'): Numbered[] {
   const familyRank = (t: Tile) => Math.max(...t.families.map((f) => FAMILY_ORDER.indexOf(f)));
   const sorted = [...tiles].sort(
     (a, b) =>
@@ -131,7 +131,7 @@ export function numberTiles(tiles: Tile[]): Numbered[] {
       (a.key < a.mirrorKey ? a.key : a.mirrorKey).localeCompare(b.key < b.mirrorKey ? b.key : b.mirrorKey) ||
       a.key.localeCompare(b.key),
   );
-  const ids = new Map(sorted.map((t, i) => [t.key, `Z${String(i + 1).padStart(3, '0')}`]));
+  const ids = new Map(sorted.map((t, i) => [t.key, `${prefix}${String(i + 1).padStart(3, '0')}`]));
   return sorted.map((t) => ({ id: ids.get(t.key)!, tile: t, companion: t.mirrorKey === t.key ? undefined : ids.get(t.mirrorKey) }));
 }
 
@@ -150,14 +150,23 @@ function connectionTable(conns: Connection[], all: Connection[]): string {
   ].join('\n');
 }
 
-function tileTable(list: Numbered[]): string {
+function tileTable(list: Numbered[], printed: boolean): string {
+  const cols = ['ID', 'Tracks', 'Pieces', 'Fit error', 'Tightest curve', ...(printed ? ['Printed'] : []), 'Mirror'];
   return [
-    '| ID | Tracks | Pieces | Fit error | Tightest curve | Printed | Mirror |',
-    '|---|---|---|---|---|---|---|',
-    ...list.map(
-      ({ id, tile, companion }) =>
-        `| ${id} | ${tile.placements.map((p: Placement) => describe(p)).join('<br>')} | ${fmtPieces(tile.pieces)} | ${mm(tile.error)} | ${radius(tile.minRadius)} | ${tile.printed || '—'} | ${companion ?? 'symmetric'} |`,
-    ),
+    `| ${cols.join(' | ')} |`,
+    `|${cols.map(() => '---').join('|')}|`,
+    ...list.map(({ id, tile, companion }) => {
+      const cells = [
+        id,
+        tile.placements.map((p: Placement) => describe(p)).join('<br>'),
+        fmtPieces(tile.pieces),
+        mm(tile.error),
+        radius(tile.minRadius),
+        ...(printed ? [String(tile.printed || '—')] : []),
+        companion ?? 'symmetric',
+      ];
+      return `| ${cells.join(' | ')} |`;
+    }),
   ].join('\n');
 }
 
@@ -195,7 +204,7 @@ export function reportMarkdown({ title, rules, connections, tiles, maxConnection
   const lanes = Array.from({ length: 2 * grid.maxOffset + 1 }, (_, i) => fmtPort({ edge: 3, offset: i - grid.maxOffset }).slice(1));
   const sections = GROUPS.map(({ family, title: heading }) => {
     const list = tiles.filter((t) => primaryFamily(t.tile) === family);
-    return list.length ? `### ${heading} (${list.length})\n\n${tileTable(list)}\n` : '';
+    return list.length ? `### ${heading} (${list.length})\n\n${tileTable(list, rules.printed)}\n` : '';
   }).join('\n');
 
   return `# ${title}
@@ -207,9 +216,9 @@ recommendations are in [README.md](README.md).
 
 | Rule | Value |
 |---|---|
-| Hex | ${grid.acrossFlats} mm across the flats (option B of [rokuhan-z-scale.md](../../rokuhan-z-scale.md)) |
+| Hex | ${grid.acrossFlats} mm across the flats (option ${rules.option} of [rokuhan-z-scale.md](../../rokuhan-z-scale.md)) |
 | Pieces | Rokuhan lineup in \`src/research/rokuhan/lineup.ts\` (from [rokuhan-track-lineup.md](../../background/rokuhan-track-lineup.md)), stock curves R${FLEX.minRadius} and up |
-| Printed curves | ${rules.printed ? `R016 flex track (${FLEX.length} mm) on a printed guide: one arc of any radius from R${FLEX.minRadius}, with a straight on one side if needed, at most one per track between stock pieces` : 'not used'} |
+| Printed curves | ${rules.printed ? `R016 flex track (${FLEX.length} mm) on a printed guide: one arc of any radius from R${FLEX.minRadius}, with a straight on one side if needed, at most one per track between stock pieces` : 'none: stock track only'} |
 | Ports | tracks cross edges at right angles, at offsets ${lanes.join(', ')} (${grid.laneSpacing} mm apart) |
 | Fit | every track end within ${rules.tolerance} mm of its port |
 | Clearance | separate tracks at least ${rules.clearance} mm apart, centre to centre |
@@ -217,8 +226,12 @@ recommendations are in [README.md](README.md).
 | Search limits | up to ${rules.maxArcs} stock arcs per plain track, ${rules.maxBranchArcs} per branch after a junction; one junction per connection; up to ${maxConnections} connections per tile; centreline at most ${rules.maxPath} mm per track |
 
 Ports are written edge + offset: edges **E, SE, SW, W, NW, NE**; offsets counted clockwise along the edge (on W, +1 is
-north). Connections in step 1 are normalised to start on W. Printed curves are written F(…): F(R190.5-60) is a 60° arc of
-R190.5, F(S43.3+R165.5-60) the same with 43.3 mm of straight flex track before the arc.
+north). Connections in step 1 are normalised to start on W.${
+    rules.printed
+      ? ` Printed curves are written F(…): F(R190.5-60) is a 60° arc of
+R190.5, F(S43.3+R165.5-60) the same with 43.3 mm of straight flex track before the arc.`
+      : ''
+  }
 
 ## Summary
 
@@ -229,13 +242,12 @@ R190.5, F(S43.3+R165.5-60) the same with 43.3 mm of straight flex track before t
 | Crossings that fit | ${connections.junctions.filter((c) => c.family === 'crossing').length} |
 | Tiles (rotations merged) | ${tiles.length}: ${count((t) => !t.companion)} symmetric + ${count((t) => !!t.companion) / 2} L/R pairs |
 ${GROUPS.map(({ family, title: heading }) => `| ${heading} tiles | ${count((t) => primaryFamily(t.tile) === family)} |`).join('\n')}
-| Tiles with no printed curve | ${count((t) => t.tile.printed === 0)} |
-
+${rules.printed ? `| Tiles with no printed curve | ${count((t) => t.tile.printed === 0)} |\n` : ''}
 ## Step 1: connections
 
 ### Plain track
 
-Best variant per port pair (larger radius, fewer pieces and printed curves, smaller misfit).
+Best variant per port pair (larger radius, fewer pieces${rules.printed ? ' and printed curves' : ''}, smaller misfit).
 
 ${connectionTable(connections.plain, connections.plainAll)}
 
@@ -248,14 +260,8 @@ ${connectionTable(connections.junctions, connections.junctions)}
 ## Step 2: tiles
 
 ![All tiles](${gallery})
-
-Stock track grey, printed curves blue.
-
-${sections}
-## Printed curves
-
-${printedTable(tiles)}
-
+${rules.printed ? '\nStock track grey, printed curves blue.\n' : ''}
+${sections}${rules.printed ? `\n## Printed curves\n\n${printedTable(tiles)}\n` : ''}
 ## Pieces
 
 | Code | Rokuhan item (Classic) | |
@@ -267,7 +273,7 @@ ${[
   `| ${TURNOUT.code}R | ${TURNOUT.items.R} | ${TURNOUT.straight} mm turnout, right |`,
   ...[...new Map(CROSSINGS.map((c) => [c.code, c])).values()].map((c) => `| ${c.code} | ${c.item} | ${c.name}, ${c.length} mm |`),
   `| ${DOUBLE_CROSSOVER.code} | ${DOUBLE_CROSSOVER.item} | ${DOUBLE_CROSSOVER.name}, ${DOUBLE_CROSSOVER.length} mm (track spacing taken as ${grid.laneSpacing} mm, to confirm) |`,
-  `| F(…) | ${FLEX.item} | printed curve: flex track, ${FLEX.length} mm, cut to length |`,
+  ...(rules.printed ? [`| F(…) | ${FLEX.item} | printed curve: flex track, ${FLEX.length} mm, cut to length |`] : []),
 ].join('\n')}
 
 Left out: ${LEFT_OUT.map((l) => `${l.pieces} (${l.reason})`).join('; ')}.

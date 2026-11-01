@@ -4,7 +4,15 @@ import { topologyKey } from '../shared/tileKey';
 import { combine, placements, type Tile } from './combine';
 import { allConnections, type Connection } from './connections';
 import { flexLength, trackType } from './report';
-import { isFlex, makeContext, OPTION_B_RULES, OPTION_B_THREE_LANE_RULES, routesFrom } from './search';
+import {
+  isFlex,
+  makeContext,
+  OPTION_A_RULES,
+  OPTION_A_THREE_LANE_RULES,
+  OPTION_B_RULES,
+  OPTION_B_THREE_LANE_RULES,
+  routesFrom,
+} from './search';
 
 // Reference figures for option B, from docs/rokuhan-z-scale.md §4 and the Rokuhan lineup, not from the code:
 // a 220 mm hex, lanes 25 mm apart, five lanes.
@@ -24,7 +32,7 @@ describe('straight runs, Rokuhan Z', () => {
   });
 });
 
-describe('route search, Rokuhan Z, 220 mm hex', () => {
+describe('route search, Rokuhan Z, option B, 220 mm hex', () => {
   const ctx = makeContext(OPTION_B_RULES);
   const routes = (offset: number) => routesFrom(ctx, fromWest(offset), 0, OPTION_B_RULES.maxArcs, true);
   const to = (offset: number, port: Port) => routes(offset).filter((r) => r.port.edge === port.edge && r.port.offset === port.offset);
@@ -91,7 +99,7 @@ describe('report wording, Rokuhan Z', () => {
   });
 });
 
-describe('full search, Rokuhan Z, 220 mm hex', () => {
+describe('full search, Rokuhan Z, option B, 220 mm hex', () => {
   let conns: ReturnType<typeof allConnections>;
   let tiles: Tile[];
   beforeAll(() => {
@@ -138,9 +146,113 @@ describe('full search, Rokuhan Z, 220 mm hex', () => {
   });
 });
 
-describe('three lanes, Rokuhan Z', () => {
+describe('three lanes, Rokuhan Z, option B', () => {
   it('uses only offsets −1 to +1', () => {
     const c = allConnections(OPTION_B_THREE_LANE_RULES);
+    for (const conn of [...c.plain, ...c.turnouts, ...c.crossovers]) for (const p of conn.ports) expect(Math.abs(p.offset)).toBeLessThanOrEqual(1);
+  });
+});
+
+// Reference figures for option A, from docs/rokuhan-z-scale.md §3: a 275 mm hex (apothem 137.5 mm), stock track only.
+const GRID_A = { acrossFlats: 275, laneSpacing: 25, maxOffset: 2, snapTolerance: 1 };
+const fromWestA = (offset: number) => ({ ...portPose(GRID_A, { edge: 3, offset }), heading: 0 });
+
+describe('route search, Rokuhan Z, option A, 275 mm hex', () => {
+  const ctx = makeContext(OPTION_A_RULES);
+  const routes = (offset: number) => routesFrom(ctx, fromWestA(offset), 0, OPTION_A_RULES.maxArcs, true);
+  const to = (offset: number, port: Port) => routes(offset).filter((r) => r.port.edge === port.edge && r.port.offset === port.offset);
+
+  it('lays the straight from S220 + S55, exactly', () => {
+    const r = to(0, { edge: 0, offset: 0 });
+    expect(r.map((x) => x.pieces)).toEqual([{ S220: 1, S55: 1 }]);
+    expect(r[0].error).toBeCloseTo(0, 6);
+  });
+
+  it('lays the 60° curve as S25 + 2 × R195-30 + S25, 0.14 mm off', () => {
+    // By hand: R195 · tan 30° = 112.583 mm, so each straight should be 137.5 − 112.583 = 24.917 mm; S25 is 0.083 mm
+    // too long at both ends. The end moves 0.083 along 0° and 0.083 along −60°: (0.124, −0.072), 0.144 mm.
+    const r = to(0, { edge: 5, offset: 0 });
+    expect(r.map((x) => x.pieces)).toEqual([{ S25: 2, 'R195-30': 2 }]);
+    expect(r[0].error).toBeCloseTo(0.144, 3);
+  });
+
+  it('lays concentric curves with the same S25s: R220 one lane out, R245 two out, and no R170 inside', () => {
+    // Turning left (to NE), the outside lanes are the south ones, W−1 and W−2; each leaves on NE −offset.
+    expect(to(-1, { edge: 5, offset: 1 }).map((r) => r.pieces)).toContainEqual({ S25: 2, 'R220-30': 2 });
+    expect(to(-2, { edge: 5, offset: 2 }).map((r) => r.pieces)).toContainEqual({ S25: 2, 'R245-30': 2 });
+    // The inside lane would need R170, which Rokuhan makes in 45° pieces only, and no other stock route fits.
+    expect(to(1, { edge: 5, offset: -1 })).toEqual([]);
+  });
+
+  it('changes lane in a 60° curve from stock: S25 + S25 + R195-30 + R220-30, 0.14 mm off', () => {
+    // By hand, from W0 at (−137.5, 0) heading 0°: 50 mm straight to (−87.5, 0); R195 30° left moves
+    // (195 · sin 30°, −195 · (1 − cos 30°)) = (97.5, −26.125) to (10, −26.125), heading −30°; R220 30° left moves
+    // (110, −29.474) turned by −30°, (80.526, −80.526), to (90.526, −106.651), heading −60°. NE+1 is at
+    // 137.5 · (cos −60°, sin −60°) + 25 · (cos 30°, sin 30°) = (90.401, −106.578): (0.125, −0.073) off, 0.144 mm.
+    const r = to(0, { edge: 5, offset: 1 }).find((x) => x.pieces['R195-30'] === 1 && x.pieces['R220-30'] === 1);
+    expect(r?.pieces).toEqual({ S25: 2, 'R195-30': 1, 'R220-30': 1 });
+    expect(r?.error).toBeCloseTo(0.144, 2);
+  });
+
+  it('makes the S-curve from 2 × R490-13 + S55, 0.47 mm off', () => {
+    // 220.452 mm long and 25.117 mm over (see option B), plus 55 mm: 275.452 mm, so again √(0.452² + 0.117²) = 0.467 mm.
+    const s = to(0, { edge: 0, offset: -1 });
+    expect(s.map((r) => r.pieces)).toEqual([{ 'R490-13': 2, S55: 1 }]);
+    expect(s[0].error).toBeCloseTo(0.467, 2);
+  });
+
+  it('uses no printed curve', () => {
+    for (let offset = -2; offset <= 2; offset++) for (const r of routes(offset)) expect(r.printed).toBe(0);
+  });
+});
+
+describe('full search, Rokuhan Z, option A, 275 mm hex', () => {
+  let conns: ReturnType<typeof allConnections>;
+  let tiles: Tile[];
+  beforeAll(() => {
+    conns = allConnections(OPTION_A_RULES);
+    tiles = combine(placements([...conns.plain, ...conns.turnouts, ...conns.crossings, ...conns.crossovers]), OPTION_A_RULES, 6);
+  }, 60_000);
+  const find = (list: Connection[], key: string) => list.find((c) => topologyKey(c.kind, c.ports) === key);
+
+  it('builds the turnout to the next lane from turnout + S110 + S55, and R490-13 + S55 on the branch', () => {
+    // 110 + 110 + 55 = 275 mm on the straight route; the branch is the S-curve's arcs plus S55, 0.467 mm off.
+    const t = find(conns.turnouts, 'turnout L|0:-1,0:0,3:0');
+    expect(t?.pieces).toEqual({ 'EP490-13L': 1, S110: 1, 'R490-13': 1, S55: 1 });
+    expect(t?.error).toBeCloseTo(0.467, 2);
+  });
+
+  it('finds no turnout branch that reaches a 60° edge, and no crossing that fits', () => {
+    for (const t of conns.turnouts) for (const p of t.ports) expect([0, 3]).toContain(p.edge);
+    expect(conns.crossings).toEqual([]);
+  });
+
+  it('fits the 220 mm double crossover with S55 on both tracks', () => {
+    expect(conns.crossovers.map((c) => c.ports[0].offset)).toEqual([-2, -1, 0, 1]);
+    for (const c of conns.crossovers) expect(c.pieces).toEqual({ DX220: 1, S55: 2 });
+  });
+
+  it('builds the triple curve R195 / R220 / R245 from stock', () => {
+    const triple = tiles.find(
+      (t) => t.placements.length === 3 && t.pieces.S25 === 6 && ['R195-30', 'R220-30', 'R245-30'].every((code) => t.pieces[code] === 2),
+    );
+    expect(triple).toBeDefined();
+  });
+
+  it('pairs every chiral tile with its mirror image, within 1 mm and with no curve below R195', () => {
+    const keys = new Set(tiles.map((t) => t.key));
+    for (const t of tiles) {
+      expect(keys.has(t.mirrorKey)).toBe(true);
+      expect(t.error).toBeLessThanOrEqual(1);
+      expect(t.minRadius).toBeGreaterThanOrEqual(195);
+      expect(t.printed).toBe(0);
+    }
+  });
+});
+
+describe('three lanes, Rokuhan Z, option A', () => {
+  it('uses only offsets −1 to +1', () => {
+    const c = allConnections(OPTION_A_THREE_LANE_RULES);
     for (const conn of [...c.plain, ...c.turnouts, ...c.crossovers]) for (const p of conn.ports) expect(Math.abs(p.offset)).toBeLessThanOrEqual(1);
   });
 });

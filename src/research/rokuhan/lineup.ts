@@ -15,6 +15,12 @@ import type { Grid } from '../../geometry/grid';
  */
 export const ROKUHAN_B_GRID: Grid = { acrossFlats: 220, laneSpacing: 25, maxOffset: 2, snapTolerance: 1 };
 
+/**
+ * Option A of docs/rokuhan-z-scale.md: a 275 mm hex (S220 + S55 across the flats), the smallest size where stock
+ * curves, S-tracks and turnouts all fit. Same lanes and tolerance as option B; five lanes fit the 158.8 mm edge.
+ */
+export const ROKUHAN_A_GRID: Grid = { acrossFlats: 275, laneSpacing: 25, maxOffset: 2, snapTolerance: 1 };
+
 export interface StraightDef {
   code: string;
   item: string;

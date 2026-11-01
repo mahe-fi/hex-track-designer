@@ -371,6 +371,9 @@ and `z-scale` goes into `main` once all the Z work is done (AGENTS.md, Git workf
   B tile listed in §4 with the fits calculated there, plus a 60° curve that changes lane (one R016 bent to R165.5 after
   43.3 mm of straight). Before Z.4: the minimum radius (R165.5 is in 107 of the 153 three-lane tiles), the lane count, and
   the double crossover's spacing.
+  Run for option A as well on 2026-11-01, for comparison (stock track only, 275 mm): 54 tiles with three lanes, every one
+  listed in §3, no curve below R195, plus a stock 60° curve that changes lane (S25 + S25 + R195-30 + R220-30, 0.14 mm).
+  No curve fits on the inside lane (it would need R170 in 30° pieces).
 - **Z.4 Rokuhan catalog and parts list.** Tiles from the search (picked by you), Rokuhan part numbers in the parts list
   (Classic or PC), joiners per tile joint, R016 flex tracks and printed curve guides, a track system choice for new
   layouts (the system is already stored in the layout file from Z.0).
