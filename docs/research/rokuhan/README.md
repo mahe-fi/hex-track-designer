@@ -11,11 +11,12 @@ counterpart of the KATO research in [`../README.md`](../README.md).
   |---|---|---|
   | Option B, 220 mm | [tile-variants-3-lanes.md](tile-variants-3-lanes.md), [gallery-3-lanes.svg](gallery-3-lanes.svg) | [tile-variants-5-lanes.md](tile-variants-5-lanes.md), [gallery-5-lanes.svg](gallery-5-lanes.svg) |
   | Option A, 275 mm | [option-a-tile-variants-3-lanes.md](option-a-tile-variants-3-lanes.md), [option-a-gallery-3-lanes.svg](option-a-gallery-3-lanes.svg) | [option-a-tile-variants-5-lanes.md](option-a-tile-variants-5-lanes.md), [option-a-gallery-5-lanes.svg](option-a-gallery-5-lanes.svg) |
+  | Option A with printed curves | [option-a-flex-tile-variants-3-lanes.md](option-a-flex-tile-variants-3-lanes.md), [option-a-flex-gallery-3-lanes.svg](option-a-flex-gallery-3-lanes.svg) | not written: 19,315 tiles |
 
-  Tile IDs come from that run and can change if the rules change: Z001… for option B, ZA001… for option A. IDs below are
+  Tile IDs come from that run and can change if the rules change: Z001… for option B, ZA001… for option A, ZAF001… for option A with printed curves. IDs below are
   from the three-lane files unless noted.
 - **This file:** findings for both options and the recommendation for milestone Z.4. Option B written for the run of
-  2026-10-31, option A for the run of 2026-11-01.
+  2026-10-31, option A (with and without printed curves) for the runs of 2026-11-01.
 
 ## Method
 
@@ -36,6 +37,10 @@ The same three steps as the KATO search (milestone 1.4), in its own code:
 
 - **Option A:** as option B below, but a 275 mm hex and **no printed curves**: stock track only, as §3 of the study. Up to
   360 mm of centreline per track (290 mm in option B; both about 1.3 times the hex).
+- **Option A with printed curves:** option A's rules, plus option B's printed curves (one R016 per track, R145 and up),
+  but **only to ports no stock route reaches** from the same start. Stock track stays first: without that rule the
+  printed curve's larger radius wins nearly everywhere (R238.2 instead of the stock R195 on lane 0), and only 25 of 609
+  tiles stay stock.
 - **Option B:** 220 mm hex, lanes 25 mm apart, every track end within **1 mm** of its port (Rokuhan joiners have little
   play; HEX TRAK allows 3 mm), separate tracks at least 22 mm apart, track centre 8 mm inside the hex edge (half the 16 mm
   roadbed).
@@ -120,20 +125,47 @@ option B doesn't arise.
 - **Five lanes** add the triple curve and more parallel-track combinations (332 of the 550 are turnout tiles, 102 with
   two turnouts or more), but no four-track curve: it would need R170 inside or R270 on a sixth lane.
 
+## Findings, option A with printed curves
+
+**588 tiles with three lanes** (48 symmetric and 270 left/right pairs), against 54 with stock track only; **19,315 with
+five lanes**, too many to review, so those files aren't written. All 54 stock tiles are still there, unchanged and with no
+printed curve (checked in the tests). The worst fit is 0.6 mm, on one crossing tile.
+
+What printed curves add to option A:
+
+- **A curve on the inside lane** (ZAF011): F(R213.2-60), a pure arc of 137.5 · √3 − 25 = 213.2 mm. Stock track can't, as it
+  would need R170 in 30° pieces. It is in 276 tiles, the biggest single gain, and gives a **triple curve within three
+  lanes** (ZAF271): printed R213.2 inside, stock R195 in the middle, stock R220 outside. The inside curve has the larger
+  radius of the two because the stock curves start 25 mm in from the edge; by hand the tracks are 25 mm apart at the ends
+  and 31.6 mm in the middle.
+- **Lane-change curves both ways:** stock track changes lane outwards only (ZAF003/ZAF004); printed curves change lane
+  inwards, F(S43.3+R188.2-60) (ZAF009/ZAF010), and two lanes over, F(S86.6+R163.2-60) (ZAF001/ZAF002).
+- **A turnout branch to a 60° edge** (ZAF422/ZAF423): the turnout, then F(R172.6-47+S14.0), a printed curve of
+  60° − 13° = 47°. Neither stock track nor option B can do this: in option B's smaller hex the 13° branch leaves no room.
+  32 tiles use it.
+- **The 90° crossing fits** (ZAF560–ZAF566, 29 tiles): the crossing track's ends turn 30° or 60° to a port on printed
+  curves. The tightest is R149.6 (ZAF565/ZAF566), close to the R145 minimum. The 13° crossing still doesn't fit.
+- **Printed curves needed:** the ones above plus the crossing curves, 12 in all (listed at the end of the data file). Every
+  one fits in one 330 mm R016.
+
 ## Option A against option B
 
-| | Option A, 275 mm | Option B, 220 mm |
-|---|---|---|
-| Tiles, three / five lanes | 54 / 550 | 153 / 837 |
-| Printed parts | none | a curve guide per radius, R016 flex track |
-| Tightest curve | R195 everywhere | R165.5 on the inner lane, R190.5 on lane 0 |
-| Curves on the inner lane | no (would need R170) | yes, R165.5 |
-| Lane-change curve | stock, R195 + R220 | printed, R165.5 after 43.3 mm of straight |
-| Worst fit | 0.47 mm | 0.47 mm |
-| Triple curve | five lanes only, R195 / R220 / R245 | three lanes, R165.5 / R190.5 / R215.5 |
+| | Option A, 275 mm | Option A with printed curves | Option B, 220 mm |
+|---|---|---|---|
+| Tiles, three / five lanes | 54 / 550 | 588 / 19,315 | 153 / 837 |
+| Printed parts | none | curve guides where stock fails | a curve guide per radius |
+| Tightest curve | R195 everywhere | R195 stock; printed down to R149.6 (crossings) | R165.5 on the inner lane, R190.5 on lane 0 |
+| Curves on the inner lane | no (would need R170) | yes, printed R213.2 | yes, R165.5 |
+| Lane-change curve | stock, outwards only | stock outwards, printed inwards | printed |
+| Turnout branch to a 60° edge | no | yes | no |
+| Crossings | none | 90° crossing | none |
+| Worst fit | 0.47 mm | 0.6 mm | 0.47 mm |
+| Triple curve | five lanes only, R195 / R220 / R245 | three lanes, R213.2 printed / R195 / R220 | three lanes, R165.5 / R190.5 / R215.5 |
 
 Option A gives a smaller, simpler catalog of stock tiles with no radius below R195; option B gives more tiles, in a
-smaller hex, at the price of printed curves and the R165.5 inner curve.
+smaller hex, at the price of printed curves and the R165.5 inner curve. Option A with printed curves keeps option A's
+stock tiles and adds the most of the three: inside-lane curves, turnout branches to a 60° edge and the 90° crossing, which
+neither of the others has. Its cost is option A's larger hex, and ten times as many tiles to choose from.
 
 Option B doesn't cover everything option A does: **8 three-lane tiles exist only in option A** (34 with five lanes),
 compared by their ports: ZA011/ZA012, ZA015/ZA016, ZA033/ZA034 and ZA041/ZA042. All of them, and all 34 with five lanes,

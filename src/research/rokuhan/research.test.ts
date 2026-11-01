@@ -7,6 +7,7 @@ import { flexLength, trackType } from './report';
 import {
   isFlex,
   makeContext,
+  OPTION_A_FLEX_THREE_LANE_RULES,
   OPTION_A_RULES,
   OPTION_A_THREE_LANE_RULES,
   OPTION_B_RULES,
@@ -254,5 +255,58 @@ describe('three lanes, Rokuhan Z, option A', () => {
   it('uses only offsets −1 to +1', () => {
     const c = allConnections(OPTION_A_THREE_LANE_RULES);
     for (const conn of [...c.plain, ...c.turnouts, ...c.crossovers]) for (const p of conn.ports) expect(Math.abs(p.offset)).toBeLessThanOrEqual(1);
+  });
+});
+
+describe('option A with printed curves where stock track fails, Rokuhan Z, 275 mm hex, three lanes', () => {
+  const rules = OPTION_A_FLEX_THREE_LANE_RULES;
+  const ctx = makeContext(rules);
+  const to = (offset: number, port: Port) =>
+    routesFrom(ctx, fromWestA(offset), 0, rules.maxArcs, true).filter((r) => r.port.edge === port.edge && r.port.offset === port.offset);
+  let conns: ReturnType<typeof allConnections>;
+  let tiles: Tile[];
+  let stockTiles: Tile[];
+  beforeAll(() => {
+    conns = allConnections(rules);
+    tiles = combine(placements([...conns.plain, ...conns.turnouts, ...conns.crossings, ...conns.crossovers]), rules, 6);
+    const s = allConnections(OPTION_A_THREE_LANE_RULES);
+    stockTiles = combine(placements([...s.plain, ...s.turnouts, ...s.crossings, ...s.crossovers]), OPTION_A_THREE_LANE_RULES, 6);
+  }, 60_000);
+
+  it('keeps the stock curve on lane 0 and adds no printed one there', () => {
+    expect(to(0, { edge: 5, offset: 0 }).map((r) => r.pieces)).toEqual([{ S25: 2, 'R195-30': 2 }]);
+  });
+
+  it('lays the inside lane, which stock track cannot, as a printed pure arc of R = 137.5 · √3 − 25 = 213.16 mm', () => {
+    // Turning left (to NE), W+1 is the inside lane and leaves on NE−1. Stock would need R170 in 30° pieces.
+    expect(to(1, { edge: 5, offset: -1 }).map((r) => r.pieces)).toContainEqual({ 'F(R213.2-60)': 1 });
+  });
+
+  it('turns a turnout branch to a 60° edge with a printed 47° curve (60° − the turnout\'s 13°)', () => {
+    const t = conns.turnouts.filter((c) => c.ports.some((p) => p.edge !== 0 && p.edge !== 3));
+    expect(t.length).toBeGreaterThan(0);
+    for (const c of t) expect(Object.keys(c.pieces).some((code) => isFlex(code) && /R[\d.]+-47\b/.test(code))).toBe(true);
+  });
+
+  it('fits the 90° crossing, with printed curves on its branches', () => {
+    expect(conns.crossings.length).toBeGreaterThan(0);
+    for (const c of conns.crossings) {
+      expect(c.pieces.X90).toBe(1);
+      expect(c.printed).toBeGreaterThan(0);
+    }
+  });
+
+  it('keeps every stock-only tile of option A, still with no printed curve', () => {
+    const byKey = new Map(tiles.map((t) => [t.key, t]));
+    for (const t of stockTiles) expect(byKey.get(t.key)?.printed).toBe(0);
+  });
+
+  it('keeps every tile within 1 mm and at R145 or more, and pairs mirror images', () => {
+    const keys = new Set(tiles.map((t) => t.key));
+    for (const t of tiles) {
+      expect(keys.has(t.mirrorKey)).toBe(true);
+      expect(t.error).toBeLessThanOrEqual(1);
+      expect(t.minRadius).toBeGreaterThanOrEqual(145);
+    }
   });
 });

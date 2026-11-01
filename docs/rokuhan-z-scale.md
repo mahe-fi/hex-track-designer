@@ -374,6 +374,8 @@ and `z-scale` goes into `main` once all the Z work is done (AGENTS.md, Git workf
   Run for option A as well on 2026-11-01, for comparison (stock track only, 275 mm): 54 tiles with three lanes, every one
   listed in §3, no curve below R195, plus a stock 60° curve that changes lane (S25 + S25 + R195-30 + R220-30, 0.14 mm).
   No curve fits on the inside lane (it would need R170 in 30° pieces).
+  Option A with printed curves where stock track fails (2026-11-01): 588 three-lane tiles, all 54 stock ones kept. Adds
+  an inside-lane curve (printed R213.2), turnout branches to a 60° edge (printed 47° curve) and the 90° crossing.
 - **Z.4 Rokuhan catalog and parts list.** Tiles from the search (picked by you), Rokuhan part numbers in the parts list
   (Classic or PC), joiners per tile joint, R016 flex tracks and printed curve guides, a track system choice for new
   layouts (the system is already stored in the layout file from Z.0).

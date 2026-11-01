@@ -38,6 +38,8 @@ export interface Rules {
   maxBranchArcs: number;
   /** Allow printed curves (R016 flex track on a guide). */
   printed: boolean;
+  /** Use printed curves only to ports no stock route reaches from the same start, so stock track stays first. */
+  printedOnlyWhereNeeded?: boolean;
 }
 
 /**
@@ -79,6 +81,13 @@ export const OPTION_A_RULES: Rules = {
 
 /** Option A with three lanes (−1 to +1). */
 export const OPTION_A_THREE_LANE_RULES: Rules = { ...OPTION_A_RULES, grid: { ...ROKUHAN_A_GRID, maxOffset: 1 } };
+
+/**
+ * Option A's 275 mm hex with printed curves added where stock track can't reach a port: what flex track adds to the
+ * stock tiles. Where both could, the stock route is the only one (otherwise the printed curve's larger radius wins).
+ */
+export const OPTION_A_FLEX_RULES: Rules = { ...OPTION_A_RULES, printed: true, printedOnlyWhereNeeded: true };
+export const OPTION_A_FLEX_THREE_LANE_RULES: Rules = { ...OPTION_A_FLEX_RULES, grid: OPTION_A_THREE_LANE_RULES.grid };
 
 /**
  * The code of a printed curve: R016 flex track laid as an arc of `radius` mm turning `angle`°, with a straight of
@@ -366,8 +375,10 @@ export function routesFrom(ctx: SearchContext, start: Pose, headingDeg: number, 
     if (Math.abs(net) === 180) continue;
     for (let offset = -grid.maxOffset; offset <= grid.maxOffset; offset++) {
       const port: Port = { edge: edge as Port['edge'], offset };
-      out.push(...stockRoutes(ctx, start, headingDeg, port, net, maxArcs, startOnEdge));
-      if (ctx.rules.printed && net !== 0) out.push(...printedRoutes(ctx, start, headingDeg, port, net, startOnEdge));
+      const stock = stockRoutes(ctx, start, headingDeg, port, net, maxArcs, startOnEdge);
+      out.push(...stock);
+      const printed = ctx.rules.printed && net !== 0 && !(ctx.rules.printedOnlyWhereNeeded && stock.length);
+      if (printed) out.push(...printedRoutes(ctx, start, headingDeg, port, net, startOnEdge));
     }
   }
   return out;
