@@ -1,6 +1,7 @@
 import { jsPDF } from 'jspdf';
 import { svg2pdf } from 'svg2pdf.js';
 import { billOfMaterials } from '../bom/aggregate';
+import { tileJoints } from '../bom/joints';
 import { levelSupports } from '../bom/levelSupports';
 import { rampParts } from '../bom/rampParts';
 import { rampStates } from '../state/ramps';
@@ -73,7 +74,8 @@ export async function layoutPdf(system: TrackSystem, doc: LayoutDoc, date: Date)
 
   // Then the parts list.
   const perPage = Math.floor((A4.height - 2 * MARGIN - HEADER) / ROW);
-  const pages = paginate(partsRows(bom, doc.bomPrefs, { ramps: rampParts(ramps), supports: levelSupports(system, doc) }), perPage);
+  const others = { ramps: rampParts(ramps), supports: levelSupports(system, doc), joints: tileJoints(system, doc) };
+  const pages = paginate(partsRows(bom, doc.bomPrefs, others), perPage);
   pages.forEach((rows, i) => {
     pdf.addPage('a4', 'portrait');
     pdf.setFont('helvetica', 'bold').setFontSize(16).text('Parts list', MARGIN, MARGIN + 6);

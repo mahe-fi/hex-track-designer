@@ -1,0 +1,157 @@
+[
+  {
+    "id": "straight",
+    "name": "Straight",
+    "category": "straight",
+    "primitives": [
+      { "prim": { "kind": "straight", "offset": 0 }, "rotation": 0 }
+    ]
+  },
+  {
+    "id": "straight-offset",
+    "name": "Straight, offset",
+    "category": "straight",
+    "primitives": [
+      { "prim": { "kind": "straight", "offset": 1 }, "rotation": 0 }
+    ]
+  },
+  {
+    "id": "curve-r190",
+    "name": "Curve R190.5",
+    "category": "curve",
+    "primitives": [
+      { "prim": { "kind": "curve60", "dir": "L", "offset": 0 }, "rotation": 0 }
+    ]
+  },
+  {
+    "id": "curve-double-outer",
+    "name": "Double curve R190.5 + R215.5",
+    "category": "curve",
+    "primitives": [
+      { "prim": { "kind": "curve60", "dir": "L", "offset": 0 }, "rotation": 0 },
+      { "prim": { "kind": "curve60", "dir": "L", "offset": -1 }, "rotation": 0 }
+    ]
+  },
+  {
+    "id": "curve-double-inner",
+    "name": "Double curve R165.5 + R190.5",
+    "category": "curve",
+    "primitives": [
+      { "prim": { "kind": "curve60", "dir": "L", "offset": 1 }, "rotation": 0 },
+      { "prim": { "kind": "curve60", "dir": "L", "offset": 0 }, "rotation": 0 }
+    ]
+  },
+  {
+    "id": "curve-triple",
+    "name": "Triple curve R165.5 + R190.5 + R215.5",
+    "category": "curve",
+    "primitives": [
+      { "prim": { "kind": "curve60", "dir": "L", "offset": 1 }, "rotation": 0 },
+      { "prim": { "kind": "curve60", "dir": "L", "offset": 0 }, "rotation": 0 },
+      { "prim": { "kind": "curve60", "dir": "L", "offset": -1 }, "rotation": 0 }
+    ]
+  },
+  {
+    "id": "curve-opposite",
+    "name": "R190.5 curves in opposite corners",
+    "category": "curve",
+    "primitives": [
+      { "prim": { "kind": "curve60", "dir": "R", "offset": 0 }, "rotation": 0 },
+      { "prim": { "kind": "curve60", "dir": "R", "offset": 0 }, "rotation": 3 }
+    ]
+  },
+  {
+    "id": "lane-curve-L",
+    "name": "Curve changing lane, left",
+    "category": "lane-change",
+    "primitives": [
+      { "prim": { "kind": "laneCurve60", "dir": "L" }, "rotation": 0 }
+    ]
+  },
+  {
+    "id": "lane-curve-R",
+    "name": "Curve changing lane, right",
+    "mirrorOf": "lane-curve-L"
+  },
+  {
+    "id": "s-track-L",
+    "name": "S-track, left",
+    "category": "lane-change",
+    "primitives": [
+      { "prim": { "kind": "sTrack", "dir": "L", "offset": 0 }, "rotation": 0 }
+    ]
+  },
+  {
+    "id": "s-track-R",
+    "name": "S-track, right",
+    "mirrorOf": "s-track-L"
+  },
+  {
+    "id": "turnout-L",
+    "name": "Turnout left",
+    "category": "turnout",
+    "primitives": [
+      { "prim": { "kind": "turnout", "hand": "L", "offset": 0 }, "rotation": 0 }
+    ]
+  },
+  {
+    "id": "turnout-R",
+    "name": "Turnout right",
+    "mirrorOf": "turnout-L"
+  },
+  {
+    "id": "turnout-outer-L",
+    "name": "Turnout left, from the outer lane",
+    "category": "turnout",
+    "primitives": [
+      { "prim": { "kind": "turnout", "hand": "L", "offset": -1 }, "rotation": 0 }
+    ]
+  },
+  {
+    "id": "turnout-outer-R",
+    "name": "Turnout right, from the outer lane",
+    "mirrorOf": "turnout-outer-L"
+  },
+  {
+    "id": "turnout-curve-L",
+    "name": "Turnout left + curve R190.5",
+    "category": "turnout",
+    "primitives": [
+      { "prim": { "kind": "curve60", "dir": "R", "offset": 0 }, "rotation": 0 },
+      { "prim": { "kind": "turnout", "hand": "L", "offset": -1 }, "rotation": 4 }
+    ]
+  },
+  {
+    "id": "turnout-curve-R",
+    "name": "Turnout right + curve R190.5",
+    "mirrorOf": "turnout-curve-L"
+  },
+  {
+    "id": "turnouts-facing-L",
+    "name": "Facing turnouts, left",
+    "category": "turnout",
+    "primitives": [
+      { "prim": { "kind": "turnout", "hand": "L", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "turnout", "hand": "L", "offset": -1 }, "rotation": 3 }
+    ]
+  },
+  {
+    "id": "turnouts-facing-R",
+    "name": "Facing turnouts, right",
+    "mirrorOf": "turnouts-facing-L"
+  },
+  {
+    "id": "double-crossover",
+    "name": "Double crossover",
+    "category": "crossover",
+    "primitives": [
+      { "prim": { "kind": "doubleCrossover", "hand": "R", "offset": 0 }, "rotation": 0 }
+    ]
+  },
+  {
+    "id": "scenery",
+    "name": "Scenery",
+    "category": "scenery",
+    "primitives": []
+  }
+]

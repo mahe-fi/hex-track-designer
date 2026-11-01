@@ -3,7 +3,7 @@ import { useEditor } from './editorStore';
 import { emptyDoc } from './document';
 import { emptyHistory } from './history';
 import { DEFAULT_VIEW, screenToWorld } from './view';
-import { KATO_N } from '../testing/systems';
+import { KATO_N, ROKUHAN_Z } from '../testing/systems';
 import { appSystem } from '../testing/appSystems';
 
 const system = appSystem(KATO_N);
@@ -22,6 +22,34 @@ function dropNew(typeId: string, q: number, r: number, rotateSteps = 0) {
 
 describe('editor store', () => {
   beforeEach(() => useEditor.setState({ doc: emptyDoc(system), selectedIds: [], clipboard: null, menu: null, drag: null, view: DEFAULT_VIEW, canvasSize: { width: 800, height: 600 }, history: emptyHistory(), notice: null, activeLevel: 0 }));
+
+  describe('new layout', () => {
+    it('keeps the build options and grade limit in the same track system', () => {
+      dropNew('straight', 0, 0);
+      s().setName('Loop');
+      s().setBomPref('S248', '4xS62');
+      s().setGradeLimit(3);
+      s().newLayout();
+      expect(s().doc).toEqual({ ...emptyDoc(system), bomPrefs: { S248: '4xS62' }, gradeLimit: 3 });
+      expect(s().selectedIds).toEqual([]);
+    });
+
+    it('starts another track system with its own defaults, as one undo step', () => {
+      const rokuhan = appSystem(ROKUHAN_Z);
+      dropNew('straight', 0, 0);
+      s().setBomPref('S248', '4xS62');
+      s().setGradeLimit(3);
+      s().newLayout(rokuhan);
+      expect(s().doc).toEqual(emptyDoc(rokuhan));
+      expect(s().doc.systemId).toBe(ROKUHAN_Z.id);
+      dropNew('curve-r190', 0, 0);
+      expect(s().doc.tiles.map((t) => t.typeId)).toEqual(['curve-r190']);
+      s().undo();
+      s().undo();
+      expect(s().doc.systemId).toBe(KATO_N.id);
+      expect(s().doc.tiles.map((t) => t.typeId)).toEqual(['straight']);
+    });
+  });
 
   it('places a dropped palette tile and selects it', () => {
     dropNew('curve-r216', 1, 2, 2);

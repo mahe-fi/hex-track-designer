@@ -87,9 +87,38 @@ body {
   background: #fff;
 }
 
+.system-name {
+  padding: 2px 8px;
+  font-size: 0.85rem;
+  color: var(--muted);
+  border: 1px solid var(--panel-border);
+  border-radius: 10px;
+  white-space: nowrap;
+}
+
 .toolbar-group {
   display: flex;
   gap: 4px;
+}
+
+.new-layout {
+  position: relative;
+}
+
+.context-menu.new-layout-menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+}
+
+.toolbar .new-layout-menu button {
+  height: auto;
+  border: none;
+  white-space: nowrap;
+}
+
+.menu-note {
+  color: var(--muted);
 }
 
 .toolbar button {

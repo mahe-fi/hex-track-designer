@@ -80,8 +80,31 @@ export const MADE_UP: TestSystem = {
   curveDrag: 3,
 };
 
+/**
+ * Rokuhan Z, option B of docs/rokuhan-z-scale.md (chosen 2026-10-31): a 220 mm hex, edge 220 ÷ √3 = 127.02 mm (§4),
+ * Rokuhan's 25 mm double-track spacing, three lanes (decided 2026-11-01). From the tile research
+ * (docs/research/rokuhan): ends within 1 mm of their port, tracks 22 mm apart. Train half-width 11 mm, half those 22 mm.
+ * Levels, tiles, posts, curve drag and grade limit are HEX TRAK's until milestone Z.5 works out Z's own.
+ */
+export const ROKUHAN_Z: TestSystem = {
+  id: 'rokuhan-z',
+  name: 'Rokuhan Z',
+  acrossFlats: 220,
+  hexEdge: 127.02,
+  laneSpacing: 25,
+  laneOffsets: [-1, 0, 1],
+  snapTolerance: 1,
+  minClearance: 22,
+  trackHalfWidth: 11,
+  postSide: 8,
+  levelSpacing: 60,
+  tileThickness: 10,
+  defaultGradeLimit: 5,
+  curveDrag: 4.445,
+};
+
 /** Every system the system-independent rules run against. */
-export const TEST_SYSTEMS: readonly TestSystem[] = [KATO_N, MADE_UP];
+export const TEST_SYSTEMS: readonly TestSystem[] = [KATO_N, ROKUHAN_Z, MADE_UP];
 
 /** A system's grid from these reference figures, to call the geometry functions with values independent of the app. */
 export function gridOf(s: TestSystem): Grid {
