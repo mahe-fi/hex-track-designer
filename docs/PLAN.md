@@ -405,11 +405,11 @@ primitives lay, so new tiles need no BOM changes.
 
 Dropped 2026-10-26: share links and other sharing tools, and PNG/SVG export (the PDF export is enough).
 
-**Phase 5**: flex track and more lanes (added 2026-11-01)
+**Phase 5**: flex track (added 2026-11-01)
 
 KATO makes no flex track, but other makers' N-scale flex track can be laid on a 3D-printed guide, as option B of the Z
 study does with Rokuhan's R016 (see §9). A flex curve can have any radius, so tiles the stock lineup can't build become
-possible. Whether to use flex track, and how many lanes, is the user's choice, so the planner offers both as switches.
+possible. Whether to use flex track is the user's choice, so the planner offers it as a switch.
 
 - **5.1 KATO research with flex track.** Rerun the milestone 1.4 search for KATO N with flex track variants added, the
   way Z.3 added printed curves for Rokuhan: one flex curve per track between stock pieces, **R216 or wider** (decided
@@ -424,17 +424,14 @@ possible. Whether to use flex track, and how many lanes, is the user's choice, s
 - **5.2 Flex tiles in the catalog.** The tiles the user picks from 5.1. Every tile records whether it uses flex track and
   which lanes it uses (both can be worked out from its pieces and ports). The parts list counts flex track (pieces to
   buy, from the length laid), the conversion pieces and the printed guides, for every track system.
-- **5.3 Flex and lane switches in the UI**, for every track system:
-  - *Flex track on / off.* Off hides the tiles that use flex track from the palette.
-  - *Max lanes.* Hides tiles that use lanes beyond the limit. Only the lane counts the track system's hex allows are
-    offered: **KATO N stays at 3 lanes** (decided 2026-11-01), so the switch doesn't appear for it; Rokuhan Z offers 3
-    or 5.
-  - Both only filter the palette: tiles already in a layout stay, and the parts list counts them as before.
-  - **Saved per layout** (decided 2026-11-01), in the layout file and its autosave, so a layout opens with the settings it
-    was made with.
+- **5.3 Flex track switch in the UI**, for every track system: flex track on / off. Off hides the tiles that use flex
+  track from the palette; tiles already in a layout stay, and the parts list counts them as before. **Saved per layout**
+  (decided 2026-11-01), in the layout file and its autosave, so a layout opens with the setting it was made with.
 
-  *Why KATO stays at 3 lanes:* at 33 mm spacing the ±2 lanes would sit 66 mm from the edge midpoint, 5.6 mm from the
-  corner of the 143.2 mm edge, where half the 25 mm roadbed needs 12 mm.
+  *Lanes (decided 2026-11-01):* three lanes for every track system, so there is no lane switch. KATO N can't take more
+  (at 33 mm spacing the ±2 lanes would sit 5.6 mm from the corner of the 143.2 mm edge, where half the 25 mm roadbed
+  needs 12 mm), and for Rokuhan Z five lanes multiply the tiles far beyond a reviewable catalog. The Rokuhan five-lane
+  research stays in `docs/research/rokuhan/` as research only.
 
 ---
 
@@ -455,7 +452,7 @@ for level support posts, ramp spacers) is collected in [`tile-design.md`](tile-d
 - **Module base size:** is the physical base exactly 248 mm across flats, or larger? This only affects the footprint figure.
 
 Decided: individual pieces only (rounding up to packs in phase 4; no prices, shop links, sharing tools or image export), local storage only, PDF export in phase 1,
-at most 3 parallel tracks in phases 1 to 4 (phase 5 makes the lane count a switch), no R183 in phase 1. Triple-track sections turn by using S-tracks to merge onto the inner positions.
+at most 3 parallel tracks (confirmed for every track system on 2026-11-01), no R183 in phase 1. Triple-track sections turn by using S-tracks to merge onto the inner positions.
 
 ## 9. Z scale with Rokuhan track
 
@@ -465,8 +462,8 @@ guide (R190.5); or a 190 mm hex with printed curves and S-tracks (R164.5), the s
 the proposed milestones Z.0–Z.5 are in [`rokuhan-z-scale.md`](rokuhan-z-scale.md); the piece data is in
 [`background/rokuhan-track-lineup.md`](background/rokuhan-track-lineup.md).
 
-The flex track and lane switches of phase 5 (milestone 5.3) apply to Rokuhan Z as well: its printed curves are flex
-track, and its search already covers three and five lanes.
+The flex track switch of phase 5 (milestone 5.3) applies to Rokuhan Z as well, since its printed curves are flex track.
+Rokuhan Z uses three lanes, as KATO N does.
 
 **Z.0, the first step,** is a refactor of this app: the hex size, lane spacing, pieces, recipes and other KATO figures move
 out of the tile-building and parts-list logic into a track system description, with KATO N as the only system and no
