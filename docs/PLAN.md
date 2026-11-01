@@ -254,10 +254,12 @@ Client-only single-page app with no backend.
 ```
 src/
   systems/   types.ts (TrackSystem: grid, pieces, packs, primitive set, palette categories, sizes, build options, vendor,
-             track look, tile catalog), index.ts (every system, by id),
+             track look, tile joint parts, tile catalog), index.ts (every system, by id),
              katoN/ (KATO N: grid, pieces, packs (what each item's pack holds), primitives (kinds and the pieces that
              build them), recipes, tiles.json with
-             68 tiles including a trackless scenery tile and right-hand variants as mirrorOf)
+             68 tiles including a trackless scenery tile and right-hand variants as mirrorOf),
+             rokuhanZ/ (Rokuhan Z, option B: the same parts, printed curves as R016 flex track on a named guide,
+             tiles.json with 21 tiles)
   geometry/  grid.ts (a system's hex size, lane spacing, lane limit, snap tolerance), hex.ts (axial coords, pixel <-> hex,
              rotation about a hex, bounds), pose.ts (poses, line/arc/shift segments), ports.ts (edge + lane offset),
              track.ts (turtle builder from a piece table, sampling), primitives.ts (placements, mirroring, start pose,
@@ -266,7 +268,7 @@ src/
              tiles.ts (checking a system's catalog, palette tabs, rotations, mirror images, tracks through a tile)
   bom/       recipes.ts (alternative ways to buy a piece), aggregate.ts (bill of materials, plain-text list),
              packs.ts (rounding up to packs, spares), rampParts.ts (ramp base tiles and spacers),
-             levelSupports.ts (posts under raised tiles)
+             levelSupports.ts (posts under raised tiles), joints.ts (tile joints and their loose joiners)
   state/     layout.ts (placed tiles, levels, overlap, drawing order),
              document.ts (LayoutDoc: name, tiles, ramps, build options, grade limit; readDoc),
              editorStore.ts (Zustand store: doc via commit(), undo history, selection, drag, view, notices),
@@ -281,8 +283,8 @@ src/
              runs, tile keys); tested by `pnpm test:research`
   testing/   reference figures for each track system (systems.ts), the app's systems for them (appSystems.ts), and a
              made-up test system (madeUpSystem.ts)
-  ui/        Canvas, HexTile, RampMarks, Palette, BomPanel, Toolbar, LayoutName, ContextMenu, DragPreview, Notice,
-             download.ts
+  ui/        Canvas, HexTile, RampMarks, Palette, BomPanel, Toolbar, NewLayoutMenu, LayoutName, ContextMenu, DragPreview,
+             Notice, download.ts
 scripts/     research.ts (regenerates docs/research), research-rokuhan.ts (regenerates docs/research/rokuhan)
 e2e/         Playwright smoke tests (*.e2e.ts) and helpers
 ```
@@ -520,6 +522,9 @@ three ways: a 275 mm hex from stock track (R195 curves); a 220 mm hex where only
 guide (R190.5); or a 190 mm hex with printed curves and S-tracks (R164.5), the smallest. Findings, figures, open checks and
 the milestones Z.0–Z.6 are in [`rokuhan-z-scale.md`](rokuhan-z-scale.md); the piece data is in
 [`background/rokuhan-track-lineup.md`](background/rokuhan-track-lineup.md).
+
+Z.4 (2026-11-01) adds Rokuhan Z to the app as a second track system, chosen under New: option B's 220 mm hex with the
+first catalog from the research, and a parts list with flex track, printed curve guides and tile joints.
 
 The palette for large catalogs and "fits here" (Z.6) are done as part of the Rokuhan work, where the catalogs
 grow largest, but serve every track system; KATO N gets them when `z-scale` is merged into `main`.

@@ -182,3 +182,5 @@ can't keep 22 mm clear of. None of them is in the study's list or the proposed f
   Z013 opposite-corner curves, Z052/Z053 lane-change curves, Z138/Z139 facing turnouts and Z150 double crossover.
   Which tiles to take is your call.
 - **Settle before Z.4:** the minimum radius (R165.5 or R190.5), and the double crossover's track spacing.
+- ✔ Taken 2026-11-01: the catalog above is in the app (milestone Z.4), with R165.5 kept until the test fit and the
+  double crossover's spacing taken as 25 mm.

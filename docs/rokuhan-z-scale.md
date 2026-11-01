@@ -285,8 +285,8 @@ Option A, 1650 × 1032 mm:
 - **Lanes.** ✔ Decided 2026-11-01: **three lanes** (−1 to +1), as HEX TRAK. Five lanes (−2 to +2, possible in options A
   and B) multiply the tiles far beyond a reviewable catalog (837 in option B, 19,315 in option A with printed curves); the
   five-lane research is kept in `docs/research/rokuhan/` but no milestone builds on it.
-- **Classic or PC Track** as the default in the parts list. The geometry is the same; the PC line lacks some short pieces
-  (no S25, needed in option A's curves and option C's straights).
+- **Classic or PC Track** as the default in the parts list. ✔ Decided 2026-11-01: **Classic.** The geometry is the
+  same; the PC line lacks some short pieces (no S25, needed in option A's curves and option C's straights).
 - **Levels and ramps:** Z needs less clearance than N, so the level height and grade limit change. Not yet worked out.
 
 ## 10. Figures
@@ -381,6 +381,18 @@ conflicts resolved in `z-scale` first (AGENTS.md, Git workflow).
 - **Z.4 Rokuhan catalog and parts list.** Tiles from the three-lane search (picked by you), Rokuhan part numbers in the parts list
   (Classic or PC), joiners per tile joint, R016 flex tracks and printed curve guides, a track system choice for new
   layouts (the system is already stored in the layout file from Z.0).
+  ✔ Done 2026-11-01, in `src/systems/rokuhanZ/`. Decisions: option B, three lanes; the first catalog recommended by the
+  research (Z001, Z002, Z007, Z009, Z013, Z022, Z027, Z052–Z055, Z116–Z119, Z124/Z125, Z138/Z139, Z150) plus a scenery
+  tile, 21 in all; the R165.5 inner curves stay in until the test fit (Z.2) says otherwise; Classic Track numbers.
+  - *Printed curves* are R016 flex track, one per curve, laid bent on a printed guide; the parts list counts R016 packs and
+    lists the guides by shape (R165.5, R190.5 and R215.5 60°, and S43.3 + R165.5 60° for the lane-change curve in either
+    hand).
+  - *Turnouts* use the pack's 110 mm cut straight beside the R490-13° return, so it is listed as included, not bought.
+  - *Tile joints* follow the first rule of §7 (every port bare, loose joiners at each joint) until the test fit settles
+    it: the parts list counts the joints and what each takes (2 metal rail joiners and 1 plastic roadbed joiner).
+  - *New* asks for the track system; the toolbar shows the layout's.
+  - *Provisional until Z.5:* level spacing, tile thickness, posts, curve drag and grade limit are HEX TRAK's; the train
+    half-width is 11 mm, half the 22 mm kept between tracks. The double crossover's spacing is taken as 25 mm.
 - **Z.5 Z tile and track design.** Tile size, wire notches and level supports in [`tile-design.md`](tile-design.md) for the
   Z hex, Z level height and ramp grades, and the parametric printed curve guide.
 - **Z.6 Palette for large catalogs** (agreed 2026-11-01; moved here from milestones 5.3 and 5.4 of PLAN.md), for every
