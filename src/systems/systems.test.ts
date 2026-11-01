@@ -14,6 +14,7 @@ describe.each(TEST_SYSTEMS)('track system, $name', (sys) => {
       trackHalfWidth: sys.trackHalfWidth,
       curveDrag: sys.curveDrag,
       defaultGradeLimit: sys.defaultGradeLimit,
+      safeRadius: sys.safeRadius,
     });
   });
 

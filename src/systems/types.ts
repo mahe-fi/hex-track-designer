@@ -50,6 +50,11 @@ export interface Sizes {
   curveDrag: number;
   /** The ramp grade limit a new layout starts with, in percent. */
   defaultGradeLimit: number;
+  /**
+   * The curve radius vehicles are sure to take when they don't state their own minimum; the planner points out curves
+   * tighter than this (milestone 4.2).
+   */
+  safeRadius: number;
 }
 
 /** How the system's track is drawn, in mm: a drawing convention, not the real track's width. */

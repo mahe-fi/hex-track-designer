@@ -1,4 +1,4 @@
-import { pieceRoutes } from '../geometry/track';
+import { tileMinRadius } from './radius';
 import { tileAssembly, type TileType } from './tiles';
 import type { TileFeature, TrackSystem } from '../systems/types';
 
@@ -68,13 +68,12 @@ function facts(system: TrackSystem, t: TileType): TileFacts {
   const features = t.primitives.map(({ prim }) => system.primitives.features[prim.kind]);
   const strongest = Math.max(-1, ...features.map((x) => STRENGTH.indexOf(x.feature)));
   const asm = tileAssembly(system, t);
-  const radii = asm.pieces.flatMap((p) => pieceRoutes(p).flat().flatMap((s) => (s.kind === 'arc' ? [s.radius] : [])));
   f = {
     tab: strongest < 0 ? 'scenery' : STRENGTH[strongest],
     section: features.find((x) => STRENGTH.indexOf(x.feature) === strongest)?.section,
     tracks: features.reduce((n, x) => n + (x.tracks ?? 1), 0),
     pieces: asm.pieces.length,
-    minRadius: Math.min(Infinity, ...radii),
+    minRadius: tileMinRadius(system, t),
     flex: asm.pieces.some((p) => p.guide !== undefined),
   };
   factsCache.set(t, f);

@@ -391,6 +391,19 @@ body {
   font-size: 0.75rem;
 }
 
+/* Information, not a problem: plain weight beside the bold counts. */
+.status-curve {
+  font-weight: normal;
+}
+
+/* Advice worth a second look, such as a curve tighter than the system's safe radius. */
+.parts-caution {
+  padding: 4px 6px;
+  border-left: 3px solid var(--notice-border);
+  background: var(--notice);
+  color: var(--text);
+}
+
 .parts-table {
   width: 100%;
   border-collapse: collapse;

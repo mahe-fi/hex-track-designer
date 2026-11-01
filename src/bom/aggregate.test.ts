@@ -72,7 +72,7 @@ describe('bill of materials, KATO N', () => {
   });
 
   it('is empty for an empty layout', () => {
-    expect(billOfMaterials(system, [])).toEqual({ hexes: 0, lines: [], guides: [], included: [], recipes: [], vendor: 'KATO', packs: [], spares: [] });
+    expect(billOfMaterials(system, [])).toEqual({ hexes: 0, lines: [], guides: [], included: [], recipes: [], vendor: 'KATO', packs: [], spares: [], tightest: null });
   });
 
   it('formats a plain-text list', () => {
@@ -88,6 +88,9 @@ describe('bill of materials, KATO N', () => {
         'Pieces used:',
         '1 × S248       KATO 20-000  Straight 248 mm',
         '2 × R481-15    KATO 20-160  Curve R481 15°',
+        '',
+        // The S-track is two R481 15° curves: wider than KATO's R249, so no advice.
+        'Tightest curve R481.',
       ].join('\n'),
     );
   });

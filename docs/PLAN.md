@@ -407,7 +407,11 @@ primitives lay, so new tiles need no BOM changes.
   with the packs to buy and the spare pieces they leave, then the pieces used. Packs are bought for the piece they're
   sold for first, so track that comes with another pack (the S64s and S60s in #4 turnout packs) isn't bought twice.
   No prices or shop links.
-- **4.2** Tight-radius info: show the tightest radius in a layout, and possibly warn below KATO's R249 (see §8).
+- **4.2 Tight-radius info.** ✔ Done 2026-11-01. The toolbar status shows the layout's tightest curve ("tightest curve
+  R216"), turnouts' diverging routes and flex track included; the parts list (panel, copied text, PDF) has it under
+  Curves, and the PDF's drawing page in its header line. Below the system's safe radius (`sizes.safeRadius`: KATO
+  R249, Rokuhan R195) the parts list advises checking the models' minimum radius, as advice, not an error: HEX TRAK's
+  own R216 is below KATO's R249. Logic in `src/catalog/radius.ts`.
 
 Dropped 2026-10-26: share links and other sharing tools, and PNG/SVG export (the PDF export is enough). Dropped
 2026-11-01: R183 curves (the old 4.4). The tile editor (the old 4.2) moved to phase 8.
@@ -513,7 +517,7 @@ for level support posts, ramp spacers) is collected in [`tile-design.md`](tile-d
 - **Rolling stock on tight curves:** KATO's catalog says Unitrack Compact (R150 compact turnouts, R183 and tighter curves) isn't suitable for
   standard N-gauge vehicles, and that **R249 is the minimum radius for any vehicle that doesn't state its own**. HEX TRAK's standard R216 curve
   is tighter than that, and its compact turnouts use R150. The deck acknowledges this ("sharp curves will limit the locomotives and rolling stock").
-  Should the planner show the tightest radius in a layout, or warn about it? (Deferred to milestone 4.2.)
+  Decided in milestone 4.2 (2026-11-01): the planner shows the tightest radius, and advises checking the models below R249.
 - **Module base size:** is the physical base exactly 248 mm across flats, or larger? This only affects the footprint figure.
 
 Decided: individual pieces only (rounding up to packs in phase 4; no prices, shop links, sharing tools or image export), local storage only, PDF export in phase 1,

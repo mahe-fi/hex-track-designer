@@ -22,6 +22,7 @@ import {
   scaleBarLength,
   type PartsRow,
 } from './pages';
+import { radiusLabel } from '../catalog/radius';
 
 // Browser-only: draws with jsPDF and svg2pdf.js (which needs the DOM). The layout decisions are in pages.ts.
 
@@ -59,7 +60,8 @@ export async function layoutPdf(system: TrackSystem, doc: LayoutDoc, date: Date)
   const titleWidth = page.width - MARGIN - scaleBarLength(scale) / scale - 8 - MARGIN;
   pdf.setFont('helvetica', 'bold').setFontSize(16).text(fitText(pdf, title, titleWidth), MARGIN, MARGIN + 6);
   pdf.setFont('helvetica', 'normal').setFontSize(10);
-  pdf.text(`${dated} · ${hexes} · footprint ${footprint} · scale 1:${scale} on A4 at 100%`, MARGIN, MARGIN + 13);
+  const curve = bom.tightest ? ` · tightest curve ${radiusLabel(bom.tightest.radius)}` : '';
+  pdf.text(`${dated} · ${hexes}${curve} · footprint ${footprint} · scale 1:${scale} on A4 at 100%`, MARGIN, MARGIN + 13);
   drawScaleBar(pdf, scale, page.width - MARGIN, MARGIN + 6);
 
   const width = drawing.width / scale;

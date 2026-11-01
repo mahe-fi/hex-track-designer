@@ -10,6 +10,7 @@ import { LayoutName } from './LayoutName';
 import { NewLayoutMenu } from './NewLayoutMenu';
 import { formatGrade } from '../bom/rampParts';
 import { systemOf } from '../state/document';
+import { radiusLabel, tightestCurve } from '../catalog/radius';
 import { BinIcon, MirrorIcon } from './icons';
 
 export function Toolbar() {
@@ -24,6 +25,7 @@ export function Toolbar() {
   const steepest = Math.max(0, ...rampTiles.map((t) => t.effectiveGrade));
   const broken = ramps.filter((r) => r.problem);
   const unsupported = useMemo(() => levelSupports(system, doc).unsupported.length, [system, doc]);
+  const tightest = useMemo(() => tightestCurve(system, doc.tiles), [system, doc.tiles]);
   const selectedCount = useEditor((s) => s.selectedIds.length);
   const hasSelection = selectedCount > 0;
 
@@ -138,6 +140,18 @@ export function Toolbar() {
       <span className="status">
         {count} {count === 1 ? 'hex' : 'hexes'}
         {selectedCount > 1 && ` · ${selectedCount} selected`}
+        {tightest && (
+          <span
+            className="status-curve"
+            title={`The tightest curve in the layout. ${
+              tightest.belowSafe
+                ? `Vehicles that don't state their own minimum radius are only sure to take ${radiusLabel(tightest.safeRadius)} or wider: check your models.`
+                : `Vehicles take it unless they state a wider minimum radius.`
+            }`}
+          >
+            {' · '}tightest curve {radiusLabel(tightest.radius)}
+          </span>
+        )}
         {ends.open > 0 && (
           <span className="status-open" title="Track ends with no tile beyond them (orange marks)">
             {' · '}

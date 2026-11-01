@@ -104,6 +104,9 @@ describe('printed parts list, KATO N', () => {
       { kind: 'heading', text: 'Build options' },
       { kind: 'note', text: '248 mm straights: 2× S124 (20-020)' },
       { kind: 'note', text: 'Packs are rounded up from the pieces used; the spares are what is left over.' },
+      // The #4 turnouts diverge on R481.
+      { kind: 'heading', text: 'Curves' },
+      { kind: 'note', text: 'Tightest curve R481.' },
     ]);
   });
 
@@ -123,16 +126,24 @@ describe('printed parts list, KATO N', () => {
 describe('printed parts list, Rokuhan Z', () => {
   const rokuhan = appSystem(ROKUHAN_Z);
 
-  it('ends with the printed bending guides and the tile joints', () => {
+  it('ends with the printed bending guides, the tightest curve and the tile joints', () => {
     const tiles: PlacedTile[] = [
       { id: 'a', typeId: 'curve-double-outer', q: 0, r: 0, rotation: 0, level: 0 },
       { id: 'b', typeId: 'straight', q: -1, r: 0, rotation: 0, level: 0 },
     ];
     const joints = tileJoints(rokuhan, { tiles, ramps: [], gradeLimit: 5 });
     const rows = partsRows(billOfMaterials(rokuhan, tiles), {}, { joints });
-    expect(rows.slice(-4)).toEqual([
+    expect(rows.slice(-6)).toEqual([
       { kind: 'heading', text: 'Printed bending guides' },
       { kind: 'note', text: 'One of each, to bend the flex track on: R190.5 60° (1 flex track), R215.5 60° (1 flex track)' },
+      // R190.5 is tighter than R195, the radius Märklin users treat as safe for long coaches.
+      { kind: 'heading', text: 'Curves' },
+      {
+        kind: 'note',
+        text:
+          "Tightest curve R190.5, tighter than R195, the radius vehicles that don't state their own minimum are sure to " +
+          "take. Check your models' minimum radius.",
+      },
       { kind: 'heading', text: 'Tile joints' },
       {
         kind: 'note',

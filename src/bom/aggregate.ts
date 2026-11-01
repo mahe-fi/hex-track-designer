@@ -1,4 +1,5 @@
 import { pieceIn, type PieceDef } from '../catalog/pieces';
+import { tightestCurve, tightestCurveText, type TightestCurve } from '../catalog/radius';
 import { tileAssembly, tileType } from '../catalog/tiles';
 import { jointsText, type TileJoints } from './joints';
 import { levelSupportsText, type LevelSupports } from './levelSupports';
@@ -41,6 +42,8 @@ export interface Bom {
   /** The packs to buy for all those pieces (included ones too), and the pieces they leave over (see packsToBuy). */
   packs: PackLine[];
   spares: Spare[];
+  /** The tightest curve the layout's trains run through (milestone 4.2), or null with no curves. */
+  tightest: TightestCurve | null;
 }
 
 /** Parts list heading for each piece group, in display order. */
@@ -103,7 +106,8 @@ export function billOfMaterials(system: TrackSystem, tiles: readonly { typeId: s
 
   const recipes = [...laid.keys()].map((code) => recipeFor(system.recipes, code)).filter((r): r is Recipe => !!r);
   const { packs, spares } = packsToBuy(system, totals);
-  return { hexes: tiles.length, lines, guides, included, recipes, vendor: system.vendor, packs, spares };
+  const tightest = tightestCurve(system, tiles);
+  return { hexes: tiles.length, lines, guides, included, recipes, vendor: system.vendor, packs, spares, tightest };
 }
 
 /** Parts beyond the track pieces that the parts list can include. */
@@ -122,8 +126,8 @@ export function guidesText(guides: readonly GuideLine[]): string {
 }
 
 /**
- * Plain-text parts list for pasting into a message or shopping note, with the printed curve guides, tile joints, ramp
- * parts and level supports when the layout has them.
+ * Plain-text parts list for pasting into a message or shopping note, with the printed bending guides, the tightest
+ * curve, tile joints, ramp parts and level supports when the layout has them.
  */
 export function bomText(bom: Bom, { ramps, supports, joints }: OtherParts = {}): string {
   const section = (lines: string[]) => (lines.length ? ['', ...lines] : []);
@@ -153,6 +157,7 @@ export function bomText(bom: Bom, { ramps, supports, joints }: OtherParts = {}):
     ...rows,
     ...(included.length ? ['', 'Included in the packs above, no need to buy:', ...included] : []),
     ...(bom.guides.length ? ['', `Printed bending guides, one of each: ${guidesText(bom.guides)}`] : []),
+    ...(bom.tightest ? ['', tightestCurveText(bom.tightest)] : []),
     ...otherSections,
   ].join('\n');
 }
