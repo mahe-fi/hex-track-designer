@@ -1,0 +1,17 @@
+title: Flex track curve guide
+summary: Holds flex track to a curve of any radius on a hex tile; presets for Rokuhan Z on the 220 mm hex
+license: CC-BY-NC-SA-4.0
+libs: []
+render_timeout_s: 60
+presets:
+  # The guides the Rokuhan Z catalog needs (milestone Z.4; the parts list names them the same way).
+  - name: R190.5 60°
+    params: { radius: 190.5 }
+  - name: R165.5 60°
+    params: { radius: 165.5 }
+  - name: R215.5 60°
+    params: { radius: 215.5 }
+  - name: S43.3 + R165.5 60°, left
+    params: { radius: 165.5, straight_before: 43.3, hand: left }
+  - name: S43.3 + R165.5 60°, right
+    params: { radius: 165.5, straight_before: 43.3, hand: right }

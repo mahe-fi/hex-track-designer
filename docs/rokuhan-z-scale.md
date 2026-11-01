@@ -287,7 +287,9 @@ Option A, 1650 × 1032 mm:
   five-lane research is kept in `docs/research/rokuhan/` but no milestone builds on it.
 - **Classic or PC Track** as the default in the parts list. ✔ Decided 2026-11-01: **Classic.** The geometry is the
   same; the PC line lacks some short pieces (no S25, needed in option A's curves and option C's straights).
-- **Levels and ramps:** Z needs less clearance than N, so the level height and grade limit change. Not yet worked out.
+- **Levels and ramps.** ✔ Decided 2026-11-01 ([`background/clearances-z.md`](background/clearances-z.md)): levels
+  **50 mm** apart with 10 mm tiles (at least 34 mm over the lower rail, more than NEM and NMRA ask), a **4%** default
+  grade limit, curve drag **3.2 ÷ R** (N's rule scaled by gauge) and a 12 mm train half-width.
 
 ## 10. Figures
 
@@ -395,6 +397,16 @@ conflicts resolved in `z-scale` first (AGENTS.md, Git workflow).
     half-width is 11 mm, half the 22 mm kept between tracks. The double crossover's spacing is taken as 25 mm.
 - **Z.5 Z tile and track design.** Tile size, wire notches and level supports in [`tile-design.md`](tile-design.md) for the
   Z hex, Z level height and ramp grades, and the parametric printed curve guide.
+  ✔ Done 2026-11-01. Z clearances and grades researched in [`background/clearances-z.md`](background/clearances-z.md);
+  the decisions are in §9. [`tile-design.md`](tile-design.md) has a Rokuhan Z section: the 220 mm tile, joints and
+  wiring, 40 mm posts, the ramp spacers, and the curve guides. The planner's Rokuhan sizes follow (50 mm levels, 4%,
+  3.2 ÷ R), and ramp spacers come per system, so the lane-change curve has its own. The guide is an OpenSCAD model,
+  [`../models/curve-guide/`](../models/curve-guide/model.scad), with a preset for each guide the catalog needs; checked
+  by rendering with OpenSCAD's WebAssembly build (the R190.5 preset matches the test-fit guide). Found on the way:
+  - The lane-change guide can't be turned over (its walls are on top), so left and right are separate parts; the
+    parts list now counts them apart.
+  - The guide's base plate lifts the flex track 1.6 mm, so the tile needs a pocket that deep under each guide.
+  - Still to measure: Rokuhan's track height, the S220's feed point, and R016's roadbed height.
 - **Z.6 Palette for large catalogs** (agreed 2026-11-01; moved here from milestones 5.3 and 5.4 of PLAN.md), for every
   track system. Flex track and lane-change curves multiply the tiles (Z.3, option A with printed curves: 318 tiles even with
   each left/right pair counted once), so the palette is reorganised:

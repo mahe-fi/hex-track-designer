@@ -287,6 +287,8 @@ src/
              Notice, download.ts
 scripts/     research.ts (regenerates docs/research), research-rokuhan.ts (regenerates docs/research/rokuhan)
 e2e/         Playwright smoke tests (*.e2e.ts) and helpers
+models/      OpenSCAD models for printed parts (CC BY-NC-SA 4.0, models/LICENSE): curve-guide/ (flex track guides);
+             the layout phase 7's customizer builds on
 ```
 
 Everything outside `ui/` (and `export/pdf.ts`) is plain TypeScript with no React or DOM dependency and has unit tests
