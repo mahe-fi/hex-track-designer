@@ -46,6 +46,17 @@ export interface TrackLook {
   railWidth: number;
 }
 
+/**
+ * Loose parts that join the track where two tiles meet, for systems whose tile edges are left bare (Rokuhan Z, study §7).
+ * Absent when the track's own joiners do it, as KATO's Unijoiners do.
+ */
+export interface JointParts {
+  /** What one joint takes, e.g. "2 metal rail joiners and 1 plastic roadbed joiner". */
+  perJoint: string;
+  /** Where spares come from, e.g. "Rokuhan A012, 10 metal + 10 plastic joiners". */
+  spares: string;
+}
+
 /** Everything about a track system except its tile catalog, which is checked against these (see checkCatalog). */
 export interface TrackSystemParts {
   /** Stored in layout files. */
@@ -66,6 +77,8 @@ export interface TrackSystemParts {
   /** What each piece is sold in: every piece's item (PieceDef.item) is here and holds it. */
   packs: PackTable;
   look: TrackLook;
+  /** Loose parts at each tile joint, if the system needs them. */
+  joints?: JointParts;
 }
 
 /**

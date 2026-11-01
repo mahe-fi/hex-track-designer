@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { billOfMaterials, bomText } from './aggregate';
 import { expandPiece } from './recipes';
 import { pieceIn } from '../catalog/pieces';
-import { KATO_N } from '../testing/systems';
+import { KATO_N, ROKUHAN_Z } from '../testing/systems';
 import { appSystem } from '../testing/appSystems';
 
 const system = appSystem(KATO_N);
@@ -72,7 +72,7 @@ describe('bill of materials, KATO N', () => {
   });
 
   it('is empty for an empty layout', () => {
-    expect(billOfMaterials(system, [])).toEqual({ hexes: 0, lines: [], included: [], recipes: [], vendor: 'KATO', packs: [], spares: [] });
+    expect(billOfMaterials(system, [])).toEqual({ hexes: 0, lines: [], guides: [], included: [], recipes: [], vendor: 'KATO', packs: [], spares: [] });
   });
 
   it('formats a plain-text list', () => {
@@ -124,5 +124,53 @@ describe('bill of materials, KATO N', () => {
   it('lists crossovers under turnouts, as KATO does (SX248 is a single crossover turnout)', () => {
     const groups = Object.fromEntries(billOfMaterials(system, tiles('crossover-L', 'straight')).lines.map((l) => [l.code, l.group]));
     expect(groups).toEqual({ S248: 'Straight track', SX248L: 'Turnouts' });
+  });
+});
+
+describe('bill of materials, Rokuhan Z', () => {
+  const rokuhan = appSystem(ROKUHAN_Z);
+  const bom = (...typeIds: string[]) => billOfMaterials(rokuhan, tiles(...typeIds));
+  const rqty = (b: ReturnType<typeof billOfMaterials>) => Object.fromEntries(b.lines.map((l) => [l.code, l.qty]));
+
+  it('lays each printed curve from one R016 flex track on its own guide', () => {
+    // Triple curve: three printed curves (study §4), R165.5, R190.5 and R215.5; plus a plain R190.5 curve.
+    const b = bom('curve-triple', 'curve-r190');
+    expect(rqty(b)).toEqual({ R016: 4 });
+    expect(b.guides).toEqual([
+      { name: 'R165.5 60°', qty: 1 },
+      { name: 'R190.5 60°', qty: 2 },
+      { name: 'R215.5 60°', qty: 1 },
+    ]);
+    expect(b.packs.map((p) => [p.item, p.packs])).toEqual([['R016', 4]]);
+  });
+
+  it('uses one guide shape for the lane-change curve in either hand', () => {
+    expect(bom('lane-curve-L', 'lane-curve-R').guides).toEqual([{ name: 'S43.3 + R165.5 60°', qty: 2 }]);
+  });
+
+  it('counts a turnout as the turnout pack, its cut straight included, and an R490-13° return', () => {
+    // Study §4: straight route turnout + S110, diverging route turnout + R490-13°.
+    const b = bom('turnout-L', 'turnout-R');
+    expect(rqty(b)).toEqual({ 'EP490-13L': 1, 'EP490-13R': 1, 'R490-13': 2 });
+    expect(b.included.map((l) => [l.code, l.qty, l.includedWith])).toEqual([['S110C', 2, 'R039 / R040']]);
+    expect(b.packs.map((p) => [p.item, p.packs])).toEqual([
+      ['R012', 1],
+      ['R039', 1],
+      ['R040', 1],
+    ]);
+    expect(b.spares).toEqual([]);
+    expect(b.guides).toEqual([]);
+  });
+
+  it('buys 220 mm straights in packs of 4, or as 110 mm straights by choice', () => {
+    const five = tiles('straight', 'straight', 'straight', 'straight', 'straight-offset');
+    expect(billOfMaterials(rokuhan, five).packs.map((p) => [p.item, p.packs])).toEqual([['R009', 2]]);
+    const halves = billOfMaterials(rokuhan, five, { S220: '2xS110' });
+    expect(rqty(halves)).toEqual({ S110: 10 });
+    expect(halves.packs.map((p) => [p.item, p.packs])).toEqual([['R001', 3]]);
+  });
+
+  it('lists the guides in the copied text', () => {
+    expect(bomText(bom('curve-r190'))).toContain('Printed curve guides, one per flex track: 1 × R190.5 60°');
   });
 });

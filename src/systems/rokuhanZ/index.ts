@@ -29,6 +29,9 @@ const parts: TrackSystemParts = {
   packs: ROKUHAN_Z_PACKS,
   // KATO N's drawing widths scaled from its 25 mm roadbed to Rokuhan's 16 mm.
   look: { bedWidth: 8, railWidth: 4.5 },
+  // The first joint rule of the study (§7): every port bare, loose joiners at each joint, until the test fit (Z.2)
+  // settles it. Spares: docs/background/rokuhan-track-lineup.md.
+  joints: { perJoint: '2 metal rail joiners and 1 plastic roadbed joiner', spares: 'Rokuhan A012, 10 metal + 10 plastic joiners' },
 };
 
 /** Rokuhan Z track on a 220 mm hex (option B of docs/rokuhan-z-scale.md), with printed curves. */
