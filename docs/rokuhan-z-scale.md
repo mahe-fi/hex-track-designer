@@ -205,9 +205,11 @@ soldered feeder or another of Rokuhan's feeders.
 - **One R016 per curved track**, because each pack has one pair of end sections. 330 mm covers every curve here: 173–252 mm
   for the 60° curves of option B (R165.5 to R240.5), 172–198 mm for option C, 190 mm for C's S-track and 81 mm for C's
   turnout return. The minimum bend isn't published; the manual only warns that bending too far breaks the track.
-- **Printed part: a curve guide in the tile,** a shallow channel or a row of screw bosses at exactly the curve's radius,
-  that holds the flex track in shape. Parametric (radius, angle, lanes), like the ramp spacers, and easy to print on an FDM
-  printer.
+- **Printed part: a bending guide,** a channel at exactly the curve's radius that the flex track is bent in. It is a
+  tool, not part of the tile (decided 2026-11-01): once bent, the track is pinned or screwed to the tile through its
+  roadbed collars, like stock track, and the guide comes off for the next curve. So one guide of each shape is enough,
+  and the flex track sits level with the stock track it joins. Parametric (radius, angle, lead-in straight), and easy
+  to print on an FDM printer.
 - **Other flex track** (bare rail, such as Märklin 8594) would join stock track through Rokuhan's **A014 conversion joiner**
   (a pair, ¥770; Rokuhan's counterpart to KATO's 20-045), but then the roadbed, its 16 mm profile and the joint all have
   to be printed and fitted. R016 is the simpler route.
@@ -266,7 +268,8 @@ Option A, 1650 × 1032 mm:
 
 1. Option A: a 275 mm straight and the R195 curve tile (S25 + 2 × R195-30° + S25) laid on a printed 275 mm hex.
 2. Options A and B: does turnout + R490-13° land on the 25 mm lane (with S55 in option A), and the S-track likewise?
-3. Options B and C: R016 flex track bent to R190.5 or R164.5 on a printed curve guide, joined to stock track at both ends.
+3. Options B and C: R016 flex track bent to R190.5 or R164.5 on a printed curve guide, joined to stock track at both ends;
+   and whether it keeps the curve once pinned to the tile through its roadbed collars, with the guide taken off.
 4. Option C: the turnout with its printed S29.4 + R227-13° return.
 5. The double crossover's length and track spacing (options A and B), and where the curved turnout's inner route ends
    (option A).
@@ -400,7 +403,7 @@ conflicts resolved in `z-scale` first (AGENTS.md, Git workflow).
   (decided 2026-11-01), with the palette that keeps 150 tiles manageable.
   - *Printed curves* are R016 flex track, one per curve, laid bent on a printed guide; the parts list counts R016 packs and
     lists the guides by shape (R165.5, R190.5 and R215.5 60°, and S43.3 + R165.5 60° for the lane-change curve in either
-    hand).
+    hand); since Z.5, one of each, as the guides are bending tools (§6).
   - *Turnouts* use the pack's 110 mm cut straight beside the R490-13° return, so it is listed as included, not bought.
   - *Tile joints* follow the first rule of §7 (every port bare, loose joiners at each joint) until the test fit settles
     it: the parts list counts the joints and what each takes (2 metal rail joiners and 1 plastic roadbed joiner).
@@ -417,7 +420,9 @@ conflicts resolved in `z-scale` first (AGENTS.md, Git workflow).
   by rendering with OpenSCAD's WebAssembly build (the R190.5 preset matches the test-fit guide). Found on the way:
   - The lane-change guide can't be turned over (its walls are on top), so left and right are separate parts; the
     parts list now counts them apart.
-  - The guide's base plate lifts the flex track 1.6 mm, so the tile needs a pocket that deep under each guide.
+  - ~~The guide's base plate lifts the flex track 1.6 mm, so the tile needs a pocket that deep under each guide.~~
+    Not needed (2026-11-01): the guide is a bending tool, not part of the tile (§6). The parts list asks for one guide
+    of each shape and says how many flex tracks are bent on it.
   - Still to measure: Rokuhan's track height, the S220's feed point, and R016's roadbed height.
 - **Z.6 Palette for large catalogs** (agreed 2026-11-01; moved here from milestones 5.3 and 5.4 of PLAN.md), for every
   track system. It starts by taking **all 153 three-lane tiles** of the research into the Rokuhan catalog (decided

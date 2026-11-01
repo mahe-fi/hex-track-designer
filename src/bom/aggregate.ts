@@ -17,7 +17,10 @@ export interface BomLine {
   group: BomGroup;
 }
 
-/** Printed guides that hold flex track in shape, by guide (one per piece of flex track laid). */
+/**
+ * A printed guide the layout's flex track is bent on, by shape. It is a tool: the bent track is pinned to the tile and
+ * the guide comes off, so one of each shape is enough. `qty` is how many flex tracks are bent on it.
+ */
 export interface GuideLine {
   /** The guide's shape, e.g. "R190.5 60°". */
   name: string;
@@ -27,7 +30,7 @@ export interface GuideLine {
 export interface Bom {
   hexes: number;
   lines: BomLine[];
-  /** The printed guides the layout's flex track is laid on, by name. */
+  /** The printed guides the layout's flex track is bent on, by name. */
   guides: GuideLine[];
   /** Pieces that come inside another product's pack (e.g. the #4 turnout's S60), so they aren't bought separately. */
   included: (BomLine & { includedWith: string })[];
@@ -110,9 +113,12 @@ export interface OtherParts {
   joints?: TileJoints;
 }
 
-/** The printed guides as text, e.g. "2 × R190.5 60°, 1 × R165.5 60°"; empty when there are none. */
+/**
+ * The printed guides as text, one of each with the flex tracks bent on it, e.g. "R165.5 60° (1 flex track), R190.5 60°
+ * (2 flex tracks)"; empty when there are none.
+ */
 export function guidesText(guides: readonly GuideLine[]): string {
-  return guides.map((g) => `${g.qty} × ${g.name}`).join(', ');
+  return guides.map((g) => `${g.name} (${g.qty} flex ${g.qty === 1 ? 'track' : 'tracks'})`).join(', ');
 }
 
 /**
@@ -146,7 +152,7 @@ export function bomText(bom: Bom, { ramps, supports, joints }: OtherParts = {}):
     'Pieces used:',
     ...rows,
     ...(included.length ? ['', 'Included in the packs above, no need to buy:', ...included] : []),
-    ...(bom.guides.length ? ['', `Printed curve guides, one per flex track: ${guidesText(bom.guides)}`] : []),
+    ...(bom.guides.length ? ['', `Printed bending guides, one of each: ${guidesText(bom.guides)}`] : []),
     ...otherSections,
   ].join('\n');
 }

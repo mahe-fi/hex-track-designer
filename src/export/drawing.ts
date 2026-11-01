@@ -10,7 +10,7 @@ import type { TrackSystem } from '../systems/types';
 export interface TileDrawing {
   /** One path per route of each piece; drawn twice, as the grey bed and the lighter rail on top. */
   tracks: string[];
-  /** For each of `tracks`, whether it is flex track on a printed guide (drawn in its own colour on screen). */
+  /** For each of `tracks`, whether it is flex track (bent on a printed guide) (drawn in its own colour on screen). */
   flex: boolean[];
   /** Ticks across the track where two pieces meet. */
   joints: string[];

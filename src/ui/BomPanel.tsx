@@ -222,8 +222,8 @@ export function BomPanel() {
           )}
           {bom.guides.length > 0 && (
             <section className="ramp-parts">
-              <h3>Printed curve guides</h3>
-              <p className="parts-note">One per flex track: {guidesText(bom.guides)}</p>
+              <h3>Printed bending guides</h3>
+              <p className="parts-note">One of each, to bend the flex track on: {guidesText(bom.guides)}</p>
             </section>
           )}
           {jointsLine && (

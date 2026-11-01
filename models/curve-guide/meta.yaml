@@ -1,5 +1,5 @@
 title: Flex track curve guide
-summary: Holds flex track to a curve of any radius on a hex tile; presets for Rokuhan Z on the 220 mm hex
+summary: Bends flex track to a curve of any radius, to pin onto a hex tile; presets for Rokuhan Z on the 220 mm hex
 license: CC-BY-NC-SA-4.0
 libs: []
 render_timeout_s: 60

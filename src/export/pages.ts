@@ -72,7 +72,7 @@ export type PartsRow =
 /**
  * The printed parts list: the packs to buy and the spare pieces they leave, the pieces used by group, pieces that come
  * in other packs, the build options in use (the recipe option chosen for each piece that has alternatives), and the
- * printed curve guides, tile joints, ramp parts and level supports when the layout has them.
+ * printed bending guides, tile joints, ramp parts and level supports when the layout has them.
  */
 export function partsRows(bom: Bom, prefs: BomPrefs, { ramps, supports, joints }: OtherParts = {}): PartsRow[] {
   const rows: PartsRow[] = [{ kind: 'heading', text: 'Packs to buy' }];
@@ -104,8 +104,8 @@ export function partsRows(bom: Bom, prefs: BomPrefs, { ramps, supports, joints }
   }
 
   if (bom.guides.length > 0) {
-    rows.push({ kind: 'heading', text: 'Printed curve guides' });
-    rows.push({ kind: 'note', text: `One per flex track: ${guidesText(bom.guides)}` });
+    rows.push({ kind: 'heading', text: 'Printed bending guides' });
+    rows.push({ kind: 'note', text: `One of each, to bend the flex track on: ${guidesText(bom.guides)}` });
   }
 
   const jointLines = joints ? jointsLines(joints) : [];
