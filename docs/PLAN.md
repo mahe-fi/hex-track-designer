@@ -11,7 +11,7 @@ All outside sources, and where they were downloaded from, are listed in [`backgr
 
 | Topic | Phase 1 (MVP, done) | Phase 2 | Phase 3 | Phase 4 |
 |---|---|---|---|---|
-| Editing | Place, move, rotate, mirror, delete | Undo/redo, copy, multi-select, layout names | — | — (tile editor: phase 6) |
+| Editing | Place, move, rotate, mirror, delete | Undo/redo, copy, multi-select, layout names | — | — (tile editor: phase 8) |
 | Levels | One level | — | Two levels with ramp tiles (draft first, then build) | — |
 | BOM | Quantities of individual KATO pieces | — | — | Rounding up to packs (no prices or shop links) |
 | Storage | Local only: browser autosave + JSON import/export | — | — | — (no sharing tools) |
@@ -404,13 +404,13 @@ primitives lay, so new tiles need no BOM changes.
 - **4.2** Tight-radius info: show the tightest radius in a layout, and possibly warn below KATO's R249 (see §8).
 
 Dropped 2026-10-26: share links and other sharing tools, and PNG/SVG export (the PDF export is enough). Dropped
-2026-11-01: R183 curves (the old 4.4). The tile editor (the old 4.2) moved to phase 6.
+2026-11-01: R183 curves (the old 4.4). The tile editor (the old 4.2) moved to phase 8.
 
-**Phase 5**: flex track and a palette for large catalogs (added 2026-11-01)
+**Phase 5**: flex track (added 2026-11-01)
 
 KATO makes no flex track, but other makers' N-scale flex track can be laid on a 3D-printed guide, as option B of the Z
 study does with Rokuhan's R016 (see §9). A flex curve can have any radius, so tiles the stock lineup can't build become
-possible. Whether to use flex track is the user's choice, so the planner offers it as a switch.
+possible. Whether to use flex track is the user's choice; the switch for it comes with the palette work (Z.6, see below).
 
 - **5.1 KATO research with flex track.** Rerun the milestone 1.4 search for KATO N with flex track variants added, the
   way Z.3 added printed curves for Rokuhan: one flex curve per track between stock pieces, **R216 or wider** (decided
@@ -425,38 +425,72 @@ possible. Whether to use flex track is the user's choice, so the planner offers 
 - **5.2 Flex tiles in the catalog.** The tiles the user picks from 5.1. Every tile records whether it uses flex track and
   which lanes it uses (both can be worked out from its pieces and ports). The parts list counts flex track (pieces to
   buy, from the length laid), the conversion pieces and the printed guides, for every track system.
-- **5.3 Palette for large catalogs** (agreed 2026-11-01), for every track system. Flex track and lane-change curves
-  multiply the tiles (option A of the Z study with printed curves: 318 tiles even with each left/right pair counted once),
-  so the palette is reorganised:
-  - *Tabs by the tile's main feature,* the same for every track system: **Straight · Curve · Lane change · Turnout ·
-    Crossing · Scenery**, with tabs a system has no tiles for left out. A tile with several kinds of track goes under the
-    strongest: crossing (90° crossings and the double crossover) > turnout > lane change (S-tracks and lane-change curves)
-    > curve > straight. The tab is worked out from the tile's tracks and ports, not set by hand. KATO's ten tabs become
-    these six; #4, #6 and compact turnouts are sections of the Turnout tab.
-  - *Track count filter:* a switch over the palette, **all / 1 / 2 / 3+ tracks**, showing only tiles with that many
-    tracks. Within a tab, simplest first (fewest pieces, then largest radius).
-  - *One entry per left/right pair:* the palette shows each tile once and its mirror image is one press of F away, as
-    today.
-  - *Flex tiles marked:* printed (flex) curves drawn in their own colour in the thumbnails, as in the research galleries.
-  - *Flex track on / off:* off hides the tiles that use flex track. Tiles already in a layout stay, and the parts list
-    counts them as before.
-  - Flex track and the track count filter are **saved per layout** (decided 2026-11-01), in the layout file and its
-    autosave, so a layout opens with the settings it was made with.
-- **5.4 "Fits here".** Select an empty hex next to open track ends, and the palette shows only the tiles whose ports
-  match those ends, in any rotation and either hand, across all tabs: choosing among the few tiles that connect instead
-  of hundreds. It **overrides the track count filter** (decided 2026-11-01); the flex switch still applies, since it says
-  whether the layout uses flex track at all. Clearing the selection brings back the tabs and filters. Plain logic on
-  ports, from the connection check (milestone 1.6), tested without the UI.
+
+  *Palette (moved 2026-11-01):* the palette for large catalogs (tabs by main feature, a track count filter, the flex
+  track on / off switch) and "fits here" were milestones 5.3 and 5.4. They are now part of the Rokuhan work, together as milestone
+  Z.6 of [`rokuhan-z-scale.md`](rokuhan-z-scale.md), and reach `main` when `z-scale` is merged into it. Until
+  then, flex tiles from 5.2 sit in today's palette tabs like any other tile.
 
   *Lanes (decided 2026-11-01):* three lanes for every track system, so there is no lane switch. KATO N can't take more
   (at 33 mm spacing the ±2 lanes would sit 5.6 mm from the corner of the 143.2 mm edge, where half the 25 mm roadbed
   needs 12 mm), and for Rokuhan Z five lanes multiply the tiles far beyond a reviewable catalog. The Rokuhan five-lane
   research stays in `docs/research/rokuhan/` as research only.
 
-**Phase 6**: tile editor (moved from phase 4 on 2026-11-01)
+**Phase 6**: publication (added 2026-11-01)
 
-- **6.1 Tile editor.** Compose custom tiles from primitives and save them to a user catalog. It comes after phase 5, so
-  custom tiles can use flex track and land in the palette's tabs (milestone 5.3) like catalog tiles.
+The repository goes public. It comes before the OpenSCAD customizer (phase 7), which needs a public repository with
+GitHub Pages. The plan, with where things stand and who does what, is [`publication.md`](publication.md):
+
+- **6.1 Contact HEX TRAK's creators** about the name, credit and use of the deck, before anything else.
+- **6.2 History and branches:** everything on GitHub becomes public; merged branches, refs holding the old deck PDF,
+  the commit email, and a final scan.
+- **6.3 Licences and notices:** MIT for the code, CC BY-NC-SA for the models, a dependency licence check in CI, notices
+  in the published site, a trademark disclaimer.
+- **6.4 Security review and hardening:** untrusted layout files, no unsafe HTML, a Content Security Policy, dependency
+  alerts, workflow permissions, CodeQL, `SECURITY.md`.
+- **6.5 Documentation for outside readers:** README, contribution policy, a review of every document.
+- **6.6 GitHub Pages site:** the designer app at the site root, documentation beside it, deployed from `main`.
+- **6.7 Site content:** documentation of the track systems for builders: HEX TRAK, KATO N (Rokuhan Z later), building the
+  tiles, using the designer.
+- **6.8 Repository settings and going public:** the owner's checklist; the site goes live with it.
+
+The site's focus from the start is the designer app and the documentation of the systems; the customizer (phase 7)
+joins it later under its own path.
+
+**Phase 7**: parametric models in the browser (added 2026-11-01)
+
+A customizer on the GitHub Pages site of phase 6, under its own path: anyone can open a model page, set its OpenSCAD
+Customizer parameters, preview it in 3D and download an STL, with OpenSCAD running in the browser as WebAssembly. Each
+model is also published on Printables with default STLs and a link back. The plan, with its technical decisions, repo layout, CI and risks, is
+[`openscad-customizer.md`](openscad-customizer.md); its phases become milestones 7.1–7.6.
+
+- **7.1 Spike:** prove WASM rendering (pinned OpenSCAD snapshot, BOSL2, no `SharedArrayBuffer`), dump the parameter
+  export format, decide on reusing `openscad-playground`'s runner; answers in `docs/decisions.md`. Also adds the model
+  licence (`models/LICENSE`) and third-party notices.
+- **7.2 Worker and render client:** a fresh WASM instance per render in a worker, cancel and timeout, `-D` serialisation
+  with validation.
+- **7.3 Customizer page:** form from `params.json`, debounced render, three.js viewer with dimensions in mm, presets,
+  share links, STL and parameter-set downloads.
+- **7.4 Multi-model build and gallery:** adding a model is adding a folder under `models/`.
+- **7.5 Printables bundle:** CI renders each preset to STL plus a thumbnail; uploading stays manual.
+- **7.6 Hardening** (optional): offline cache, 3MF export, render-time warning.
+
+*Fitting the customizer plan to this repository* (these override the plan document where they differ):
+
+- pnpm, not npm (`pnpm smoke`, `pnpm dev`), Node from `.nvmrc`, and Playwright in Firefox, as everywhere else here
+  (AGENTS.md).
+- The designer app already sits at the repo root with its own Vite config, `e2e/` and `ci.yml`. The customizer goes in
+  its own folder (`app/`, as the plan says) with its own Vite config and tests, and the existing CI is extended, not
+  replaced. The Pages workflow from 6.6 builds it too. The customizer lives under `/models/`, not at the site root as
+  its plan says: the root is the designer app (decided 2026-11-01).
+- *Likely first models:* the printed parts in [`tile-design.md`](tile-design.md), such as ramp spacers and the Rokuhan
+  curve guides (Z.5).
+
+**Phase 8**: tile editor (moved from phase 4 on 2026-11-01)
+
+- **8.1 Tile editor.** Compose custom tiles from primitives and save them to a user catalog. It comes after phase 5 and
+  after the palette work (Z.6) has reached `main`, so custom tiles can use flex track and land in the palette's tabs
+  like catalog tiles.
 
 ---
 
@@ -484,11 +518,11 @@ at most 3 parallel tracks (confirmed for every track system on 2026-11-01), no R
 A study of whether the same hex system works for Z scale with Rokuhan track (2026-10-29): it does, with 25 mm lanes, in
 three ways: a 275 mm hex from stock track (R195 curves); a 220 mm hex where only the curves are flex track on a printed
 guide (R190.5); or a 190 mm hex with printed curves and S-tracks (R164.5), the smallest. Findings, figures, open checks and
-the proposed milestones Z.0–Z.5 are in [`rokuhan-z-scale.md`](rokuhan-z-scale.md); the piece data is in
+the milestones Z.0–Z.6 are in [`rokuhan-z-scale.md`](rokuhan-z-scale.md); the piece data is in
 [`background/rokuhan-track-lineup.md`](background/rokuhan-track-lineup.md).
 
-The palette work of phase 5 (milestones 5.3 and 5.4, flex switch included) applies to Rokuhan Z as well, since its
-printed curves are flex track.
+The palette for large catalogs and "fits here" (Z.6) are done as part of the Rokuhan work, where the catalogs
+grow largest, but serve every track system; KATO N gets them when `z-scale` is merged into `main`.
 Rokuhan Z uses three lanes, as KATO N does.
 
 **Z.0, the first step,** is a refactor of this app: the hex size, lane spacing, pieces, recipes and other KATO figures move

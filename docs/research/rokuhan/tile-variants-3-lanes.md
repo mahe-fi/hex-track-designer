@@ -76,7 +76,7 @@ Best variant per junction and port pattern (up to 3 variants kept per pattern fo
 
 ## Step 2: tiles
 
-Grouped as the planner's palette will be (milestone 5.3 of [PLAN.md](../../PLAN.md)): by the tile's main feature, the
+Grouped as the planner's palette will be (milestone Z.6 of [rokuhan-z-scale.md](../../rokuhan-z-scale.md)): by the tile's main feature, the
 strongest of its tracks (crossing > turnout > lane change > curve > straight; lane change means S-tracks and curves that
 change lane), then by number of tracks, simplest first. A tile and its mirror image are next to each other.
 
