@@ -383,3 +383,26 @@ conflicts resolved in `z-scale` first (AGENTS.md, Git workflow).
   layouts (the system is already stored in the layout file from Z.0).
 - **Z.5 Z tile and track design.** Tile size, wire notches and level supports in [`tile-design.md`](tile-design.md) for the
   Z hex, Z level height and ramp grades, and the parametric printed curve guide.
+- **Z.6 Palette for large catalogs** (agreed 2026-11-01; moved here from milestones 5.3 and 5.4 of PLAN.md), for every
+  track system. Flex track and lane-change curves multiply the tiles (Z.3, option A with printed curves: 318 tiles even with
+  each left/right pair counted once), so the palette is reorganised:
+  - *Tabs by the tile's main feature,* the same for every track system: **Straight · Curve · Lane change · Turnout ·
+    Crossing · Scenery**, with tabs a system has no tiles for left out. A tile with several kinds of track goes under the
+    strongest: crossing (90° crossings and the double crossover) > turnout > lane change (S-tracks and lane-change curves)
+    > curve > straight. The tab is worked out from the tile's tracks and ports, not set by hand. KATO's ten tabs become
+    these six; #4, #6 and compact turnouts are sections of the Turnout tab.
+  - *Track count filter:* a switch over the palette, **all / 1 / 2 / 3+ tracks**, showing only tiles with that many
+    tracks. Within a tab, simplest first (fewest pieces, then largest radius).
+  - *One entry per left/right pair:* the palette shows each tile once and its mirror image is one press of F away, as
+    today.
+  - *Flex tiles marked:* printed (flex) curves drawn in their own colour in the thumbnails, as in the research galleries.
+  - *Flex track on / off:* off hides the tiles that use flex track. Tiles already in a layout stay, and the parts list
+    counts them as before.
+  - Flex track and the track count filter are **saved per layout** (decided 2026-11-01), in the layout file and its
+    autosave, so a layout opens with the settings it was made with.
+  - *"Fits here"* (was milestone 5.4 of PLAN.md). Select an empty hex next to open track ends, and the palette shows
+    only the tiles whose ports match those ends, in any rotation and either hand, across all tabs: choosing among the
+    few tiles that connect instead of hundreds. It **overrides the track count filter** (decided 2026-11-01); the flex
+    switch still applies, since it says whether the layout uses flex track at all. Clearing the selection brings back
+    the tabs and filters. Plain logic on ports, from the connection check (milestone 1.6 of PLAN.md), tested without
+    the UI.
