@@ -1,6 +1,6 @@
 // Makes the Z.2 test-fit kit in test-fit/ (docs/rokuhan-z-scale.md §9): full-size paper templates of the Rokuhan hex
 // options with the planned track drawn on them, and 3D-printable curve guides for the flex-track curves.
-// Run with `node scripts/test-fit.mjs`; add LD_LIBRARY_PATH as for the e2e tests (AGENTS.md) to also render previews.
+// Run with `node scripts/test-fit.mjs`; the previews need Playwright's Firefox (see "Tools" in README.md).
 // Units are mm and degrees. Track geometry uses y up; drawings flip it to the page's y down.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { jsPDF } from 'jspdf';

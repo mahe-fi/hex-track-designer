@@ -244,7 +244,7 @@ Client-only single-page app with no backend.
 
 | Concern | Choice | Why |
 |---|---|---|
-| Build | Vite + TypeScript, **pnpm**, Node major version in `.nvmrc` (nvm) | fast, no setup |
+| Build | Vite + TypeScript, **pnpm**, Node major version in `.nvmrc` | fast, no setup |
 | UI | React 19 | widely used |
 | Rendering | SVG | layouts have hundreds of tiles at most; SVG gives exact arcs, hit-testing, crisp zoom and easy export |
 | State | Zustand (no immer) | small; every document change goes through one `commit()`, which records the undo step |

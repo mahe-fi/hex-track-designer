@@ -5,11 +5,10 @@
 - The repository is on GitHub: https://github.com/mahe-fi/hex-trak-designer (remote `origin`). The default branch is
   **`main`** (renamed from `master` on 2026-10-22).
 - **Work on a branch, never directly on `main`.** Name it after the work, e.g. `m6-persistence`.
-- **Give each branch its own worktree** in `~/projects/claude-worktrees/hex-trak-designer/<branch>`, e.g.
-  `git worktree add -b m6-persistence ~/projects/claude-worktrees/hex-trak-designer/m6-persistence main`. Keep worktrees
-  there, not in `~/projects` itself, which holds only repository clones. The main checkout stays on `main` for the
-  user. Run `pnpm install` in a new worktree before testing. After the branch is merged, remove it with
-  `git worktree remove ~/projects/claude-worktrees/hex-trak-designer/<branch>`.
+- **Give each branch its own worktree**, outside the main checkout. Where worktrees live depends on the developer's
+  setup; a sibling directory works, e.g. `git worktree add -b m6-persistence ../hex-trak-designer-worktrees/m6-persistence
+  main`. The main checkout stays on `main` for the user. Run `pnpm install` in a new worktree before testing. After the
+  branch is merged, remove it with `git worktree remove <path>`.
 - **Merge into `main` only after the user explicitly says to.** Finished work, passing tests, or permission
   given for an earlier merge do not count. Ask, then wait.
 - Commit in meaningful, self-contained steps. Each commit should typecheck and pass the tests on its own.
@@ -64,16 +63,17 @@
 
 - `pnpm test:e2e` runs the Playwright smoke tests in `e2e/` (Firefox, about 30 s). It starts its own dev server on port
   5174, so it doesn't clash with the user's server on 5173. Add a test there for new UI behaviour that matters.
-- On this machine (WSL) Firefox needs `libasound.so.2`, which isn't installed system-wide. Run with
-  `LD_LIBRARY_PATH=$HOME/.local/lib/libasound/root/usr/lib/x86_64-linux-gnu pnpm test:e2e`. Chromium lacks more libraries
-  (they need sudo), so the tests use Firefox only.
+- The tests use Firefox only: it needs the fewest system libraries. `pnpm install` downloads it; if it can't start
+  for a missing library, see "Tools" in README.md.
 - A layout can be set up quickly by writing the autosave key `hex-trak-designer/layout` in localStorage (the export file
   format) and reloading; `openWithLayout` in `e2e/helpers.ts` does this.
 - Check for console errors (the e2e tests fail on them), and look at screenshots, not just DOM state.
 
 ## Project basics
 
-- Package manager: **pnpm** (not npm). Node version: `.nvmrc` (`nvm use`).
+- Tools: see "Tools" in README.md. Package manager: **pnpm** (not npm). Node: the major version in `.nvmrc`.
+- **Pull requests and CI with the GitHub CLI (`gh`)**, recommended for agents: `gh pr create`, `gh pr view`,
+  `gh run list`, `gh run watch`. If it isn't installed or logged in, ask the user rather than working around it.
 - Tests: `pnpm test` (about 1 s) while working; it skips the slow research search (`pnpm test:research`, about 15 s).
 - Before committing: `pnpm test:all`, `pnpm lint` and `pnpm build` must all pass, and `pnpm test:e2e` when the UI changed.
 - CI (`.github/workflows/ci.yml`) runs the same checks, the e2e tests included, on every push and pull request. Check

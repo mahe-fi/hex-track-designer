@@ -1,6 +1,6 @@
 // Draws the figures for docs/rokuhan-z-scale.md: hex tiles from Rokuhan Z track (stock 275 mm hex, and 220 mm and 190 mm
 // hexes with printed curves), an example layout, and smallest loops compared with HEX TRAK. Run with `node scripts/rokuhan-figures.mjs`
-// (see AGENTS.md for the LD_LIBRARY_PATH Firefox needs); writes PNGs to docs/rokuhan-z-scale/.
+// (Playwright's Firefox renders them; see "Tools" in README.md); writes PNGs to docs/rokuhan-z-scale/.
 // Units are mm and degrees. Geometry uses y up; the SVG flips it. Every track end that doesn't meet another end within
 // 3 mm is marked red on the drawing and listed on the console, so a drawn layout is also a fit check.
 import { mkdirSync } from 'node:fs';

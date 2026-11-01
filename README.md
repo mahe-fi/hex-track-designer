@@ -14,15 +14,52 @@ anymore; export them as files first.
 
 ## Development
 
-Requires Node (version in `.nvmrc`, use `nvm use`) and pnpm (via corepack: `corepack enable pnpm`).
+### Tools
+
+| Tool | Needed for | How to get it |
+|---|---|---|
+| **Git** | everything | your system's usual way |
+| **Node.js**, the major version in `.nvmrc` | everything | any installer or version manager; most version managers read `.nvmrc` |
+| **pnpm**, the version in `package.json` (`packageManager`) | installing, scripts | `corepack enable pnpm` (Corepack comes with Node 24), or pnpm's own installer |
+| **Firefox for Playwright** | browser tests, figure scripts | automatic: `pnpm install` downloads it (`postinstall`); again by hand with `pnpm exec playwright install firefox` |
+| **GitHub CLI** (`gh`), recommended | pull requests and CI checks from the command line, which AI agents use (AGENTS.md) | [cli.github.com](https://cli.github.com), then `gh auth login` |
+
+Only pnpm is used: no npm or yarn lockfile is kept.
+
+**Firefox's system libraries (Linux only).** Playwright's Firefox needs some shared libraries a desktop system normally
+has, but a minimal server or container may lack. If `pnpm test:e2e` says Firefox can't start because a library is
+missing, install them with `pnpm exec playwright install-deps firefox` (needs administrator rights; Debian and Ubuntu),
+or install the library named in the error with your package manager. macOS and Windows need nothing extra. On WSL, see
+below.
+
+### WSL
+
+The app is developed under WSL (Windows Subsystem for Linux) too. Two things differ there:
+
+- **Firefox needs `libasound.so.2`,** which WSL's Ubuntu doesn't install. With administrator rights:
+  `sudo apt install libasound2t64` (`libasound2` before Ubuntu 24.04), or `pnpm exec playwright install-deps firefox`.
+  Without them, unpack the package into your home directory and point Firefox at it:
+
+  ```sh
+  cd /tmp && apt download libasound2t64
+  dpkg -x libasound2t64_*.deb ~/.local/lib/libasound
+  export LD_LIBRARY_PATH=~/.local/lib/libasound/usr/lib/x86_64-linux-gnu   # e.g. in ~/.bashrc
+  ```
+
+  Chromium needs several more libraries, which is why the tests use Firefox only.
+- **A checkout on a Windows drive** (`/mnt/c`, `/mnt/d`…) doesn't pass file changes to Linux file watchers, so the dev
+  server switches to polling there by itself (`vite.config.ts`). That works, but slower; a checkout in the Linux file
+  system (under `~`) is faster.
+
+### Commands
 
 ```sh
-pnpm install
+pnpm install        # also downloads Playwright's Firefox
 pnpm dev            # dev server
 pnpm test           # unit tests (about 1 s; skips the slow research search)
 pnpm test:all       # every test, including the research search (about 15 s)
 pnpm test:research  # only the research search
-pnpm test:e2e       # browser smoke tests with Playwright in Firefox (about 30 s; first time: pnpm exec playwright install firefox)
+pnpm test:e2e       # browser smoke tests with Playwright in Firefox (about 30 s)
 pnpm research       # regenerate docs/research from the current catalog
 pnpm build          # typecheck + production build
 pnpm lint

@@ -1,7 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 
-// Browser smoke tests (pnpm test:e2e). They run in Firefox, which works on WSL without extra system packages
-// (except libasound; see AGENTS.md). The app is served on 5174 so it doesn't clash with a dev server on 5173.
+// Browser smoke tests (pnpm test:e2e). They run in Firefox, which needs the fewest system libraries (see "Tools" in
+// README.md). The app is served on 5174 so it doesn't clash with a dev server on 5173.
 const PORT = 5174;
 
 export default defineConfig({
