@@ -260,7 +260,7 @@ ${connectionTable(connections.junctions, connections.junctions)}
 ## Step 2: tiles
 
 ![All tiles](${gallery})
-${rules.printed ? '\nStock track grey, printed curves blue.\n' : ''}
+${rules.printed ? '\nStock track grey, printed curves blue.\n' : '\nAll stock track (grey): this option uses no printed curves.\n'}
 ${sections}${rules.printed ? `\n## Printed curves\n\n${printedTable(tiles)}\n` : ''}
 ## Pieces
 

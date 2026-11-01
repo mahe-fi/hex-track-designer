@@ -73,6 +73,8 @@ Best variant per junction and port pattern (up to 3 variants kept per pattern fo
 
 ![All tiles](option-a-gallery-3-lanes.svg)
 
+All stock track (grey): this option uses no printed curves.
+
 ### Plain track (36)
 
 | ID | Tracks | Pieces | Fit error | Tightest curve | Mirror |
