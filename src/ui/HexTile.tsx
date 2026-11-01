@@ -16,15 +16,16 @@ interface Props {
 export const HexTile = memo(function HexTile({ tile, rotation = 0, className }: Props) {
   const system = useEditor((s) => systemOf(s.doc));
   const outline = useMemo(() => hexOutlinePath(system.grid), [system]);
-  const { tracks: paths, joints } = useMemo(() => tileDrawing(system, tile, rotation), [system, tile, rotation]);
+  const { tracks: paths, flex, joints } = useMemo(() => tileDrawing(system, tile, rotation), [system, tile, rotation]);
+  const kind = (i: number) => (flex[i] ? ' flex' : '');
   return (
     <g className={className ? `hex-tile ${className}` : 'hex-tile'}>
       <path className="hex-base" d={outline} />
       {paths.map((d, i) => (
-        <path key={`b${i}`} className="track-bed" d={d} />
+        <path key={`b${i}`} className={`track-bed${kind(i)}`} d={d} />
       ))}
       {paths.map((d, i) => (
-        <path key={`r${i}`} className="track-rail" d={d} />
+        <path key={`r${i}`} className={`track-rail${kind(i)}`} d={d} />
       ))}
       {joints.map((d, i) => (
         <path key={`j${i}`} className="track-joint" d={d} />

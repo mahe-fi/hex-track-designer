@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { layoutBounds, layoutSvg } from './drawing';
-import { TEST_SYSTEMS, gridOf, KATO_N } from '../testing/systems';
+import { layoutBounds, layoutSvg, tileDrawing } from './drawing';
+import { tileType } from '../catalog/tiles';
+import { TEST_SYSTEMS, gridOf, KATO_N, ROKUHAN_Z } from '../testing/systems';
 import { appSystem } from '../testing/appSystems';
 
 const system = appSystem(KATO_N);
@@ -93,5 +94,17 @@ describe('layout drawing, KATO N', () => {
 
   it('draws nothing for an empty layout', () => {
     expect(layoutSvg(system, [])).toBeNull();
+  });
+});
+
+describe('tile drawing, Rokuhan Z', () => {
+  const rokuhan = appSystem(ROKUHAN_Z);
+
+  it('marks the printed curves as flex track, and stock track not', () => {
+    // A turnout (two routes, stock), its R490-13° return and cut straight, and a printed R190.5 curve on the other lane.
+    const { tracks, flex } = tileDrawing(rokuhan, tileType(rokuhan, 'turnout-curve-L'));
+    expect(flex).toHaveLength(tracks.length);
+    expect(flex).toEqual([true, false, false, false, false]);
+    expect(tileDrawing(rokuhan, tileType(rokuhan, 'straight')).flex).toEqual([false]);
   });
 });
