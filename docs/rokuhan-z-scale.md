@@ -276,13 +276,15 @@ Option A, 1650 × 1032 mm:
 
 **Decisions for you:**
 
-- **Which option.** B is the balanced choice: the only printed parts are curve guides, it keeps the 220 mm power-feed
+- **Which option.** ✔ Decided 2026-10-31: **option B**, the 220 mm hex. B is the balanced choice: the only printed parts are curve guides, it keeps the 220 mm power-feed
   straight, the double crossover and triple curves, and its curve is close to Rokuhan's R195. C gives the smallest footprint
   with more printed parts and a tighter curve. A needs no printed track at all but is larger than HEX TRAK. All are hex
   grids, so the planner can support more than one at little extra cost.
 - **One app or two.** Recommended: one app with a track system setting (KATO N / Rokuhan Z) per layout, since the grid,
   editing, levels, ramps, parts list and PDF are all the same; only the pieces, sizes and tile catalog differ.
-- **Lanes:** −1 to +1, as HEX TRAK (option C allows no more), or −2 to +2 in options A and B, which allows triple curves.
+- **Lanes.** ✔ Decided 2026-11-01: **three lanes** (−1 to +1), as HEX TRAK. Five lanes (−2 to +2, possible in options A
+  and B) multiply the tiles far beyond a reviewable catalog (837 in option B, 19,315 in option A with printed curves); the
+  five-lane research is kept in `docs/research/rokuhan/` but no milestone builds on it.
 - **Classic or PC Track** as the default in the parts list. The geometry is the same; the PC line lacks some short pieces
   (no S25, needed in option A's curves and option C's straights).
 - **Levels and ramps:** Z needs less clearance than N, so the level height and grade limit change. Not yet worked out.
@@ -360,10 +362,23 @@ and `z-scale` goes into `main` once all the Z work is done (AGENTS.md, Git workf
 - **Z.1 Feasibility.** ✔ This document and the lineup file.
 - **Z.2 Test fit.** The checks in §9 on printed hex templates; for options B and C, a first printed curve guide and an R016
   flex track. Record the results here.
+  Kit in [`test-fit/`](../test-fit/README.md): full-size template sheets (A3, or A4 in two pieces) with every check's
+  track drawn on them, printable curve guides for R164.5, R190.5 and R215.5, and a results table.
 - **Z.3 Rokuhan lineup and tile search.** Add the Rokuhan pieces to the research search, plus printed curves of any radius
   for options B and C, run it for the chosen hex size and write the findings in `docs/research/`, as milestone 1.4 did for
   KATO.
-- **Z.4 Rokuhan catalog and parts list.** Tiles from the search (picked by you), Rokuhan part numbers in the parts list
+  ✔ Done 2026-10-31 for option B: findings in [`research/rokuhan/README.md`](research/rokuhan/README.md), data for three
+  and five lanes beside it (`pnpm research:rokuhan`). The search is its own code in `src/research/rokuhan/`, beside the
+  KATO search (now `src/research/kato/`), with the maker-independent parts in `src/research/shared/`. It finds every option
+  B tile listed in §4 with the fits calculated there, plus a 60° curve that changes lane (one R016 bent to R165.5 after
+  43.3 mm of straight). Before Z.4: the minimum radius (R165.5 is in 107 of the 153 three-lane tiles) and the double
+  crossover's spacing. The lane count is decided (§9): three lanes; the five-lane data stays as research only.
+  Run for option A as well on 2026-11-01, for comparison (stock track only, 275 mm): 54 tiles with three lanes, every one
+  listed in §3, no curve below R195, plus a stock 60° curve that changes lane (S25 + S25 + R195-30 + R220-30, 0.14 mm).
+  No curve fits on the inside lane (it would need R170 in 30° pieces).
+  Option A with printed curves where stock track fails (2026-11-01): 588 three-lane tiles, all 54 stock ones kept. Adds
+  an inside-lane curve (printed R213.2), turnout branches to a 60° edge (printed 47° curve) and the 90° crossing.
+- **Z.4 Rokuhan catalog and parts list.** Tiles from the three-lane search (picked by you), Rokuhan part numbers in the parts list
   (Classic or PC), joiners per tile joint, R016 flex tracks and printed curve guides, a track system choice for new
   layouts (the system is already stored in the layout file from Z.0).
 - **Z.5 Z tile and track design.** Tile size, wire notches and level supports in [`tile-design.md`](tile-design.md) for the

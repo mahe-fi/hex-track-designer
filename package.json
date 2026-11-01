@@ -8,9 +8,10 @@
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "test": "vitest run --exclude 'src/research/**'",
-    "test:watch": "vitest --exclude 'src/research/**'",
+    "test": "vitest run --exclude 'src/research/kato/**'",
+    "test:watch": "vitest --exclude 'src/research/kato/**'",
     "research": "tsx scripts/research.ts",
+    "research:rokuhan": "tsx scripts/research-rokuhan.ts",
     "test:research": "vitest run src/research",
     "test:all": "vitest run",
     "test:e2e": "playwright test"

@@ -4,10 +4,10 @@
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { combine, placements } from '../src/research/combine';
-import { allConnections } from '../src/research/connections';
-import { gallerySvg, numberTiles, reportMarkdown } from '../src/research/report';
-import { PHASE1_RULES } from '../src/research/search';
+import { combine, placements } from '../src/research/kato/combine';
+import { allConnections } from '../src/research/kato/connections';
+import { gallerySvg, numberTiles, reportMarkdown } from '../src/research/kato/report';
+import { PHASE1_RULES } from '../src/research/kato/search';
 
 const OUT = join(import.meta.dirname, '../docs/research');
 const MAX_CONNECTIONS = 6;
