@@ -201,6 +201,12 @@ body {
   background: var(--hex-level-1);
 }
 
+.toolbar .icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
 .toolbar button:disabled {
   opacity: 0.4;
   cursor: default;
