@@ -16,7 +16,7 @@ const parts: TrackSystemParts = {
   // docs/background/clearances-z.md (decided 2026-11-01): levels 50 mm apart and 10 mm tiles leave at least 34 mm over
   // the lower rail; NMRA Modern's Z clearance outline is 24 mm wide (12 mm each side); curve drag is N's rule scaled by
   // gauge; 4% for short trains. HEX TRAK's 8 mm posts.
-  sizes: { levelSpacing: 50, tileThickness: 10, postSide: 8, trackHalfWidth: 12, curveDrag: 3.2, defaultGradeLimit: 4 },
+  sizes: { levelSpacing: 50, tileThickness: 10, postSide: 8, trackHalfWidth: 12, curveDrag: 3.2, defaultGradeLimit: 4, safeRadius: 195 },
   recipes: ROKUHAN_Z_RECIPES,
   vendor: 'Rokuhan',
   packs: ROKUHAN_Z_PACKS,

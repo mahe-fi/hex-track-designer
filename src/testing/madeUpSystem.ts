@@ -46,7 +46,7 @@ const parts: TrackSystemParts = {
         else t.curve(curveCode(p.dir!, p.offset ?? 0), p.dir!);
       }),
   },
-  sizes: { levelSpacing: 50, tileThickness: 8, postSide: 6, trackHalfWidth: 13, curveDrag: 3, defaultGradeLimit: 4 },
+  sizes: { levelSpacing: 50, tileThickness: 8, postSide: 6, trackHalfWidth: 13, curveDrag: 3, defaultGradeLimit: 4, safeRadius: 230 },
   recipes: [],
   vendor: 'TEST',
   // Straights in pairs, curves one at a time.

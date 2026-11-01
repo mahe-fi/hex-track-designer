@@ -59,7 +59,8 @@ For a hex with across-flats distance D and apothem a = D / 2:
 **Minimum radius.** Rokuhan doesn't publish one; its curve pages give only each curve's radius. The only statement found is
 on the 55 mm turnout's page: models that can't take R127 can't use that turnout. Märklin's tightest curve is R145, and
 Märklin users treat R145 as the working minimum for most stock and R195 (the starter-set oval) as safe for long coaches and
-locomotives. Rokuhan's R45 to R120 curves are presumably for its Z Shorty models.
+locomotives. Rokuhan's R45 to R120 curves are presumably for its Z Shorty models. The planner takes **R195** as the
+safe radius for Rokuhan Z (milestone 4.2 of PLAN.md): below it, the parts list advises checking the models.
 
 **No turnout branches straight to a 60° edge**, in any of the options. The 110 mm turnout diverges at 13° and ends 110 mm
 along; from there no single curve reaches a 60° edge inside the hex (checked for 190, 220 and 275 mm), and the 55 mm

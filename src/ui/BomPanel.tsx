@@ -1,6 +1,7 @@
 import { Fragment, useMemo, useState } from 'react';
 import { billOfMaterials, bomText, guidesText } from '../bom/aggregate';
 import { jointsLines, tileJoints } from '../bom/joints';
+import { tightestCurveText } from '../catalog/radius';
 import { contentsText, sparesText } from '../bom/packs';
 import { levelSupports, levelSupportsLines, type LevelSupports } from '../bom/levelSupports';
 import { formatGrade, formatMm, rampParts, type RampParts } from '../bom/rampParts';
@@ -224,6 +225,12 @@ export function BomPanel() {
             <section className="ramp-parts">
               <h3>Printed bending guides</h3>
               <p className="parts-note">One of each, to bend the flex track on: {guidesText(bom.guides)}</p>
+            </section>
+          )}
+          {bom.tightest && (
+            <section className="ramp-parts">
+              <h3>Curves</h3>
+              <p className={bom.tightest.belowSafe ? 'parts-note parts-caution' : 'parts-note'}>{tightestCurveText(bom.tightest)}</p>
             </section>
           )}
           {jointsLine && (

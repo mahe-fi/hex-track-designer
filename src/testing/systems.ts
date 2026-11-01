@@ -35,6 +35,8 @@ export interface TestSystem {
   defaultGradeLimit: number;
   /** Curve drag: a curve of radius R pulls like an extra grade of curveDrag ÷ R. */
   curveDrag: number;
+  /** The curve radius vehicles are sure to take when they don't state their own minimum. */
+  safeRadius: number;
 }
 
 /**
@@ -57,6 +59,7 @@ export const KATO_N: TestSystem = {
   tileThickness: 10,
   defaultGradeLimit: 5,
   curveDrag: 4.445,
+  safeRadius: 249, // KATO's catalog: R249 unless a vehicle states its own minimum (docs/background/kato-unitrack-lineup.md)
 };
 
 /**
@@ -78,6 +81,7 @@ export const MADE_UP: TestSystem = {
   tileThickness: 8,
   defaultGradeLimit: 4,
   curveDrag: 3,
+  safeRadius: 230,
 };
 
 /**
@@ -102,6 +106,8 @@ export const ROKUHAN_Z: TestSystem = {
   tileThickness: 10,
   defaultGradeLimit: 4,
   curveDrag: 3.2,
+  // Rokuhan publishes no minimum; R195 is what Märklin users treat as safe for long coaches (docs/rokuhan-z-scale.md §2).
+  safeRadius: 195,
 };
 
 /** Every system the system-independent rules run against. */
