@@ -1,13 +1,15 @@
 # Colour palette: candidates
 
 The app's colours come from the HEX TRAK slide set: a teal ground with peach hexes. To give the designer a look of its
-own, two candidates are compared here with the current palette, on the same KATO N layout. Nothing is decided yet.
+own, two candidates are compared here with the current palette, on the same KATO N layout. Drafting sheet is preferred
+(2026-11-01), with a dark mode of its own; nothing is changed in the app yet.
 
 The layout shows every colour the canvas uses: level 0 and level 1 tiles, a ramp marked steep (6% against the 5% limit),
 open track ends (orange), mismatched ends (red), and a selected tile (blue outline).
 
 Regenerate the pictures with `node scripts/palette-comparison.mjs` (Playwright's Firefox; see "Tools" in the README). The
-script only overrides the colour variables in `src/index.css`; the app is unchanged.
+script only overrides the colour variables in `src/index.css` (and, for the dark palette, the few controls the
+stylesheet colours white outright); the app is unchanged.
 
 ## Current: from the slide set
 
@@ -28,6 +30,21 @@ Near-white tiles on a cool grey ground, pale blue for level 1, dark slate track 
 
 ![Drafting palette, close up](palette/drafting-close.png)
 
+### Dark mode: drafting sheet, dark
+
+The same design turned over, for the system's dark setting: slate tiles a step lighter than a deep slate ground, muted
+blue for level 1, light track, and the status colours brightened to keep their contrast. Panels and controls go dark
+too.
+
+- The track is the brightest thing on the canvas, as the tiles are on the light version.
+- Level 1 is a little subtle against level 0; a stronger blue (around `#34507a`) would help.
+- Buttons, tabs, menus, inputs and the outline around canvas labels are white in the stylesheet; a dark mode makes them
+  variables. The PDF stays light, as it is for paper.
+
+![Drafting palette, dark](palette/drafting-dark.png)
+
+![Drafting palette, dark, close up](palette/drafting-dark-close.png)
+
 ## Candidate 2: workbench
 
 Birch-plywood tiles on a dark slate ground, sage for level 1, dark track bed with light rails.
@@ -35,6 +52,7 @@ Birch-plywood tiles on a dark slate ground, sage for level 1, dark track bed wit
 - Distinctive; looks like modules laid out on a table.
 - The PDF would need lighter colours of its own: nobody wants to print a dark ground.
 - Level 0 and level 1 are closer in tone than in the other two.
+- Not a dark mode in itself: its panels stay light and its bright tiles are the lightest thing on screen.
 
 ![Workbench palette](palette/workbench.png)
 
@@ -44,24 +62,25 @@ Birch-plywood tiles on a dark slate ground, sage for level 1, dark track bed wit
 
 Variables in `:root` of `src/index.css`. The panel, text and notice colours change little; the canvas carries the look.
 
-| Variable | Use | Current | Drafting | Workbench |
-|---|---|---|---|---|
-| `--bg` | canvas ground | `#9fc7bd` | `#dfe4e8` | `#36414a` |
-| `--panel` | side panels, toolbar | `#f4f1ec` | `#f7f8f9` | `#f2efe9` |
-| `--panel-border` | panel lines, buttons | `#c9c2b8` | `#c5ccd3` | `#c8c1b6` |
-| `--hex` | level 0 tile | `#fdc690` | `#fbfaf6` | `#e8d6b3` |
-| `--hex-level-1` | level 1 tile | `#c9c3ef` | `#d9e6f6` | `#c4d4b8` |
-| `--hex-edge` | tile outline | `#222` | `#39424b` | `#2a2622` |
-| `--grid` | empty grid lines | `rgba(0, 0, 0, 0.12)` | `rgba(40, 60, 80, 0.14)` | `rgba(255, 255, 255, 0.10)` |
-| `--bed` | track bed | `#8f8a88` | `#454b52` | `#3d3a37` |
-| `--rail` | rails | `#c9bfbc` | `#aeb5bd` | `#b9b4ad` |
-| `--joint` | piece joints | `#222` | `#1d2228` | `#111` |
-| `--select` | selection | `#1f5fbf` | `#1f5fbf` | `#2f7de1` |
-| `--steep` | steep ramp | `#c66a00` | `#b58900` | `#b58900` |
-| `--end-open` | open track end | `#e8890c` | `#e8790c` | `#f08a00` |
-| `--end-mismatch` | mismatched end | `#d11` | `#d11` | `#e0262a` |
-| `--text` | text | `#1a1a1a` | `#1b2026` | `#1a1a1a` |
-| `--muted` | secondary text | `#5b5650` | `#56606a` | `#5b5650` |
+| Variable | Use | Current | Drafting | Drafting, dark | Workbench |
+|---|---|---|---|---|---|
+| `--bg` | canvas ground | `#9fc7bd` | `#dfe4e8` | `#1b2127` | `#36414a` |
+| `--panel` | side panels, toolbar | `#f4f1ec` | `#f7f8f9` | `#252c33` | `#f2efe9` |
+| `--panel-border` | panel lines, buttons | `#c9c2b8` | `#c5ccd3` | `#3d4650` | `#c8c1b6` |
+| `--hex` | level 0 tile | `#fdc690` | `#fbfaf6` | `#2f3740` | `#e8d6b3` |
+| `--hex-level-1` | level 1 tile | `#c9c3ef` | `#d9e6f6` | `#2e4058` | `#c4d4b8` |
+| `--hex-edge` | tile outline | `#222` | `#39424b` | `#5d6874` | `#2a2622` |
+| `--grid` | empty grid lines | `rgba(0, 0, 0, 0.12)` | `rgba(40, 60, 80, 0.14)` | `rgba(255, 255, 255, 0.07)` | `rgba(255, 255, 255, 0.10)` |
+| `--bed` | track bed | `#8f8a88` | `#454b52` | `#7d8792` | `#3d3a37` |
+| `--rail` | rails | `#c9bfbc` | `#aeb5bd` | `#d0d6dc` | `#b9b4ad` |
+| `--joint` | piece joints | `#222` | `#1d2228` | `#e6ebf0` | `#111` |
+| `--blocked` | blocked drop | `#d33` | `#d33` | `#ff5a5a` | `#d33` |
+| `--select` | selection | `#1f5fbf` | `#1f5fbf` | `#5a9bf0` | `#2f7de1` |
+| `--steep` | steep ramp | `#c66a00` | `#b58900` | `#e0b43c` | `#b58900` |
+| `--end-open` | open track end | `#e8890c` | `#e8790c` | `#ff9a2e` | `#f08a00` |
+| `--end-mismatch` | mismatched end | `#d11` | `#d11` | `#ff4d4d` | `#e0262a` |
+| `--text` | text | `#1a1a1a` | `#1b2026` | `#e6ebf0` | `#1a1a1a` |
+| `--muted` | secondary text | `#5b5650` | `#56606a` | `#9aa5b1` | `#5b5650` |
 
 ## Not shown here
 

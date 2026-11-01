@@ -1,6 +1,7 @@
 // Screenshots of the app in each candidate colour palette, for docs/palette.md. Run with
 // `node scripts/palette-comparison.mjs` (Playwright's Firefox renders them; see "Tools" in README.md); writes PNGs to
-// docs/palette/. The app itself isn't changed: each palette overrides the colour variables in src/index.css.
+// docs/palette/. The app itself isn't changed: each palette overrides the colour variables in src/index.css, and a dark
+// one also restyles the controls the stylesheet colours white outright (see EXTRA_CSS).
 import { firefox } from '@playwright/test';
 import { createServer } from 'vite';
 
@@ -28,6 +29,25 @@ const PALETTES = {
     '--text': '#1b2026',
     '--muted': '#56606a',
   },
+  'drafting-dark': {
+    '--bg': '#1b2127',
+    '--panel': '#252c33',
+    '--panel-border': '#3d4650',
+    '--hex': '#2f3740',
+    '--hex-level-1': '#2e4058',
+    '--hex-edge': '#5d6874',
+    '--grid': 'rgba(255, 255, 255, 0.07)',
+    '--bed': '#7d8792',
+    '--rail': '#d0d6dc',
+    '--joint': '#e6ebf0',
+    '--select': '#5a9bf0',
+    '--blocked': '#ff5a5a',
+    '--steep': '#e0b43c',
+    '--end-open': '#ff9a2e',
+    '--end-mismatch': '#ff4d4d',
+    '--text': '#e6ebf0',
+    '--muted': '#9aa5b1',
+  },
   workbench: {
     '--bg': '#36414a',
     '--panel': '#f2efe9',
@@ -46,6 +66,20 @@ const PALETTES = {
     '--text': '#1a1a1a',
     '--muted': '#5b5650',
   },
+};
+
+/**
+ * Rules beyond the variables, per palette: src/index.css gives buttons, tabs, menus and the outline around canvas labels
+ * a fixed white, which a dark palette has to change. A real dark mode would make these variables too.
+ */
+const EXTRA_CSS = {
+  'drafting-dark': `
+    .toolbar button, .palette-tab, .copy, .context-menu, .layout-name:focus, select, input {
+      background: #2f3740; color: var(--text); border-color: var(--panel-border);
+    }
+    .toolbar button[aria-pressed='true'], .palette-tab[aria-selected='true'] { background: var(--select); color: #fff; }
+    .ramp-label { stroke: #1b2127; }
+  `,
 };
 
 const tile = (id, typeId, q, r, rotation = 0, level = 0) => ({ id, typeId, q, r, rotation, level });
@@ -98,7 +132,7 @@ async function main() {
       const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
       await page.addInitScript((text) => window.localStorage.setItem('hex-trak-designer/layout', text), JSON.stringify(LAYOUT));
       await page.goto(`http://localhost:${PORT}/`);
-      const css = `:root { ${Object.entries(vars).map(([k, v]) => `${k}: ${v};`).join(' ')} }`;
+      const css = `:root { ${Object.entries(vars).map(([k, v]) => `${k}: ${v};`).join(' ')} } ${EXTRA_CSS[name] ?? ''}`;
       await page.addStyleTag({ content: css });
       await page.getByRole('button', { name: 'Fit' }).click();
       await clickHex(page, 0, 1);
