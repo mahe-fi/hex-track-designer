@@ -78,6 +78,20 @@ test('mirrors and deletes the selected tile', async ({ page }) => {
   expect(await savedTiles(page)).toEqual([]);
 });
 
+test('mirrors and deletes the selected tile with the toolbar icons', async ({ page }) => {
+  await openWithLayout(page, { tiles: [{ id: 'a', typeId: 'turnout4-L', q: 0, r: 0, rotation: 0 }] });
+  const mirror = page.getByRole('button', { name: 'Mirror' });
+  const remove = page.getByRole('button', { name: 'Delete' });
+  await expect(mirror).toBeDisabled();
+  await clickHex(page, 0, 0);
+  await expect(mirror.locator('svg')).toBeVisible();
+  await page.locator('.toolbar').screenshot({ path: 'test-results/toolbar-icons.png' });
+  await mirror.click();
+  expect((await savedTiles(page))[0].typeId).toBe('turnout4-R');
+  await remove.click();
+  expect(await savedTiles(page)).toEqual([]);
+});
+
 test('undoes and redoes with the keyboard and the toolbar', async ({ page }) => {
   await openApp(page);
   const undo = page.getByRole('button', { name: 'Undo' });

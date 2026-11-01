@@ -9,6 +9,7 @@ import { downloadBlob, downloadText } from './download';
 import { LayoutName } from './LayoutName';
 import { formatGrade } from '../bom/rampParts';
 import { systemOf } from '../state/document';
+import { BinIcon, MirrorIcon } from './icons';
 
 export function Toolbar() {
   const doc = useEditor((s) => s.doc);
@@ -103,11 +104,11 @@ export function Toolbar() {
         <button onClick={() => rotate(1)} disabled={!hasSelection} title="Rotate clockwise (R)" aria-label="Rotate clockwise">
           ⟳
         </button>
-        <button onClick={mirror} disabled={!hasSelection} title="Mirror the selection (F)">
-          Mirror
+        <button onClick={mirror} disabled={!hasSelection} title="Mirror the selection (F)" aria-label="Mirror" className="icon-button">
+          <MirrorIcon />
         </button>
-        <button onClick={deleteSelected} disabled={!hasSelection} title="Delete (Del)">
-          Delete
+        <button onClick={deleteSelected} disabled={!hasSelection} title="Delete (Del)" aria-label="Delete" className="icon-button">
+          <BinIcon />
         </button>
       </div>
       <div className="toolbar-group" role="group" aria-label="Level">
