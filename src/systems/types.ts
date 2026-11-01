@@ -5,6 +5,7 @@ import type { TileType } from '../catalog/tiles';
 import type { Grid } from '../geometry/grid';
 import type { Primitive } from '../geometry/primitives';
 import type { Assembly } from '../geometry/track';
+import type { SpacerShape } from '../state/ramps';
 
 /** The kinds of trackwork a system's tiles are made of, and how its pieces build each one. */
 export interface PrimitiveSet {
@@ -12,6 +13,8 @@ export interface PrimitiveSet {
   kinds: readonly string[];
   /** The kinds that are one plain track from edge to edge; the others have junctions (turnouts, crossovers, wyes). */
   plainTrack: readonly string[];
+  /** The ramp spacer shape for each plain-track kind (junctions never go on a ramp). */
+  spacerShapes: Readonly<Record<string, SpacerShape>>;
   /** The track laid for a primitive, from the west edge, in the tile's own frame. */
   assembly(p: Primitive): Assembly;
 }

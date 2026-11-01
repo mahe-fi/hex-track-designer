@@ -86,5 +86,6 @@ export function primitiveAssembly(p: KatoPrimitive): Assembly {
 export const KATO_N_PRIMITIVES: PrimitiveSet = {
   kinds: Object.keys(builders),
   plainTrack: ['straight', 'curve60', 'sTrack', 'wideS'],
+  spacerShapes: { straight: 'straight', curve60: 'curve', sTrack: 's-track', wideS: 'wide-s' },
   assembly: (p: Primitive) => primitiveAssembly(p as KatoPrimitive),
 };

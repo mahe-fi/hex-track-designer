@@ -40,8 +40,11 @@ export function curveDrag(system: TrackSystem, radius: number): number {
  * like the track, rising from its base height to its top height. Heights are mm above the base tile, which stands on
  * the ramp's low level.
  */
+/** The shapes ramp spacers come in, one per kind of plain track (see PrimitiveSet.spacerShapes). */
+export type SpacerShape = 'straight' | 'curve' | 'lane-curve' | 's-track' | 'wide-s';
+
 export interface RampSpacer {
-  shape: 'straight' | 'curve' | 's-track' | 'wide-s';
+  shape: SpacerShape;
   /** Radius of its curves in mm; Infinity for a straight. */
   radius: number;
   /** Which way it turns (a curve) or shifts (an S) going uphill; null for a straight. Left and right are mirror images. */
@@ -302,20 +305,6 @@ function handOf(path: readonly Point[]): 'left' | 'right' | null {
   return Math.abs(side) < 1e-6 ? null : side > 0 ? 'right' : 'left';
 }
 
-const SPACER_SHAPES: Record<TileTrack['kind'], RampSpacer['shape']> = {
-  straight: 'straight',
-  curve60: 'curve',
-  sTrack: 's-track',
-  wideS: 'wide-s',
-  // Junctions never reach a ramp (chainEdges refuses them); listed only so every kind has a shape.
-  compactTurnout: 'straight',
-  turnout4: 'straight',
-  wye: 'straight',
-  crossover: 'straight',
-  turnout6: 'straight',
-  wyeLadder: 'straight',
-};
-
 /**
  * Every ramp as it stands: its tiles' edges, heights, spacers and grades, or why it doesn't work (§2.3, §2.5).
  * The low end is found from the track at its ends (see rampEnds). The ramp rises from its low level to its high level
@@ -358,7 +347,7 @@ export function rampStates(system: TrackSystem, layout: RampLayout): RampState[]
         const spacers = c.tracks.map((tr): RampSpacer => {
           const path = tr.ends[0].edge === c.entryEdge ? tr.path : [...tr.path].reverse();
           return {
-            shape: SPACER_SHAPES[tr.kind],
+            shape: system.primitives.spacerShapes[tr.kind],
             radius: tr.minRadius,
             hand: handOf(path),
             length: tr.length,
