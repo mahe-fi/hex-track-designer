@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import { hexSize } from '../geometry/grid';
 import { hexToPixel, type Axial } from '../geometry/hex';
 import { KATO_N } from '../systems/katoN';
+import type { TrackSystem } from '../systems/types';
 import type { Point } from '../geometry/pose';
 import { DEFAULT_VIEW, fitView, zoomAt, type Size, type View } from './view';
 import { cleanName, emptyDoc, readDoc, systemOf, type LayoutDoc } from './document';
@@ -126,10 +127,11 @@ export interface EditorState {
   /** Replace the document with saved or imported data; returns what had to be dropped (see readDoc). */
   loadDoc(data: unknown): string[];
   /**
-   * Start an empty, unnamed layout, keeping the build options and grade limit (they're preferences rather than part of a
-   * design).
+   * Start an empty, unnamed layout in `system` (the current layout's system if none is given). In the same system it
+   * keeps the build options and grade limit (they're preferences rather than part of a design); another system starts
+   * with its own defaults.
    */
-  newLayout(): void;
+  newLayout(system?: TrackSystem): void;
   /** Go back to the document before the last change (cancels a drag in progress). */
   undo(): void;
   /** Bring back the change that was last undone. */
@@ -165,7 +167,7 @@ export const useEditor = create<EditorState>((set, get) => {
   };
 
   return {
-    // New layouts are KATO N, the only track system so far.
+    // The app opens on KATO N (HEX TRAK) until a layout is restored or another system is chosen.
     doc: emptyDoc(KATO_N),
     history: emptyHistory(),
     selectedIds: [],
@@ -331,7 +333,11 @@ export const useEditor = create<EditorState>((set, get) => {
       return dropped;
     },
 
-    newLayout: () => commit({ ...get().doc, name: '', tiles: [], ramps: [] }, { selectedIds: [], drag: null }),
+    newLayout: (system) => {
+      const { doc } = get();
+      const fresh = !system || system.id === doc.systemId ? { ...doc, name: '', tiles: [], ramps: [] } : emptyDoc(system);
+      commit(fresh, { selectedIds: [], drag: null });
+    },
 
     undo: () => restore(undo(get().history, get().doc)),
 

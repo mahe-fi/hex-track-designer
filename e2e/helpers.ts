@@ -1,5 +1,5 @@
 import { test as base, expect, type Page } from '@playwright/test';
-import { KATO_N } from '../src/testing/systems';
+import { KATO_N, type TestSystem } from '../src/testing/systems';
 
 /** Playwright's test, failing any test that logs a console error or throws an uncaught exception in the page. */
 export const test = base.extend<{ pageErrors: string[] }>({
@@ -35,6 +35,8 @@ export interface SavedTile {
 export interface SavedLayout {
   format: string;
   version: number;
+  /** The track system (version 3 on); missing means KATO N. */
+  system?: string;
   name: string;
   tiles: SavedTile[];
   ramps?: { id: string; tileIds: string[] }[];
@@ -71,12 +73,19 @@ export async function savedTiles(page: Page): Promise<Omit<SavedTile, 'id'>[]> {
   return (await saved(page)).tiles.map(({ typeId, q, r, rotation }) => ({ typeId, q, r, rotation }));
 }
 
+/** Start a new, empty layout in a track system, by its name in the New menu ("KATO N", "Rokuhan Z"). */
+export async function newLayout(page: Page, systemName: string): Promise<void> {
+  await page.getByRole('button', { name: 'New' }).click();
+  await page.getByRole('menuitem', { name: systemName }).click();
+}
+
 /**
- * Screen position (CSS px) of a hex centre. The app runs KATO N, whose hexes are D = 248 mm across the flats; for
- * pointy-top hexes x = D (q + r/2), y = D · √3/2 · r (≈ 214.8 r mm). The SVG's own transform maps mm to the screen.
+ * Screen position (CSS px) of a hex centre in a layout of track system `sys` (KATO N unless given), whose hexes are
+ * D mm across the flats: for pointy-top hexes x = D (q + r/2), y = D · √3/2 · r (for KATO N's 248 mm, ≈ 214.8 r mm).
+ * The SVG's own transform maps mm to the screen.
  */
-export async function hexOnScreen(page: Page, q: number, r: number): Promise<{ x: number; y: number }> {
-  const d = KATO_N.acrossFlats;
+export async function hexOnScreen(page: Page, q: number, r: number, sys: TestSystem = KATO_N): Promise<{ x: number; y: number }> {
+  const d = sys.acrossFlats;
   const mm = { x: d * (q + r / 2), y: ((d * Math.sqrt(3)) / 2) * r };
   return page.evaluate(({ x, y }) => {
     const svg = document.querySelector<SVGSVGElement>('svg[aria-label="Layout canvas"]')!;
@@ -94,10 +103,10 @@ async function dragMouse(page: Page, from: { x: number; y: number }, to: { x: nu
   await page.mouse.up();
 }
 
-/** Drag a tile from the palette (on its current tab) onto a hex. */
-export async function placeTile(page: Page, tileName: string, q: number, r: number): Promise<void> {
+/** Drag a tile from the palette (on its current tab) onto a hex, in a layout of track system `sys` (KATO N unless given). */
+export async function placeTile(page: Page, tileName: string, q: number, r: number, sys: TestSystem = KATO_N): Promise<void> {
   const box = (await page.getByRole('tabpanel').getByText(tileName, { exact: true }).boundingBox())!;
-  await dragMouse(page, { x: box.x + box.width / 2, y: box.y + box.height / 2 }, await hexOnScreen(page, q, r));
+  await dragMouse(page, { x: box.x + box.width / 2, y: box.y + box.height / 2 }, await hexOnScreen(page, q, r, sys));
 }
 
 /** Drag a placed tile from one hex to another. With `copy`, Alt is held so the tile is copied. */
