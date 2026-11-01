@@ -513,7 +513,7 @@ for level support posts, ramp spacers) is collected in [`tile-design.md`](tile-d
 - **Module base size:** is the physical base exactly 248 mm across flats, or larger? This only affects the footprint figure.
 
 Decided: individual pieces only (rounding up to packs in phase 4; no prices, shop links, sharing tools or image export), local storage only, PDF export in phase 1,
-at most 3 parallel tracks (confirmed for every track system on 2026-11-01), no R183 (dropped for good on 2026-11-01). Triple-track sections turn by using S-tracks to merge onto the inner positions.
+at most 3 parallel tracks (confirmed for every track system on 2026-11-01), no R183 (dropped for good on 2026-11-01). Colours: our own drafting sheet palette with a dark mode, in place of the slide set's (2026-11-01, [`palette.md`](palette.md)). Triple-track sections turn by using S-tracks to merge onto the inner positions.
 
 ## 9. Z scale with Rokuhan track
 

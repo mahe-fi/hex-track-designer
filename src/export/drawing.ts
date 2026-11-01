@@ -34,16 +34,19 @@ export function layoutBounds(g: Grid, hexes: readonly Axial[]): Bounds | null {
   };
 }
 
-/** Colours and line widths (mm) for printing; the same look as the canvas, without CSS. */
+/**
+ * Colours and line widths (mm) for printing: the light drafting palette of src/index.css, whatever the screen's mode,
+ * as the PDF is for paper. Level 1 is a stronger blue than on screen, so it still shows when printed in grey.
+ */
 const STYLE = {
   /** The hex base, tinted by level (index = level). */
-  hex: ['fill="#fdc690" stroke="#222" stroke-width="1.5"', 'fill="#c9c3ef" stroke="#222" stroke-width="1.5"'],
+  hex: ['fill="#fbfaf6" stroke="#39424b" stroke-width="1.5"', 'fill="#c8d9ef" stroke="#39424b" stroke-width="1.5"'],
   /** Added to the hex base of a tile over another, so the track below shows (as on the canvas). */
   aboveBase: 'fill-opacity="0.45"',
-  bed: 'fill="none" stroke="#8f8a88"',
-  rail: 'fill="none" stroke="#c9bfbc"',
-  joint: 'fill="none" stroke="#222" stroke-width="1.5"',
-  label: 'font-family="helvetica" font-weight="bold" font-size="22" fill="#1a1a1a" text-anchor="middle"',
+  bed: 'fill="none" stroke="#454b52"',
+  rail: 'fill="none" stroke="#aeb5bd"',
+  joint: 'fill="none" stroke="#1d2228" stroke-width="1.5"',
+  label: 'font-family="helvetica" font-weight="bold" font-size="22" fill="#1b2026" text-anchor="middle"',
 };
 
 /** Room around the hexes so their outlines aren't clipped, in mm. */
