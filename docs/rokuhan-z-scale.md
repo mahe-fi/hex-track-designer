@@ -305,7 +305,8 @@ or on which option is chosen.
 **Branches.** Z.0 is a refactor of the shared code and goes straight to `main`. After it is merged, a long-lived
 **`z-scale`** branch is made from `main`; every later Z milestone is branched from it and merged back into it by pull
 request, while N scale work continues on `main`. `main` is merged into `z-scale` from time to time to keep them in step,
-and `z-scale` goes into `main` once all the Z work is done (AGENTS.md, Git workflow).
+and `z-scale` goes into `main` whenever its changes would benefit milestones there, at the user's request, with any
+conflicts resolved in `z-scale` first (AGENTS.md, Git workflow).
 
 - **Z.0 Track systems in the code (refactor).** Separate a track system's dimensions and pieces from the logic that builds
   tiles and parts lists, so that KATO N, Rokuhan Z and later others (H0, after a feasibility study like this one) are data,
