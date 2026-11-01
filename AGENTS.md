@@ -21,7 +21,9 @@
   - N scale work carries on in branches from `main`, as before.
   - Keep the two in step by merging `main` into `z-scale` (a merge commit; never rebase `z-scale`, never force-push it),
     when the user asks or before a Z pull request that needs the latest `main`.
-  - `z-scale` is merged into `main` only when all the Z work is done, and only when the user says so.
+  - `z-scale` is merged into `main` whenever it has changes that would benefit milestones in `main`, and only when the
+    user asks. Resolve conflicts in `z-scale` first: merge `main` into `z-scale`, fix any conflicts there and check it
+    passes, then merge `z-scale` into `main` through a pull request (a merge commit; `z-scale` stays for the next Z work).
   - `z-scale` may be pushed like a feature branch.
 
 ## Code
