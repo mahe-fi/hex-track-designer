@@ -393,6 +393,11 @@ conflicts resolved in `z-scale` first (AGENTS.md, Git workflow).
   lane with a straight, and with an S-track; the double crossover with a straight or an R165.5 curve on the third lane
   (research tiles Z003–Z006, Z008, Z010–Z012, Z020, Z021, Z026, Z032–Z035, Z060, Z061, Z069–Z072, Z079, Z080,
   Z120–Z123, Z136, Z137, Z151–Z153). The palette gets combo tabs as KATO's has; Z.6 reorganises it.
+  **What this leaves out of the research's 153 three-lane tiles:** about 100 (62 shapes, most in left/right pairs), all
+  of them combinations of pieces already in the catalog, and every one using the R165.5 inner curve, which KATO's
+  catalog has no counterpart to: R165.5 curves in two or more corners (up to five curves on one tile), inner curves
+  beside lane-change curves or S-tracks, and turnouts with inner curves beside them. They come into the catalog in Z.6
+  (decided 2026-11-01), with the palette that keeps 150 tiles manageable.
   - *Printed curves* are R016 flex track, one per curve, laid bent on a printed guide; the parts list counts R016 packs and
     lists the guides by shape (R165.5, R190.5 and R215.5 60°, and S43.3 + R165.5 60° for the lane-change curve in either
     hand).
@@ -415,7 +420,8 @@ conflicts resolved in `z-scale` first (AGENTS.md, Git workflow).
   - The guide's base plate lifts the flex track 1.6 mm, so the tile needs a pocket that deep under each guide.
   - Still to measure: Rokuhan's track height, the S220's feed point, and R016's roadbed height.
 - **Z.6 Palette for large catalogs** (agreed 2026-11-01; moved here from milestones 5.3 and 5.4 of PLAN.md), for every
-  track system. Flex track and lane-change curves multiply the tiles (Z.3, option A with printed curves: 318 tiles even with
+  track system. It starts by taking **all 153 three-lane tiles** of the research into the Rokuhan catalog (decided
+  2026-11-01; Z.4 took 53). Flex track and lane-change curves multiply the tiles (Z.3, option A with printed curves: 318 tiles even with
   each left/right pair counted once), so the palette is reorganised:
   - *Tabs by the tile's main feature,* the same for every track system: **Straight · Curve · Lane change · Turnout ·
     Crossing · Scenery**, with tabs a system has no tiles for left out. A tile with several kinds of track goes under the
