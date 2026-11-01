@@ -427,8 +427,8 @@ possible. Whether to use flex track is the user's choice; the switch for it come
   buy, from the length laid), the conversion pieces and the printed guides, for every track system.
 
   *Palette (moved 2026-11-01):* the palette for large catalogs (tabs by main feature, a track count filter, the flex
-  track on / off switch) and "fits here" were milestones 5.3 and 5.4. They are now part of the Rokuhan work, milestones
-  Z.6 and Z.7 of [`rokuhan-z-scale.md`](rokuhan-z-scale.md), and reach `main` when `z-scale` is merged into it. Until
+  track on / off switch) and "fits here" were milestones 5.3 and 5.4. They are now part of the Rokuhan work, together as milestone
+  Z.6 of [`rokuhan-z-scale.md`](rokuhan-z-scale.md), and reach `main` when `z-scale` is merged into it. Until
   then, flex tiles from 5.2 sit in today's palette tabs like any other tile.
 
   *Lanes (decided 2026-11-01):* three lanes for every track system, so there is no lane switch. KATO N can't take more
@@ -518,10 +518,10 @@ at most 3 parallel tracks (confirmed for every track system on 2026-11-01), no R
 A study of whether the same hex system works for Z scale with Rokuhan track (2026-10-29): it does, with 25 mm lanes, in
 three ways: a 275 mm hex from stock track (R195 curves); a 220 mm hex where only the curves are flex track on a printed
 guide (R190.5); or a 190 mm hex with printed curves and S-tracks (R164.5), the smallest. Findings, figures, open checks and
-the milestones Z.0–Z.7 are in [`rokuhan-z-scale.md`](rokuhan-z-scale.md); the piece data is in
+the milestones Z.0–Z.6 are in [`rokuhan-z-scale.md`](rokuhan-z-scale.md); the piece data is in
 [`background/rokuhan-track-lineup.md`](background/rokuhan-track-lineup.md).
 
-The palette for large catalogs and "fits here" (Z.6 and Z.7) are done as part of the Rokuhan work, where the catalogs
+The palette for large catalogs and "fits here" (Z.6) are done as part of the Rokuhan work, where the catalogs
 grow largest, but serve every track system; KATO N gets them when `z-scale` is merged into `main`.
 Rokuhan Z uses three lanes, as KATO N does.
 
