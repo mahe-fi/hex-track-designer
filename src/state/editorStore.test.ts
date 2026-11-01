@@ -203,6 +203,8 @@ describe('editor store', () => {
       ramps: [],
       bomPrefs: { S248: '4xS62' },
       gradeLimit: 5, // a file without one gets the default
+      trackFilter: 'all',
+      flexTrack: true,
     });
     expect(s().selectedIds).toEqual([]);
   });

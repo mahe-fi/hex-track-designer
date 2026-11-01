@@ -3,6 +3,7 @@ import { hexSize } from '../geometry/grid';
 import { hexToPixel, type Axial } from '../geometry/hex';
 import { KATO_N } from '../systems/katoN';
 import type { TrackSystem } from '../systems/types';
+import type { TrackFilter } from '../catalog/palette';
 import type { Point } from '../geometry/pose';
 import { DEFAULT_VIEW, fitView, zoomAt, type Size, type View } from './view';
 import { cleanName, emptyDoc, readDoc, systemOf, type LayoutDoc } from './document';
@@ -115,6 +116,10 @@ export interface EditorState {
   removeRamp(): void;
   /** Set the ramp grade limit, in percent. */
   setGradeLimit(percent: number): void;
+  /** Show palette tiles with this many tracks; saved with the layout. */
+  setTrackFilter(filter: TrackFilter): void;
+  /** Show or hide palette tiles that use flex track; saved with the layout. */
+  setFlexTrack(on: boolean): void;
   setView(view: View): void;
   setCanvasSize(size: Size): void;
   /** Zoom by `factor`, keeping the layout point under canvas pixel `at` in place (default: the canvas centre). */
@@ -309,6 +314,16 @@ export const useEditor = create<EditorState>((set, get) => {
     removeRamp: () => {
       const ramp = rampOfSelection();
       if (ramp) commit(removeRamp(get().doc, ramp.id));
+    },
+
+    setTrackFilter: (trackFilter) => {
+      const { doc } = get();
+      if (trackFilter !== doc.trackFilter) commit({ ...doc, trackFilter });
+    },
+
+    setFlexTrack: (flexTrack) => {
+      const { doc } = get();
+      if (flexTrack !== doc.flexTrack) commit({ ...doc, flexTrack });
     },
 
     setGradeLimit: (gradeLimit) => {

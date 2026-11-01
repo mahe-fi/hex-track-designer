@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { canonicalRotation, checkCatalog, distinctRotations, MAX_TILES_PER_TAB, mirrorAxis, mirroredTile, mirrorImage, paletteTabs, tileAssembly, tilePorts, tileTracks, tileType } from './tiles';
+import { canonicalRotation, checkCatalog, distinctRotations, mirrorAxis, mirroredTile, mirrorImage, tileAssembly, tilePorts, tileTracks, tileType } from './tiles';
 import { portKey, portPose } from '../geometry/ports';
 import tileData from '../systems/katoN/tiles.json';
 import { edge } from '../geometry/hex';
@@ -162,7 +162,6 @@ describe('tracks through a tile, KATO N', () => {
     expect(tilePorts(kato, scenery)).toEqual([]);
     expect(distinctRotations(kato, scenery)).toEqual([0]);
     expect(mirroredTile(kato, 'scenery', 0, 1)).toEqual({ typeId: 'scenery', rotation: 0 });
-    expect(paletteTabs(kato).slice(-1)[0]).toMatchObject({ label: 'Scenery', tiles: [scenery] });
   });
 
   it('has no plain tracks for tiles with a junction', () => {
@@ -194,7 +193,6 @@ describe('catalog check, KATO N', () => {
   const ok = (over: Record<string, unknown> = {}) => ({
     id: 'a',
     name: 'A',
-    category: 'straight',
     primitives: [{ prim: { kind: 'straight', offset: 0 }, rotation: 0 }],
     ...over,
   });
@@ -212,10 +210,13 @@ describe('catalog check, KATO N', () => {
     expect(problemsOf([ok()])).toBe('');
   });
 
-  it('lets only scenery tiles, and every scenery tile, go without track', () => {
-    expect(problemsOf([ok({ category: 'scenery', primitives: [] })])).toBe('');
-    expect(problemsOf([ok({ primitives: [] })])).toMatch(/a: no primitives \(only scenery tiles have no track\)/);
-    expect(problemsOf([ok({ category: 'scenery' })])).toMatch(/a: a scenery tile has no track, so no primitives/);
+  it('takes a tile with an empty list of primitives as scenery, but needs the list', () => {
+    expect(problemsOf([ok({ primitives: [] })])).toBe('');
+    expect(problemsOf([ok({ primitives: undefined })])).toMatch(/a: no primitives \(a scenery tile has an empty list\)/);
+  });
+
+  it("refuses categories: the palette works out a tile's tab from its tracks", () => {
+    expect(problemsOf([ok({ category: 'curve' })])).toMatch(/a: tiles have no category/);
   });
 
   it('rejects data that is not a list of tiles', () => {
@@ -225,9 +226,8 @@ describe('catalog check, KATO N', () => {
 
   it('names the tile and the problem', () => {
     expect(problemsOf([ok(), ok()])).toMatch(/a: duplicate id/);
-    expect(problemsOf([ok({ category: 'curvy' })])).toMatch(/a: unknown category "curvy"/);
     expect(problemsOf([ok({ name: '' })])).toMatch(/a: missing name/);
-    expect(problemsOf([ok({ primitives: [] })])).toMatch(/a: no primitives/);
+    expect(problemsOf([ok({ primitives: 'none' })])).toMatch(/a: no primitives/);
   });
 
   it('checks each primitive placement', () => {
@@ -247,10 +247,11 @@ describe('catalog check, KATO N', () => {
     expect(b).toEqual({
       id: 'b',
       name: 'B',
-      category: 'straight',
       primitives: [{ prim: { kind: 'sTrack', dir: 'R', offset: 1 }, rotation: 5 }],
       companionId: 'a',
+      mirrored: true,
     });
+    expect(a.mirrored).toBeUndefined();
   });
 
   it('checks mirrorOf entries', () => {
@@ -258,36 +259,14 @@ describe('catalog check, KATO N', () => {
     expect(problemsOf([ok(), mirror('b', 'x')])).toMatch(/b: mirrorOf "x" doesn't exist/);
     expect(problemsOf([ok(), mirror('b', 'a'), mirror('c', 'b')])).toMatch(/c: mirrorOf "b" is itself a mirror/);
     expect(problemsOf([ok(), mirror('b', 'a'), mirror('c', 'a')])).toMatch(/c: "a" is already mirrored by another tile/);
-    expect(problemsOf([ok(), mirror('b', 'a', { category: 'curve' })])).toMatch(/b: a mirrorOf entry takes its category/);
+    expect(problemsOf([ok(), mirror('b', 'a', { primitives: [] })])).toMatch(/b: a mirrorOf entry takes its primitives/);
     expect(problemsOf([ok({ companionId: 'b' })])).toMatch(/a: companionId is derived from mirrorOf/);
   });
 
   it('reports every problem at once', () => {
     const message = problemsOf([ok({ category: 'x' }), ok({ id: 'b', name: '' })]);
-    expect(message).toMatch(/a: unknown category/);
+    expect(message).toMatch(/a: tiles have no category/);
     expect(message).toMatch(/b: missing name/);
   });
-});
-
-describe('palette tabs, KATO N', () => {
-  const tabs = paletteTabs(kato);
-
-  it('shows every tile exactly once', () => {
-    const shown = tabs.flatMap((tab) => tab.tiles.map((t) => t.id));
-    expect(shown.sort()).toEqual(kato.tiles.map((t) => t.id).sort());
-  });
-
-  it('follows the category order and leaves out empty categories', () => {
-    expect(tabs.map((tab) => tab.label)).toEqual(kato.categories.map((c) => c.label));
-    const onlyCurves = paletteTabs(kato, kato.tiles.filter((t) => t.category === 'curve'));
-    expect(onlyCurves.map((tab) => tab.category)).toEqual(['curve']);
-  });
-
-  it.each(tabs.map((tab) => [tab.label, tab.tiles.length]))(
-    'tab %s fits without scrolling (%i tiles)',
-    (_label, count) => {
-      expect(count).toBeLessThanOrEqual(MAX_TILES_PER_TAB);
-    },
-  );
 });
 

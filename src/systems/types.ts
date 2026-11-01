@@ -7,22 +7,33 @@ import type { Primitive } from '../geometry/primitives';
 import type { Assembly } from '../geometry/track';
 import type { SpacerShape } from '../state/ramps';
 
+/** The palette tabs, worked out from a tile's tracks (see catalog/palette.ts), weakest first. */
+export type TileFeature = 'straight' | 'curve' | 'lane-change' | 'turnout' | 'crossing';
+
+/** What one kind of primitive is, for sorting tiles into the palette. */
+export interface PrimitiveFeature {
+  /** The tab a tile with this primitive goes under, unless it has a stronger one. */
+  feature: TileFeature;
+  /** A section of that tab, e.g. KATO's "#4" turnouts; tiles without one come first. */
+  section?: string;
+  /** How many tracks it carries side by side (a crossover joins two); 1 if not given. */
+  tracks?: number;
+}
+
 /** The kinds of trackwork a system's tiles are made of, and how its pieces build each one. */
 export interface PrimitiveSet {
   /** Every kind a tile may use. */
   kinds: readonly string[];
   /** The kinds that are one plain track from edge to edge; the others have junctions (turnouts, crossovers, wyes). */
   plainTrack: readonly string[];
+  /** What each kind is, for the palette. */
+  features: Readonly<Record<string, PrimitiveFeature>>;
+  /** The order of the palette's sections, for kinds that have one. */
+  sections?: readonly string[];
   /** The ramp spacer shape for each plain-track kind (junctions never go on a ramp). */
   spacerShapes: Readonly<Record<string, SpacerShape>>;
   /** The track laid for a primitive, from the west edge, in the tile's own frame. */
   assembly(p: Primitive): Assembly;
-}
-
-/** A palette tab: a category id used in the tile catalog and its label. */
-export interface TileCategoryDef {
-  id: string;
-  label: string;
 }
 
 /** Physical sizes of a system's tiles and layouts, in mm (grades in percent). */
@@ -70,8 +81,6 @@ export interface TrackSystemParts {
   /** Every piece of track the system's tiles are built from, by code. */
   pieces: PieceTable;
   primitives: PrimitiveSet;
-  /** Palette tabs in tab order. Tiles in the category 'scenery' have no track. */
-  categories: readonly TileCategoryDef[];
   sizes: Sizes;
   /** Alternative ways to buy some pieces, offered in the parts list. */
   recipes: readonly Recipe[];

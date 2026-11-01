@@ -6,7 +6,8 @@ import { conflictIds } from './ramps';
 /** What a layout file says it is. Files from other apps, or from newer versions of this one, are refused. */
 export const FILE_FORMAT = 'hex-trak-layout';
 /**
- * Version 3 added the track system; versions 1 and 2 are KATO N layouts. Version 2 added tile levels, ramps and the
+ * Version 3 added the track system; versions 1 and 2 are KATO N layouts. The palette filters (trackFilter, flexTrack)
+ * came later in version 3; files without them show every tile. Version 2 added tile levels, ramps and the
  * grade limit; version 1 files load with every tile on level 0.
  */
 export const FILE_VERSION = 3;
@@ -21,9 +22,9 @@ type Editor = Pick<EditorState, 'doc' | 'loadDoc' | 'showNotice'>;
 
 /** The layout as file text: pretty-printed JSON with a format name and version. */
 export function serializeDoc(doc: LayoutDoc): string {
-  const { systemId, name, tiles, ramps, bomPrefs, gradeLimit } = doc;
+  const { systemId, name, tiles, ramps, bomPrefs, gradeLimit, trackFilter, flexTrack } = doc;
   return JSON.stringify(
-    { format: FILE_FORMAT, version: FILE_VERSION, system: systemId, name, tiles, ramps, bomPrefs, gradeLimit },
+    { format: FILE_FORMAT, version: FILE_VERSION, system: systemId, name, tiles, ramps, bomPrefs, gradeLimit, trackFilter, flexTrack },
     null,
     2,
   );

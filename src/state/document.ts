@@ -1,4 +1,5 @@
 import { recipeFor, type BomPrefs } from '../bom/recipes';
+import { TRACK_FILTERS, type TrackFilter } from '../catalog/palette';
 import { canonicalRotation, findTileType } from '../catalog/tiles';
 import { LEVELS, type PlacedTile } from './layout';
 import type { Ramp } from './ramps';
@@ -7,7 +8,7 @@ import type { TrackSystem } from '../systems/types';
 
 /**
  * Everything the user has made, and what gets saved: the track system, the name, the tiles, the ramps, the parts-list
- * build options and the ramp grade limit.
+ * build options, the ramp grade limit and the palette's filters.
  */
 export interface LayoutDoc {
   /** The id of the track system the layout is built from (see systemOf). */
@@ -20,11 +21,24 @@ export interface LayoutDoc {
   bomPrefs: BomPrefs;
   /** Steepest effective ramp grade before a tile is marked steep, in percent. */
   gradeLimit: number;
+  /** The palette shows tiles with this many tracks (3: three or more). */
+  trackFilter: TrackFilter;
+  /** The palette shows tiles that use flex track. Tiles already placed stay, whatever this says. */
+  flexTrack: boolean;
 }
 
-/** A new, empty layout for a track system: no name, no tiles, and the system's default grade limit. */
+/** A new, empty layout for a track system: no name, no tiles, the system's default grade limit, every tile shown. */
 export function emptyDoc(system: TrackSystem): LayoutDoc {
-  return { systemId: system.id, name: '', tiles: [], ramps: [], bomPrefs: {}, gradeLimit: system.sizes.defaultGradeLimit };
+  return {
+    systemId: system.id,
+    name: '',
+    tiles: [],
+    ramps: [],
+    bomPrefs: {},
+    gradeLimit: system.sizes.defaultGradeLimit,
+    trackFilter: 'all',
+    flexTrack: true,
+  };
 }
 
 /** Layouts saved before track systems existed (file versions 1 and 2) are HEX TRAK layouts, in KATO N. */
@@ -110,6 +124,10 @@ export function readDoc(data: unknown): { doc: LayoutDoc; dropped: string[] } {
     if (typeof limit === 'number' && limit > 0 && limit <= MAX_GRADE_LIMIT) doc.gradeLimit = limit;
     else dropped.push(`grade limit "${String(limit)}" isn't a usable percentage; using ${system.sizes.defaultGradeLimit}%`);
   }
+
+  // Palette filters (added in Z.6; earlier files show every tile). Not worth a note when unusable: they only filter.
+  if (TRACK_FILTERS.includes(data.trackFilter as TrackFilter)) doc.trackFilter = data.trackFilter as TrackFilter;
+  if (typeof data.flexTrack === 'boolean') doc.flexTrack = data.flexTrack;
 
   if (isRecord(data.bomPrefs)) {
     for (const [code, optionId] of Object.entries(data.bomPrefs)) {

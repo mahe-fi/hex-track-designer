@@ -39,17 +39,13 @@ const parts: TrackSystemParts = {
     kinds: ['straight', 'curve60'],
     plainTrack: ['straight', 'curve60'],
     spacerShapes: { straight: 'straight', curve60: 'curve' },
+    features: { straight: { feature: 'straight' }, curve60: { feature: 'curve' } },
     assembly: (p: Primitive) =>
       buildAssembly(pieces, startPose(grid, p.offset ?? 0), (t) => {
         if (p.kind === 'straight') t.straight('S200');
         else t.curve(curveCode(p.dir!, p.offset ?? 0), p.dir!);
       }),
   },
-  categories: [
-    { id: 'straight', label: 'Straight' },
-    { id: 'curve', label: 'Curves' },
-    { id: 'scenery', label: 'Scenery' },
-  ],
   sizes: { levelSpacing: 50, tileThickness: 8, postSide: 6, trackHalfWidth: 13, curveDrag: 3, defaultGradeLimit: 4 },
   recipes: [],
   vendor: 'TEST',
@@ -64,27 +60,25 @@ const parts: TrackSystemParts = {
 };
 
 const tiles = [
-  { id: 'straight', name: 'Straight', category: 'straight', primitives: [{ prim: { kind: 'straight', offset: 0 }, rotation: 0 }] },
+  { id: 'straight', name: 'Straight', primitives: [{ prim: { kind: 'straight', offset: 0 }, rotation: 0 }] },
   {
     id: 'straight-double',
     name: 'Double straight',
-    category: 'straight',
     primitives: [
       { prim: { kind: 'straight', offset: 0 }, rotation: 0 },
       { prim: { kind: 'straight', offset: 1 }, rotation: 0 },
     ],
   },
-  { id: 'curve', name: 'Curve', category: 'curve', primitives: [{ prim: { kind: 'curve60', dir: 'L', offset: 0 }, rotation: 0 }] },
+  { id: 'curve', name: 'Curve', primitives: [{ prim: { kind: 'curve60', dir: 'L', offset: 0 }, rotation: 0 }] },
   {
     id: 'curve-double',
     name: 'Double curve',
-    category: 'curve',
     primitives: [
       { prim: { kind: 'curve60', dir: 'L', offset: 0 }, rotation: 0 },
       { prim: { kind: 'curve60', dir: 'L', offset: -1 }, rotation: 0 },
     ],
   },
-  { id: 'scenery', name: 'Scenery', category: 'scenery', primitives: [] },
+  { id: 'scenery', name: 'Scenery', primitives: [] },
 ];
 
 export const MADE_UP_SYSTEM: TrackSystem = { ...parts, tiles: checkCatalog(parts, tiles) };

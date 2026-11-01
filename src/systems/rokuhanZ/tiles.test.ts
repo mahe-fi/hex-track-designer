@@ -1,5 +1,5 @@
-import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import researchData from '../../../docs/research/rokuhan/tile-variants-3-lanes.md?raw';
 import { portKey, rotatePort, type Port } from '../../geometry/ports';
 import { tilePorts, tileTracks, tileType } from '../../catalog/tiles';
 import { appSystem } from '../../testing/appSystems';
@@ -86,7 +86,7 @@ describe('tile catalog, Rokuhan Z', () => {
   // The rest of the research's three-lane tiles, taken in whole in Z.6: their ids are the research's (z014 for Z014),
   // and their ports are read from the research data file.
   const researchPorts = new Map(
-    [...readFileSync('docs/research/rokuhan/tile-variants-3-lanes.md', 'utf8').matchAll(/^\| (Z\d{3}) \| ([^|]+) \|/gm)].map(
+    [...researchData.matchAll(/^\| (Z\d{3}) \| ([^|]+) \|/gm)].map(
       ([, id, tracks]) => [id, [...tracks.matchAll(/\b(NE|NW|SE|SW|E|W)[+−]?\d/g)].map((m) => m[0]).join(' ')],
     ),
   );

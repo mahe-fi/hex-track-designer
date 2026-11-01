@@ -47,6 +47,8 @@ const doc = {
   ramps: [{ id: 'r1', tileIds: ['a'] }],
   bomPrefs: { S248: '2xS124' },
   gradeLimit: 4.5,
+  trackFilter: 2 as const,
+  flexTrack: false,
 };
 
 function dropNew(typeId: string, q: number, r: number) {
@@ -231,14 +233,24 @@ describe('importing a file', () => {
 });
 
 describe('new layout', () => {
-  it('clears the tiles, ramps and name but keeps the track system, build options and grade limit', () => {
+  it('clears the tiles, ramps and name but keeps the track system, build options, grade limit and palette filters', () => {
     dropNew('straight', 0, 0);
     useEditor.setState({ doc: { ...s().doc, ramps: [{ id: 'r', tileIds: [s().doc.tiles[0].id] }] } });
     s().setBomPref('S248', '2xS124');
     s().setGradeLimit(4);
     s().setName('Kitchen loop');
+    s().setTrackFilter(2);
     s().newLayout();
-    expect(s().doc).toEqual({ systemId: 'kato-n', name: '', tiles: [], ramps: [], bomPrefs: { S248: '2xS124' }, gradeLimit: 4 });
+    expect(s().doc).toEqual({
+      systemId: 'kato-n',
+      name: '',
+      tiles: [],
+      ramps: [],
+      bomPrefs: { S248: '2xS124' },
+      gradeLimit: 4,
+      trackFilter: 2,
+      flexTrack: true,
+    });
     expect(s().selectedIds).toEqual([]);
   });
 });

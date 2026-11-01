@@ -220,11 +220,69 @@ body {
   border-right: 1px solid var(--panel-border);
 }
 
+.palette-filters {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-size: 0.75rem;
+}
+
+.palette-tracks {
+  display: flex;
+}
+
+.palette-tracks button {
+  min-width: 28px;
+  padding: 3px 6px;
+  font: inherit;
+  border: 1px solid var(--panel-border);
+  background: var(--control);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.palette-tracks button + button {
+  border-left: none;
+}
+
+.palette-tracks button:first-child {
+  border-radius: 6px 0 0 6px;
+}
+
+.palette-tracks button:last-child {
+  border-radius: 0 6px 6px 0;
+}
+
+.palette-tracks button[aria-pressed='true'] {
+  background: var(--select);
+  border-color: var(--select);
+  color: var(--on-select);
+}
+
+.palette-flex {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
 .palette-tabs {
   display: flex;
   flex-wrap: wrap;
   gap: 4px;
   margin-bottom: 10px;
+}
+
+.palette-section {
+  margin: 10px 0 4px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
 }
 
 .palette-tab {
@@ -802,9 +860,18 @@ body {
     padding: 6px 16px 8px;
   }
 
-  .palette ul {
+  /* One row that scrolls sideways: the sections follow each other, without their headings. */
+  #palette-panel {
     display: flex;
     overflow-x: auto;
+  }
+
+  .palette ul {
+    display: flex;
+  }
+
+  .palette-section {
+    display: none;
   }
 
   .palette-item {

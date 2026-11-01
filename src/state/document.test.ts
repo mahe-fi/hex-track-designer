@@ -15,8 +15,17 @@ describe('reading a layout document', () => {
       ramps: [{ id: 'r', tileIds: ['a', 'b'] }],
       bomPrefs: { S248: '2xS124' },
       gradeLimit: 4.5,
+      trackFilter: 3 as const,
+      flexTrack: false,
     };
     expect(readDoc({ system: 'kato-n', ...layout })).toEqual({ doc: { systemId: 'kato-n', ...layout }, dropped: [] });
+  });
+
+  it('shows every tile in the palette for a file without palette filters, or with ones it cannot use', () => {
+    expect(readDoc({ name: '', tiles: [] }).doc).toMatchObject({ trackFilter: 'all', flexTrack: true });
+    const { doc, dropped } = readDoc({ name: '', tiles: [], trackFilter: 4, flexTrack: 'no' });
+    expect(doc).toMatchObject({ trackFilter: 'all', flexTrack: true });
+    expect(dropped).toEqual([]);
   });
 
   it('reads a document without a track system (saved before there were any) as KATO N', () => {
