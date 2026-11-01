@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
 import { clickHex, expect, hexOnScreen, openWithLayout, saved, test } from './helpers';
+import { ROKUHAN_Z } from '../src/testing/systems';
 
 const straight = (id: string, q: number, level = 0) => ({ id, typeId: 'straight', q, r: 0, rotation: 0, level });
 /** Ground straight at (−1,0), four straights (0..3, 0) to become the ramp, and a level 1 straight at (4,0). */
@@ -157,4 +158,52 @@ test('climbs the straight of a straight + curve tile while its curve stays level
   const table = page.getByRole('complementary', { name: 'Parts list' }).getByRole('table', { name: /Ramp A/ });
   await expect(table.locator('tbody tr')).toHaveCount(1);
   await expect(table.locator('tbody tr').first()).toHaveText(/A1\s*Straight 248 mm\s*0 mm\s*60 mm/);
+});
+
+test('makes the way back down a U-turn a second ramp over the double track the first one starts on (Rokuhan Z)', async ({ page }) => {
+  // The user's layout of 2026-11-01: ramp A climbs the lower lane to a level 1 U-turn; the upper lane comes back down.
+  const t = (id: string, typeId: string, q: number, r: number, rotation: number, level: number) => ({ id, typeId, q, r, rotation, level });
+  await openWithLayout(page, {
+    version: 3,
+    system: 'rokuhan-z',
+    tiles: [
+      t('start', 'straight-outer-lanes', -3, 0, 0, 0),
+      t('both', 'straight-outer-lanes', -2, 0, 0, 0),
+      t('split', 'z023', -1, 0, 0, 0),
+      t('up1', 'curve-r215', 0, -1, 3, 0),
+      t('low1', 'curve-r215', -1, 1, 1, 0),
+      t('low2', 'straight-offset', 0, 1, 3, 0),
+      t('up2', 'straight-offset', 1, -1, 0, 0),
+      t('up3', 'straight-offset', 2, -1, 0, 0),
+      t('low3', 'straight-offset', 1, 1, 3, 0),
+      t('u1', 'curve-r215', 2, 1, 0, 1),
+      t('u2', 'curve-r215', 3, -1, 4, 1),
+      t('u3', 'curve-r215', 3, 0, 5, 1),
+    ],
+    ramps: [{ id: 'a', tileIds: ['both', 'split', 'low1', 'low2', 'low3'] }],
+    gradeLimit: 4,
+  } as never);
+  const click = async (q: number, r: number, button: 'left' | 'right' = 'left') => {
+    const p = await hexOnScreen(page, q, r, ROKUHAN_Z);
+    await page.mouse.click(p.x, p.y, { button });
+  };
+  await click(-2, 0);
+  await page.keyboard.down('Shift');
+  for (const [q, r] of [[-1, 0], [0, -1], [1, -1], [2, -1]]) await click(q, r);
+  await page.keyboard.up('Shift');
+  await click(1, -1, 'right');
+  await page.getByRole('menuitem', { name: /^Make ramp/ }).click();
+
+  expect((await saved(page)).ramps).toEqual([
+    { id: 'a', tileIds: ['both', 'split', 'low1', 'low2', 'low3'] },
+    { id: expect.any(String), tileIds: ['both', 'split', 'up1', 'up2', 'up3'] },
+  ]);
+  await expect(status(page)).not.toContainText('broken');
+  await expect(status(page)).not.toContainText('mismatch');
+  await expect(status(page)).toContainText('2 open ends'); // the start straight's far ends
+  await page.getByRole('application').screenshot({ path: 'test-results/ramp-shared.png' });
+  // The shared tiles stand on ramp A's base tiles: 8 base tiles for 10 ramp tiles.
+  const panel = page.getByRole('complementary', { name: 'Parts list' });
+  await expect(panel).toContainText('8 base tiles (scenery tiles) and 10 spacers');
+  await expect(panel.getByRole('table', { name: /Ramp B/ })).toContainText('B1 (on A1)');
 });

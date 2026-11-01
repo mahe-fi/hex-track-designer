@@ -3,7 +3,7 @@ import { hexKey, neighbor, oppositeEdge, type Axial, type Edge } from '../geomet
 import { matingPort, portKey, type Port } from '../geometry/ports';
 import { checkConnections, heightsAt, portHeight } from './connections';
 import { overlappingIds } from './layout';
-import { HEIGHT_TOLERANCE, rampStates, rampTilesById, type RampLayout } from './ramps';
+import { HEIGHT_TOLERANCE, rampHeights, rampStates, type RampLayout } from './ramps';
 import type { TrackSystem } from '../systems/types';
 
 // "Fits here" (milestone Z.6 of docs/rokuhan-z-scale.md): for an empty hex next to open track ends, the tiles that
@@ -29,7 +29,7 @@ export interface HexNeeds {
  * others are left out, as in the connection check.
  */
 export function hexNeeds(system: TrackSystem, layout: RampLayout, hex: Axial, level: number): HexNeeds {
-  const ramps = rampTilesById(rampStates(system, layout));
+  const ramps = rampHeights(system, layout, rampStates(system, layout));
   const height = level * system.sizes.levelSpacing;
   const atHeight = (h: number) => Math.abs(h - height) < HEIGHT_TOLERANCE;
   const byId = new Map(layout.tiles.map((t) => [t.id, t]));

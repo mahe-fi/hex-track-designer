@@ -11,7 +11,7 @@ import { cleanName, emptyDoc, readDoc, systemOf, type LayoutDoc } from './docume
 import { drop, layoutDrag, mirrorDrag, onLevel, paletteDrag, rotateDrag, type DraggedTile, type DragState } from './drag';
 import { emptyHistory, record, redo, undo, type History } from './history';
 import { LEVELS } from './layout';
-import { makeRamp, rampOf, removeRamp, withoutEmptyRamps } from './ramps';
+import { makeRamp, rampOfSelection, removeRamp, withoutEmptyRamps } from './ramps';
 import {
   connectedPiece,
   groupPivot,
@@ -166,11 +166,6 @@ export const useEditor = create<EditorState>((set, get) => {
     else set({ ...rest, doc, history: record(previous.history, previous.doc) });
   };
 
-  /** The ramp the first selected ramp tile belongs to, if any. */
-  const rampOfSelection = () => {
-    const { doc, selectedIds } = get();
-    return selectedIds.map((id) => rampOf(doc, id)).find(Boolean);
-  };
 
   /** Show a document from the history, keeping the selected tiles that are still there. */
   const restore = (step: { value: LayoutDoc; history: History<LayoutDoc> } | null) => {
@@ -341,7 +336,7 @@ export const useEditor = create<EditorState>((set, get) => {
     },
 
     removeRamp: () => {
-      const ramp = rampOfSelection();
+      const ramp = rampOfSelection(get().doc, get().selectedIds);
       if (ramp) commit(removeRamp(get().doc, ramp.id));
     },
 

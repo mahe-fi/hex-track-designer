@@ -75,7 +75,7 @@ function RampPartsList({ parts }: { parts: RampParts }) {
               {r.tiles.flatMap((spacers, i) =>
                 spacers.map((s, j) => (
                   <tr key={`${i}:${j}`} className={j === 0 ? 'ramp-tile-first' : undefined}>
-                    <td>{j === 0 ? `${r.letter}${i + 1}` : ''}</td>
+                    <td>{j === 0 ? `${r.letter}${i + 1}${r.shared[i] ? ` (on ${r.shared[i]})` : ''}` : ''}</td>
                     <td>{s.name}</td>
                     <td className="num">{formatMm(s.baseHeight)}</td>
                     <td className="num">{formatMm(s.topHeight)}</td>

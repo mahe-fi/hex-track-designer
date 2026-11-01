@@ -57,6 +57,7 @@ describe('ramp parts, KATO N', () => {
           [{ name: 'Straight 248 mm', baseHeight: 0, topHeight: 30 }],
           [{ name: 'Straight 248 mm', baseHeight: 30, topHeight: 60 }],
         ],
+        shared: [undefined, undefined],
       },
     ]);
   });
@@ -119,5 +120,13 @@ describe('ramp parts with level track on the tile, KATO N', () => {
     const single = [tile('g', -1), tile('d', 0, 'straight-double'), tile('east', 1, 'straight', 1)];
     const base = rampParts(rampStates(system, { tiles: single, ramps: [{ id: 'r', tileIds: ['d'] }], gradeLimit: 5 }));
     expect(base.spacers).toBe(1);
+  });
+});
+
+describe('ramp tile text', () => {
+  it("says a tile shared with an earlier ramp stands on that ramp's base tile", () => {
+    const spacers = [{ name: 'Straight 220 mm', baseHeight: 0, topHeight: 9.5 }];
+    expect(rampTileText('A', 0, spacers)).toBe('A1  base tile + spacer Straight 220 mm: 0 mm to 9.5 mm');
+    expect(rampTileText('B', 0, spacers, 'A1')).toBe("B1  on A1's base tile + spacer Straight 220 mm: 0 mm to 9.5 mm");
   });
 });

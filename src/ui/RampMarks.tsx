@@ -21,6 +21,8 @@ const LABEL_ALONG = 42;
  */
 const GRADE_Y = -48;
 const NUMBER_Y = -20;
+/** How far apart (mm) the labels of a second ramp on a shared tile sit from the first ramp's. */
+const SHARED_STEP = 30;
 /** Chevron size along and across the track, in mm. */
 const CHEVRON_LENGTH = 12;
 const CHEVRON_HALF_WIDTH = 14;
@@ -31,10 +33,11 @@ const CHEVRON_HALF_WIDTH = 14;
  * edge so the label sits beside the track rather than on it, towards the bottom of the hex, away from the grade and
  * tile number labels above the centre.
  */
-function nearEdge(g: Grid, e: Edge): Point {
+function nearEdge(g: Grid, e: Edge, otherSide = false): Point {
   const p = portPose(g, { edge: e, offset: 0 });
   const k = (apothem(g) - LABEL_INSET) / apothem(g);
-  const down = Math.cos(p.heading) >= 0 ? 1 : -1; // the direction along the edge (−sin, cos), turned to point down
+  // The direction along the edge (−sin, cos), turned to point down; up for a second ramp's label on a shared tile.
+  const down = (Math.cos(p.heading) >= 0 ? 1 : -1) * (otherSide ? -1 : 1);
   return { x: p.x * k - down * Math.sin(p.heading) * LABEL_ALONG, y: p.y * k + down * Math.cos(p.heading) * LABEL_ALONG };
 }
 
@@ -72,14 +75,28 @@ interface Props {
 /**
  * What the canvas shows on ramps (docs/multi-level.md §3): chevrons pointing uphill, each tile's effective grade (amber
  * with ⚠ when steep), the ramp letter and the heights at its two ends, and for a selected ramp the height at every tile
- * edge and each tile's number in the parts list (A1, A2…). Broken ramps get a dashed red outline. Drawn over the
- * tiles; it takes no clicks.
+ * edge and each tile's number in the parts list (A1, A2…). On a tile two ramps share, the second ramp's labels sit
+ * apart from the first's and its grade names the ramp. Broken ramps get a dashed red outline. Drawn over the tiles;
+ * it takes no clicks.
  */
 export function RampMarks({ ramps, tiles, selectedIds, moving }: Props) {
   const system = useEditor((s) => systemOf(s.doc));
   const { grid } = system;
   const outline = hexOutlinePath(grid);
   const byId = new Map(tiles.map((t) => [t.id, t]));
+  // How many working ramps list each tile, and the earlier ones per ramp tile: its slot for labels.
+  const working = ramps.filter((s) => !s.problem);
+  const listings = new Map<string, number>();
+  for (const s of working) for (const rt of s.tiles) listings.set(rt.tileId, (listings.get(rt.tileId) ?? 0) + 1);
+  const slots = new Map<string, number>(); // "letter:tile id" → 0 for the first ramp on the tile, 1 for the next…
+  const seen = new Map<string, number>();
+  for (const s of working) {
+    for (const rt of s.tiles) {
+      const n = seen.get(rt.tileId) ?? 0;
+      slots.set(`${s.letter}:${rt.tileId}`, n);
+      seen.set(rt.tileId, n + 1);
+    }
+  }
   return (
     <g pointerEvents="none">
       {ramps.map((state) => {
@@ -97,8 +114,10 @@ export function RampMarks({ ramps, tiles, selectedIds, moving }: Props) {
           const t = byId.get(rt.tileId);
           if (!t || moving.has(t.id)) return null;
           const c = hexToPixel(grid, t);
+          const slot = slots.get(`${state.letter}:${t.id}`) ?? 0;
+          const shared = (listings.get(t.id) ?? 0) > 1;
           const heightLabel = (e: Edge, text: string, key: string) => {
-            const p = nearEdge(grid, e);
+            const p = nearEdge(grid, e, slot % 2 === 1);
             return (
               <text key={key} className="ramp-label ramp-height" x={p.x} y={p.y} textAnchor="middle" dominantBaseline="middle">
                 {text}
@@ -106,17 +125,18 @@ export function RampMarks({ ramps, tiles, selectedIds, moving }: Props) {
             );
           };
           return (
-            <g key={`ramp:${t.id}`} transform={`translate(${c.x} ${c.y})`} className={rt.steep ? 'ramp-tile steep' : 'ramp-tile'}>
+            <g key={`ramp:${state.letter}:${t.id}`} transform={`translate(${c.x} ${c.y})`} className={rt.steep ? 'ramp-tile steep' : 'ramp-tile'}>
               {rt.steep && <path className="ramp-steep" d={outline} />}
               <path className="ramp-chevron" d={chevrons(system, t, rt)} />
-              <text className="ramp-label ramp-grade" y={GRADE_Y} textAnchor="middle" dominantBaseline="middle">
+              <text className="ramp-label ramp-grade" y={GRADE_Y - slot * SHARED_STEP} textAnchor="middle" dominantBaseline="middle">
+                {shared && `${state.letter} `}
                 {rt.steep ? `⚠ ${formatGrade(rt.effectiveGrade)}` : formatGrade(rt.effectiveGrade)}
               </text>
               {rt.index === 0 && heightLabel(rt.entryEdge, `${state.letter} ${formatMm(rt.entryHeight)}`, 'low')}
               {rt.index === last && heightLabel(rt.exitEdge, `${state.letter} ${formatMm(rt.exitHeight)}`, 'high')}
               {selected && rt.index !== last && heightLabel(rt.exitEdge, formatMm(rt.exitHeight), 'exit')}
               {selected && (
-                <text className="ramp-label ramp-number" y={NUMBER_Y} textAnchor="middle" dominantBaseline="middle">
+                <text className="ramp-label ramp-number" y={NUMBER_Y + slot * SHARED_STEP} textAnchor="middle" dominantBaseline="middle">
                   {`${state.letter}${rt.index + 1}`}
                 </text>
               )}

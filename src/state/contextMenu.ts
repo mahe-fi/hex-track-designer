@@ -1,6 +1,6 @@
 import type { EditorState } from './editorStore';
 import { LEVELS } from './layout';
-import { rampOf } from './ramps';
+import { isRampSelected, rampLetter, rampOfSelection } from './ramps';
 
 /** One entry in the canvas context menu. */
 export interface MenuItem {
@@ -40,10 +40,17 @@ export function contextMenuItems(editor: MenuEditor, onTile: boolean): MenuItem[
   if (!onTile) return [paste];
   const several = editor.selectedIds.length > 1;
   const level = editor.doc.tiles.find((t) => t.id === editor.selectedIds[0])?.level ?? 0;
-  const inRamp = editor.selectedIds.some((id) => rampOf(editor.doc, id));
-  const rampItem: MenuItem = inRamp
-    ? { label: 'Remove ramp', shortcut: '', enabled: true, separatorBefore: true, run: editor.removeRamp }
-    : { label: 'Make ramp', shortcut: '', enabled: true, separatorBefore: true, run: editor.makeRamp };
+  // Ramps may share tiles, so a selection with ramp tiles can still make another ramp, unless it is one already.
+  const ramp = rampOfSelection(editor.doc, editor.selectedIds);
+  const rampItems: MenuItem[] = [
+    ...(isRampSelected(editor.doc, editor.selectedIds)
+      ? []
+      : [{ label: 'Make ramp', shortcut: '', enabled: true, run: editor.makeRamp }]),
+    ...(ramp
+      ? [{ label: `Remove ramp ${rampLetter(editor.doc.ramps.indexOf(ramp))}`, shortcut: '', enabled: true, run: editor.removeRamp }]
+      : []),
+  ];
+  rampItems[0] = { ...rampItems[0], separatorBefore: true };
   return [
     { label: 'Cut', shortcut: 'Ctrl+X', enabled: true, run: editor.cut },
     { label: 'Copy', shortcut: 'Ctrl+C', enabled: true, run: editor.copy },
@@ -59,7 +66,7 @@ export function contextMenuItems(editor: MenuEditor, onTile: boolean): MenuItem[
       run: () => editor.moveSelectionLevel(1),
     },
     { label: 'Down a level', shortcut: 'PgDn', enabled: level > LEVELS[0], run: () => editor.moveSelectionLevel(-1) },
-    rampItem,
+    ...rampItems,
     { label: 'Select connected', shortcut: 'Ctrl+A', enabled: true, separatorBefore: true, run: editor.selectConnected },
     { label: several ? 'Delete selection' : 'Delete', shortcut: 'Del', enabled: true, run: editor.deleteSelected },
   ];

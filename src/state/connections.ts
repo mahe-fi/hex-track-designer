@@ -2,7 +2,7 @@ import { tilePorts, tileType } from '../catalog/tiles';
 import { hexKey, neighbor, oppositeEdge, type Axial, type Edge } from '../geometry/hex';
 import { matingPort, portKey, type Port } from '../geometry/ports';
 import { overlappingIds, type PlacedTile } from './layout';
-import { HEIGHT_TOLERANCE, type RampTile } from './ramps';
+import { HEIGHT_TOLERANCE, type TileHeights } from './ramps';
 import type { TrackSystem } from '../systems/types';
 
 /**
@@ -35,36 +35,29 @@ function portsOf(system: TrackSystem, t: PlacedTile): Port[] {
   return ports;
 }
 
-/** Ramp tiles' edges and heights by tile id, as rampStates gives them. */
-export type RampHeights = ReadonlyMap<string, Pick<RampTile, 'entryEdge' | 'exitEdge' | 'entryHeight' | 'exitHeight' | 'levelPorts'>>;
+/** Ramp tiles' track end heights by tile id, as rampHeights gives them. */
+export type RampHeights = ReadonlyMap<string, TileHeights>;
 
 /**
- * Height of a track end of a tile, in mm above level 0: its level's height; on a ramp tile, the height of a level
- * track there, or of the climbing track at its entry or exit edge.
+ * Height of a track end of a tile, in mm above level 0: its level's height; on a ramp tile, the height its ramp gives
+ * that end (climbing or level track).
  */
 export function portHeight(system: TrackSystem, t: PlacedTile, port: Port, ramps: RampHeights): number {
   const r = ramps.get(t.id);
   if (!r) return t.level * system.sizes.levelSpacing;
-  return r.levelPorts.get(portKey(port)) ?? edgeHeight(r, port.edge);
-}
-
-/** A ramp tile's climbing track height at an edge: at its entry or exit, halfway between elsewhere (a rough height). */
-function edgeHeight(r: Pick<RampTile, 'entryEdge' | 'exitEdge' | 'entryHeight' | 'exitHeight'>, e: Edge): number {
-  if (e === r.entryEdge) return r.entryHeight;
-  if (e === r.exitEdge) return r.exitHeight;
-  return (r.entryHeight + r.exitHeight) / 2;
+  return r.ports.get(portKey(port)) ?? r.rough;
 }
 
 /**
  * The heights a tile presents at an edge, in mm above level 0: those of its track ends there, or its rough surface
- * height where no track crosses (its level's, or a ramp's halfway height). A ramp tile with level track beside the
- * climbing track has more than one.
+ * height where no track crosses (its level's, or halfway up a ramp). A ramp tile with level track beside the climbing
+ * track, or in two ramps, has more than one.
  */
 export function heightsAt(system: TrackSystem, t: PlacedTile, e: Edge, ramps: RampHeights): number[] {
   const r = ramps.get(t.id);
   if (!r) return [t.level * system.sizes.levelSpacing];
   const ends = portsOf(system, t).filter((p) => p.edge === e);
-  return ends.length > 0 ? ends.map((p) => portHeight(system, t, p, ramps)) : [edgeHeight(r, e)];
+  return ends.length > 0 ? ends.map((p) => portHeight(system, t, p, ramps)) : [r.rough];
 }
 
 /**

@@ -1,5 +1,5 @@
 import { checkConnections } from '../state/connections';
-import { rampStates, rampTilesById, type RampLayout } from '../state/ramps';
+import { rampHeights, rampStates, type RampLayout } from '../state/ramps';
 import type { JointParts, TrackSystem } from '../systems/types';
 
 // Tile joints: where track on one tile meets track on the next. Some systems leave every tile edge bare and join the
@@ -18,7 +18,7 @@ export interface TileJoints {
  */
 export function tileJoints(system: TrackSystem, layout: RampLayout): TileJoints | undefined {
   if (!system.joints) return undefined;
-  const ends = checkConnections(system, layout.tiles, rampTilesById(rampStates(system, layout)));
+  const ends = checkConnections(system, layout.tiles, rampHeights(system, layout, rampStates(system, layout)));
   return { joints: ends.filter((e) => e.status === 'connected').length / 2, parts: system.joints };
 }
 

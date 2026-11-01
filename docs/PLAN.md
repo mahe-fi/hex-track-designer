@@ -404,6 +404,8 @@ primitives lay, so new tiles need no BOM changes.
   with one track climbing. A track climbs when it runs the whole ramp from track on one level to track on another; the
   others stay on the level their ends meet (the low one when they meet none), the upper level on a flat full-height
   spacer. Level track may leave through a side edge. Connections compare heights per track end, not per tile edge.
+  Ramps may share tiles, each climbing its own track (a track climbs in one ramp only), so a U-turn on level 1 can be
+  reached by one ramp and left by another over the same double track; the shared tile's base tile is counted once.
 
 **Phase 4**
 

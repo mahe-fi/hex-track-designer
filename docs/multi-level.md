@@ -59,6 +59,13 @@ way, or shows as not joined up (§2.5). There is no Reverse ramp.
   level track. At least one track must climb; climbing tracks all climb the same way, between the same edges of each
   tile. Level track may leave through any edge. Which tracks climb is worked out from the ends after every change, like
   the low end. *(Before, every track of a ramp tile climbed and none could leave through a side edge.)*
+- **Ramps may share tiles (decided 2026-11-01):** two ramps can run over the same tiles as long as each climbs its own
+  track, for example double track whose lanes part, one climbing to a level 1 U-turn (ramp A) and the other coming
+  back down from it (ramp B), or two parallel tracks climbing opposite ways. **A track climbs in one ramp only**: a
+  later ramp that would climb it again is broken, and Make ramp refuses a ramp that would break another (by taking its
+  end tile, say). On a shared tile each ramp has its own grade and heights; tracks the other ramp climbs aren't level
+  track to it. Make ramp works on a selection that includes other ramps' tiles, unless it is exactly one ramp already;
+  Remove ramp names the ramp it removes (one the selection covers whole, else one of a tile only it holds).
 - **No junctions:** no turnouts, crossovers or wyes (uneven pickup, and cars roll away). That leaves straights, curves
   and S-tracks of any kind. **R216 curves are allowed now**; the grade check (§2.3) warns when they make a ramp too steep.
 - **Ignores parked tiles:** tiles overlapping the chain (red, §2.4) don't count in these checks.
@@ -134,6 +141,8 @@ Replaces the stacked base + spacer + wedge design of 2026-10-23. Every ramp tile
 - **one ramp spacer under each climbing track**: a strip of plastic as wide as the track and shaped like it, on which
   the track sits. Its top climbs evenly from its **base height** (the track height at the tile's lower edge) to its
   **top height** (at the upper edge), measured from the base tile's top. It is flat across the track.
+- **a tile two ramps share** (§2.2) has one base tile, counted with the first ramp that lists it; the other ramp's
+  list says "B1 on A1's base tile". Each ramp lists the spacers of the tracks it climbs.
 - **level track** (§2.2, added 2026-11-01) lies on the base tile when it is on the ramp's low level, with no spacer; on
   the upper level it sits on a **flat spacer** the full level height (60 mm), the same shape either way round, listed as
   "flat, 60 mm".

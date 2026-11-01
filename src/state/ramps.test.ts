@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { checkConnections } from './connections';
+import { rampParts } from '../bom/rampParts';
 import { levelSupports } from '../bom/levelSupports';
 import type { PlacedTile } from './layout';
 import {
@@ -11,7 +12,7 @@ import {
   rampConflictIds,
   rampLetter,
   rampStates,
-  rampTilesById,
+  rampHeights,
   removeRamp,
   type RampLayout,
 } from './ramps';
@@ -206,7 +207,7 @@ describe('making a ramp', () => {
     ];
     const l = made(tiles, ['b', 'c4', 'c3', 'c2', 'c1', 'a']) as RampLayout;
     expect(rampIds(l)).toEqual(['a', 'c1', 'c2', 'c3', 'c4', 'b']);
-    const ends = checkConnections(system, l.tiles, rampTilesById(rampStates(system, l)));
+    const ends = checkConnections(system, l.tiles, rampHeights(system, l, rampStates(system, l)));
     const status = (id: string, edge: number) => ends.find((e) => e.tileId === id && e.port.edge === edge)?.status;
     // ground's W end runs into a's E end (the low end, 0 mm); b's SE end at 60 mm runs into upper's NW end.
     expect([status('ground', 3), status('a', 0), status('b', 1), status('upper', 4)]).toEqual([
@@ -260,12 +261,26 @@ describe('making a ramp', () => {
     );
   });
 
-  it('says why when the selection is no run of track or is part of a ramp already', () => {
+  it('says why when the selection is no run of track or is a ramp already', () => {
     const tiles = [...joined(3), tile('x', 5, 5)];
     expect(made(tiles, ['s0', 's1', 'x'])).toBe(
       "The tiles don't form one run of track: it must run through them all, from one end to the other, without branching or closing into a loop.",
     );
-    expect(made(tiles, ['s1', 's2'], [{ id: 'r', tileIds: ['s0', 's1'] }])).toBe('Some of the tiles are already part of ramp A.');
+    expect(made(tiles, ['s2', 's1', 's0'], [{ id: 'r', tileIds: ['s0', 's1', 's2'] }])).toBe('These tiles are a ramp already.');
+  });
+
+  it('refuses a ramp that would break another', () => {
+    // Ramp A climbs s0 and s1 from the ground straight to the level 1 straight. A longer run from a level 0 straight
+    // further west, through the ground straight, would leave A's low end meeting nothing that counts.
+    const tiles = [tile('far', -2, 0), ...joined(2)];
+    expect(made(tiles, ['ground', 's0', 's1'], [{ id: 'a', tileIds: ['s0', 's1'] }])).toBe(
+      "That would break ramp A: The track at the end of tile 1 (Straight) doesn't run into another tile. A ramp joins track on one level to track on another.",
+    );
+  });
+
+  it('lets a track climb in one ramp only: a second ramp climbing it is broken', () => {
+    const [a, b] = rampStates(system, layout(joined(2), [{ id: 'a', tileIds: ['s0', 's1'] }, { id: 'b', tileIds: ['s1', 's0'] }]));
+    expect([a.problem, b.problem]).toEqual([null, 'Track on tile 1 (Straight) already climbs in ramp A.']);
   });
 
   it('removes a ramp, leaving the tiles alone', () => {
@@ -447,7 +462,7 @@ describe('connections on ramps', () => {
   it('joins the low end to its level and the high end to the level above', () => {
     const tiles = joined(2);
     const l = layout(tiles, [{ id: 'r', tileIds: ['s0', 's1'] }]);
-    const ends = checkConnections(system, tiles, rampTilesById(rampStates(system, l)));
+    const ends = checkConnections(system, tiles, rampHeights(system, l, rampStates(system, l)));
     const status = (id: string, edge: number) => ends.find((e) => e.tileId === id && e.port.edge === edge)?.status;
     expect([status('ground', 0), status('s0', 3), status('s0', 0), status('s1', 3), status('s1', 0), status('upper', 3)]).toEqual([
       'connected',
@@ -462,7 +477,7 @@ describe('connections on ramps', () => {
 
 describe('ramp tiles with level track beside the climbing track, KATO N', () => {
   const statusOf = (l: RampLayout, id: string, edge: number, offset: number) =>
-    checkConnections(system, l.tiles, rampTilesById(rampStates(system, l))).find(
+    checkConnections(system, l.tiles, rampHeights(system, l, rampStates(system, l))).find(
       (e) => e.tileId === id && e.port.edge === edge && e.port.offset === offset,
     )?.status;
 
@@ -571,5 +586,63 @@ describe('ramp tiles with level track beside the climbing track, KATO N', () => 
     const [state] = rampStates(system, made(tiles, ['d0']) as RampLayout);
     expect(state.tiles[0].rising).toEqual([true, true]);
     expect(state.tiles[0].spacers).toHaveLength(2);
+  });
+});
+
+describe('two ramps sharing tiles, Rokuhan Z', () => {
+  const rokuhan = appSystem(ROKUHAN_Z);
+  // The user's layout of 2026-11-01, a U-turn whose bottom is on level 1: double track on the outer lanes runs east
+  // from a level 0 straight at (−3,0) over a straight at (−2,0) to a tile at (−1,0) where its lanes part (two R165.5
+  // curves). The lower lane turns south-east and climbs (ramp A) to the level 1 U-turn; the upper lane turns
+  // north-east and comes back down from it. The second ramp, B, shares the first two tiles with A.
+  const t = (id: string, typeId: string, q: number, r: number, rotation: number, level: number): PlacedTile => ({ id, typeId, q, r, rotation, level });
+  const tiles = [
+    t('start', 'straight-outer-lanes', -3, 0, 0, 0),
+    t('both', 'straight-outer-lanes', -2, 0, 0, 0),
+    t('split', 'z023', -1, 0, 0, 0),
+    t('up1', 'curve-r215', 0, -1, 3, 0),
+    t('low1', 'curve-r215', -1, 1, 1, 0),
+    t('low2', 'straight-offset', 0, 1, 3, 0),
+    t('up2', 'straight-offset', 1, -1, 0, 0),
+    t('up3', 'straight-offset', 2, -1, 0, 0),
+    t('low3', 'straight-offset', 1, 1, 3, 0),
+    t('u1', 'curve-r215', 2, 1, 0, 1),
+    t('u2', 'curve-r215', 3, -1, 4, 1),
+    t('u3', 'curve-r215', 3, 0, 5, 1),
+  ];
+  const rampA = { id: 'a', tileIds: ['both', 'split', 'low1', 'low2', 'low3'] };
+  const make = (l: RampLayout, ids: string[]) => {
+    const result = makeRamp(rokuhan, l, ids);
+    return 'layout' in result ? result.layout : result.problem;
+  };
+
+  it('makes the way back down a second ramp over the tiles the first one starts on', () => {
+    const l = make({ tiles, ramps: [rampA], gradeLimit: 4 }, ['both', 'split', 'up1', 'up2', 'up3']) as RampLayout;
+    expect(typeof l).toBe('object');
+    const [a, b] = rampStates(rokuhan, l);
+    expect([a.problem, b.problem]).toEqual([null, null]);
+    expect(b.ramp.tileIds).toEqual(['both', 'split', 'up1', 'up2', 'up3']);
+    // On the shared tiles each ramp climbs its own lane, and lists only that lane's spacer; B's tiles say where their
+    // base tile is counted.
+    expect(a.tiles.slice(0, 2).map((rt) => [rt.rising, rt.spacers.length, rt.sharedWith])).toEqual([
+      [[true, false], 1, undefined],
+      [[true, false], 1, undefined],
+    ]);
+    expect(b.tiles.slice(0, 2).map((rt) => [rt.rising, rt.spacers.length, rt.sharedWith])).toEqual([
+      [[false, true], 1, 'A1'],
+      [[false, true], 1, 'A2'],
+    ]);
+    // Every track end on the shared tiles joins: both lanes at 0 mm from the start straight, then each at its own ramp's
+    // height. Only the start straight's far ends are open; nothing mismatches.
+    const ends = checkConnections(rokuhan, l.tiles, rampHeights(rokuhan, l, [a, b]));
+    expect(ends.filter((e) => e.status === 'mismatch')).toEqual([]);
+    expect(ends.filter((e) => e.status === 'open').map((e) => e.tileId)).toEqual(['start', 'start']);
+  });
+
+  it('counts a shared tile\'s base tile once in the ramp parts', () => {
+    const l = make({ tiles, ramps: [rampA], gradeLimit: 4 }, ['both', 'split', 'up1', 'up2', 'up3']) as RampLayout;
+    const parts = rampParts(rampStates(rokuhan, l));
+    expect(parts.baseTiles).toBe(8); // 5 tiles in A, 3 more in B
+    expect(parts.spacers).toBe(10); // one climbing spacer per ramp tile
   });
 });
