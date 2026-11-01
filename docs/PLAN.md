@@ -412,30 +412,29 @@ study does with Rokuhan's R016 (see §9). A flex curve can have any radius, so t
 possible. Whether to use flex track, and how many lanes, is the user's choice, so the planner offers both as switches.
 
 - **5.1 KATO research with flex track.** Rerun the milestone 1.4 search for KATO N with flex track variants added, the
-  way Z.3 added printed curves for Rokuhan: one flex curve per track between stock pieces, of any radius from a minimum
-  still to be set, with a flex straight on one side where the ports need it. Run it for three lanes and for wider grids
-  (see the lanes question below). Findings in `docs/research/`, beside today's, with and without flex track.
-  - *To find out first:* which flex track (makers, rail code, length, sleeper and roadbed height against Unitrack's), and
-    how it joins Unitrack: a conversion piece from KATO, or a printed roadbed end that takes a unijoiner (to confirm).
-    Write it down in `docs/background/`, with the sources.
-  - *Minimum flex radius:* KATO's catalog asks for R249 for vehicles that state nothing (§8), HEX TRAK uses R216.
-  - *Code layout:* the Z.3 branch moves the KATO search to `src/research/kato/` and puts the parts it shares with the
-    Rokuhan search in `src/research/shared/`. That is on the way to `z-scale`, not on `main`; bring that move to `main`
-    first (or do this milestone after it), so the two don't conflict.
+  way Z.3 added printed curves for Rokuhan: one flex curve per track between stock pieces, **R216 or wider** (decided
+  2026-11-01: HEX TRAK's own curve radius), with a flex straight on one side where the ports need it. Three lanes, as
+  today. Findings in `docs/research/`, beside today's, with and without flex track.
+  - *Joining Unitrack (decided 2026-11-01):* through KATO's own conversion piece, which joins Unitrack to conventional
+    N-scale track. The flex track is any N-scale flex track that joins that piece; the planner names no maker. Before the
+    search: write down the conversion piece (part number, length, which end takes which joiner) in
+    `docs/background/`, with the source, since its length goes into every flex route.
+  - *Order (agreed 2026-11-01):* the Z.3 branch moves the KATO search to `src/research/kato/` and puts the parts it
+    shares with the Rokuhan search in `src/research/shared/`. That move reaches `main` first; this milestone builds on it.
 - **5.2 Flex tiles in the catalog.** The tiles the user picks from 5.1. Every tile records whether it uses flex track and
   which lanes it uses (both can be worked out from its pieces and ports). The parts list counts flex track (pieces to
-  buy, from the length laid) and the printed guides, for every track system.
+  buy, from the length laid), the conversion pieces and the printed guides, for every track system.
 - **5.3 Flex and lane switches in the UI**, for every track system:
   - *Flex track on / off.* Off hides the tiles that use flex track from the palette.
-  - *Max lanes, 3 to 5.* Hides tiles that use lanes beyond the limit. Only the lane counts the track system's hex allows
-    are offered.
-  - Both only filter the palette: tiles already in a layout stay, and the parts list counts them as before. The settings
-    are kept between sessions (per layout or for the app: to decide).
+  - *Max lanes.* Hides tiles that use lanes beyond the limit. Only the lane counts the track system's hex allows are
+    offered: **KATO N stays at 3 lanes** (decided 2026-11-01), so the switch doesn't appear for it; Rokuhan Z offers 3
+    or 5.
+  - Both only filter the palette: tiles already in a layout stay, and the parts list counts them as before.
+  - **Saved per layout** (decided 2026-11-01), in the layout file and its autosave, so a layout opens with the settings it
+    was made with.
 
-  *Lanes on KATO's hex:* five lanes don't fit at 33 mm spacing. The ±2 lanes sit 66 mm from the edge midpoint, 5.6 mm from
-  the corner of the 143.2 mm edge, where half the 25 mm roadbed needs 12 mm. 5.1 checks what fits instead. Four lanes are
-  also open: they can't sit symmetrically about the edge midpoint on today's lanes, so they mean either offsets −1 to +2
-  (one extra lane on one side) or lanes at half offsets (±0.5, ±1.5), which is a different port grid.
+  *Why KATO stays at 3 lanes:* at 33 mm spacing the ±2 lanes would sit 66 mm from the edge midpoint, 5.6 mm from the
+  corner of the 143.2 mm edge, where half the 25 mm roadbed needs 12 mm.
 
 ---
 
