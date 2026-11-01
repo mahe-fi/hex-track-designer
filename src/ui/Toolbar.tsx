@@ -7,6 +7,7 @@ import { levelSupports } from '../bom/levelSupports';
 import { importLayout, layoutFileName, overlapWarning, serializeDoc } from '../state/persistence';
 import { downloadBlob, downloadText } from './download';
 import { LayoutName } from './LayoutName';
+import { NewLayoutMenu } from './NewLayoutMenu';
 import { formatGrade } from '../bom/rampParts';
 import { systemOf } from '../state/document';
 import { BinIcon, MirrorIcon } from './icons';
@@ -29,15 +30,10 @@ export function Toolbar() {
   const activeLevel = useEditor((s) => s.activeLevel);
   const canUndo = useEditor((s) => s.history.past.length > 0);
   const canRedo = useEditor((s) => s.history.future.length > 0);
-  const { rotate, mirror, deleteSelected, zoomBy, fitToLayout, toggleParts, newLayout, undo, redo, setActiveLevel } =
-    useEditor.getState();
+  const { rotate, mirror, deleteSelected, zoomBy, fitToLayout, toggleParts, undo, redo, setActiveLevel } = useEditor.getState();
   const fileInput = useRef<HTMLInputElement>(null);
   const [printing, setPrinting] = useState(false);
 
-  const startNew = () => {
-    if (count > 0 && !window.confirm('Start a new layout? The current tiles will be removed.')) return;
-    newLayout();
-  };
   const exportFile = () => {
     const { doc } = useEditor.getState();
     downloadText(layoutFileName(new Date(), 'json', doc.name), serializeDoc(doc));
@@ -74,10 +70,11 @@ export function Toolbar() {
     <header className="toolbar">
       <h1>HEX TRAK Designer</h1>
       <LayoutName />
+      <span className="system-name" title="The track system this layout is built from (choose one under New)">
+        {system.name}
+      </span>
       <div className="toolbar-group" role="group" aria-label="Layout">
-        <button onClick={startNew} title="Start a new, empty layout">
-          New
-        </button>
+        <NewLayoutMenu />
         <button onClick={() => fileInput.current?.click()} title="Open a layout file (.json)">
           Import…
         </button>

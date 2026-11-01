@@ -3,13 +3,16 @@ import { advance, advanceAll, rotatePose, type Point, type Pose, type Segment } 
 
 /**
  * A piece laid at `pose` (its start). `routes` are the piece's own routes, as its table defines them (curves turning
- * right); `mirrored` flips curves to turn left.
+ * right); `mirrored` flips curves to turn left. A piece of flex track has the routes it is bent to, and the printed
+ * guide that holds it in shape.
  */
 export interface PlacedPiece {
   code: string;
   routes: Segment[][];
   pose: Pose;
   mirrored: boolean;
+  /** For flex track: the name of the printed guide it is laid on, e.g. "R190.5 60°". */
+  guide?: string;
 }
 
 /** Pieces laid as connected chains, plus every loose end (start and ends), facing outward. */
@@ -41,6 +44,18 @@ export class TrackChain {
 
   curve(code: string, dir: 'L' | 'R'): this {
     return this.lay(code, dir === 'L');
+  }
+
+  /**
+   * Lay a piece of flex track (`code`, from the table) bent to `segments`, on the printed guide `guide`. Like the table's
+   * curves, `segments` turn right; `dir` L mirrors them to turn left.
+   */
+  flex(code: string, segments: Segment[], dir: 'L' | 'R', guide: string): this {
+    pieceIn(this.assembly.table, code); // throws for a piece the system doesn't have
+    const placed: PlacedPiece = { code, routes: [segments], pose: this.pose, mirrored: dir === 'L', guide };
+    this.assembly.pieces.push(placed);
+    this.pose = advanceAll(this.pose, pieceRoutes(placed)[0]);
+    return this;
   }
 
   /** Lay a turnout; the chain continues on the straight route, `branch` builds on the diverging one. */

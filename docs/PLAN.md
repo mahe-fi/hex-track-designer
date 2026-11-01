@@ -186,7 +186,7 @@ Phase 4 adds rounding up to pack sizes.
 
 - **Canvas:** an SVG hex grid that pans (drag on empty space or middle mouse) and zooms (wheel). Tiles are drawn as in
   the PDF: tan hex, grey track, joint markers.
-- **Palette:** tiles grouped by category, each shown as an SVG thumbnail. Drag a tile onto the grid and it snaps to the
+- **Palette:** tiles in tabs by their main feature (worked out from their tracks since Z.6), each shown as an SVG thumbnail. Drag a tile onto the grid and it snaps to the
   hex under the cursor (pixel → axial, then rounded), with a ghost preview while dragging.
 - **Editing:** drag placed tiles to move them (Alt-drag copies); `R` / `Shift+R` rotates ±60°, and so does the mouse wheel
   over the selected tile or while dragging (elsewhere the wheel zooms, so it still zooms over a crowded layout);
@@ -253,20 +253,23 @@ Client-only single-page app with no backend.
 
 ```
 src/
-  systems/   types.ts (TrackSystem: grid, pieces, packs, primitive set, palette categories, sizes, build options, vendor,
-             track look, tile catalog), index.ts (every system, by id),
+  systems/   types.ts (TrackSystem: grid, pieces, packs, primitive set with palette features, sizes, build options, vendor,
+             track look, tile joint parts, tile catalog), index.ts (every system, by id),
              katoN/ (KATO N: grid, pieces, packs (what each item's pack holds), primitives (kinds and the pieces that
              build them), recipes, tiles.json with
-             68 tiles including a trackless scenery tile and right-hand variants as mirrorOf)
+             68 tiles including a trackless scenery tile and right-hand variants as mirrorOf),
+             rokuhanZ/ (Rokuhan Z, option B: the same parts, printed curves as R016 flex track on a named guide,
+             tiles.json with every three-lane research tile, 154 with scenery)
   geometry/  grid.ts (a system's hex size, lane spacing, lane limit, snap tolerance), hex.ts (axial coords, pixel <-> hex,
              rotation about a hex, bounds), pose.ts (poses, line/arc/shift segments), ports.ts (edge + lane offset),
              track.ts (turtle builder from a piece table, sampling), primitives.ts (placements, mirroring, start pose,
              matching ends to ports), svg.ts (path data), supports.ts (level support posts in the tile corners)
   catalog/   pieces.ts (the piece type and table lookup), packs.ts (the pack type and table lookup),
-             tiles.ts (checking a system's catalog, palette tabs, rotations, mirror images, tracks through a tile)
+             tiles.ts (checking a system's catalog, rotations, mirror images, tracks through a tile),
+             palette.ts (tabs by main feature, track and flex filters, simplest first)
   bom/       recipes.ts (alternative ways to buy a piece), aggregate.ts (bill of materials, plain-text list),
              packs.ts (rounding up to packs, spares), rampParts.ts (ramp base tiles and spacers),
-             levelSupports.ts (posts under raised tiles)
+             levelSupports.ts (posts under raised tiles), joints.ts (tile joints and their loose joiners)
   state/     layout.ts (placed tiles, levels, overlap, drawing order),
              document.ts (LayoutDoc: name, tiles, ramps, build options, grade limit; readDoc),
              editorStore.ts (Zustand store: doc via commit(), undo history, selection, drag, view, notices),
@@ -274,17 +277,20 @@ src/
              drag.ts (dragging one tile or a group, dropping), ramps.ts (ramp checks, heights, grades, conflicts),
              contextMenu.ts (menu items),
              view.ts (pan/zoom maths), wheel.ts (wheel: rotate or zoom),
-             shortcuts.ts (keyboard), connections.ts (open/mismatched track ends), persistence.ts (file format, autosave, import)
+             shortcuts.ts (keyboard), connections.ts (open/mismatched track ends), persistence.ts (file format, autosave, import),
+             fitsHere.ts (the tiles that fit an empty hex beside open track ends)
   export/    drawing.ts (print SVG, layout bounds), pages.ts (scale, page plan, parts rows), pdf.ts (jsPDF glue, browser only)
   research/  tile-variant searches: kato/ (KATO N, behind docs/research; `pnpm research`), rokuhan/ (Rokuhan Z, options A
              and B, behind docs/research/rokuhan; `pnpm research:rokuhan`), shared/ (piece counts, straight
              runs, tile keys); tested by `pnpm test:research`
   testing/   reference figures for each track system (systems.ts), the app's systems for them (appSystems.ts), and a
              made-up test system (madeUpSystem.ts)
-  ui/        Canvas, HexTile, RampMarks, Palette, BomPanel, Toolbar, LayoutName, ContextMenu, DragPreview, Notice,
-             download.ts
+  ui/        Canvas, HexTile, RampMarks, Palette, BomPanel, Toolbar, NewLayoutMenu, LayoutName, ContextMenu, DragPreview,
+             Notice, download.ts
 scripts/     research.ts (regenerates docs/research), research-rokuhan.ts (regenerates docs/research/rokuhan)
 e2e/         Playwright smoke tests (*.e2e.ts) and helpers
+models/      OpenSCAD models for printed parts (CC BY-NC-SA 4.0, models/LICENSE): curve-guide/ (flex track guides);
+             the layout phase 7's customizer builds on
 ```
 
 Everything outside `ui/` (and `export/pdf.ts`) is plain TypeScript with no React or DOM dependency and has unit tests
@@ -428,8 +434,8 @@ possible. Whether to use flex track is the user's choice; the switch for it come
 
   *Palette (moved 2026-11-01):* the palette for large catalogs (tabs by main feature, a track count filter, the flex
   track on / off switch) and "fits here" were milestones 5.3 and 5.4. They are now part of the Rokuhan work, together as milestone
-  Z.6 of [`rokuhan-z-scale.md`](rokuhan-z-scale.md), and reach `main` when `z-scale` is merged into it. Until
-  then, flex tiles from 5.2 sit in today's palette tabs like any other tile.
+  Z.6 of [`rokuhan-z-scale.md`](rokuhan-z-scale.md), done 2026-11-01 and in `main` since `z-scale` was merged into
+  it the same day.
 
   *Lanes (decided 2026-11-01):* three lanes for every track system, so there is no lane switch. KATO N can't take more
   (at 33 mm spacing the ±2 lanes would sit 5.6 mm from the corner of the 143.2 mm edge, where half the 25 mm roadbed
@@ -521,9 +527,13 @@ guide (R190.5); or a 190 mm hex with printed curves and S-tracks (R164.5), the s
 the milestones Z.0–Z.6 are in [`rokuhan-z-scale.md`](rokuhan-z-scale.md); the piece data is in
 [`background/rokuhan-track-lineup.md`](background/rokuhan-track-lineup.md).
 
-The palette for large catalogs and "fits here" (Z.6) are done as part of the Rokuhan work, where the catalogs
-grow largest, but serve every track system; KATO N gets them when `z-scale` is merged into `main`.
-Rokuhan Z uses three lanes, as KATO N does.
+Z.4 (2026-11-01) adds Rokuhan Z to the app as a second track system, chosen under New: option B's 220 mm hex with the
+first catalog from the research, and a parts list with flex track, printed curve guides and tile joints.
+
+The palette for large catalogs and "fits here" (Z.6, done 2026-11-01) were done as part of the Rokuhan work, where the
+catalogs grow largest, but serve every track system; KATO N has them since `z-scale` was merged into `main`
+(2026-11-01). Rokuhan Z uses three lanes, as KATO N does. Of the Z milestones only Z.2, the test fit on real track, is
+left; it waits until the parts for it are bought.
 
 **Z.0, the first step,** is a refactor of this app: the hex size, lane spacing, pieces, recipes and other KATO figures move
 out of the tile-building and parts-list logic into a track system description, with KATO N as the only system and no

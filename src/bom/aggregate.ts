@@ -1,5 +1,6 @@
 import { pieceIn, type PieceDef } from '../catalog/pieces';
 import { tileAssembly, tileType } from '../catalog/tiles';
+import { jointsText, type TileJoints } from './joints';
 import { levelSupportsText, type LevelSupports } from './levelSupports';
 import { contentsText, packsToBuy, sparesText, type PackLine, type Spare } from './packs';
 import { rampPartsText, type RampParts } from './rampParts';
@@ -16,9 +17,21 @@ export interface BomLine {
   group: BomGroup;
 }
 
+/**
+ * A printed guide the layout's flex track is bent on, by shape. It is a tool: the bent track is pinned to the tile and
+ * the guide comes off, so one of each shape is enough. `qty` is how many flex tracks are bent on it.
+ */
+export interface GuideLine {
+  /** The guide's shape, e.g. "R190.5 60°". */
+  name: string;
+  qty: number;
+}
+
 export interface Bom {
   hexes: number;
   lines: BomLine[];
+  /** The printed guides the layout's flex track is bent on, by name. */
+  guides: GuideLine[];
   /** Pieces that come inside another product's pack (e.g. the #4 turnout's S60), so they aren't bought separately. */
   included: (BomLine & { includedWith: string })[];
   /** Recipes that apply to pieces in this layout, in recipe order. */
@@ -38,15 +51,20 @@ const GROUP_LABELS: Record<PieceDef['group'], BomGroup> = {
 };
 const GROUP_ORDER: BomGroup[] = Object.values(GROUP_LABELS);
 
-const piecesCache = new Map<string, Map<string, number>>();
+const piecesCache = new Map<string, { pieces: Map<string, number>; guides: Map<string, number> }>();
 
-/** Pieces one tile of this type lays, by code (independent of rotation). */
-function tilePieces(system: TrackSystem, typeId: string): Map<string, number> {
+const add = (counts: Map<string, number>, key: string, n: number) => counts.set(key, (counts.get(key) ?? 0) + n);
+
+/** Pieces one tile of this type lays, by code, and the printed guides its flex track needs (independent of rotation). */
+function tilePieces(system: TrackSystem, typeId: string): { pieces: Map<string, number>; guides: Map<string, number> } {
   const key = `${system.id}:${typeId}`;
   let counts = piecesCache.get(key);
   if (!counts) {
-    counts = new Map();
-    for (const p of tileAssembly(system, tileType(system, typeId)).pieces) counts.set(p.code, (counts.get(p.code) ?? 0) + 1);
+    counts = { pieces: new Map(), guides: new Map() };
+    for (const p of tileAssembly(system, tileType(system, typeId)).pieces) {
+      add(counts.pieces, p.code, 1);
+      if (p.guide) add(counts.guides, p.guide, 1);
+    }
     piecesCache.set(key, counts);
   }
   return counts;
@@ -55,9 +73,13 @@ function tilePieces(system: TrackSystem, typeId: string): Map<string, number> {
 /** The pieces for a set of placed tiles, as individual pieces, and the packs to buy them in. */
 export function billOfMaterials(system: TrackSystem, tiles: readonly { typeId: string }[], prefs: BomPrefs = {}): Bom {
   const laid = new Map<string, number>();
+  const guideCounts = new Map<string, number>();
   for (const t of tiles) {
-    for (const [code, n] of tilePieces(system, t.typeId)) laid.set(code, (laid.get(code) ?? 0) + n);
+    const { pieces, guides } = tilePieces(system, t.typeId);
+    for (const [code, n] of pieces) add(laid, code, n);
+    for (const [name, n] of guides) add(guideCounts, name, n);
   }
+  const guides = [...guideCounts].map(([name, qty]) => ({ name, qty })).sort((a, b) => a.name.localeCompare(b.name));
 
   const totals = new Map<string, number>();
   for (const [code, n] of laid) {
@@ -81,23 +103,36 @@ export function billOfMaterials(system: TrackSystem, tiles: readonly { typeId: s
 
   const recipes = [...laid.keys()].map((code) => recipeFor(system.recipes, code)).filter((r): r is Recipe => !!r);
   const { packs, spares } = packsToBuy(system, totals);
-  return { hexes: tiles.length, lines, included, recipes, vendor: system.vendor, packs, spares };
+  return { hexes: tiles.length, lines, guides, included, recipes, vendor: system.vendor, packs, spares };
 }
 
 /** Parts beyond the track pieces that the parts list can include. */
 export interface OtherParts {
   ramps?: RampParts;
   supports?: LevelSupports;
+  joints?: TileJoints;
 }
 
 /**
- * Plain-text parts list for pasting into a message or shopping note, with the ramp parts and level supports when the
- * layout has them.
+ * The printed guides as text, one of each with the flex tracks bent on it, e.g. "R165.5 60° (1 flex track), R190.5 60°
+ * (2 flex tracks)"; empty when there are none.
  */
-export function bomText(bom: Bom, { ramps, supports }: OtherParts = {}): string {
+export function guidesText(guides: readonly GuideLine[]): string {
+  return guides.map((g) => `${g.name} (${g.qty} flex ${g.qty === 1 ? 'track' : 'tracks'})`).join(', ');
+}
+
+/**
+ * Plain-text parts list for pasting into a message or shopping note, with the printed curve guides, tile joints, ramp
+ * parts and level supports when the layout has them.
+ */
+export function bomText(bom: Bom, { ramps, supports, joints }: OtherParts = {}): string {
   const section = (lines: string[]) => (lines.length ? ['', ...lines] : []);
-  const rampSection = [...section(ramps ? rampPartsText(ramps) : []), ...section(supports ? levelSupportsText(supports) : [])];
-  if (bom.lines.length === 0) return [`HEX TRAK layout: ${bom.hexes} hexes, no track.`, ...rampSection].join('\n');
+  const otherSections = [
+    ...section(joints ? jointsText(joints) : []),
+    ...section(ramps ? rampPartsText(ramps) : []),
+    ...section(supports ? levelSupportsText(supports) : []),
+  ];
+  if (bom.lines.length === 0) return [`HEX TRAK layout: ${bom.hexes} hexes, no track.`, ...otherSections].join('\n');
   const width = Math.max(...bom.lines.map((l) => String(l.qty).length));
   const rows = bom.lines.map(
     (l) => `${String(l.qty).padStart(width)} × ${l.code.padEnd(10)} ${bom.vendor} ${l.item.padEnd(7)} ${l.description}`,
@@ -117,6 +152,7 @@ export function bomText(bom: Bom, { ramps, supports }: OtherParts = {}): string 
     'Pieces used:',
     ...rows,
     ...(included.length ? ['', 'Included in the packs above, no need to buy:', ...included] : []),
-    ...rampSection,
+    ...(bom.guides.length ? ['', `Printed bending guides, one of each: ${guidesText(bom.guides)}`] : []),
+    ...otherSections,
   ].join('\n');
 }

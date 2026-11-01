@@ -86,5 +86,19 @@ export function primitiveAssembly(p: KatoPrimitive): Assembly {
 export const KATO_N_PRIMITIVES: PrimitiveSet = {
   kinds: Object.keys(builders),
   plainTrack: ['straight', 'curve60', 'sTrack', 'wideS'],
+  spacerShapes: { straight: 'straight', curve60: 'curve', sTrack: 's-track', wideS: 'wide-s' },
+  features: {
+    straight: { feature: 'straight' },
+    curve60: { feature: 'curve' },
+    sTrack: { feature: 'lane-change' },
+    wideS: { feature: 'lane-change' },
+    turnout4: { feature: 'turnout', section: '#4' },
+    turnout6: { feature: 'turnout', section: '#6' },
+    compactTurnout: { feature: 'turnout', section: 'Compact' },
+    wye: { feature: 'turnout', section: 'Wye' },
+    wyeLadder: { feature: 'turnout', section: 'Wye' },
+    crossover: { feature: 'crossing', tracks: 2 },
+  },
+  sections: ['#4', '#6', 'Compact', 'Wye'],
   assembly: (p: Primitive) => primitiveAssembly(p as KatoPrimitive),
 };

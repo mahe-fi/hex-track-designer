@@ -1,5 +1,5 @@
-import type { Bom } from '../bom/aggregate';
-import type { OtherParts } from '../bom/aggregate';
+import { guidesText, type Bom, type OtherParts } from '../bom/aggregate';
+import { jointsLines } from '../bom/joints';
 import { levelSupportsLines } from '../bom/levelSupports';
 import { contentsText, sparesText } from '../bom/packs';
 import { formatGrade, rampTileText } from '../bom/rampParts';
@@ -72,9 +72,9 @@ export type PartsRow =
 /**
  * The printed parts list: the packs to buy and the spare pieces they leave, the pieces used by group, pieces that come
  * in other packs, the build options in use (the recipe option chosen for each piece that has alternatives), and the
- * ramp parts and level supports when the layout has them.
+ * printed bending guides, tile joints, ramp parts and level supports when the layout has them.
  */
-export function partsRows(bom: Bom, prefs: BomPrefs, { ramps, supports }: OtherParts = {}): PartsRow[] {
+export function partsRows(bom: Bom, prefs: BomPrefs, { ramps, supports, joints }: OtherParts = {}): PartsRow[] {
   const rows: PartsRow[] = [{ kind: 'heading', text: 'Packs to buy' }];
   for (const p of bom.packs) rows.push({ kind: 'pack', qty: p.packs, item: p.item, name: p.name, contents: contentsText(p.contents) });
   if (bom.packs.length === 0) rows.push({ kind: 'note', text: 'No track.' });
@@ -101,6 +101,17 @@ export function partsRows(bom: Bom, prefs: BomPrefs, { ramps, supports }: OtherP
 
   if (bom.packs.length > 0) {
     rows.push({ kind: 'note', text: 'Packs are rounded up from the pieces used; the spares are what is left over.' });
+  }
+
+  if (bom.guides.length > 0) {
+    rows.push({ kind: 'heading', text: 'Printed bending guides' });
+    rows.push({ kind: 'note', text: `One of each, to bend the flex track on: ${guidesText(bom.guides)}` });
+  }
+
+  const jointLines = joints ? jointsLines(joints) : [];
+  if (jointLines.length > 0) {
+    rows.push({ kind: 'heading', text: 'Tile joints' });
+    for (const text of jointLines) rows.push({ kind: 'note', text });
   }
 
   if (ramps && ramps.ramps.length > 0) {

@@ -205,9 +205,11 @@ soldered feeder or another of Rokuhan's feeders.
 - **One R016 per curved track**, because each pack has one pair of end sections. 330 mm covers every curve here: 173–252 mm
   for the 60° curves of option B (R165.5 to R240.5), 172–198 mm for option C, 190 mm for C's S-track and 81 mm for C's
   turnout return. The minimum bend isn't published; the manual only warns that bending too far breaks the track.
-- **Printed part: a curve guide in the tile,** a shallow channel or a row of screw bosses at exactly the curve's radius,
-  that holds the flex track in shape. Parametric (radius, angle, lanes), like the ramp spacers, and easy to print on an FDM
-  printer.
+- **Printed part: a bending guide,** a channel at exactly the curve's radius that the flex track is bent in. It is a
+  tool, not part of the tile (decided 2026-11-01): once bent, the track is pinned or screwed to the tile through its
+  roadbed collars, like stock track, and the guide comes off for the next curve. So one guide of each shape is enough,
+  and the flex track sits level with the stock track it joins. Parametric (radius, angle, lead-in straight), and easy
+  to print on an FDM printer.
 - **Other flex track** (bare rail, such as Märklin 8594) would join stock track through Rokuhan's **A014 conversion joiner**
   (a pair, ¥770; Rokuhan's counterpart to KATO's 20-045), but then the roadbed, its 16 mm profile and the joint all have
   to be printed and fitted. R016 is the simpler route.
@@ -266,7 +268,8 @@ Option A, 1650 × 1032 mm:
 
 1. Option A: a 275 mm straight and the R195 curve tile (S25 + 2 × R195-30° + S25) laid on a printed 275 mm hex.
 2. Options A and B: does turnout + R490-13° land on the 25 mm lane (with S55 in option A), and the S-track likewise?
-3. Options B and C: R016 flex track bent to R190.5 or R164.5 on a printed curve guide, joined to stock track at both ends.
+3. Options B and C: R016 flex track bent to R190.5 or R164.5 on a printed curve guide, joined to stock track at both ends;
+   and whether it keeps the curve once pinned to the tile through its roadbed collars, with the guide taken off.
 4. Option C: the turnout with its printed S29.4 + R227-13° return.
 5. The double crossover's length and track spacing (options A and B), and where the curved turnout's inner route ends
    (option A).
@@ -285,9 +288,11 @@ Option A, 1650 × 1032 mm:
 - **Lanes.** ✔ Decided 2026-11-01: **three lanes** (−1 to +1), as HEX TRAK. Five lanes (−2 to +2, possible in options A
   and B) multiply the tiles far beyond a reviewable catalog (837 in option B, 19,315 in option A with printed curves); the
   five-lane research is kept in `docs/research/rokuhan/` but no milestone builds on it.
-- **Classic or PC Track** as the default in the parts list. The geometry is the same; the PC line lacks some short pieces
-  (no S25, needed in option A's curves and option C's straights).
-- **Levels and ramps:** Z needs less clearance than N, so the level height and grade limit change. Not yet worked out.
+- **Classic or PC Track** as the default in the parts list. ✔ Decided 2026-11-01: **Classic.** The geometry is the
+  same; the PC line lacks some short pieces (no S25, needed in option A's curves and option C's straights).
+- **Levels and ramps.** ✔ Decided 2026-11-01 ([`background/clearances-z.md`](background/clearances-z.md)): levels
+  **50 mm** apart with 10 mm tiles (at least 34 mm over the lower rail, more than NEM and NMRA ask), a **4%** default
+  grade limit, curve drag **3.2 ÷ R** (N's rule scaled by gauge) and a 12 mm train half-width.
 
 ## 10. Figures
 
@@ -362,6 +367,8 @@ conflicts resolved in `z-scale` first (AGENTS.md, Git workflow).
 - **Z.1 Feasibility.** ✔ This document and the lineup file.
 - **Z.2 Test fit.** The checks in §9 on printed hex templates; for options B and C, a first printed curve guide and an R016
   flex track. Record the results here.
+  *Waiting (2026-11-01)* until the parts for it are bought. Until then the app keeps what it assumes: the R165.5 tiles,
+  bare tile ports with loose joiners (§7), 25 mm double crossover spacing, and flex track pinned to the tile.
   Kit in [`test-fit/`](../test-fit/README.md): full-size template sheets (A3, or A4 in two pieces) with every check's
   track drawn on them, printable curve guides for R164.5, R190.5 and R215.5, and a results table.
 - **Z.3 Rokuhan lineup and tile search.** Add the Rokuhan pieces to the research search, plus printed curves of any radius
@@ -381,10 +388,47 @@ conflicts resolved in `z-scale` first (AGENTS.md, Git workflow).
 - **Z.4 Rokuhan catalog and parts list.** Tiles from the three-lane search (picked by you), Rokuhan part numbers in the parts list
   (Classic or PC), joiners per tile joint, R016 flex tracks and printed curve guides, a track system choice for new
   layouts (the system is already stored in the layout file from Z.0).
+  ✔ Done 2026-11-01, in `src/systems/rokuhanZ/`. Decisions: option B, three lanes; the first catalog recommended by the
+  research (Z001, Z002, Z007, Z009, Z013, Z022, Z027, Z052–Z055, Z116–Z119, Z124/Z125, Z138/Z139, Z150) plus a scenery
+  tile, 21 in all; the R165.5 inner curves stay in until the test fit (Z.2) says otherwise; Classic Track numbers.
+  Widened in Z.5 (2026-11-01) to KATO's kinds of combination wherever Rokuhan has them: 53 tiles, 36 of them in 18
+  left/right pairs. Added: double, triple and outer-lane straights; single R215.5 and R165.5 curves; curves with
+  parallel straights; R215.5 opposite R190.5, and a double curve with a curve opposite; the lane-change curve with an
+  outer straight; double S-track, S-track with a straight or a curve; turnouts with a parallel straight, from the outer
+  lane with a straight, and with an S-track; the double crossover with a straight or an R165.5 curve on the third lane
+  (research tiles Z003–Z006, Z008, Z010–Z012, Z020, Z021, Z026, Z032–Z035, Z060, Z061, Z069–Z072, Z079, Z080,
+  Z120–Z123, Z136, Z137, Z151–Z153). The palette gets combo tabs as KATO's has; Z.6 reorganises it.
+  **What this leaves out of the research's 153 three-lane tiles:** about 100 (62 shapes, most in left/right pairs), all
+  of them combinations of pieces already in the catalog, and every one using the R165.5 inner curve, which KATO's
+  catalog has no counterpart to: R165.5 curves in two or more corners (up to five curves on one tile), inner curves
+  beside lane-change curves or S-tracks, and turnouts with inner curves beside them. They come into the catalog in Z.6
+  (decided 2026-11-01), with the palette that keeps 150 tiles manageable.
+  - *Printed curves* are R016 flex track, one per curve, laid bent on a printed guide; the parts list counts R016 packs and
+    lists the guides by shape (R165.5, R190.5 and R215.5 60°, and S43.3 + R165.5 60° for the lane-change curve in either
+    hand); since Z.5, one of each, as the guides are bending tools (§6).
+  - *Turnouts* use the pack's 110 mm cut straight beside the R490-13° return, so it is listed as included, not bought.
+  - *Tile joints* follow the first rule of §7 (every port bare, loose joiners at each joint) until the test fit settles
+    it: the parts list counts the joints and what each takes (2 metal rail joiners and 1 plastic roadbed joiner).
+  - *New* asks for the track system; the toolbar shows the layout's.
+  - *Provisional until Z.5:* level spacing, tile thickness, posts, curve drag and grade limit are HEX TRAK's; the train
+    half-width is 11 mm, half the 22 mm kept between tracks. The double crossover's spacing is taken as 25 mm.
 - **Z.5 Z tile and track design.** Tile size, wire notches and level supports in [`tile-design.md`](tile-design.md) for the
   Z hex, Z level height and ramp grades, and the parametric printed curve guide.
+  ✔ Done 2026-11-01. Z clearances and grades researched in [`background/clearances-z.md`](background/clearances-z.md);
+  the decisions are in §9. [`tile-design.md`](tile-design.md) has a Rokuhan Z section: the 220 mm tile, joints and
+  wiring, 40 mm posts, the ramp spacers, and the curve guides. The planner's Rokuhan sizes follow (50 mm levels, 4%,
+  3.2 ÷ R), and ramp spacers come per system, so the lane-change curve has its own. The guide is an OpenSCAD model,
+  [`../models/curve-guide/`](../models/curve-guide/model.scad), with a preset for each guide the catalog needs; checked
+  by rendering with OpenSCAD's WebAssembly build (the R190.5 preset matches the test-fit guide). Found on the way:
+  - The lane-change guide can't be turned over (its walls are on top), so left and right are separate parts; the
+    parts list now counts them apart.
+  - ~~The guide's base plate lifts the flex track 1.6 mm, so the tile needs a pocket that deep under each guide.~~
+    Not needed (2026-11-01): the guide is a bending tool, not part of the tile (§6). The parts list asks for one guide
+    of each shape and says how many flex tracks are bent on it.
+  - Still to measure: Rokuhan's track height, the S220's feed point, and R016's roadbed height.
 - **Z.6 Palette for large catalogs** (agreed 2026-11-01; moved here from milestones 5.3 and 5.4 of PLAN.md), for every
-  track system. Flex track and lane-change curves multiply the tiles (Z.3, option A with printed curves: 318 tiles even with
+  track system. It starts by taking **all 153 three-lane tiles** of the research into the Rokuhan catalog (decided
+  2026-11-01; Z.4 took 53). Flex track and lane-change curves multiply the tiles (Z.3, option A with printed curves: 318 tiles even with
   each left/right pair counted once), so the palette is reorganised:
   - *Tabs by the tile's main feature,* the same for every track system: **Straight · Curve · Lane change · Turnout ·
     Crossing · Scenery**, with tabs a system has no tiles for left out. A tile with several kinds of track goes under the
@@ -400,9 +444,23 @@ conflicts resolved in `z-scale` first (AGENTS.md, Git workflow).
     counts them as before.
   - Flex track and the track count filter are **saved per layout** (decided 2026-11-01), in the layout file and its
     autosave, so a layout opens with the settings it was made with.
-  - *"Fits here"* (was milestone 5.4 of PLAN.md). Select an empty hex next to open track ends, and the palette shows
-    only the tiles whose ports match those ends, in any rotation and either hand, across all tabs: choosing among the
-    few tiles that connect instead of hundreds. It **overrides the track count filter** (decided 2026-11-01); the flex
-    switch still applies, since it says whether the layout uses flex track at all. Clearing the selection brings back
-    the tabs and filters. Plain logic on ports, from the connection check (milestone 1.6 of PLAN.md), tested without
-    the UI.
+  - *"Fits here"* (was milestone 5.4 of PLAN.md). Select an empty hex next to open track ends, and the palette hides
+    the tiles whose ports don't match those ends in any rotation or either hand: choosing among the few tiles that
+    connect instead of hundreds. It **keeps the usual tabs and filters** (decided 2026-11-01, replacing a separate
+    list that overrode the track count filter); a tab with no fitting tile is left out. Clearing the selection shows
+    every tile again. Plain logic on ports, from the connection check (milestone 1.6 of PLAN.md), tested without the
+    UI.
+
+  ✔ Done 2026-11-01:
+  - The Rokuhan catalog has every three-lane tile of the research, 154 with the scenery tile (97 palette entries). The
+    101 it lacked were generated once from the research data and are kept by hand; their ids are the research's
+    (z014 for Z014) and a test checks each against its research row.
+  - Tabs come from what each system says its primitive kinds are (`features` in its primitive set; KATO's turnouts
+    carry sections #4, #6, Compact, Wye), in `src/catalog/palette.ts`. Tiles have no category any more.
+  - Track count: a turnout counts as one track that divides, a crossover as two. Scenery shows whatever the filter.
+  - Flex track is teal-green on the canvas and in the thumbnails, in light and dark mode; the PDF keeps one colour.
+  - *Fits here* (`src/state/fitsHere.ts`): a click on an empty hex picks it when open track ends on the active level
+    face it (a ramp counts at its height at that edge). Every such end must be met, and no track may run into a
+    neighbour with none there. The tabs show only the entries with a fit (`only` in `paletteTabs`), each drawn in the
+    hand and rotation that fits; a click puts it on the hex, and R or F turns it afterwards when more than one way
+    fits. Show all, a click elsewhere, selecting tiles or changing level drops the pick.

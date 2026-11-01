@@ -1,5 +1,5 @@
 import { readFile } from 'node:fs/promises';
-import { expect, openApp, openWithLayout, saved, savedTiles, test } from './helpers';
+import { expect, newLayout, openApp, openWithLayout, saved, savedTiles, test } from './helpers';
 
 const today = () => {
   const d = new Date();
@@ -42,11 +42,13 @@ test('exports the layout as a file named after it, and imports it again', async 
     ramps: [],
     bomPrefs: { S248: '4xS62' },
     gradeLimit: 5,
+    trackFilter: 'all',
+    flexTrack: true,
   });
 
   // Start again, then bring the file back.
   page.once('dialog', (d) => d.accept());
-  await page.getByRole('button', { name: 'New' }).click();
+  await newLayout(page, 'KATO N');
   expect(await saved(page)).toMatchObject({ name: '', tiles: [] });
   await page.locator('input[type=file]').setInputFiles({ name: 'layout.json', mimeType: 'application/json', buffer: Buffer.from(text) });
   await expect(page.getByRole('textbox', { name: 'Layout name' })).toHaveValue('Kitchen loop');

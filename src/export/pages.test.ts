@@ -10,7 +10,9 @@ import {
   scaleBarLength,
   type PartsRow,
 } from './pages';
-import { KATO_N } from '../testing/systems';
+import { KATO_N, ROKUHAN_Z } from '../testing/systems';
+import { tileJoints } from '../bom/joints';
+import type { PlacedTile } from '../state/layout';
 import { appSystem } from '../testing/appSystems';
 
 const system = appSystem(KATO_N);
@@ -114,6 +116,30 @@ describe('printed parts list, KATO N', () => {
     expect(partsRows(billOfMaterials(system, []), {})).toEqual([
       { kind: 'heading', text: 'Packs to buy' },
       { kind: 'note', text: 'No track.' },
+    ]);
+  });
+});
+
+describe('printed parts list, Rokuhan Z', () => {
+  const rokuhan = appSystem(ROKUHAN_Z);
+
+  it('ends with the printed bending guides and the tile joints', () => {
+    const tiles: PlacedTile[] = [
+      { id: 'a', typeId: 'curve-double-outer', q: 0, r: 0, rotation: 0, level: 0 },
+      { id: 'b', typeId: 'straight', q: -1, r: 0, rotation: 0, level: 0 },
+    ];
+    const joints = tileJoints(rokuhan, { tiles, ramps: [], gradeLimit: 5 });
+    const rows = partsRows(billOfMaterials(rokuhan, tiles), {}, { joints });
+    expect(rows.slice(-4)).toEqual([
+      { kind: 'heading', text: 'Printed bending guides' },
+      { kind: 'note', text: 'One of each, to bend the flex track on: R190.5 60° (1 flex track), R215.5 60° (1 flex track)' },
+      { kind: 'heading', text: 'Tile joints' },
+      {
+        kind: 'note',
+        text:
+          '1 joint between tiles, each with 2 metal rail joiners and 1 plastic roadbed joiner. The joiners taken off the ' +
+          "tiles' track ends can be used; spares: Rokuhan A012, 10 metal + 10 plastic joiners.",
+      },
     ]);
   });
 });

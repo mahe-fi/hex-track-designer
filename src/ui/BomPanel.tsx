@@ -1,5 +1,6 @@
 import { Fragment, useMemo, useState } from 'react';
-import { billOfMaterials, bomText } from '../bom/aggregate';
+import { billOfMaterials, bomText, guidesText } from '../bom/aggregate';
+import { jointsLines, tileJoints } from '../bom/joints';
 import { contentsText, sparesText } from '../bom/packs';
 import { levelSupports, levelSupportsLines, type LevelSupports } from '../bom/levelSupports';
 import { formatGrade, formatMm, rampParts, type RampParts } from '../bom/rampParts';
@@ -112,11 +113,13 @@ export function BomPanel() {
   const bom = useMemo(() => billOfMaterials(system, tiles, prefs), [system, tiles, prefs]);
   const ramps = useMemo(() => rampParts(rampStates(system, doc)), [system, doc]);
   const supports = useMemo(() => levelSupports(system, doc), [system, doc]);
+  const joints = useMemo(() => tileJoints(system, doc), [system, doc]);
+  const [jointsLine] = joints ? jointsLines(joints) : [];
   const [copied, setCopied] = useState<'ok' | 'failed' | null>(null);
 
   const copy = async () => {
     try {
-      await navigator.clipboard.writeText(bomText(bom, { ramps, supports }));
+      await navigator.clipboard.writeText(bomText(bom, { ramps, supports, joints }));
       setCopied('ok');
     } catch {
       setCopied('failed');
@@ -216,6 +219,18 @@ export function BomPanel() {
                 ))}
               </ul>
             </div>
+          )}
+          {bom.guides.length > 0 && (
+            <section className="ramp-parts">
+              <h3>Printed bending guides</h3>
+              <p className="parts-note">One of each, to bend the flex track on: {guidesText(bom.guides)}</p>
+            </section>
+          )}
+          {jointsLine && (
+            <section className="ramp-parts">
+              <h3>Tile joints</h3>
+              <p className="parts-note">{jointsLine}</p>
+            </section>
           )}
           <button className="copy" onClick={copy}>
             {copied === 'ok' ? 'Copied' : copied === 'failed' ? 'Copy failed' : 'Copy as text'}

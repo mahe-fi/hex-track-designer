@@ -39,6 +39,9 @@ ignored by git.
   [archived copy](https://web.archive.org/web/2016/http://www.nmra.org/sites/default/files/standards/sandrp/pdf/s-7_2012.02.pdf);
 - forum threads on trains.com about N scale grades (links in that file).
 
+[`clearances-z.md`](clearances-z.md), the Z scale counterpart, from the same NEM 102, NEM 105 and NMRA S-7 documents
+(their Z rows), and Märklin users' forum threads and Wikipedia on Z scale grades (links in that file).
+
 ## Made here
 
 Everything else in `docs/` and the repository is our own work: the research results in [`../research/`](../research/)

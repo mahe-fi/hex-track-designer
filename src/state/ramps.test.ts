@@ -14,7 +14,7 @@ import {
   removeRamp,
   type RampLayout,
 } from './ramps';
-import { KATO_N } from '../testing/systems';
+import { KATO_N, ROKUHAN_Z } from '../testing/systems';
 import { appSystem } from '../testing/appSystems';
 
 const system = appSystem(KATO_N);
@@ -385,6 +385,34 @@ describe('ramp heights and grades, KATO N', () => {
 
   it('letters ramps A to Z, then numbers them', () => {
     expect([0, 1, 25, 26].map(rampLetter)).toEqual(['A', 'B', 'Z', '27']);
+  });
+});
+
+describe('ramp heights and grades, Rokuhan Z', () => {
+  const rokuhan = appSystem(ROKUHAN_Z);
+  const zLayout = (tiles: PlacedTile[], ramps: RampLayout['ramps']) => ({ tiles, ramps, gradeLimit: ROKUHAN_Z.defaultGradeLimit });
+
+  it('climbs 50 mm: 6 straights at 50 ÷ (6 × 220) = 3.79%, within the 4% limit; 5 at 50 ÷ 1100 = 4.55%, steep', () => {
+    const [six] = rampStates(rokuhan, zLayout(joined(6), [{ id: 'r', tileIds: ids(row(6)) }]));
+    expect(six.problem).toBeNull();
+    expect(six.grade).toBeCloseTo(0.0379, 4);
+    expect(six.tiles[5].exitHeight).toBeCloseTo(50, 6);
+    expect(six.tiles.some((t) => t.steep)).toBe(false);
+    const [five] = rampStates(rokuhan, zLayout(joined(5), [{ id: 'r', tileIds: ids(row(5)) }]));
+    expect(five.grade).toBeCloseTo(0.0455, 4);
+    expect(five.tiles.every((t) => t.steep)).toBe(true);
+  });
+
+  it('puts a lane-change curve spacer under a lane-change curve, adding 3.2 ÷ 165.5 = 1.93% curve drag', () => {
+    // The curve runs from W0 to NE+1 (turning left), between a level 0 straight to the west and a level 1 offset
+    // straight to the NE. One tile climbs 50 mm over its 43.3 + 165.5·π/3 = 216.6 mm: 23.08%, 25.02% with drag.
+    const tiles = [tile('in', -1, 0), tile('c', 0, 0, 'lane-curve-L'), tile('out', 1, -1, 'straight-offset', 2, 1)];
+    const [state] = rampStates(rokuhan, zLayout(tiles, [{ id: 'r', tileIds: ['c'] }]));
+    expect(state.problem).toBeNull();
+    const [curve] = state.tiles;
+    expect(curve.grade).toBeCloseTo(0.2308, 4);
+    expect(curve.effectiveGrade).toBeCloseTo(0.2502, 4);
+    expect(curve.spacers).toMatchObject([{ shape: 'lane-curve', radius: 165.5, hand: 'left', baseHeight: 0, topHeight: 50 }]);
   });
 });
 

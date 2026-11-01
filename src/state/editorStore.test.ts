@@ -3,7 +3,7 @@ import { useEditor } from './editorStore';
 import { emptyDoc } from './document';
 import { emptyHistory } from './history';
 import { DEFAULT_VIEW, screenToWorld } from './view';
-import { KATO_N } from '../testing/systems';
+import { KATO_N, ROKUHAN_Z } from '../testing/systems';
 import { appSystem } from '../testing/appSystems';
 
 const system = appSystem(KATO_N);
@@ -21,7 +21,68 @@ function dropNew(typeId: string, q: number, r: number, rotateSteps = 0) {
 }
 
 describe('editor store', () => {
-  beforeEach(() => useEditor.setState({ doc: emptyDoc(system), selectedIds: [], clipboard: null, menu: null, drag: null, view: DEFAULT_VIEW, canvasSize: { width: 800, height: 600 }, history: emptyHistory(), notice: null, activeLevel: 0 }));
+  beforeEach(() => useEditor.setState({ doc: emptyDoc(system), selectedIds: [], clipboard: null, menu: null, drag: null, view: DEFAULT_VIEW, canvasSize: { width: 800, height: 600 }, history: emptyHistory(), notice: null, activeLevel: 0, targetHex: null }));
+
+  describe('new layout', () => {
+    it('keeps the build options and grade limit in the same track system', () => {
+      dropNew('straight', 0, 0);
+      s().setName('Loop');
+      s().setBomPref('S248', '4xS62');
+      s().setGradeLimit(3);
+      s().newLayout();
+      expect(s().doc).toEqual({ ...emptyDoc(system), bomPrefs: { S248: '4xS62' }, gradeLimit: 3 });
+      expect(s().selectedIds).toEqual([]);
+    });
+
+    it('starts another track system with its own defaults, as one undo step', () => {
+      const rokuhan = appSystem(ROKUHAN_Z);
+      dropNew('straight', 0, 0);
+      s().setBomPref('S248', '4xS62');
+      s().setGradeLimit(3);
+      s().newLayout(rokuhan);
+      expect(s().doc).toEqual(emptyDoc(rokuhan));
+      expect(s().doc.systemId).toBe(ROKUHAN_Z.id);
+      dropNew('curve-r190', 0, 0);
+      expect(s().doc.tiles.map((t) => t.typeId)).toEqual(['curve-r190']);
+      s().undo();
+      s().undo();
+      expect(s().doc.systemId).toBe(KATO_N.id);
+      expect(s().doc.tiles.map((t) => t.typeId)).toEqual(['straight']);
+    });
+  });
+
+  describe('fits here', () => {
+    it('picks an empty hex only when an open track end faces it on the active level', () => {
+      dropNew('straight', 0, 0); // open ends on its west and east edges
+      s().pickHex({ q: 1, r: 0 });
+      expect(s().targetHex).toEqual({ q: 1, r: 0 });
+      expect(s().selectedIds).toEqual([]);
+      s().pickHex({ q: 3, r: 3 });
+      expect(s().targetHex).toBeNull();
+      s().pickHex({ q: 1, r: 0 });
+      s().setActiveLevel(1);
+      expect(s().targetHex).toBeNull();
+    });
+
+    it('puts a fitting tile on the picked hex as one undo step, selects it and drops the pick', () => {
+      dropNew('straight', 0, 0);
+      s().pickHex({ q: 1, r: 0 });
+      s().placeFit({ typeId: 'curve-r216', rotation: 0 });
+      const placed = s().doc.tiles[1];
+      expect(placed).toMatchObject({ typeId: 'curve-r216', q: 1, r: 0, rotation: 0, level: 0 });
+      expect(s().selectedIds).toEqual([placed.id]);
+      expect(s().targetHex).toBeNull();
+      s().undo();
+      expect(s().doc.tiles).toHaveLength(1);
+    });
+
+    it('drops the pick when tiles are selected', () => {
+      dropNew('straight', 0, 0);
+      s().pickHex({ q: 1, r: 0 });
+      s().select([s().doc.tiles[0].id]);
+      expect(s().targetHex).toBeNull();
+    });
+  });
 
   it('places a dropped palette tile and selects it', () => {
     dropNew('curve-r216', 1, 2, 2);
@@ -175,6 +236,8 @@ describe('editor store', () => {
       ramps: [],
       bomPrefs: { S248: '4xS62' },
       gradeLimit: 5, // a file without one gets the default
+      trackFilter: 'all',
+      flexTrack: true,
     });
     expect(s().selectedIds).toEqual([]);
   });

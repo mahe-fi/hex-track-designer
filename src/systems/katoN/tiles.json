@@ -2,19 +2,16 @@
   {
     "id": "straight",
     "name": "Straight",
-    "category": "straight",
     "primitives": [{ "prim": { "kind": "straight", "offset": 0 }, "rotation": 0 }]
   },
   {
     "id": "straight-offset",
     "name": "Straight, offset",
-    "category": "straight",
     "primitives": [{ "prim": { "kind": "straight", "offset": 1 }, "rotation": 0 }]
   },
   {
     "id": "straight-double",
     "name": "Double straight",
-    "category": "straight",
     "primitives": [
       { "prim": { "kind": "straight", "offset": 0 }, "rotation": 0 },
       { "prim": { "kind": "straight", "offset": 1 }, "rotation": 0 }
@@ -23,7 +20,6 @@
   {
     "id": "straight-triple",
     "name": "Triple straight",
-    "category": "straight",
     "primitives": [
       { "prim": { "kind": "straight", "offset": -1 }, "rotation": 0 },
       { "prim": { "kind": "straight", "offset": 0 }, "rotation": 0 },
@@ -33,7 +29,6 @@
   {
     "id": "straight-outer-lanes",
     "name": "Straights on both outer lanes",
-    "category": "straight",
     "primitives": [
       { "prim": { "kind": "straight", "offset": -1 }, "rotation": 0 },
       { "prim": { "kind": "straight", "offset": 1 }, "rotation": 0 }
@@ -42,19 +37,16 @@
   {
     "id": "curve-r216",
     "name": "Curve R216",
-    "category": "curve",
     "primitives": [{ "prim": { "kind": "curve60", "dir": "L", "offset": 0 }, "rotation": 0 }]
   },
   {
     "id": "curve-r249",
     "name": "Curve R249 (outer)",
-    "category": "curve",
     "primitives": [{ "prim": { "kind": "curve60", "dir": "L", "offset": -1 }, "rotation": 0 }]
   },
   {
     "id": "curve-double",
     "name": "Double curve R216 + R249",
-    "category": "curve",
     "primitives": [
       { "prim": { "kind": "curve60", "dir": "L", "offset": 0 }, "rotation": 0 },
       { "prim": { "kind": "curve60", "dir": "L", "offset": -1 }, "rotation": 0 }
@@ -63,7 +55,6 @@
   {
     "id": "curve-r216-outer-straight-L",
     "name": "Curve R216 left + outer straight",
-    "category": "curve",
     "primitives": [
       { "prim": { "kind": "curve60", "dir": "L", "offset": 0 }, "rotation": 0 },
       { "prim": { "kind": "straight", "offset": -1 }, "rotation": 0 }
@@ -77,7 +68,6 @@
   {
     "id": "curve-opposite-r216",
     "name": "R216 curves in opposite corners",
-    "category": "curve",
     "primitives": [
       { "prim": { "kind": "curve60", "dir": "R", "offset": 0 }, "rotation": 0 },
       { "prim": { "kind": "curve60", "dir": "R", "offset": 0 }, "rotation": 3 }
@@ -86,7 +76,6 @@
   {
     "id": "curve-opposite-r249",
     "name": "R249 curve + opposite R216",
-    "category": "curve",
     "primitives": [
       { "prim": { "kind": "curve60", "dir": "L", "offset": -1 }, "rotation": 0 },
       { "prim": { "kind": "curve60", "dir": "L", "offset": 0 }, "rotation": 3 }
@@ -95,7 +84,6 @@
   {
     "id": "curve-double-opposite",
     "name": "Double curve + opposite R216",
-    "category": "curve",
     "primitives": [
       { "prim": { "kind": "curve60", "dir": "L", "offset": -1 }, "rotation": 0 },
       { "prim": { "kind": "curve60", "dir": "L", "offset": 0 }, "rotation": 0 },
@@ -105,7 +93,6 @@
   {
     "id": "turnout-compact-L",
     "name": "Compact turnout, left",
-    "category": "turnout",
     "primitives": [{ "prim": { "kind": "compactTurnout", "hand": "L" }, "rotation": 0 }]
   },
   {
@@ -116,7 +103,6 @@
   {
     "id": "turnout-compact-L-parallel",
     "name": "Compact turnout, left, with parallel straight",
-    "category": "turnout",
     "primitives": [
       { "prim": { "kind": "compactTurnout", "hand": "L" }, "rotation": 0 },
       { "prim": { "kind": "straight", "offset": -1 }, "rotation": 0 }
@@ -130,7 +116,6 @@
   {
     "id": "s-track-L",
     "name": "S-track, left",
-    "category": "s-track",
     "primitives": [{ "prim": { "kind": "sTrack", "dir": "L", "offset": 0 }, "rotation": 0 }]
   },
   {
@@ -141,7 +126,6 @@
   {
     "id": "s-track-double-L",
     "name": "Double S-track, left",
-    "category": "s-track",
     "primitives": [
       { "prim": { "kind": "sTrack", "dir": "L", "offset": -1 }, "rotation": 0 },
       { "prim": { "kind": "sTrack", "dir": "L", "offset": 0 }, "rotation": 0 }
@@ -155,7 +139,6 @@
   {
     "id": "s-track-straight-L",
     "name": "S-track left + parallel straight",
-    "category": "s-track",
     "primitives": [
       { "prim": { "kind": "sTrack", "dir": "L", "offset": -1 }, "rotation": 0 },
       { "prim": { "kind": "straight", "offset": 1 }, "rotation": 0 }
@@ -169,7 +152,6 @@
   {
     "id": "s-track-wide-L",
     "name": "Wide S-track (2 lanes), left",
-    "category": "wide-s",
     "primitives": [{ "prim": { "kind": "wideS", "dir": "L", "offset": -1 }, "rotation": 0 }]
   },
   {
@@ -180,7 +162,6 @@
   {
     "id": "s-track-curve-L",
     "name": "S-track + curve, left",
-    "category": "s-track",
     "primitives": [
       { "prim": { "kind": "sTrack", "dir": "L", "offset": -1 }, "rotation": 0 },
       { "prim": { "kind": "curve60", "dir": "L", "offset": 0 }, "rotation": 0 }
@@ -194,7 +175,6 @@
   {
     "id": "s-track-wide-curve-L",
     "name": "Wide S + curve, left",
-    "category": "wide-s",
     "primitives": [
       { "prim": { "kind": "wideS", "dir": "L", "offset": -1 }, "rotation": 0 },
       { "prim": { "kind": "curve60", "dir": "L", "offset": 0 }, "rotation": 0 }
@@ -208,7 +188,6 @@
   {
     "id": "s-track-wide-two-curves-L",
     "name": "Wide S + two curves, left",
-    "category": "wide-s",
     "primitives": [
       { "prim": { "kind": "wideS", "dir": "L", "offset": -1 }, "rotation": 0 },
       { "prim": { "kind": "curve60", "dir": "L", "offset": 0 }, "rotation": 0 },
@@ -223,7 +202,6 @@
   {
     "id": "turnout4-L",
     "name": "#4 turnout, left",
-    "category": "turnout4",
     "primitives": [{ "prim": { "kind": "turnout4", "hand": "L", "offset": 0 }, "rotation": 0 }]
   },
   {
@@ -234,7 +212,6 @@
   {
     "id": "turnout4-parallel-L",
     "name": "#4 turnout left + parallel straight",
-    "category": "turnout4",
     "primitives": [
       { "prim": { "kind": "turnout4", "hand": "L", "offset": 0 }, "rotation": 0 },
       { "prim": { "kind": "straight", "offset": -1 }, "rotation": 0 }
@@ -248,7 +225,6 @@
   {
     "id": "turnout4-outer-L",
     "name": "#4 turnout left + outer straight",
-    "category": "turnout4",
     "primitives": [
       { "prim": { "kind": "turnout4", "hand": "L", "offset": -1 }, "rotation": 0 },
       { "prim": { "kind": "straight", "offset": 1 }, "rotation": 0 }
@@ -262,13 +238,11 @@
   {
     "id": "wye",
     "name": "Wye (#2) to double track",
-    "category": "turnout4-combo",
     "primitives": [{ "prim": { "kind": "wye" }, "rotation": 0 }]
   },
   {
     "id": "turnout4-outer-lane-L",
     "name": "#4 turnout from outer lane, left",
-    "category": "turnout4",
     "primitives": [{ "prim": { "kind": "turnout4", "hand": "L", "offset": -1 }, "rotation": 0 }]
   },
   {
@@ -279,7 +253,6 @@
   {
     "id": "turnout4-facing-L",
     "name": "Two facing #4 turnouts, left",
-    "category": "turnout4-combo",
     "primitives": [
       { "prim": { "kind": "turnout4", "hand": "L", "offset": -1 }, "rotation": 0 },
       { "prim": { "kind": "turnout4", "hand": "L", "offset": -1 }, "rotation": 3 }
@@ -293,7 +266,6 @@
   {
     "id": "turnout4-curve-L",
     "name": "#4 turnout + curve, left",
-    "category": "turnout4-combo",
     "primitives": [
       { "prim": { "kind": "curve60", "dir": "R", "offset": 0 }, "rotation": 0 },
       { "prim": { "kind": "turnout4", "hand": "L", "offset": -1 }, "rotation": 4 }
@@ -307,7 +279,6 @@
   {
     "id": "turnout4-s-track-L",
     "name": "#4 turnout + S-track, left",
-    "category": "turnout4-combo",
     "primitives": [
       { "prim": { "kind": "sTrack", "dir": "L", "offset": -1 }, "rotation": 0 },
       { "prim": { "kind": "turnout4", "hand": "L", "offset": -1 }, "rotation": 3 }
@@ -321,13 +292,11 @@
   {
     "id": "wye-ladder",
     "name": "Wye + two #4 turnouts (3 tracks)",
-    "category": "turnout4-combo",
     "primitives": [{ "prim": { "kind": "wyeLadder" }, "rotation": 0 }]
   },
   {
     "id": "turnout6-L",
     "name": "#6 turnout, left",
-    "category": "turnout6",
     "primitives": [{ "prim": { "kind": "turnout6", "hand": "L", "offset": 0 }, "rotation": 0 }]
   },
   {
@@ -338,7 +307,6 @@
   {
     "id": "turnout6-outer-lane-L",
     "name": "#6 turnout from outer lane, left",
-    "category": "turnout6",
     "primitives": [{ "prim": { "kind": "turnout6", "hand": "L", "offset": -1 }, "rotation": 0 }]
   },
   {
@@ -349,7 +317,6 @@
   {
     "id": "turnout6-parallel-L",
     "name": "#6 turnout left + parallel straight",
-    "category": "turnout6",
     "primitives": [
       { "prim": { "kind": "turnout6", "hand": "L", "offset": 0 }, "rotation": 0 },
       { "prim": { "kind": "straight", "offset": -1 }, "rotation": 0 }
@@ -363,7 +330,6 @@
   {
     "id": "turnout6-outer-L",
     "name": "#6 turnout left + outer straight",
-    "category": "turnout6",
     "primitives": [
       { "prim": { "kind": "turnout6", "hand": "L", "offset": -1 }, "rotation": 0 },
       { "prim": { "kind": "straight", "offset": 1 }, "rotation": 0 }
@@ -377,7 +343,6 @@
   {
     "id": "turnout6-facing-L",
     "name": "Two facing #6 turnouts, left",
-    "category": "turnout6-combo",
     "primitives": [
       { "prim": { "kind": "turnout6", "hand": "L", "offset": -1 }, "rotation": 0 },
       { "prim": { "kind": "turnout6", "hand": "L", "offset": -1 }, "rotation": 3 }
@@ -391,7 +356,6 @@
   {
     "id": "turnout6-facing-4-L",
     "name": "#6 facing a #4, left",
-    "category": "turnout6-combo",
     "primitives": [
       { "prim": { "kind": "turnout4", "hand": "L", "offset": -1 }, "rotation": 0 },
       { "prim": { "kind": "turnout6", "hand": "L", "offset": -1 }, "rotation": 3 }
@@ -405,7 +369,6 @@
   {
     "id": "turnout6-curve-L",
     "name": "#6 turnout + curve, left",
-    "category": "turnout6-combo",
     "primitives": [
       { "prim": { "kind": "curve60", "dir": "R", "offset": 0 }, "rotation": 0 },
       { "prim": { "kind": "turnout6", "hand": "L", "offset": -1 }, "rotation": 4 }
@@ -419,7 +382,6 @@
   {
     "id": "turnout6-s-track-L",
     "name": "#6 turnout + S-track, left",
-    "category": "turnout6-combo",
     "primitives": [
       { "prim": { "kind": "sTrack", "dir": "L", "offset": -1 }, "rotation": 0 },
       { "prim": { "kind": "turnout6", "hand": "L", "offset": -1 }, "rotation": 3 }
@@ -433,7 +395,6 @@
   {
     "id": "crossover-L",
     "name": "Crossover, left",
-    "category": "crossover",
     "primitives": [{ "prim": { "kind": "crossover", "hand": "L", "offset": 0 }, "rotation": 0 }]
   },
   {
@@ -444,7 +405,6 @@
   {
     "id": "crossover-parallel-L",
     "name": "Crossover left + parallel straight",
-    "category": "crossover",
     "primitives": [
       { "prim": { "kind": "crossover", "hand": "L", "offset": -1 }, "rotation": 0 },
       { "prim": { "kind": "straight", "offset": 1 }, "rotation": 0 }
@@ -458,7 +418,6 @@
   {
     "id": "scenery",
     "name": "Scenery",
-    "category": "scenery",
     "primitives": []
   }
 ]
