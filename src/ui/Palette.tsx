@@ -56,7 +56,7 @@ export function Palette() {
           ))}
         </div>
         {hasFlex && (
-          <label className="palette-flex" title="Show tiles whose curves are flex track on a printed guide (placed tiles stay)">
+          <label className="palette-flex" title="Show tiles whose curves are flex track, bent on a printed guide (placed tiles stay)">
             <input type="checkbox" checked={flexTrack} onChange={(e) => setFlexTrack(e.target.checked)} />
             Flex track
           </label>

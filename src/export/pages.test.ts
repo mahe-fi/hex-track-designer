@@ -123,7 +123,7 @@ describe('printed parts list, KATO N', () => {
 describe('printed parts list, Rokuhan Z', () => {
   const rokuhan = appSystem(ROKUHAN_Z);
 
-  it('ends with the printed curve guides and the tile joints', () => {
+  it('ends with the printed bending guides and the tile joints', () => {
     const tiles: PlacedTile[] = [
       { id: 'a', typeId: 'curve-double-outer', q: 0, r: 0, rotation: 0, level: 0 },
       { id: 'b', typeId: 'straight', q: -1, r: 0, rotation: 0, level: 0 },
@@ -131,8 +131,8 @@ describe('printed parts list, Rokuhan Z', () => {
     const joints = tileJoints(rokuhan, { tiles, ramps: [], gradeLimit: 5 });
     const rows = partsRows(billOfMaterials(rokuhan, tiles), {}, { joints });
     expect(rows.slice(-4)).toEqual([
-      { kind: 'heading', text: 'Printed curve guides' },
-      { kind: 'note', text: 'One per flex track: 1 × R190.5 60°, 1 × R215.5 60°' },
+      { kind: 'heading', text: 'Printed bending guides' },
+      { kind: 'note', text: 'One of each, to bend the flex track on: R190.5 60° (1 flex track), R215.5 60° (1 flex track)' },
       { kind: 'heading', text: 'Tile joints' },
       {
         kind: 'note',

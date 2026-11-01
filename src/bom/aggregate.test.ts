@@ -132,7 +132,7 @@ describe('bill of materials, Rokuhan Z', () => {
   const bom = (...typeIds: string[]) => billOfMaterials(rokuhan, tiles(...typeIds));
   const rqty = (b: ReturnType<typeof billOfMaterials>) => Object.fromEntries(b.lines.map((l) => [l.code, l.qty]));
 
-  it('lays each printed curve from one R016 flex track on its own guide', () => {
+  it('lays each printed curve from one R016 flex track, and counts the flex tracks bent on each guide shape', () => {
     // Triple curve: three printed curves (study §4), R165.5, R190.5 and R215.5; plus a plain R190.5 curve.
     const b = bom('curve-triple', 'curve-r190');
     expect(rqty(b)).toEqual({ R016: 4 });
@@ -173,7 +173,10 @@ describe('bill of materials, Rokuhan Z', () => {
     expect(halves.packs.map((p) => [p.item, p.packs])).toEqual([['R001', 3]]);
   });
 
-  it('lists the guides in the copied text', () => {
-    expect(bomText(bom('curve-r190'))).toContain('Printed curve guides, one per flex track: 1 × R190.5 60°');
+  it('lists one guide of each shape in the copied text, as the guides are tools, not parts of the tile', () => {
+    expect(bomText(bom('curve-r190'))).toContain('Printed bending guides, one of each: R190.5 60° (1 flex track)');
+    expect(bomText(bom('curve-triple', 'curve-r190'))).toContain(
+      'Printed bending guides, one of each: R165.5 60° (1 flex track), R190.5 60° (2 flex tracks), R215.5 60° (1 flex track)',
+    );
   });
 });

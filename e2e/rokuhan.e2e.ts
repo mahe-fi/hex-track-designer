@@ -1,7 +1,7 @@
 import { expect, newLayout, openApp, placeTile, saved, test } from './helpers';
 import { ROKUHAN_Z } from '../src/testing/systems';
 
-test('starts a Rokuhan Z layout and lists its flex track, printed guides and tile joints', async ({ page }) => {
+test('starts a Rokuhan Z layout and lists its flex track, bending guides and tile joints', async ({ page }) => {
   await openApp(page);
   await expect(page.getByTitle(/track system this layout/)).toHaveText('KATO N');
 
@@ -22,7 +22,7 @@ test('starts a Rokuhan Z layout and lists its flex track, printed guides and til
   const packs = parts.getByRole('table', { name: 'Packs to buy' });
   await expect(packs.getByRole('row', { name: /Flexible track 330 mm/ })).toContainText('R016');
   await expect(packs.getByRole('row', { name: /Straight 220 mm/ })).toContainText('R009');
-  await expect(parts.getByText('One per flex track: 1 × R190.5 60°')).toBeVisible();
+  await expect(parts.getByText('One of each, to bend the flex track on: R190.5 60° (1 flex track)')).toBeVisible();
   await expect(parts.getByText(/^1 joint between tiles/)).toBeVisible();
   await page.screenshot({ path: 'test-results/rokuhan-layout.png' });
 });

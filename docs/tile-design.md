@@ -98,7 +98,7 @@ Curves count 3.2 ÷ radius extra (R165.5: +1.9%).
 
 ### Printed curve guides
 
-The flex-track curves (R016 on a printed guide, study §6) are made from one parametric OpenSCAD model,
+The flex-track curves (R016 bent on a printed guide, study §6) are bent on guides made from one parametric OpenSCAD model,
 [`../models/curve-guide/model.scad`](../models/curve-guide/model.scad): a base plate with a wall either side of the
 roadbed, along a curve of any radius and angle, with an optional straight before or after it. Its presets
 (`meta.yaml`) are the guides the Rokuhan catalog needs, named as in the parts list:
@@ -110,14 +110,18 @@ roadbed, along a curve of any radius and angle, with an optional straight before
 | R215.5 60° | 215.5 | — | outer curves (one lane out) |
 | S43.3 + R165.5 60°, left / right | 165.5 | 43.3 | the lane-change curve, one per hand |
 
+The guide is a **bending tool**, not part of the tile: bend the R016 in it, fit its roadbed pieces, then pin or screw
+the track to the tile through the roadbed collars (pins or 1.4 mm screws, per the R016 manual) and take the guide off
+for the next curve. One guide of each shape is enough; the parts list says how many flex tracks each one bends. The tile
+needs no pocket: the flex track sits on the deck like stock track. A printed or drawn mark of the curve on the deck, or
+pilot holes for the pins, helps to place it.
+
 A plain arc's guide serves both hands, as the other way round it turns the other way. The lane-change guide doesn't: its
-straight is on one side and its walls are on top, so it can't be turned over. The planner counts left and right ones
+straight is on one side and its walls are on top, so it can't be turned over. The planner lists left and right ones
 apart.
 
 - **Channel:** the 16 roadbed plus 0.4 play, 2 walls, a 1.6 base plate and 2.5 walls above it (4.1 in all), as the
   test-fit guides; all of these are parameters.
-- **Level with stock track:** the base plate lifts the flex track by its thickness. The tile needs a **pocket as deep as
-  the base plate** (1.6) under each guide, so the flex track's rail is level with the stock track it joins.
 - **Printing:** flat side down, no supports; 7.4 to 9.6 cm³ each. Render a preset in desktop OpenSCAD (set the
   values in its Customizer) and export STL; the customizer site of phase 7 will offer them online.
 - **Licence:** the models in `models/` are CC BY-NC-SA 4.0 ([`../models/LICENSE`](../models/LICENSE)).
@@ -126,5 +130,6 @@ apart.
 
 - Rokuhan track height, deck to rail top (planned as at most 6).
 - Where the S220's feed point is, for the cable hole.
-- Whether R016's loose roadbed is as tall as stock roadbed, so the pocket depth alone levels the rails.
+- Whether R016's loose roadbed is as tall as stock roadbed, so the rails are level where flex and stock track meet.
+- Whether the bent R016 keeps its curve once pinned, with the guide taken off (test fit, study §9).
 - The joint rule (study §7), which decides whether ports carry joiners.
