@@ -367,6 +367,8 @@ conflicts resolved in `z-scale` first (AGENTS.md, Git workflow).
 - **Z.1 Feasibility.** ✔ This document and the lineup file.
 - **Z.2 Test fit.** The checks in §9 on printed hex templates; for options B and C, a first printed curve guide and an R016
   flex track. Record the results here.
+  *Waiting (2026-11-01)* until the parts for it are bought. Until then the app keeps what it assumes: the R165.5 tiles,
+  bare tile ports with loose joiners (§7), 25 mm double crossover spacing, and flex track pinned to the tile.
   Kit in [`test-fit/`](../test-fit/README.md): full-size template sheets (A3, or A4 in two pieces) with every check's
   track drawn on them, printable curve guides for R164.5, R190.5 and R215.5, and a results table.
 - **Z.3 Rokuhan lineup and tile search.** Add the Rokuhan pieces to the research search, plus printed curves of any radius

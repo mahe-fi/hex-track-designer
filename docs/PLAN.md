@@ -434,8 +434,8 @@ possible. Whether to use flex track is the user's choice; the switch for it come
 
   *Palette (moved 2026-11-01):* the palette for large catalogs (tabs by main feature, a track count filter, the flex
   track on / off switch) and "fits here" were milestones 5.3 and 5.4. They are now part of the Rokuhan work, together as milestone
-  Z.6 of [`rokuhan-z-scale.md`](rokuhan-z-scale.md), and reach `main` when `z-scale` is merged into it. Until
-  then, flex tiles from 5.2 sit in today's palette tabs like any other tile.
+  Z.6 of [`rokuhan-z-scale.md`](rokuhan-z-scale.md), done 2026-11-01 and in `main` since `z-scale` was merged into
+  it the same day.
 
   *Lanes (decided 2026-11-01):* three lanes for every track system, so there is no lane switch. KATO N can't take more
   (at 33 mm spacing the ±2 lanes would sit 5.6 mm from the corner of the 143.2 mm edge, where half the 25 mm roadbed
@@ -531,8 +531,9 @@ Z.4 (2026-11-01) adds Rokuhan Z to the app as a second track system, chosen unde
 first catalog from the research, and a parts list with flex track, printed curve guides and tile joints.
 
 The palette for large catalogs and "fits here" (Z.6, done 2026-11-01) were done as part of the Rokuhan work, where the
-catalogs grow largest, but serve every track system; KATO N gets them when `z-scale` is merged into `main`.
-Rokuhan Z uses three lanes, as KATO N does.
+catalogs grow largest, but serve every track system; KATO N has them since `z-scale` was merged into `main`
+(2026-11-01). Rokuhan Z uses three lanes, as KATO N does. Of the Z milestones only Z.2, the test fit on real track, is
+left; it waits until the parts for it are bought.
 
 **Z.0, the first step,** is a refactor of this app: the hex size, lane spacing, pieces, recipes and other KATO figures move
 out of the tile-building and parts-list logic into a track system description, with KATO N as the only system and no
