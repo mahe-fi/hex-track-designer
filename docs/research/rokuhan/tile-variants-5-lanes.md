@@ -104,7 +104,7 @@ Stock track grey, printed curves blue.
 | Z001 | 60° curve, 1 lane over W−1–NE0 | 1× F(R165.5-60+S43.3) | 0.0 mm | R165.5 | 1 | Z002 |
 | Z002 | 60° curve, 1 lane over W0–NE+1 | 1× F(S43.3+R165.5-60) | 0.0 mm | R165.5 | 1 | Z001 |
 | Z003 | 60° curve W−1–NE+1 | 1× F(R215.5-60) | 0.0 mm | R215.5 | 1 | symmetric |
-| Z004 | 60° curve, 1 lane over W−1–NE+2 | 1× F(S43.3+R190.5-60) | 0.0 mm | R190.5 | 1 | Z005 |
+| Z004 | 60° curve, 1 lane over W−1–NE+2 | 1× F(R190.5-60+S43.3) | 0.0 mm | R190.5 | 1 | Z005 |
 | Z005 | 60° curve, 1 lane over W−2–NE+1 | 1× F(R190.5-60+S43.3) | 0.0 mm | R190.5 | 1 | Z004 |
 | Z006 | S-curve, 1 lane W−1–E0 | 2× R490-13 | 0.5 mm | R490 | — | Z007 |
 | Z007 | S-curve, 1 lane W0–E+1 | 2× R490-13 | 0.5 mm | R490 | — | Z006 |
@@ -152,13 +152,13 @@ Stock track grey, printed curves blue.
 | Z049 | 60° curve W−1–SE+1<br>60° curve SE−1–W+1 | 1× F(R165.5-60), 1× F(R215.5-60) | 0.0 mm | R165.5 | 2 | symmetric |
 | Z050 | 60° curve W−1–NE+1<br>60° curve SW0–E0 | 1× F(R190.5-60), 1× F(R215.5-60) | 0.0 mm | R190.5 | 2 | symmetric |
 | Z051 | 60° curve W−1–SE+1<br>60° curve NW−1–E+1 | 1× F(R165.5-60), 1× F(R215.5-60) | 0.0 mm | R165.5 | 2 | symmetric |
-| Z052 | straight W−2–E+2<br>60° curve, 1 lane over W−1–NE+2 | 1× S220, 1× F(S43.3+R190.5-60) | 0.0 mm | R190.5 | 1 | Z053 |
+| Z052 | straight W−2–E+2<br>60° curve, 1 lane over W−1–NE+2 | 1× S220, 1× F(R190.5-60+S43.3) | 0.0 mm | R190.5 | 1 | Z053 |
 | Z053 | straight W−2–E+2<br>60° curve, 1 lane over NW−2–E+1 | 1× S220, 1× F(R190.5-60+S43.3) | 0.0 mm | R190.5 | 1 | Z052 |
-| Z054 | 60° curve, 1 lane over W−1–NE+2<br>60° curve NE0–W0 | 1× F(R190.5-60), 1× F(S43.3+R190.5-60) | 0.0 mm | R190.5 | 2 | Z055 |
+| Z054 | 60° curve, 1 lane over W−1–NE+2<br>60° curve NE0–W0 | 1× F(R190.5-60), 1× F(R190.5-60+S43.3) | 0.0 mm | R190.5 | 2 | Z055 |
 | Z055 | 60° curve, 1 lane over W−2–NE+1<br>60° curve NE0–W0 | 1× F(R190.5-60), 1× F(R190.5-60+S43.3) | 0.0 mm | R190.5 | 2 | Z054 |
-| Z056 | 60° curve W−1–SE+1<br>60° curve, 1 lane over SE−1–W+2 | 1× F(R165.5-60), 1× F(S43.3+R190.5-60) | 0.0 mm | R165.5 | 2 | Z057 |
+| Z056 | 60° curve W−1–SE+1<br>60° curve, 1 lane over SE−1–W+2 | 1× F(R165.5-60), 1× F(R190.5-60+S43.3) | 0.0 mm | R165.5 | 2 | Z057 |
 | Z057 | 60° curve, 1 lane over W−2–NE+1<br>60° curve NE−1–W+1 | 1× F(R165.5-60), 1× F(R190.5-60+S43.3) | 0.0 mm | R165.5 | 2 | Z056 |
-| Z058 | 60° curve W−1–SE+1<br>60° curve, 1 lane over NW−1–E+2 | 1× F(R165.5-60), 1× F(S43.3+R190.5-60) | 0.0 mm | R165.5 | 2 | Z059 |
+| Z058 | 60° curve W−1–SE+1<br>60° curve, 1 lane over NW−1–E+2 | 1× F(R165.5-60), 1× F(R190.5-60+S43.3) | 0.0 mm | R165.5 | 2 | Z059 |
 | Z059 | 60° curve, 1 lane over W−2–NE+1<br>60° curve SW−1–E+1 | 1× F(R165.5-60), 1× F(R190.5-60+S43.3) | 0.0 mm | R165.5 | 2 | Z058 |
 | Z060 | S-curve, 1 lane W−2–E+1<br>S-curve, 1 lane W−1–E0 | 4× R490-13 | 0.5 mm | R490 | — | Z061 |
 | Z061 | S-curve, 1 lane W−1–E+2<br>S-curve, 1 lane W0–E+1 | 4× R490-13 | 0.5 mm | R490 | — | Z060 |
@@ -226,11 +226,11 @@ Stock track grey, printed curves blue.
 | Z123 | straight W−2–E+2<br>straight E−2–W+2 | 2× S220 | 0.0 mm | — | — | symmetric |
 | Z124 | 60° curve W0–SE0<br>60° curve E0–NW0 | 2× F(R190.5-60) | 0.0 mm | R190.5 | 2 | symmetric |
 | Z125 | 60° curve, 1 lane over W−2–NE+1<br>60° curve NE−1–W+1<br>60° curve, 1 lane over W−1–NE0 | 1× F(R165.5-60), 1× F(R165.5-60+S43.3), 1× F(R190.5-60+S43.3) | 0.0 mm | R165.5 | 3 | Z126 |
-| Z126 | 60° curve W−1–SE+1<br>60° curve, 1 lane over SE−1–W+2<br>60° curve, 1 lane over SE0–W+1 | 1× F(R165.5-60), 1× F(S43.3+R165.5-60), 1× F(S43.3+R190.5-60) | 0.0 mm | R165.5 | 3 | Z125 |
+| Z126 | 60° curve W−1–SE+1<br>60° curve, 1 lane over SE−1–W+2<br>60° curve, 1 lane over SE0–W+1 | 1× F(R165.5-60), 1× F(R190.5-60+S43.3), 1× F(S43.3+R165.5-60) | 0.0 mm | R165.5 | 3 | Z125 |
 | Z127 | straight W−2–E+2<br>60° curve, 1 lane over NW−2–E+1<br>60° curve, 1 lane over NW−1–E0 | 1× S220, 1× F(R165.5-60+S43.3), 1× F(R190.5-60+S43.3) | 0.0 mm | R165.5 | 2 | Z128 |
-| Z128 | straight W−2–E+2<br>60° curve, 1 lane over W−1–NE+2<br>60° curve, 1 lane over W0–NE+1 | 1× S220, 1× F(S43.3+R165.5-60), 1× F(S43.3+R190.5-60) | 0.0 mm | R165.5 | 2 | Z127 |
+| Z128 | straight W−2–E+2<br>60° curve, 1 lane over W−1–NE+2<br>60° curve, 1 lane over W0–NE+1 | 1× S220, 1× F(R190.5-60+S43.3), 1× F(S43.3+R165.5-60) | 0.0 mm | R165.5 | 2 | Z127 |
 | Z129 | 60° curve, 1 lane over W−2–NE+1<br>60° curve SW−1–E+1<br>60° curve, 1 lane over W−1–NE0 | 1× F(R165.5-60), 1× F(R165.5-60+S43.3), 1× F(R190.5-60+S43.3) | 0.0 mm | R165.5 | 3 | Z130 |
-| Z130 | 60° curve W−1–SE+1<br>60° curve, 1 lane over NW−1–E+2<br>60° curve, 1 lane over NW0–E+1 | 1× F(R165.5-60), 1× F(S43.3+R165.5-60), 1× F(S43.3+R190.5-60) | 0.0 mm | R165.5 | 3 | Z129 |
+| Z130 | 60° curve W−1–SE+1<br>60° curve, 1 lane over NW−1–E+2<br>60° curve, 1 lane over NW0–E+1 | 1× F(R165.5-60), 1× F(R190.5-60+S43.3), 1× F(S43.3+R165.5-60) | 0.0 mm | R165.5 | 3 | Z129 |
 | Z131 | 60° curve W−2–NE+2<br>60° curve NE−1–W+1<br>60° curve, 1 lane over W−1–NE0 | 1× F(R165.5-60), 1× F(R165.5-60+S43.3), 1× F(R240.5-60) | 0.0 mm | R165.5 | 3 | Z132 |
 | Z132 | 60° curve W−2–NE+2<br>60° curve NE−1–W+1<br>60° curve, 1 lane over W0–NE+1 | 1× F(R165.5-60), 1× F(R240.5-60), 1× F(S43.3+R165.5-60) | 0.0 mm | R165.5 | 3 | Z131 |
 | Z133 | 60° curve W−2–NE+2<br>60° curve SW−1–E+1<br>60° curve, 1 lane over W−1–NE0 | 1× F(R165.5-60), 1× F(R165.5-60+S43.3), 1× F(R240.5-60) | 0.0 mm | R165.5 | 3 | Z134 |
@@ -280,13 +280,13 @@ Stock track grey, printed curves blue.
 | Z177 | 60° curve W−1–SE+1<br>60° curve NW−1–E+1<br>60° curve W0–SE0 | 1× F(R165.5-60), 1× F(R190.5-60), 1× F(R215.5-60) | 0.0 mm | R165.5 | 3 | symmetric |
 | Z178 | straight W−2–E+2<br>60° curve, 1 lane over W−1–NE+2<br>60° curve NE0–W0 | 1× S220, 1× F(R190.5-60), 1× F(S43.3+R190.5-60) | 0.0 mm | R190.5 | 2 | Z179 |
 | Z179 | straight W−2–E+2<br>60° curve, 1 lane over NW−2–E+1<br>60° curve E0–NW0 | 1× S220, 1× F(R190.5-60), 1× F(R190.5-60+S43.3) | 0.0 mm | R190.5 | 2 | Z178 |
-| Z180 | straight W−2–E+2<br>60° curve NE−1–W+1<br>60° curve, 1 lane over W−1–NE+2 | 1× S220, 1× F(R165.5-60), 1× F(S43.3+R190.5-60) | 0.0 mm | R165.5 | 2 | Z181 |
+| Z180 | straight W−2–E+2<br>60° curve NE−1–W+1<br>60° curve, 1 lane over W−1–NE+2 | 1× S220, 1× F(R165.5-60), 1× F(R190.5-60+S43.3) | 0.0 mm | R165.5 | 2 | Z181 |
 | Z181 | straight W−2–E+2<br>60° curve, 1 lane over NW−2–E+1<br>60° curve E−1–NW+1 | 1× S220, 1× F(R165.5-60), 1× F(R190.5-60+S43.3) | 0.0 mm | R165.5 | 2 | Z180 |
-| Z182 | 60° curve W−1–SE+1<br>60° curve, 1 lane over SE−1–W+2<br>60° curve W0–SE0 | 1× F(R165.5-60), 1× F(R190.5-60), 1× F(S43.3+R190.5-60) | 0.0 mm | R165.5 | 3 | Z183 |
+| Z182 | 60° curve W−1–SE+1<br>60° curve, 1 lane over SE−1–W+2<br>60° curve W0–SE0 | 1× F(R165.5-60), 1× F(R190.5-60), 1× F(R190.5-60+S43.3) | 0.0 mm | R165.5 | 3 | Z183 |
 | Z183 | 60° curve, 1 lane over W−2–NE+1<br>60° curve NE−1–W+1<br>60° curve NE0–W0 | 1× F(R165.5-60), 1× F(R190.5-60), 1× F(R190.5-60+S43.3) | 0.0 mm | R165.5 | 3 | Z182 |
-| Z184 | 60° curve W−1–SE+1<br>60° curve, 1 lane over NW−1–E+2<br>60° curve E0–NW0 | 1× F(R165.5-60), 1× F(R190.5-60), 1× F(S43.3+R190.5-60) | 0.0 mm | R165.5 | 3 | Z185 |
+| Z184 | 60° curve W−1–SE+1<br>60° curve, 1 lane over NW−1–E+2<br>60° curve E0–NW0 | 1× F(R165.5-60), 1× F(R190.5-60), 1× F(R190.5-60+S43.3) | 0.0 mm | R165.5 | 3 | Z185 |
 | Z185 | 60° curve, 1 lane over W−2–NE+1<br>60° curve SW−1–E+1<br>60° curve NE0–W0 | 1× F(R165.5-60), 1× F(R190.5-60), 1× F(R190.5-60+S43.3) | 0.0 mm | R165.5 | 3 | Z184 |
-| Z186 | 60° curve W−1–SE+1<br>60° curve E−1–NW+1<br>60° curve, 1 lane over NW−1–E+2 | 2× F(R165.5-60), 1× F(S43.3+R190.5-60) | 0.0 mm | R165.5 | 3 | Z187 |
+| Z186 | 60° curve W−1–SE+1<br>60° curve E−1–NW+1<br>60° curve, 1 lane over NW−1–E+2 | 2× F(R165.5-60), 1× F(R190.5-60+S43.3) | 0.0 mm | R165.5 | 3 | Z187 |
 | Z187 | 60° curve, 1 lane over W−2–NE+1<br>60° curve NE−1–W+1<br>60° curve SW−1–E+1 | 2× F(R165.5-60), 1× F(R190.5-60+S43.3) | 0.0 mm | R165.5 | 3 | Z186 |
 | Z188 | S-curve, 1 lane W−2–E+1<br>S-curve, 1 lane W−1–E0<br>60° curve NE0–W0 | 4× R490-13, 1× F(R190.5-60) | 0.5 mm | R190.5 | 1 | Z189 |
 | Z189 | S-curve, 1 lane W−1–E+2<br>S-curve, 1 lane W0–E+1<br>60° curve E0–NW0 | 4× R490-13, 1× F(R190.5-60) | 0.5 mm | R190.5 | 1 | Z188 |
@@ -388,9 +388,9 @@ Stock track grey, printed curves blue.
 | Z285 | 60° curve W−2–NE+2<br>60° curve SW−1–E+1<br>60° curve NE0–W0 | 1× F(R165.5-60), 1× F(R190.5-60), 1× F(R240.5-60) | 0.0 mm | R165.5 | 3 | symmetric |
 | Z286 | straight W−2–E+2<br>straight E−2–W+2<br>straight W0–E0 | 3× S220 | 0.0 mm | — | — | symmetric |
 | Z287 | straight W−2–E+2<br>60° curve, 1 lane over NW−2–E+1<br>60° curve E−1–NW+1<br>60° curve, 1 lane over NW−1–E0 | 1× S220, 1× F(R165.5-60), 1× F(R165.5-60+S43.3), 1× F(R190.5-60+S43.3) | 0.0 mm | R165.5 | 3 | Z288 |
-| Z288 | straight W−2–E+2<br>60° curve NE−1–W+1<br>60° curve, 1 lane over W−1–NE+2<br>60° curve, 1 lane over W0–NE+1 | 1× S220, 1× F(R165.5-60), 1× F(S43.3+R165.5-60), 1× F(S43.3+R190.5-60) | 0.0 mm | R165.5 | 3 | Z287 |
+| Z288 | straight W−2–E+2<br>60° curve NE−1–W+1<br>60° curve, 1 lane over W−1–NE+2<br>60° curve, 1 lane over W0–NE+1 | 1× S220, 1× F(R165.5-60), 1× F(R190.5-60+S43.3), 1× F(S43.3+R165.5-60) | 0.0 mm | R165.5 | 3 | Z287 |
 | Z289 | 60° curve, 1 lane over W−2–NE+1<br>60° curve NE−1–W+1<br>60° curve SW−1–E+1<br>60° curve, 1 lane over W−1–NE0 | 2× F(R165.5-60), 1× F(R165.5-60+S43.3), 1× F(R190.5-60+S43.3) | 0.0 mm | R165.5 | 4 | Z290 |
-| Z290 | 60° curve W−1–SE+1<br>60° curve E−1–NW+1<br>60° curve, 1 lane over NW−1–E+2<br>60° curve, 1 lane over NW0–E+1 | 2× F(R165.5-60), 1× F(S43.3+R165.5-60), 1× F(S43.3+R190.5-60) | 0.0 mm | R165.5 | 4 | Z289 |
+| Z290 | 60° curve W−1–SE+1<br>60° curve E−1–NW+1<br>60° curve, 1 lane over NW−1–E+2<br>60° curve, 1 lane over NW0–E+1 | 2× F(R165.5-60), 1× F(R190.5-60+S43.3), 1× F(S43.3+R165.5-60) | 0.0 mm | R165.5 | 4 | Z289 |
 | Z291 | 60° curve W−2–NE+2<br>60° curve NE−1–W+1<br>60° curve SW−1–E+1<br>60° curve, 1 lane over W−1–NE0 | 2× F(R165.5-60), 1× F(R165.5-60+S43.3), 1× F(R240.5-60) | 0.0 mm | R165.5 | 4 | Z292 |
 | Z292 | 60° curve W−2–NE+2<br>60° curve NE−1–W+1<br>60° curve SW−1–E+1<br>60° curve, 1 lane over W0–NE+1 | 2× F(R165.5-60), 1× F(R240.5-60), 1× F(S43.3+R165.5-60) | 0.0 mm | R165.5 | 4 | Z291 |
 | Z293 | straight W−2–E+2<br>straight W−1–E+1<br>60° curve E−1–NW+1<br>60° curve, 1 lane over NW−1–E0 | 2× S220, 1× F(R165.5-60), 1× F(R165.5-60+S43.3) | 0.0 mm | R165.5 | 2 | Z294 |
@@ -411,7 +411,7 @@ Stock track grey, printed curves blue.
 | Z308 | 60° curve W−1–SE+1<br>60° curve E−1–NW+1<br>60° curve NW−1–E+1<br>60° curve E0–NW0 | 2× F(R165.5-60), 1× F(R190.5-60), 1× F(R215.5-60) | 0.0 mm | R165.5 | 4 | symmetric |
 | Z309 | 60° curve W−1–SE+1<br>60° curve NW−1–E+1<br>60° curve W0–SE0<br>60° curve E0–NW0 | 1× F(R165.5-60), 2× F(R190.5-60), 1× F(R215.5-60) | 0.0 mm | R165.5 | 4 | symmetric |
 | Z310 | 60° curve W−1–SE+1<br>60° curve E−1–NW+1<br>60° curve NW−1–E+1<br>60° curve W0–SE0 | 2× F(R165.5-60), 1× F(R190.5-60), 1× F(R215.5-60) | 0.0 mm | R165.5 | 4 | symmetric |
-| Z311 | straight W−2–E+2<br>60° curve NE−1–W+1<br>60° curve, 1 lane over W−1–NE+2<br>60° curve NE0–W0 | 1× S220, 1× F(R165.5-60), 1× F(R190.5-60), 1× F(S43.3+R190.5-60) | 0.0 mm | R165.5 | 3 | Z312 |
+| Z311 | straight W−2–E+2<br>60° curve NE−1–W+1<br>60° curve, 1 lane over W−1–NE+2<br>60° curve NE0–W0 | 1× S220, 1× F(R165.5-60), 1× F(R190.5-60), 1× F(R190.5-60+S43.3) | 0.0 mm | R165.5 | 3 | Z312 |
 | Z312 | straight W−2–E+2<br>60° curve, 1 lane over NW−2–E+1<br>60° curve E−1–NW+1<br>60° curve E0–NW0 | 1× S220, 1× F(R165.5-60), 1× F(R190.5-60), 1× F(R190.5-60+S43.3) | 0.0 mm | R165.5 | 3 | Z311 |
 | Z313 | 60° curve W−1–SE+1<br>60° curve E−1–NW+1<br>60° curve, 1 lane over NW−1–E+2<br>60° curve E0–NW0 | 2× F(R165.5-60), 1× F(R190.5-60), 1× F(S43.3+R190.5-60) | 0.0 mm | R165.5 | 4 | Z314 |
 | Z314 | 60° curve, 1 lane over W−2–NE+1<br>60° curve NE−1–W+1<br>60° curve SW−1–E+1<br>60° curve NE0–W0 | 2× F(R165.5-60), 1× F(R190.5-60), 1× F(R190.5-60+S43.3) | 0.0 mm | R165.5 | 4 | Z313 |
@@ -959,8 +959,8 @@ Stock track grey, printed curves blue.
 | F(R165.5-60+S43.3) | 216.6 mm | 53 |
 | F(S43.3+R165.5-60) | 216.6 mm | 53 |
 | F(R215.5-60) | 225.7 mm | 48 |
-| F(R190.5-60+S43.3) | 242.8 mm | 18 |
-| F(S43.3+R190.5-60) | 242.8 mm | 18 |
+| F(R190.5-60+S43.3) | 242.8 mm | 33 |
+| F(S43.3+R190.5-60) | 242.8 mm | 3 |
 | F(R240.5-60) | 251.9 mm | 24 |
 
 ## Pieces

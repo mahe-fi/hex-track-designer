@@ -73,10 +73,10 @@ function poseAfter(t: Track, start: Pose, n: number): Pose {
 function tileSvg(hex: string, t: Tile): string {
   const beds: string[] = [];
   const flex: string[] = [];
-  t.placements.forEach((pl, i) => {
-    for (const tr of t.chosen[i].tracks) {
+  t.chosen.forEach((conn, i) => {
+    for (const tr of conn.tracks) {
       if (!tr.segs.length) continue;
-      const start = rotatePose(tr.start, deg(60 * pl.rotation));
+      const start = rotatePose(tr.start, deg(60 * t.rotations[i]));
       beds.push(routePath(start, tr.segs));
       for (const [from, to] of tr.flex ?? []) flex.push(routePath(poseAfter(tr, start, from), tr.segs.slice(from, to)));
     }

@@ -11,6 +11,8 @@ import type { Rules } from './search';
 
 interface Variant {
   conn: Connection;
+  /** Sixths of a turn the connection is turned by to sit on the placement's ports. */
+  rotation: number;
   points: Point[];
 }
 
@@ -19,7 +21,6 @@ export interface Placement {
   kind: string;
   family: Family;
   ports: Port[];
-  rotation: number;
   key: string;
   variants: Variant[];
 }
@@ -28,8 +29,9 @@ export interface Tile {
   key: string;
   mirrorKey: string;
   placements: Placement[];
-  /** Chosen variant per placement (same order). */
+  /** Chosen variant per placement (same order), and the sixths of a turn it is turned by. */
   chosen: Connection[];
+  rotations: number[];
   pieces: Pieces;
   error: number;
   minRadius: number;
@@ -47,7 +49,11 @@ export function tileKey(items: { kind: string; ports: Port[] }[]): { key: string
   return sharedTileKey(items, mirrorKind);
 }
 
-/** Every connection topology in all six rotations (rotations that give the same ports are merged). */
+/**
+ * Every connection topology in all six rotations. Rotations that give the same ports are merged, with the variants of
+ * each: a track searched from each of its ends gives two topologies that turn into each other, and their variants
+ * differ (a padding straight at one end or the other), so keeping only one end's would lose mirror images.
+ */
 export function placements(conns: Connection[], variantsPerTopology = 3): Placement[] {
   const byTopo = new Map<string, Connection[]>();
   for (const c of conns) {
@@ -61,15 +67,14 @@ export function placements(conns: Connection[], variantsPerTopology = 3): Placem
     for (let r = 0; r < 6; r++) {
       const ports = best[0].ports.map((p) => rotPort(p, r));
       const key = topologyKey(best[0].kind, ports);
-      if (out.has(key)) continue;
-      out.set(key, {
-        kind: best[0].kind,
-        family: best[0].family,
-        ports,
-        rotation: r,
-        key,
-        variants: best.map((conn, i) => ({ conn, points: base[i].map((p) => rotatePoint(p, deg(60 * r))) })),
-      });
+      const variants = best.map((conn, i) => ({ conn, rotation: r, points: base[i].map((p) => rotatePoint(p, deg(60 * r))) }));
+      const existing = out.get(key);
+      if (existing) {
+        // Another group already reached these ports at an earlier rotation; this rotation of this group adds its variants.
+        if (!existing.variants.some((v) => best.includes(v.conn))) existing.variants.push(...variants);
+        continue;
+      }
+      out.set(key, { kind: best[0].kind, family: best[0].family, ports, key, variants });
     }
   }
   return [...out.values()];
@@ -126,11 +131,13 @@ export function combine(all: Placement[], rules: Rules, maxConnections: number):
     const existing = tiles.get(key);
     if (existing && existing.score <= bestScore) return true;
     const chosen = members.map((m, i) => all[m].variants[choice[i]].conn);
+    const rotations = members.map((m, i) => all[m].variants[choice[i]].rotation);
     tiles.set(key, {
       key,
       mirrorKey,
       placements: items,
       chosen,
+      rotations,
       pieces: addPieces(...chosen.map((c) => c.pieces)),
       error: Math.max(...chosen.map((c) => c.error)),
       minRadius: Math.min(...chosen.map((c) => c.minRadius)),
