@@ -180,7 +180,7 @@ can't keep 22 mm clear of. None of them is in the study's list or the proposed f
 - **A first catalog** like HEX TRAK's, from the three-lane file: Z002 straight, Z001 off-centre straight, Z007 curve,
   Z009 and Z022 double curves, Z027 triple curve, Z054/Z055 S-track, Z116–Z119 turnouts, Z124/Z125 turnout and curve,
   Z013 opposite-corner curves, Z052/Z053 lane-change curves, Z138/Z139 facing turnouts and Z150 double crossover.
-  Which tiles to take is your call.
+  Which tiles to take is the owner's call.
 - **Settle before Z.4:** the minimum radius (R165.5 or R190.5), and the double crossover's track spacing.
 - ✔ Taken 2026-11-01: the catalog above is in the app (milestone Z.4), with R165.5 kept until the test fit and the
   double crossover's spacing taken as 25 mm; widened the same day to 53 tiles with KATO's kinds of combination (Z.5,

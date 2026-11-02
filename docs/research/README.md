@@ -22,7 +22,7 @@ Which HEX TRAK tiles can be built from the KATO Unitrack lineup, instead of rely
 
 ## Restrictions
 
-These are the phase 1 rules, including the user's decisions while the research ran:
+These are the phase 1 rules, including the owner's decisions while the research ran:
 
 - **No variable-length track.** The S78S expansion track (20-050, 78–108 mm) isn't used; tiles use fixed pieces only.
 - **No compact curves as plain track.** R150-45 (20-174) and R117-45 (20-176) are left out as too tight. R183-45 (20-172) waits for
@@ -65,7 +65,7 @@ These are the phase 1 rules, including the user's decisions while the research r
 
 - **Add groups A and B** (20 tiles). They use standard pieces with curves of R216 or larger, fit as well as the existing catalog, and
   give the most layout freedom: lane changes, curves on both sides of a hex, and turnouts on any lane.
-- **Groups C and D are your call.**
+- **Groups C and D are the owner's call.**
   - C: 16 tiles. The #6 turnout is a new piece for HEX TRAK, and its 2.3 mm fit should be checked on real track first.
   - D: 10 tiles. They're near the fit limit and use the tight compact turnout.
 - **New primitives needed:**

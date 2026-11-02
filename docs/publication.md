@@ -16,8 +16,8 @@ the site's front page, the app sits under `/app/`, and the customizer joins late
 | GitHub Pages | not enabled |
 | Dependabot | 9 alerts on `main` (2 critical, 1 high, 6 moderate), reported on push |
 | Branches on GitHub | 14, most of them merged |
-| Commit author | the owner's personal address on every commit of the owner's (638) |
-| Third-party documents | none on GitHub. The HEX TRAK deck PDF was removed from the history on 2026-10-31 (linked instead). It survives locally in the `cad-freecad-models` branch of the Windows worktree and in an old agent checkpoint ref; the other stale local branches that held it were deleted on 2026-11-01 |
+| Commit author | the owner's personal email address on every commit of the owner's (638) |
+| Third-party documents | none; they are linked, not committed |
 | Machine-specific paths in docs | removed on 2026-11-01 (README has a Tools and a WSL section instead) |
 
 ## Decisions (2026-11-02)
@@ -64,9 +64,6 @@ Everything reachable on GitHub becomes public, on every branch, so the history i
 
 - **Branches on GitHub:** delete the merged ones. Decide for each unmerged one (`cad-freecad-models`, `docs-sources`,
   `rename-designer`) whether it goes public as it is, gets merged first, or is deleted.
-- **Local refs that still hold the deck PDF:** reset the Windows worktree's `cad-freecad-models` to
-  `origin/cad-freecad-models` (the only difference is the PDF; check the worktree has no uncommitted work first), and
-  delete the old agent checkpoint ref. Neither is on GitHub, but neither should ever be pushed.
 - **Commit email:** keep the owner's personal address in the history, or rewrite the history once to GitHub's noreply
   address. Rewriting means a one-time force-push of every branch, an explicit exception to the rule in AGENTS.md, and must
   happen before going public; afterwards it can't be taken back. From now on, commit with whichever address is chosen.
@@ -124,17 +121,27 @@ dependencies and the build.
 
 ### 6.5 Documentation for outside readers
 
-- **README:** what the app is (with a screenshot), credit to HEX TRAK's creators as agreed in 6.1, the trademark
-  disclaimer, how to run it, the licences, privacy, and the contribution policy.
+✔ Done 2026-11-02, apart from the credit's wording (6.1) and the GitHub settings (6.8).
+
+- **README** ✔: what the app is, with a screenshot and links to the site and the designer; what it does; privacy; the
+  credit (first wording, as on the site, until 6.1); contributing, licences, trademarks; then development. The note on
+  the app's old name is gone: no one outside has used it.
 - **Contribution policy** ✔ (2026-11-02): `CONTRIBUTING.md`: issues and pull requests welcome, pull requests follow
   AGENTS.md and pass the checks; linked from the README and the Reporting a problem page.
 - **Reporting problems** ✔ (2026-11-02): an issue form (`.github/ISSUE_TEMPLATE/bug_report.yml`) that asks for the
   exported layout file, a Reporting a problem page on the site, and a link to it from the About dialog. Security
   problems go to private reporting (`config.yml` links there). Needs issues turned on (6.8).
-- **Review every document** (`docs/`, AGENTS.md, CLAUDE.md, the CAD branch's `.claude/` and `.agents/`) for anything
+- **Review every document** ✔ (`docs/`, AGENTS.md, CLAUDE.md, the CAD branch's `.claude/` and `.agents/`) for anything
   written only for the owner or an agent that reads oddly in public, personal details, and links to private places.
-  AGENTS.md and CLAUDE.md stay: they describe how the project is developed.
-- **On GitHub:** the repository description, topics and homepage URL.
+  AGENTS.md and CLAUDE.md stay: they describe how the project is developed. Found and changed: decisions addressed to
+  "you" now name the owner; the commit email is no longer spelled out here; a personal
+  byline in the customizer plan. Nothing else personal or private; the CAD branch's agent files are fine as they are.
+  The commit email is still in the history: 6.2 decides.
+- **On GitHub** (the owner sets them in 6.8):
+  - *Description:* Plan HEX TRAK model railway layouts in your browser, and get the parts list to build them.
+  - *Website:* `https://mahe-fi.github.io/hex-trak-designer/`
+  - *Topics:* `model-railway`, `model-railroad`, `hex-trak`, `n-scale`, `z-scale`, `kato-unitrack`, `rokuhan`,
+    `layout-planner`, `3d-printing`.
 
 ### 6.6 GitHub Pages site
 
@@ -182,7 +189,8 @@ An agent prepares this list as a checklist; the owner works through it.
 2. Secret scanning with push protection, Dependabot alerts and security updates, private vulnerability reporting, and
    CodeQL default setup or the workflow from 6.4.
 3. Actions: the default `GITHUB_TOKEN` read-only, approval needed before workflows from forks run.
-4. Features: issues on or off as the contribution policy says; wiki and projects off.
+4. Features: issues on (the contribution policy welcomes them); wiki and projects off. The description, website and
+   topics from 6.5.
 5. Make the repository public, then enable GitHub Pages with GitHub Actions as the source; the workflow from 6.6
    deploys the site.
 6. After going public: open the repository and the site (app and documentation) while logged out, check that only the intended branches are
