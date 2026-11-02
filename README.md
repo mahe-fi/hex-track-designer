@@ -12,6 +12,21 @@ The app was called **HEX TRAK Planner** (repository `mahe-fi/hex-trak-planner`) 
 docs use that name, and layouts autosaved before the rename (localStorage key `hex-trak-planner/layout`) don't load
 anymore; export them as files first.
 
+## Licences
+
+- **Code** (everything not listed below): MIT, see [LICENSE](LICENSE). © 2026 Markus Heikkilä.
+- **Printable models:** [`models/`](models/) and the templates and guides in [`test-fit/`](test-fit/) are under
+  [CC BY-NC-SA 4.0](models/LICENSE) (attribution, non-commercial, share alike). © 2026 Markus Heikkilä.
+- **Third-party code:** the built app includes open-source packages (React, zustand, jsPDF and their dependencies). The
+  build writes their notices to `third-party-notices.txt` beside the app, linked from its About dialog, and fails if a
+  bundled package's licence isn't on the allowlist in [`scripts/thirdPartyNotices.ts`](scripts/thirdPartyNotices.ts).
+
+## Trademarks
+
+HEX TRAK, KATO, Unitrack, Rokuhan and Märklin are their owners' names. This project is not affiliated with any of
+them. Piece dimensions are facts taken from their published catalogs; their documents are linked, not copied (see
+[`docs/background/README.md`](docs/background/README.md)).
+
 ## Development
 
 ### Tools
