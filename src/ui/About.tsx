@@ -44,7 +44,8 @@ export function About() {
           <h2 id="about-title">HEX TRAK Designer</h2>
           <p>A free, open-source planner for HEX TRAK layouts: place the hexagonal tiles, build levels and ramps, and get the list of track pieces and printed parts to buy or make.</p>
           <p>
-            <a href={DOCS}>Documentation</a>: the track systems, building the tiles and using the designer.
+            <a href={DOCS}>Documentation</a>: the track systems, building the tiles and using the designer.{' '}
+            <a href={`${DOCS}report.html`}>Report a problem</a>, with the exported layout attached.
           </p>
           <p>
             HEX TRAK was originated by Justin (TableTopRailroad) and developed with{' '}

@@ -126,8 +126,11 @@ dependencies and the build.
 
 - **README:** what the app is (with a screenshot), credit to HEX TRAK's creators as agreed in 6.1, the trademark
   disclaimer, how to run it, the licences, privacy, and the contribution policy.
-- **Contribution policy:** a `CONTRIBUTING.md`, or a line saying contributions aren't taken (for now). Issue templates if
-  issues are open.
+- **Contribution policy** ✔ (2026-11-02): `CONTRIBUTING.md`: issues and pull requests welcome, pull requests follow
+  AGENTS.md and pass the checks; linked from the README and the Reporting a problem page.
+- **Reporting problems** ✔ (2026-11-02): an issue form (`.github/ISSUE_TEMPLATE/bug_report.yml`) that asks for the
+  exported layout file, a Reporting a problem page on the site, and a link to it from the About dialog. Security
+  problems go to private reporting (`config.yml` links there). Needs issues turned on (6.8).
 - **Review every document** (`docs/`, AGENTS.md, CLAUDE.md, the CAD branch's `.claude/` and `.agents/`) for anything
   written only for the owner or an agent that reads oddly in public, personal details, and links to private places.
   AGENTS.md and CLAUDE.md stay: they describe how the project is developed.
@@ -183,7 +186,9 @@ An agent prepares this list as a checklist; the owner works through it.
 5. Make the repository public, then enable GitHub Pages with GitHub Actions as the source; the workflow from 6.6
    deploys the site.
 6. After going public: open the repository and the site (app and documentation) while logged out, check that only the intended branches are
-   visible, and read the secret scanning results.
+   visible, and read the secret scanning results. Check that the Security tab offers **Report a vulnerability** and that
+   **New issue** offers the Report a problem form and the Security problem link: both are missing until the repository is
+   public and private vulnerability reporting is on.
 
 Done when the repository is public, the site is live with the app and the documentation, the checklist is complete,
 and the HEX TRAK credit is as agreed in 6.1.

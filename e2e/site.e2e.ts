@@ -32,3 +32,11 @@ test('opens the example layout from the front page in the designer', async ({ pa
   await expect(page.locator('.status-open')).toHaveCount(0);
   await expect(page.locator('.status-mismatch')).toHaveCount(0);
 });
+
+test('leads from the About dialog to the page on reporting a problem, and on to the issue form', async ({ page }) => {
+  await page.goto('./');
+  await page.getByRole('button', { name: 'About' }).click();
+  await page.getByRole('link', { name: 'Report a problem' }).click();
+  await expect(page.getByRole('heading', { name: 'Reporting a problem', level: 1 })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Open an issue' })).toHaveAttribute('href', /\/issues\/new\?template=bug_report\.yml$/);
+});

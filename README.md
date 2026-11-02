@@ -12,6 +12,11 @@ The app was called **HEX TRAK Planner** (repository `mahe-fi/hex-trak-planner`) 
 docs use that name, and layouts autosaved before the rename (localStorage key `hex-trak-planner/layout`) don't load
 anymore; export them as files first.
 
+## Contributing
+
+Issues and pull requests are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md). To report a problem, open an issue and
+attach the exported layout that shows it.
+
 ## Licences
 
 - **Code** (everything not listed below): MIT, see [LICENSE](LICENSE). © 2026 Markus Heikkilä.
