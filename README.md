@@ -81,5 +81,6 @@ pnpm build          # typecheck + production build of the app
 pnpm build:site     # the GitHub Pages site in dist: documentation pages at the root, the app in app/
 pnpm preview:site   # serve it at http://localhost:4173/hex-trak-designer/
 pnpm docs:dev       # dev server for the documentation pages (site/)
+node scripts/site-screenshots.mjs  # the front page's screenshots of the example layout (site/public/)
 pnpm lint
 ```

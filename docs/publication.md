@@ -5,8 +5,7 @@ with. This is phase 6 of [`PLAN.md`](PLAN.md); it comes before the OpenSCAD cust
 the same site.
 
 **The site's focus from the start: the designer app and documentation of the track systems.** The documentation is
-the site's front page, the app sits under `/app/`, and the customizer joins later under its own path (6.7 moves them
-there; 6.6 built the frame with the app at the root).
+the site's front page, the app sits under `/app/`, and the customizer joins later under its own path.
 
 ## Where things stand (2026-11-01)
 
@@ -139,51 +138,38 @@ dependencies and the build.
 ✔ Done 2026-11-02: the site's frame, ready to go live the moment the repository is public (Pages needs a public
 repository on the current plan).
 
-- **Layout of the site** at `https://mahe-fi.github.io/hex-trak-designer/`:
-  - `/` the designer app, as it runs today;
-  - `/docs/` the documentation pages (VitePress, sources in `site/`), a home page for now; 6.7 writes the content. The
-    pages sit directly in `docs/`, without subfolders, because their link back to the app is the relative `../`;
+- **Layout of the site** at `https://mahe-fi.github.io/hex-trak-designer/` (since 6.7):
+  - `/` the documentation pages (VitePress, sources in `site/`), the front page;
+  - `/app/` the designer app;
   - later `/models/` for the OpenSCAD customizer (phase 7), which the customizer plan had at the root.
-  6.7 swaps the first two: the documentation becomes the front page and the app moves to `/app/`.
-- **Build:** `pnpm build:site` builds the app with `SITE_BASE=/hex-trak-designer/` (Vite's `base`) and the documentation
-  pages into `dist/docs`. `.github/workflows/pages.yml` runs it when CI has passed on `main`, on the commit CI checked,
+- **Build:** `pnpm build:site` builds the documentation pages into `dist` and then the app, with Vite's `base` set to
+  `/hex-trak-designer/app/`, into `dist/app` (VitePress empties `dist`, so it goes first). `pnpm preview:site` serves
+  the whole of `dist` under the site path. `.github/workflows/pages.yml` runs it when CI has passed on `main`, on the commit CI checked,
   and deploys `dist` with `actions/deploy-pages` (pinned actions, `pages: write` only in the deploy job). It is skipped
   while the repository is private; it can also be started by hand.
 - **Links between them:** the app's About dialog links to the documentation and the notices; the documentation's header
-  and home page link back to the app ("Open the designer"), and its footer to its own notices
-  (`docs/third-party-notices.txt`, for Vue and VitePress) and the licences.
-- **Checks:** `pnpm test:e2e:built` (in CI) builds the whole site and runs every browser test against it under
-  `/hex-trak-designer/`, so a wrong `base` or a broken asset path fails CI, not the live site. One test follows the
-  links from the app to the documentation and back.
+  and front page link to the app ("Open the designer", through the site base, so pages may sit in subfolders), and its
+  footer to its own notices (`third-party-notices.txt` at the site root, for Vue and VitePress) and the licences.
+- **Checks:** `pnpm test:e2e:built` (in CI) builds the whole site and runs every browser test against it, the app's
+  under `/hex-trak-designer/app/`, so a wrong `base` or a broken asset path fails CI, not the live site. Tests follow the
+  links from the app to the documentation and back, and open the documentation pages (`e2e/site.e2e.ts`).
 - **Not covered by the Content Security Policy:** the documentation pages. VitePress puts inline scripts in every page,
   and the pages show only our own text, so the policy stays on the app, where layout files come in.
 
 ### 6.7 Site content: documenting the track systems
 
-Documentation for people building layouts, not for developers. It draws on what `docs/` already holds (written for
-planning), rewritten for that reader.
+✔ Done 2026-11-02, apart from the credit's wording, which waits for 6.1. Documentation for people building layouts, not
+for developers: short pages that describe things as they are, with no design history (that stays in `docs/`).
 
-- **What HEX TRAK is**, with the credit and links agreed in 6.1, and how the designer helps.
-- **Each track system the app supports:** KATO N first; Rokuhan Z once it is in the app. For each: hex size, lanes,
-  tracks and curves, the tile catalog with pictures, the parts list and packs, what is stock track and what is printed.
-- **Building the tiles:** the printed parts (tile, ramp spacers, level supports, curve guides) from
-  [`tile-design.md`](tile-design.md) and [`multi-level.md`](multi-level.md), with links to the models once phase 7 exists.
-- **Using the designer:** placing, levels and ramps, the parts list, PDF export, saving and importing layouts.
-- **Format:** Markdown in the repository, built into static pages by the Pages workflow. Which tool builds them is
-  decided in this milestone; keep it small and in the same Vite and pnpm setup. Pictures are generated from the app's
-  own code where possible (as the research galleries are), so they stay right when the catalog changes.
-- **The documentation becomes the front page** (decided 2026-11-02): the pages move from `/docs/` to the site root and
-  the app from the root to `/app/`, so `https://mahe-fi.github.io/hex-trak-designer/` opens on what HEX TRAK is, with
-  the designer one click away. What changes:
-  - the app is built with `base` `<site>/app/` into `dist/app`, the pages with `base` `<site>/` into `dist`, the pages
-    first (each build empties its own output folder);
-  - the links: "Open the designer" goes to `/app/` through the site base (VitePress's `withBase`, not a relative
-    `../`), the About dialog's "Documentation" to the site root, and the footer's notices link through the base too, so
-    the pages can have subfolders (`kato-n/`, `building/`…);
-  - a `pnpm preview:site` script that serves the whole of `dist` under the site path, used by `pnpm test:e2e:built`,
-    whose app tests then start from `/app/`;
-  - the e2e test of the links, the layout described in 6.6, the README.
-- **Done when** a builder who has never seen the repository can learn the system and start a layout from the site.
+- **Pages** (`site/`): the front page (what the designer does, a screenshot, links to the designer and the guide), What
+  HEX TRAK is (with the credit), KATO N, Rokuhan Z, Building the tiles, Using the designer.
+- **The documentation is the front page** and the app sits under `/app/` (see 6.6).
+- **Generated from the app's code,** so the pages follow the catalog: each track system's figures and its tile catalog
+  (a picture and the pieces of every tile, grouped as in the palette) come from `src/site/catalog.ts`, through VitePress
+  data loaders (`site/data/`) when the site is built.
+- **Example layout:** `site/public/examples/two-level-oval.json`, a KATO N oval on both levels, offered for download on
+  the front page; a unit test checks it opens cleanly with every end joined and its ramps within the grade limit. The
+  front page's screenshots of it (light and dark) are made by `node scripts/site-screenshots.mjs`.
 
 ### 6.8 Repository settings and going public (owner)
 

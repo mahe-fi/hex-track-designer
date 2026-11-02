@@ -1,0 +1,36 @@
+/* The tile pictures (src/site/catalog.ts), in the app's colours (src/index.css), light and dark. */
+:root {
+  --tile-hex: #fbfaf6;
+  --tile-edge: #39424b;
+  --tile-bed: #454b52;
+  --tile-rail: #aeb5bd;
+  --tile-flex-bed: #2b8a7e;
+  --tile-flex-rail: #a8d8cf;
+  --tile-joint: #1d2228;
+}
+.dark {
+  --tile-hex: #2f3740;
+  --tile-edge: #5d6874;
+  --tile-bed: #7d8792;
+  --tile-rail: #d0d6dc;
+  --tile-flex-bed: #3f9e91;
+  --tile-flex-rail: #c3ebe4;
+  --tile-joint: #e6ebf0;
+}
+.tile-picture svg { width: 100%; height: auto; display: block; }
+.tile-picture .hex { fill: var(--tile-hex); stroke: var(--tile-edge); stroke-width: 2; }
+.tile-picture .bed { fill: none; stroke: var(--tile-bed); }
+.tile-picture .bed.flex { stroke: var(--tile-flex-bed); }
+.tile-picture .rail { fill: none; stroke: var(--tile-rail); }
+.tile-picture .rail.flex { stroke: var(--tile-flex-rail); }
+.tile-picture .joint { fill: none; stroke: var(--tile-joint); stroke-width: 1.5; }
+.tile-picture .label { font: bold 22px sans-serif; fill: var(--tile-joint); text-anchor: middle; }
+
+/* A screenshot in light and dark mode: only the one for the current mode shows. */
+.dark .light-only, html:not(.dark) .dark-only { display: none; }
+.screenshot { border: 1px solid var(--vp-c-divider); border-radius: 8px; }
+
+/* The front page's screenshot, below the hero. */
+.front-screenshot { max-width: 1152px; margin: 0 auto; padding: 0 24px 48px; }
+.front-screenshot img { width: 100%; height: auto; }
+.front-screenshot p, .front-screenshot + p { margin-top: 12px; color: var(--vp-c-text-2); font-size: 14px; }

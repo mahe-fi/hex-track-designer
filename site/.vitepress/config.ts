@@ -8,6 +8,10 @@
 import { defineConfig } from 'vitepress';
 import { thirdPartyNotices } from '../../scripts/thirdPartyNotices';
 
+// The data loaders (site/data/) import the app's own modules, written for Vite's bundler rather than Node's module rules
+// that Vite's newer config loader warns about. They load fine; keep the warnings out of the build's output.
+process.env.VITE_CONFIG_NATIVE_IGNORE_WARNING ??= 'true';
+
 /** The site's path, as for the app (vite.config.ts): /hex-trak-designer/ on GitHub Pages, / otherwise. */
 const siteBase = process.env.SITE_BASE ?? '/';
 
@@ -23,6 +27,14 @@ export default defineConfig({
   themeConfig: {
     // The app is outside VitePress: _self makes it a full page load rather than a route inside the pages.
     nav: [{ text: 'Open the designer', link: '/app/', target: '_self' }],
+    sidebar: [
+      { text: 'What HEX TRAK is', link: '/hex-trak' },
+      { text: 'KATO N', link: '/kato-n' },
+      { text: 'Rokuhan Z', link: '/rokuhan-z' },
+      { text: 'Building the tiles', link: '/building' },
+      { text: 'Using the designer', link: '/designer' },
+    ],
+    outline: [2, 3],
     socialLinks: [{ icon: 'github', link: 'https://github.com/mahe-fi/hex-trak-designer' }],
     footer: {
       message:

@@ -460,9 +460,10 @@ GitHub Pages. The plan, with where things stand and who does what, is [`publicat
 - **6.4 Security review and hardening:** ✔ Done 2026-11-02: untrusted layout files, no unsafe HTML, a Content Security Policy, dependency
   alerts, workflow permissions, CodeQL, `SECURITY.md`.
 - **6.5 Documentation for outside readers:** README, contribution policy, a review of every document.
-- **6.6 GitHub Pages site:** ✔ Done 2026-11-02: the designer app at the site root, documentation beside it, deployed from `main`.
-- **6.7 Site content:** documentation of the track systems for builders: HEX TRAK, KATO N (Rokuhan Z later), building the
-  tiles, using the designer. The documentation becomes the site's front page and the app moves to `/app/`.
+- **6.6 GitHub Pages site:** ✔ Done 2026-11-02: the documentation pages and the designer app, deployed from `main`.
+- **6.7 Site content:** ✔ Done 2026-11-02 (the credit's wording waits for 6.1): documentation for builders, the site's
+  front page, with the designer under `/app/`: HEX TRAK, KATO N, Rokuhan Z, building the tiles, using the designer; the
+  tile catalogs are generated from the app's data.
 - **6.8 Repository settings and going public:** the owner's checklist; the site goes live with it.
 
 The site's focus from the start is the designer app and the documentation of the systems; the customizer (phase 7)
