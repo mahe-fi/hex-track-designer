@@ -11,5 +11,8 @@ Problems are tracked as issues on GitHub. You need a free GitHub account to open
 
 The layout file holds only the layout: its tiles, ramps, name and settings. Nothing else from your browser goes with it.
 
+Want to fix it yourself? Pull requests are welcome too: see
+[CONTRIBUTING.md](https://github.com/mahe-fi/hex-trak-designer/blob/main/CONTRIBUTING.md).
+
 Security problems are the exception: report them privately, as
 [SECURITY.md](https://github.com/mahe-fi/hex-trak-designer/blob/main/SECURITY.md) describes.
