@@ -185,7 +185,9 @@ An agent prepares this list as a checklist; the owner works through it.
 5. Make the repository public, then enable GitHub Pages with GitHub Actions as the source; the workflow from 6.6
    deploys the site.
 6. After going public: open the repository and the site (app and documentation) while logged out, check that only the intended branches are
-   visible, and read the secret scanning results.
+   visible, and read the secret scanning results. Check that the Security tab offers **Report a vulnerability** and that
+   **New issue** offers the Report a problem form and the Security problem link: both are missing until the repository is
+   public and private vulnerability reporting is on.
 
 Done when the repository is public, the site is live with the app and the documentation, the checklist is complete,
 and the HEX TRAK credit is as agreed in 6.1.
