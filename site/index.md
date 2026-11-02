@@ -6,6 +6,6 @@ hero:
   actions:
     - theme: brand
       text: Open the designer
-      link: ../
+      link: /app/
       target: _self
 ---

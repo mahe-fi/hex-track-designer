@@ -30,10 +30,14 @@ function contentSecurityPolicy(): Plugin {
   }
 }
 
+/** The site's path: /hex-trak-designer/ on GitHub Pages (pnpm build:site sets it), unset everywhere else. */
+const siteBase = process.env.SITE_BASE
+
 // https://vite.dev/config/
 export default defineConfig({
-  // The site's path: /hex-trak-designer/ on GitHub Pages (pnpm build:site sets SITE_BASE), / everywhere else.
-  base: process.env.SITE_BASE ?? '/',
+  // On the site the app sits under app/, beside the documentation pages at the site root (site/); elsewhere at /.
+  base: siteBase ? `${siteBase}app/` : '/',
+  build: { outDir: siteBase ? 'dist/app' : 'dist' },
   plugins: [react(), contentSecurityPolicy(), thirdPartyNotices()],
   server: {
     // Under WSL, file changes on a Windows drive (/mnt/c, /mnt/d…) don't reach the file watcher, so the dev server
