@@ -1,4 +1,4 @@
-import type { LayoutDoc } from './document';
+import { quote, type LayoutDoc } from './document';
 import { findTrackSystem } from '../systems';
 import type { EditorState, Notice } from './editorStore';
 import { conflictIds } from './ramps';
@@ -11,6 +11,12 @@ export const FILE_FORMAT = 'hex-trak-layout';
  * grade limit; version 1 files load with every tile on level 0.
  */
 export const FILE_VERSION = 3;
+/**
+ * Longest layout file read, in characters (about bytes). A layout of MAX_TILES tiles is under 1 MB; anything much bigger
+ * isn't a layout, and parsing it would only stall the page.
+ */
+export const MAX_FILE_LENGTH = 5_000_000;
+
 /** Where autosave keeps the current layout in the browser. */
 export const STORAGE_KEY = 'hex-trak-designer/layout';
 
@@ -30,11 +36,19 @@ export function serializeDoc(doc: LayoutDoc): string {
   );
 }
 
+const tooLarge = `This file is too large to be a layout (over ${MAX_FILE_LENGTH / 1_000_000} MB).`;
+
+/** The error for a file too large to be a layout, or null. Checked before reading a chosen file, so a huge one is never read. */
+export function fileSizeError(bytes: number): string | null {
+  return bytes > MAX_FILE_LENGTH ? tooLarge : null;
+}
+
 /**
  * Read layout file text. Returns the parsed data for the editor's loadDoc (which keeps what's usable),
- * or an error when the text isn't a HEX TRAK layout this version can read.
+ * or an error when the text isn't a HEX TRAK layout this version can read, or is too long to be one (MAX_FILE_LENGTH).
  */
 export function parseDocText(text: string): { data: unknown } | { error: string } {
+  if (text.length > MAX_FILE_LENGTH) return { error: tooLarge };
   let data: unknown;
   try {
     data = JSON.parse(text);
@@ -47,7 +61,7 @@ export function parseDocText(text: string): { data: unknown } | { error: string 
     return { error: 'This layout was saved by a newer version of the planner.' };
   }
   if (meta.system !== undefined && (typeof meta.system !== 'string' || !findTrackSystem(meta.system))) {
-    return { error: `This layout is for a track system this version doesn't know ("${String(meta.system)}").` };
+    return { error: `This layout is for a track system this version doesn't know (${quote(meta.system)}).` };
   }
   return { data };
 }
