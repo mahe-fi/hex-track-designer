@@ -278,7 +278,7 @@ Option A, 1650 × 1032 mm:
 7. Which Z models run reliably through R190.5 (B), R164.5 (C) or R195 (A), and through the R490 turnouts; and on double
    curves, whether long coaches on neighbouring tracks clear each other at 25 mm spacing.
 
-**Decisions for you:**
+**Decisions for the owner:**
 
 - **Which option.** ✔ Decided 2026-10-31: **option B**, the 220 mm hex. B is the balanced choice: the only printed parts are curve guides, it keeps the 220 mm power-feed
   straight, the double crossover and triple curves, and its curve is close to Rokuhan's R195. C gives the smallest footprint
@@ -313,7 +313,7 @@ or on which option is chosen.
 **Branches.** Z.0 is a refactor of the shared code and goes straight to `main`. After it is merged, a long-lived
 **`z-scale`** branch is made from `main`; every later Z milestone is branched from it and merged back into it by pull
 request, while N scale work continues on `main`. `main` is merged into `z-scale` from time to time to keep them in step,
-and `z-scale` goes into `main` whenever its changes would benefit milestones there, at the user's request, with any
+and `z-scale` goes into `main` whenever its changes would benefit milestones there, at the owner's request, with any
 conflicts resolved in `z-scale` first (AGENTS.md, Git workflow).
 
 - **Z.0 Track systems in the code (refactor).** Separate a track system's dimensions and pieces from the logic that builds
@@ -389,7 +389,7 @@ conflicts resolved in `z-scale` first (AGENTS.md, Git workflow).
   No curve fits on the inside lane (it would need R170 in 30° pieces).
   Option A with printed curves where stock track fails (2026-11-01): 588 three-lane tiles, all 54 stock ones kept. Adds
   an inside-lane curve (printed R213.2), turnout branches to a 60° edge (printed 47° curve) and the 90° crossing.
-- **Z.4 Rokuhan catalog and parts list.** Tiles from the three-lane search (picked by you), Rokuhan part numbers in the parts list
+- **Z.4 Rokuhan catalog and parts list.** Tiles from the three-lane search (picked by the owner), Rokuhan part numbers in the parts list
   (Classic or PC), joiners per tile joint, R016 flex tracks and printed curve guides, a track system choice for new
   layouts (the system is already stored in the layout file from Z.0).
   ✔ Done 2026-11-01, in `src/systems/rokuhanZ/`. Decisions: option B, three lanes; the first catalog recommended by the

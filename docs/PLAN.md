@@ -333,7 +333,7 @@ primitives lay, so new tiles need no BOM changes.
 - **1.5 Full catalog.** ✔ Done in two passes on branch `m5-full-catalog`:
   - *First pass:* 11 tiles (#4 turnouts plain / with a parallel straight / with an outer straight, wye, crossovers plain / with a
     parallel straight) plus in-place mirroring (F key / Mirror button), all confirmed by milestone 1.4.
-  - *Second pass, the user's picks from milestone 1.4* (IDs from [`research/tile-variants.md`](research/tile-variants.md)):
+  - *Second pass, the owner's picks from milestone 1.4* (IDs from [`research/tile-variants.md`](research/tile-variants.md)):
     **group A** plain track (12 tiles), placed in the existing palette categories (outer-lane straights under Straights, curve
     combinations under Curves, wide S and S + curve under S-tracks); **group B** #4 turnout variants (8); **group C** #6 turnout (16).
     Group D (compact turnout variants, 2.5–2.9 mm fit) is left out.
@@ -459,7 +459,7 @@ GitHub Pages. The plan, with where things stand and who does what, is [`publicat
   in the published site, a trademark disclaimer.
 - **6.4 Security review and hardening:** ✔ Done 2026-11-02: untrusted layout files, no unsafe HTML, a Content Security Policy, dependency
   alerts, workflow permissions, CodeQL, `SECURITY.md`.
-- **6.5 Documentation for outside readers:** README, contribution policy, a review of every document.
+- **6.5 Documentation for outside readers:** ✔ Done 2026-11-02: README, contribution policy and bug reports, a review of every document.
 - **6.6 GitHub Pages site:** ✔ Done 2026-11-02: the documentation pages and the designer app, deployed from `main`.
 - **6.7 Site content:** ✔ Done 2026-11-02 (the credit's wording waits for 6.1): documentation for builders, the site's
   front page, with the designer under `/app/`: HEX TRAK, KATO N, Rokuhan Z, building the tiles, using the designer; the

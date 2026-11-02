@@ -1,16 +1,26 @@
 # HEX TRAK Designer
 
-A browser app for designing HEX TRAK layouts. You place hexagonal modules carrying KATO Unitrack (N scale) on a hex grid,
-rotate, mirror and copy them, singly or as a selected group (with undo), and get a live list of the Unitrack pieces to buy.
+Plan [HEX TRAK](https://mahe-fi.github.io/hex-trak-designer/hex-trak.html) model railway layouts in your browser, and get
+the list of track pieces and printed parts to build them.
 
-See [docs/PLAN.md](docs/PLAN.md) for the domain model, the scope of each phase and the milestones.
+**[Open the designer](https://mahe-fi.github.io/hex-trak-designer/app/)** ·
+**[Documentation](https://mahe-fi.github.io/hex-trak-designer/)**
 
-Source: https://github.com/mahe-fi/hex-trak-designer. The default branch is `main`; work happens on topic branches
-that are merged into `main` when done.
+![The designer with a two-level oval and its parts list](site/public/designer-light.png)
 
-The app was called **HEX TRAK Planner** (repository `mahe-fi/hex-trak-planner`) until 2026-10-31. Older commits and
-docs use that name, and layouts autosaved before the rename (localStorage key `hex-trak-planner/layout`) don't load
-anymore; export them as files first.
+- **Place hexagonal tiles** from a palette, rotate and mirror them, copy and move groups, with undo.
+- **Check the track:** open ends, track that doesn't line up, and tiles in each other's way are marked as you go.
+- **Two levels:** raise tiles onto a second level and join them with ramps; the designer works out each ramp tile's
+  height and grade.
+- **Parts list:** the track pieces, rounded up to the maker's packs, plus ramp spacers, support posts and printed parts.
+- **Save and print:** layouts are kept in the browser, exported as files, and printed as a PDF with the parts list.
+- **Track systems:** KATO Unitrack in N scale (the original HEX TRAK), and Rokuhan in Z scale.
+
+It runs entirely in your browser: no account, no server, nothing sent anywhere.
+
+HEX TRAK was originated by Justin (TableTopRailroad) and developed with [Train Trax UK](https://traintrax.co.uk/hex-trak).
+The tiles and their geometry follow Terry Moore's [Hex-TRAK Introduction](https://ntrak.org/Mini-Modules#hex), published
+by NTRAK.
 
 ## Contributing
 
@@ -33,6 +43,10 @@ them. Piece dimensions are facts taken from their published catalogs; their docu
 [`docs/background/README.md`](docs/background/README.md)).
 
 ## Development
+
+The plan, the domain model and the milestones are in [docs/PLAN.md](docs/PLAN.md); the rules for working on the code,
+for people and AI agents alike, in [AGENTS.md](AGENTS.md). The default branch is `main`; work happens on topic branches
+merged into `main` by pull request.
 
 ### Tools
 

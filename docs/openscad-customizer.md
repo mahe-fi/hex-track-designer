@@ -1,6 +1,6 @@
 # Browser-based OpenSCAD customizer on GitHub Pages — implementation plan
 
-Nov 1, 2026 · @Markus Heikkilä
+Written 2026-11-01.
 
 ## Goal and architecture
 
@@ -200,7 +200,7 @@ There are three workflows. Pages deploys only from `main`, and only after the sa
 
 **Native OpenSCAD in CI:** use the dev-snapshot AppImage from the same snapshot date as the WASM. Stable 2021.01 and the Ubuntu apt package are too old for `--export-format param` and Manifold). Run it under `xvfb-run` for PNG export. Cache the AppImage. If native and WASM versions differ, add a CI check that renders each preset with both and compares the triangle count and bounding box within a tolerance, so `params.json` can't drift from what the browser renders.
 
-**Preconditions (already done by Mahe):** the repo is public with an MIT `LICENSE` at the root, and Pages is set to deploy from GitHub Actions. The agent doesn't change repository settings, visibility, Pages configuration or the root `LICENSE`. If a deploy fails on permissions or configuration, it stops and reports instead of working around the problem.
+**Preconditions (done by the owner):** the repo is public with an MIT `LICENSE` at the root, and Pages is set to deploy from GitHub Actions. The agent doesn't change repository settings, visibility, Pages configuration or the root `LICENSE`. If a deploy fails on permissions or configuration, it stops and reports instead of working around the problem.
 
 **After the first deploy:** open `https://mahe-fi.github.io/hex-trak-designer/`, render each model, and confirm it works with `crossOriginIsolated === false`. That closes the last Phase 0 item. Record the result in `docs/decisions.md`.
 
