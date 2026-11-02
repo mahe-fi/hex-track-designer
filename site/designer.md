@@ -56,3 +56,7 @@ The designer runs in your browser; nothing is installed or sent anywhere. [Open 
 
 - **Export** saves the layout as a file (.json); **Import** opens one. Files work in any browser.
 - **PDF** saves the drawing at a standard scale, on A4, with the parts list.
+
+## Something wrong?
+
+See [Reporting a problem](/report): open an issue on GitHub and attach the exported layout.

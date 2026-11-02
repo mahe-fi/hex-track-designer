@@ -33,6 +33,7 @@ export default defineConfig({
       { text: 'Rokuhan Z', link: '/rokuhan-z' },
       { text: 'Building the tiles', link: '/building' },
       { text: 'Using the designer', link: '/designer' },
+      { text: 'Reporting a problem', link: '/report' },
     ],
     outline: [2, 3],
     socialLinks: [{ icon: 'github', link: 'https://github.com/mahe-fi/hex-trak-designer' }],
