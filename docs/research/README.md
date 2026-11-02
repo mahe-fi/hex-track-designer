@@ -1,6 +1,7 @@
 # Tile variant research (milestone 1.4)
 
-KATO N. For Rokuhan Z (milestone Z.3), see [`rokuhan/README.md`](rokuhan/README.md).
+KATO N. For Rokuhan Z (milestone Z.3), see [`rokuhan/README.md`](rokuhan/README.md). Flex track on KATO tiles (milestone
+5.1) was ruled out by hand: [`kato-flex.md`](kato-flex.md).
 
 Which HEX TRAK tiles can be built from the KATO Unitrack lineup, instead of relying on the deck's examples ("many (NOT all!!)")?
 

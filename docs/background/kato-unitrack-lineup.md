@@ -57,6 +57,9 @@ Compiled 2026-10-20 for HEX TRAK Designer. Item numbers, names and pack sizes ar
 | 20-450 / 451 / 452 | 186mm Single Track Plate Girder Bridge, Red / Green / Gray | S186T | — | |
 | 20-460 / 461 / 462 | 124mm Deck Plate Girder Bridge, Red / Green / Gray | S124T | — | |
 
+20-045 S62J has a Unijoiner at one end and a conventional rail joiner at the other, to join Unitrack to other makers' N-scale
+sectional or flex track ([Train Trax's product page](https://traintrax.co.uk/20045-snap-track-conversion-track-p-282.html), 2026-11-02).
+
 20-050 S78S slides to any length from 78 to 108 mm (JP description: for adjusting plan dimensions, changing double-track spacing and joining modular layouts).
 
 ## Single curved track
