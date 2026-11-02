@@ -1,5 +1,6 @@
 import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
+import { thirdPartyNotices } from './scripts/thirdPartyNotices'
 
 /**
  * The Content Security Policy of the built site. GitHub Pages can't send headers, so it goes in a <meta> tag: scripts,
@@ -31,7 +32,7 @@ function contentSecurityPolicy(): Plugin {
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), contentSecurityPolicy()],
+  plugins: [react(), contentSecurityPolicy(), thirdPartyNotices()],
   server: {
     // Under WSL, file changes on a Windows drive (/mnt/c, /mnt/d…) don't reach the file watcher, so the dev server
     // would keep serving stale code. Poll there instead (see "WSL" in README.md).

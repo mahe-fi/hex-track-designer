@@ -15,6 +15,8 @@ function useKeyboardShortcuts() {
     const onKey = (e: KeyboardEvent) => {
       const t = e.target;
       if (t instanceof HTMLInputElement || t instanceof HTMLTextAreaElement || t instanceof HTMLSelectElement) return;
+      // Keys in a dialog (About) are the dialog's: Escape closes it, and nothing acts on the layout behind it.
+      if (t instanceof Element && t.closest('dialog')) return;
       if (e.altKey) return;
       const modifiers = { shift: e.shiftKey, ctrl: e.ctrlKey || e.metaKey };
       if (handleShortcut(e.key, modifiers, useEditor.getState())) e.preventDefault();

@@ -73,17 +73,24 @@ Everything reachable on GitHub becomes public, on every branch, so the history i
 
 ### 6.3 Licences and notices
 
-- **Code:** MIT, in a root `LICENSE` with the copyright holder's name and year.
-- **Models:** the CAD files (and later the customizer's models) under CC BY-NC-SA 4.0, in their folder's own `LICENSE`.
-  The README says which licence covers which paths.
-- **Dependencies:** a licence check in CI, from pnpm's own `pnpm licenses list --prod`, failing on any licence outside an
-  allowlist (MIT, ISC, BSD-2/3-Clause, Apache-2.0, 0BSD, Zlib and the like; `pako`, inside jsPDF, is MIT AND Zlib). Dev-only tools are listed but don't block.
-- **Notices in the published site:** the built app bundles its dependencies' code (React, zustand, jsPDF…), and their
-  licences require keeping the copyright notices. The build writes them to a notices file served with the site, and the
-  app links to it.
-- **Trademarks:** a short disclaimer in the README and the app: HEX TRAK, KATO, Unitrack, Rokuhan and Märklin are their
-  owners' names, and the project is not affiliated with any of them. Piece dimensions are facts taken from their
+✔ Done 2026-11-02.
+
+- **Code:** MIT, in the root `LICENSE`, © 2026 Markus Heikkilä; `package.json` says `"license": "MIT"`.
+- **Models:** `models/` (with its own `LICENSE`) and the templates and guides in `test-fit/` under CC BY-NC-SA 4.0. The
+  README says which licence covers which paths; the curve guide's header names the copyright holder.
+- **Dependencies:** checked at build time, so CI's build checks them: a Vite plugin (`scripts/thirdPartyNotices.ts`)
+  collects the packages the bundle really contains and fails the build on a licence outside the allowlist (MIT, ISC,
+  BSD-2/3-Clause, Apache-2.0, 0BSD, Zlib; SPDX `OR` needs one allowed, `AND` all). Today: 24 packages, all MIT except
+  `pako` (MIT AND Zlib) and `dompurify` (MPL-2.0 OR Apache-2.0); `rgbcolor` is `MIT OR SEE LICENSE IN FEEL-FREE.md`.
+  Dev-only tools never reach the site, so they aren't checked.
+- **Notices in the published site:** the same plugin writes `third-party-notices.txt` (each package's name, version,
+  licence and licence file) beside the app. The app's About dialog (the ? button at the end of the toolbar) links to it,
+  and a built-site browser test checks it is served.
+- **Trademarks:** the disclaimer is in the README and the About dialog. HEX TRAK, KATO, Unitrack, Rokuhan and Märklin are
+  their owners' names, and the project is not affiliated with any of them. Piece dimensions are facts taken from their
   published catalogs; their documents stay out of the repository (AGENTS.md).
+- **Waiting for 6.1:** the About dialog's credit ("HEX TRAK was originated by Justin (TableTopRailroad) and developed
+  with Train Trax UK…") is a first wording, to change to what HEX TRAK's creators ask for.
 
 ### 6.4 Security review and hardening
 

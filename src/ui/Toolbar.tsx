@@ -4,6 +4,7 @@ import { useEditor } from '../state/editorStore';
 import { LEVELS } from '../state/layout';
 import { conflictIds, rampHeights, rampStates } from '../state/ramps';
 import { levelSupports } from '../bom/levelSupports';
+import { About } from './About';
 import { fileSizeError, importLayout, layoutFileName, overlapWarning, serializeDoc } from '../state/persistence';
 import { downloadBlob, downloadText } from './download';
 import { LayoutName } from './LayoutName';
@@ -142,6 +143,7 @@ export function Toolbar() {
       <button className="parts-toggle" onClick={toggleParts}>
         Parts list
       </button>
+      <About />
       <span className="status">
         {count} {count === 1 ? 'hex' : 'hexes'}
         {selectedCount > 1 && ` · ${selectedCount} selected`}
