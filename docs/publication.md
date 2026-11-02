@@ -7,15 +7,15 @@ the same site.
 **The site's focus from the start: the designer app and documentation of the track systems.** The documentation is
 the site's front page, the app sits under `/app/`, and the customizer joins later under its own path.
 
-## Where things stand (2026-11-01)
+## Where things stand (2026-11-02)
 
 | | State |
 |---|---|
 | Visibility | private |
-| Licence | none: no `LICENSE` file, GitHub detects none |
-| GitHub Pages | not enabled |
-| Dependabot | 9 alerts on `main` (2 critical, 1 high, 6 moderate), reported on push |
-| Branches on GitHub | 14, most of them merged |
+| Licence | MIT for the code (`LICENSE`), CC BY-NC-SA 4.0 for the models (6.3) |
+| GitHub Pages | not enabled; the deploy workflow is ready (6.6) |
+| Dependabot | no open alerts; `pnpm audit` runs in CI (6.4) |
+| Branches on GitHub | `main`, `z-scale`, and `cad-freecad-models` (unmerged, pull request #1 open); the merged ones were deleted on 2026-11-02 |
 | Commit author | the owner's personal email address on every commit of the owner's (638) |
 | Third-party documents | none; they are linked, not committed |
 | Machine-specific paths in docs | removed on 2026-11-01 (README has a Tools and a WSL section instead) |
@@ -62,8 +62,8 @@ The app carries the HEX TRAK name and is built on its geometry and tile set, so 
 
 Everything reachable on GitHub becomes public, on every branch, so the history is reviewed, not only the latest commit.
 
-- **Branches on GitHub:** delete the merged ones. Decide for each unmerged one (`cad-freecad-models`, `docs-sources`,
-  `rename-designer`) whether it goes public as it is, gets merged first, or is deleted.
+- **Branches on GitHub:** ✔ the merged ones deleted (2026-11-02). Left to decide: `cad-freecad-models` (the FreeCAD
+  models, pull request #1), whether it goes public as it is, gets merged first, or is deleted.
 - **Commit email:** keep the owner's personal address in the history, or rewrite the history once to GitHub's noreply
   address. Rewriting means a one-time force-push of every branch, an explicit exception to the rule in AGENTS.md, and must
   happen before going public; afterwards it can't be taken back. From now on, commit with whichever address is chosen.
