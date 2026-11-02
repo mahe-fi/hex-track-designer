@@ -7,9 +7,10 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
-    "build:site": "SITE_BASE=/hex-trak-designer/ pnpm build && SITE_BASE=/hex-trak-designer/ vitepress build site",
+    "build:site": "SITE_BASE=/hex-trak-designer/ vitepress build site && SITE_BASE=/hex-trak-designer/ pnpm build",
     "lint": "eslint .",
     "preview": "vite preview",
+    "preview:site": "vite preview --outDir dist --base /hex-trak-designer/",
     "docs:dev": "vitepress dev site",
     "test": "vitest run --exclude 'src/research/kato/**'",
     "test:watch": "vitest --exclude 'src/research/kato/**'",

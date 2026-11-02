@@ -1,12 +1,16 @@
 /**
- * The documentation pages of the site (milestone 6.6; content in 6.7), built with VitePress into dist/docs beside the
- * app. `pnpm build:site` builds both for GitHub Pages; `pnpm docs:dev` serves the pages alone while writing them.
+ * The documentation pages of the site (milestones 6.6 and 6.7), built with VitePress into dist, the site's front page;
+ * the app goes in dist/app. `pnpm build:site` builds both for GitHub Pages (the pages first, as VitePress empties dist);
+ * `pnpm docs:dev` serves the pages alone while writing them.
  *
- * The pages live at <site base>docs/, one directory, no subfolders: the link back to the app is the relative '../',
- * which only reaches the app from a page directly in docs/.
+ * Links to the app and to the notices go through the site base, so they work from pages in subfolders too.
  */
 import { defineConfig } from 'vitepress';
 import { thirdPartyNotices } from '../../scripts/thirdPartyNotices';
+
+// The data loaders (site/data/) import the app's own modules, written for Vite's bundler rather than Node's module rules
+// that Vite's newer config loader warns about. They load fine; keep the warnings out of the build's output.
+process.env.VITE_CONFIG_NATIVE_IGNORE_WARNING ??= 'true';
 
 /** The site's path, as for the app (vite.config.ts): /hex-trak-designer/ on GitHub Pages, / otherwise. */
 const siteBase = process.env.SITE_BASE ?? '/';
@@ -15,17 +19,26 @@ export default defineConfig({
   title: 'HEX TRAK Designer',
   description: 'Plan HEX TRAK model railway layouts, and build the tiles: track systems, parts and printed pieces.',
   lang: 'en',
-  base: `${siteBase}docs/`,
-  outDir: '../dist/docs',
+  base: siteBase,
+  outDir: '../dist',
   cleanUrls: false,
-  // The docs pages' own bundle (Vue, VitePress's theme) gets its notices too, at docs/third-party-notices.txt.
+  // The pages' own bundle (Vue, VitePress's theme) gets its notices too, at the site root (the app's are in app/).
   vite: { plugins: [thirdPartyNotices()] },
   themeConfig: {
-    nav: [{ text: 'Open the designer', link: '../', target: '_self' }],
+    // The app is outside VitePress: _self makes it a full page load rather than a route inside the pages.
+    nav: [{ text: 'Open the designer', link: '/app/', target: '_self' }],
+    sidebar: [
+      { text: 'What HEX TRAK is', link: '/hex-trak' },
+      { text: 'KATO N', link: '/kato-n' },
+      { text: 'Rokuhan Z', link: '/rokuhan-z' },
+      { text: 'Building the tiles', link: '/building' },
+      { text: 'Using the designer', link: '/designer' },
+    ],
+    outline: [2, 3],
     socialLinks: [{ icon: 'github', link: 'https://github.com/mahe-fi/hex-trak-designer' }],
     footer: {
       message:
-        'Code under the MIT licence, printable models under CC BY-NC-SA 4.0. <a href="third-party-notices.txt" target="_self">Third-party notices</a>',
+        `Code under the MIT licence, printable models under CC BY-NC-SA 4.0. <a href="${siteBase}third-party-notices.txt" target="_self">Third-party notices</a>`,
       copyright: '© 2026 Markus Heikkilä. HEX TRAK, KATO, Unitrack, Rokuhan and Märklin are their owners\' names; this project is not affiliated with any of them.',
     },
   },

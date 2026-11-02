@@ -3,8 +3,11 @@ import { useRef } from 'react';
 /** Where the source code is published. */
 const REPOSITORY = 'https://github.com/mahe-fi/hex-trak-designer';
 
-/** The documentation pages, beside the app on the published site (built by pnpm build:site; not served by pnpm dev). */
-const DOCS = `${import.meta.env.BASE_URL}docs/`;
+/**
+ * The documentation pages: the site's front page, one folder up from the app on the published site (built by
+ * pnpm build:site; not served by pnpm dev).
+ */
+const DOCS = `${import.meta.env.BASE_URL}../`;
 
 /** The notices of the packages bundled with the app, written beside it by the build (scripts/thirdPartyNotices.ts). */
 const NOTICES = `${import.meta.env.BASE_URL}third-party-notices.txt`;

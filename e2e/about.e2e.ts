@@ -35,13 +35,13 @@ test('links the app and the documentation pages both ways, on the built site und
   await openApp(page);
   await page.getByRole('button', { name: 'About' }).click();
   await page.getByRole('link', { name: 'Documentation' }).click();
-  await expect(page).toHaveURL(/\/hex-trak-designer\/docs\/$/);
+  await expect(page).toHaveURL(/\/hex-trak-designer\/$/);
   await expect(page.getByRole('heading', { name: 'HEX TRAK Designer', level: 1 })).toBeVisible();
-  // The docs pages' own notices, beside them (a relative request would resolve against the app's base URL).
+  // The pages' own notices, at the site root (a relative request would resolve against the app's base URL).
   const docsNotices = await page.request.get(new URL('third-party-notices.txt', page.url()).href);
   expect(await docsNotices.text()).toMatch(/^vitepress \d/m);
   await page.getByRole('link', { name: 'Open the designer' }).first().click();
-  await expect(page).toHaveURL(/\/hex-trak-designer\/$/);
+  await expect(page).toHaveURL(/\/hex-trak-designer\/app\/$/);
   await expect(page.getByRole('button', { name: 'About' })).toBeVisible();
 });
 
