@@ -3,6 +3,9 @@ import { useRef } from 'react';
 /** Where the source code is published. */
 const REPOSITORY = 'https://github.com/mahe-fi/hex-trak-designer';
 
+/** The documentation pages, beside the app on the published site (built by pnpm build:site; not served by pnpm dev). */
+const DOCS = `${import.meta.env.BASE_URL}docs/`;
+
 /** The notices of the packages bundled with the app, written beside it by the build (scripts/thirdPartyNotices.ts). */
 const NOTICES = `${import.meta.env.BASE_URL}third-party-notices.txt`;
 
@@ -37,6 +40,9 @@ export function About() {
         <div className="about-content">
           <h2 id="about-title">HEX TRAK Designer</h2>
           <p>A free, open-source planner for HEX TRAK layouts: place the hexagonal tiles, build levels and ramps, and get the list of track pieces and printed parts to buy or make.</p>
+          <p>
+            <a href={DOCS}>Documentation</a>: the track systems, building the tiles and using the designer.
+          </p>
           <p>
             HEX TRAK was originated by Justin (TableTopRailroad) and developed with{' '}
             <OutLink href="https://traintrax.co.uk/hex-trak">Train Trax UK</OutLink>. The tiles and their geometry follow
