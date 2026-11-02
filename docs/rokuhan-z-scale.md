@@ -304,6 +304,9 @@ the PNGs; see "Tools" in the README).
 
 ## 11. Proposed plan
 
+Option A comes into the app later as its own track system, Rokuhan Z (L): plan and milestones ZL.1–ZL.8 in
+[`rokuhan-z-l.md`](rokuhan-z-l.md) (2026-11-02).
+
 Milestones numbered **Z.n**, separate from the HEX TRAK phases. Z.0 can start now; it doesn't depend on the test fit
 or on which option is chosen.
 
