@@ -24,7 +24,8 @@ root; the documentation sits beside it; the customizer joins later under its own
 
 - **Copyright holder:** Markus Heikkilä, on the code's MIT licence and the models' CC BY-NC-SA 4.0 licence.
 - **Contributions:** issues and pull requests are both welcome; pull requests follow the rules in AGENTS.md.
-- **Documentation pages (6.7):** built with VitePress.
+- **Documentation pages (6.7):** built with VitePress. Version 2 (alpha, pinned to 2.0.0-alpha.21), chosen on
+  2026-11-02 because VitePress 1.6.4 depends on Vite 5, whose known vulnerabilities fail `pnpm audit`.
 - **Order of the preparation:** 6.4, then 6.3, 6.6, and 6.5 with 6.7, each its own pull request. Wording that depends on
   the answers to 6.1 (the credit, the name) waits for them.
 
@@ -132,19 +133,26 @@ dependencies and the build.
 
 ### 6.6 GitHub Pages site
 
-The site's frame, so it is ready to go live the moment the repository is public (Pages needs a public repository on the
-current plan).
+✔ Done 2026-11-02: the site's frame, ready to go live the moment the repository is public (Pages needs a public
+repository on the current plan).
 
 - **Layout of the site** at `https://mahe-fi.github.io/hex-trak-designer/`:
   - `/` the designer app, as it runs today;
-  - `/docs/` the documentation of 6.7;
+  - `/docs/` the documentation pages (VitePress, sources in `site/`), a home page for now; 6.7 writes the content. The
+    pages sit directly in `docs/`, without subfolders, because their link back to the app is the relative `../`;
   - later `/models/` for the OpenSCAD customizer (phase 7), which the customizer plan had at the root.
-- **Build:** one workflow builds the app with Vite's `base` set to the site path, builds the documentation, and deploys
-  both from `main` after the CI checks pass (`actions/deploy-pages`, least permissions, pinned actions as in `ci.yml`).
-- **Links between them:** the app links to the documentation and the licence notices (6.3), and the documentation links
-  back to the app.
-- **Checks:** the e2e tests run against the built site under its subpath too, so a wrong `base` or a broken asset path
-  fails CI, not the live site.
+- **Build:** `pnpm build:site` builds the app with `SITE_BASE=/hex-trak-designer/` (Vite's `base`) and the documentation
+  pages into `dist/docs`. `.github/workflows/pages.yml` runs it when CI has passed on `main`, on the commit CI checked,
+  and deploys `dist` with `actions/deploy-pages` (pinned actions, `pages: write` only in the deploy job). It is skipped
+  while the repository is private; it can also be started by hand.
+- **Links between them:** the app's About dialog links to the documentation and the notices; the documentation's header
+  and home page link back to the app ("Open the designer"), and its footer to its own notices
+  (`docs/third-party-notices.txt`, for Vue and VitePress) and the licences.
+- **Checks:** `pnpm test:e2e:built` (in CI) builds the whole site and runs every browser test against it under
+  `/hex-trak-designer/`, so a wrong `base` or a broken asset path fails CI, not the live site. One test follows the
+  links from the app to the documentation and back.
+- **Not covered by the Content Security Policy:** the documentation pages. VitePress puts inline scripts in every page,
+  and the pages show only our own text, so the policy stays on the app, where layout files come in.
 
 ### 6.7 Site content: documenting the track systems
 

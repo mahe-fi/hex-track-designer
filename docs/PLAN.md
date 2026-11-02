@@ -460,7 +460,7 @@ GitHub Pages. The plan, with where things stand and who does what, is [`publicat
 - **6.4 Security review and hardening:** ✔ Done 2026-11-02: untrusted layout files, no unsafe HTML, a Content Security Policy, dependency
   alerts, workflow permissions, CodeQL, `SECURITY.md`.
 - **6.5 Documentation for outside readers:** README, contribution policy, a review of every document.
-- **6.6 GitHub Pages site:** the designer app at the site root, documentation beside it, deployed from `main`.
+- **6.6 GitHub Pages site:** ✔ Done 2026-11-02: the designer app at the site root, documentation beside it, deployed from `main`.
 - **6.7 Site content:** documentation of the track systems for builders: HEX TRAK, KATO N (Rokuhan Z later), building the
   tiles, using the designer.
 - **6.8 Repository settings and going public:** the owner's checklist; the site goes live with it.
