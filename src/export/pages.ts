@@ -130,7 +130,7 @@ export function partsRows(bom: Bom, prefs: BomPrefs, { ramps, supports, joints }
         continue;
       }
       rows.push({ kind: 'group', text: `Ramp ${r.letter}, grade ${formatGrade(r.grade)}` });
-      r.tiles.forEach((t, i) => rows.push({ kind: 'note', text: rampTileText(r.letter, i, t) }));
+      r.tiles.forEach((t, i) => rows.push({ kind: 'note', text: rampTileText(r.letter, i, t, r.shared[i]) }));
     }
   }
 

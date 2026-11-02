@@ -40,7 +40,9 @@ const COLUMNS = { qty: MARGIN + 10, code: MARGIN + 15, item: MARGIN + 42, descri
  */
 export async function layoutPdf(system: TrackSystem, doc: LayoutDoc, date: Date): Promise<Blob> {
   const ramps = rampStates(system, doc);
-  const numbers = new Map(ramps.flatMap((r) => r.tiles.map((t) => [t.tileId, `${r.letter}${t.index + 1}`] as const)));
+  // A tile two ramps share carries both numbers, e.g. "A1 B1".
+  const numbers = new Map<string, string>();
+  for (const r of ramps) for (const t of r.tiles) numbers.set(t.tileId, [numbers.get(t.tileId), `${r.letter}${t.index + 1}`].filter(Boolean).join(' '));
   const drawing = layoutSvg(system, doc.tiles, numbers);
   const bounds = layoutBounds(system.grid, doc.tiles);
   if (!drawing || !bounds) throw new Error('The layout has no tiles.');

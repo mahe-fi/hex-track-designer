@@ -113,6 +113,20 @@ describe('dropping', () => {
     expect(moved.ramps).toEqual([]); // a moved ramp keeps its own record
   });
 
+  it('copies two ramps sharing a tile as two new ramps sharing its copy', () => {
+    const tiles = [tile('a', 0, 0, 'straight'), tile('b', 1, 0, 'straight'), tile('c', 2, 0, 'straight')];
+    const ramps = [
+      { id: 'r1', tileIds: ['a', 'b'] },
+      { id: 'r2', tileIds: ['b', 'c'] },
+    ];
+    const copied = drop(system, { tiles }, dragAt(layoutDrag(tiles, tiles[0], true, ramps), 0, 2))!;
+    const [a, b, c] = copied.ids;
+    expect(copied.ramps.map((r) => r.tileIds)).toEqual([
+      [a, b],
+      [b, c],
+    ]);
+  });
+
   it('stores rotations in canonical form', () => {
     const straight = rotateDrag(system, rotateDrag(system, rotateDrag(system, paletteDrag('straight', 0), 1), 1), 1); // 180°
     expect(drop(system, { tiles: [] as PlacedTile[] }, dragAt(straight, 0, 0))!.layout.tiles[0].rotation).toBe(0);

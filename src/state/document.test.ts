@@ -84,7 +84,7 @@ describe('reading a layout document', () => {
     expect(dropped).toEqual(['tile 2: bad level', 'tile 3: bad level', 'tile 4: bad level']);
   });
 
-  it('keeps ramps, even ones with tiles missing, but drops ones with none left, malformed ones and ones sharing tiles', () => {
+  it('keeps ramps, even ones with tiles missing or sharing tiles, but drops ones with none left and malformed ones', () => {
     const { doc, dropped } = readDoc({
       tiles: [tile(), tile({ id: 'b', q: 1 }), tile({ id: 'c', q: 2 })],
       ramps: [
@@ -97,13 +97,14 @@ describe('reading a layout document', () => {
         { tileIds: ['z'] },
       ],
     });
+    // Two ramps may share tiles (each climbs its own track, docs/multi-level.md §2.2).
     expect(doc.ramps).toEqual([
       { id: 'r1', tileIds: ['a', 'b'] },
       { id: 'r2', tileIds: ['c', 'gone'] },
+      { id: 'r3', tileIds: ['b', 'x'] },
     ]);
     expect(dropped).toEqual([
       'ramp 3: none of its tiles are in the layout',
-      'ramp 4: shares tiles with another ramp',
       'ramp 5: duplicate id "r1"',
       'ramp 6: bad tile list',
       'ramp 7: missing id',

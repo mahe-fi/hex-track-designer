@@ -14,8 +14,11 @@ export interface DraggedTile {
   offset: Axial;
   /** The placed tile being moved; absent for new tiles (from the palette, or copies). */
   id?: string;
-  /** For a copy of a whole ramp: which ramp (the original's id), this tile's place in it, and its tile count. */
-  ramp?: { key: string; index: number; size: number };
+  /**
+   * For a copy of whole ramps: per ramp (the original's id), this tile's place in it and its tile count. A tile two
+   * ramps share is in both.
+   */
+  ramps?: { key: string; index: number; size: number }[];
 }
 
 /** Tiles being dragged: one from the palette, or a group from the layout (moved, or copied with Alt). */
@@ -48,14 +51,16 @@ export function layoutDrag(tiles: PlacedTile[], anchor: PlacedTile, copy: boolea
   const ids = new Set(tiles.map((t) => t.id));
   const whole = ramps.filter((r) => r.tileIds.every((id) => ids.has(id)));
   return ordered.map((t) => {
-    const ramp = whole.find((r) => r.tileIds.includes(t.id));
+    const inRamps = whole.filter((r) => r.tileIds.includes(t.id));
     return {
       typeId: t.typeId,
       rotation: t.rotation,
       level: t.level,
       offset: { q: t.q - anchor.q, r: t.r - anchor.r },
       ...(copy ? {} : { id: t.id }),
-      ...(copy && ramp ? { ramp: { key: ramp.id, index: ramp.tileIds.indexOf(t.id), size: ramp.tileIds.length } } : {}),
+      ...(copy && inRamps.length > 0
+        ? { ramps: inRamps.map((r) => ({ key: r.id, index: r.tileIds.indexOf(t.id), size: r.tileIds.length })) }
+        : {}),
     };
   });
 }
@@ -125,10 +130,11 @@ export function drop<L extends Layout>(system: TrackSystem, layout: L, drag: Dra
   const tiles = [...layout.tiles.filter((t) => !moving.has(t.id)), ...placed];
   const copiedRamps = new Map<string, string[]>();
   drag.tiles.forEach((t, i) => {
-    if (!t.ramp) return;
-    const ids = copiedRamps.get(t.ramp.key) ?? Array.from({ length: t.ramp.size }, () => '');
-    ids[t.ramp.index] = placed[i].id;
-    copiedRamps.set(t.ramp.key, ids);
+    for (const ramp of t.ramps ?? []) {
+      const ids = copiedRamps.get(ramp.key) ?? Array.from({ length: ramp.size }, () => '');
+      ids[ramp.index] = placed[i].id;
+      copiedRamps.set(ramp.key, ids);
+    }
   });
   const ramps = [...copiedRamps.values()].filter((ids) => ids.every(Boolean)).map((tileIds) => ({ id: newRampId(), tileIds }));
   return { layout: { ...layout, tiles }, ids: placed.map((t) => t.id), ramps };

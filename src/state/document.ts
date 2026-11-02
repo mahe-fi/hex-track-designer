@@ -114,7 +114,6 @@ export function readDoc(data: unknown): { doc: LayoutDoc; dropped: string[] } {
     const { id, tileIds } = r;
     if (!Array.isArray(tileIds) || tileIds.length === 0 || !tileIds.every((t) => typeof t === 'string')) return drop('bad tile list');
     if (doc.ramps.some((other) => other.id === id)) return drop(`duplicate id "${id}"`);
-    if (doc.ramps.some((other) => other.tileIds.some((t) => tileIds.includes(t)))) return drop('shares tiles with another ramp');
     if (!tileIds.some((t) => doc.tiles.some((tile) => tile.id === t))) return drop('none of its tiles are in the layout');
     doc.ramps.push({ id, tileIds: [...tileIds] });
   });

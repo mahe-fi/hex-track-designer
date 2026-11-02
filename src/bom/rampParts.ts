@@ -1,7 +1,7 @@
 import type { RampSpacer, RampState } from '../state/ramps';
 
 // What to make for the ramps (docs/multi-level.md §2.6, §4): every ramp tile is a plain base tile (the scenery tile)
-// with a spacer under each of its tracks. Spacers are made to measure, so they're listed one by one, tile by tile.
+// with a spacer under each climbing track, and a flat one under level track on the upper level. Spacers are made to measure, so they're listed one by one, tile by tile.
 
 /** A height in mm as shown: rounded to 0.1 mm (docs/multi-level.md §2.3). */
 export const formatMm = (mm: number) => `${+mm.toFixed(1)} mm`;
@@ -18,21 +18,29 @@ export interface SpacerPart {
 
 /** One ramp's parts: a base tile and spacers per tile, low end first; or, for a ramp that doesn't work, why. */
 export type RampPartsList =
-  | { letter: string; grade: number; tiles: SpacerPart[][]; problem?: undefined }
+  | {
+      letter: string;
+      grade: number;
+      tiles: SpacerPart[][];
+      /** Per tile: for a tile an earlier ramp lists too, its number there (e.g. "A1"), where its base tile is counted. */
+      shared: (string | undefined)[];
+      problem?: undefined;
+    }
   | { letter: string; problem: string };
 
 /** Everything to make for the ramps. */
 export interface RampParts {
   ramps: RampPartsList[];
-  /** Base tiles (one per ramp tile) and spacers (one per track), over the working ramps. */
+  /** Base tiles (one per ramp tile, a tile in two ramps once) and spacers (see RampTile.spacers), over the working ramps. */
   baseTiles: number;
   spacers: number;
 }
 
 /**
  * A spacer's name for the parts list: its shape and size, and for curves and S-tracks which way it turns or shifts
- * going uphill (left and right ones are mirror images). E.g. "Straight 248 mm", "Curve R249, turns left".
- * A lane-change curve is named by its tightest radius.
+ * going uphill (left and right ones are mirror images). E.g. "Straight 248 mm", "Curve R249, turns left". A flat
+ * spacer, under level track, has no hand: it serves either way round. A lane-change curve is named by its tightest
+ * radius.
  */
 export function spacerName(s: RampSpacer): string {
   const turns = s.shape === 'curve' || s.shape === 'lane-curve';
@@ -58,19 +66,24 @@ export function rampParts(states: readonly RampState[]): RampParts {
     const tiles = s.tiles.map((t) =>
       t.spacers.map((sp) => ({ name: spacerName(sp), baseHeight: sp.baseHeight, topHeight: sp.topHeight })),
     );
-    return { letter: s.letter, grade: s.grade, tiles };
+    return { letter: s.letter, grade: s.grade, tiles, shared: s.tiles.map((t) => t.sharedWith) };
   });
   const working = ramps.flatMap((r) => (r.problem === undefined ? r.tiles : []));
-  return { ramps, baseTiles: working.length, spacers: working.reduce((n, t) => n + t.length, 0) };
+  const bases = ramps.flatMap((r) => (r.problem === undefined ? r.shared.filter((x) => x === undefined) : []));
+  return { ramps, baseTiles: bases.length, spacers: working.reduce((n, t) => n + t.length, 0) };
 }
 
 /**
- * One ramp tile as a line of text: "A2  base tile + spacer Curve R249, turns left: 10 mm to 20.3 mm". Plain characters
- * only, as the PDF's built-in fonts can't show arrows.
+ * One ramp tile as a line of text: "A2  base tile + spacer Curve R249, turns left: 10 mm to 20.3 mm", or for a tile an
+ * earlier ramp lists too, "B1  on A1's base tile + spacer …". Plain characters only, as the PDF's built-in fonts can't
+ * show arrows.
  */
-export function rampTileText(letter: string, index: number, spacers: readonly SpacerPart[]): string {
-  const parts = spacers.map((s) => `${s.name}: ${formatMm(s.baseHeight)} to ${formatMm(s.topHeight)}`);
-  return `${letter}${index + 1}  base tile + ${spacers.length === 1 ? 'spacer' : `${spacers.length} spacers`} ${parts.join('; ')}`;
+export function rampTileText(letter: string, index: number, spacers: readonly SpacerPart[], sharedWith?: string): string {
+  const parts = spacers.map((s) =>
+    s.baseHeight === s.topHeight ? `${s.name}: flat, ${formatMm(s.baseHeight)}` : `${s.name}: ${formatMm(s.baseHeight)} to ${formatMm(s.topHeight)}`,
+  );
+  const base = sharedWith ? `on ${sharedWith}'s base tile` : 'base tile';
+  return `${letter}${index + 1}  ${base} + ${spacers.length === 1 ? 'spacer' : `${spacers.length} spacers`} ${parts.join('; ')}`;
 }
 
 /** The ramp parts as lines of text, for the copied parts list; none when the layout has no ramps. */
@@ -79,7 +92,7 @@ export function rampPartsText(parts: RampParts): string[] {
   const lines = [`Ramp parts: ${parts.baseTiles} base tiles (scenery tiles) and ${parts.spacers} spacers, made to measure`];
   for (const r of parts.ramps) {
     if (r.problem !== undefined) lines.push(`Ramp ${r.letter}: doesn't work yet. ${r.problem}`);
-    else lines.push(`Ramp ${r.letter}, grade ${formatGrade(r.grade)}:`, ...r.tiles.map((t, i) => `  ${rampTileText(r.letter, i, t)}`));
+    else lines.push(`Ramp ${r.letter}, grade ${formatGrade(r.grade)}:`, ...r.tiles.map((t, i) => `  ${rampTileText(r.letter, i, t, r.shared[i])}`));
   }
   return lines;
 }

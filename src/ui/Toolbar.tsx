@@ -2,7 +2,7 @@ import { useMemo, useRef, useState } from 'react';
 import { checkConnections, countEnds } from '../state/connections';
 import { useEditor } from '../state/editorStore';
 import { LEVELS } from '../state/layout';
-import { conflictIds, rampStates, rampTilesById } from '../state/ramps';
+import { conflictIds, rampHeights, rampStates } from '../state/ramps';
 import { levelSupports } from '../bom/levelSupports';
 import { importLayout, layoutFileName, overlapWarning, serializeDoc } from '../state/persistence';
 import { downloadBlob, downloadText } from './download';
@@ -18,7 +18,7 @@ export function Toolbar() {
   const system = useEditor((s) => systemOf(s.doc));
   const count = doc.tiles.length;
   const ramps = useMemo(() => rampStates(system, doc), [system, doc]);
-  const ends = useMemo(() => countEnds(checkConnections(system, doc.tiles, rampTilesById(ramps))), [system, doc.tiles, ramps]);
+  const ends = useMemo(() => countEnds(checkConnections(system, doc.tiles, rampHeights(system, doc, ramps))), [system, doc, ramps]);
   const overlapping = useMemo(() => conflictIds(doc).size, [doc]);
   const rampTiles = ramps.flatMap((r) => r.tiles);
   const steep = rampTiles.filter((t) => t.steep);

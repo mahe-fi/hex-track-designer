@@ -63,9 +63,9 @@ describe('context menu items', () => {
     item('Make ramp').run();
     expect(s().notice?.title).toBe("The selection can't be a ramp"); // nothing at its ends
     useEditor.setState({ doc: { ...s().doc, ramps: [{ id: 'r', tileIds: s().selectedIds }] } });
-    expect(labels(true)).toContain('Remove ramp');
-    expect(labels(true)).not.toContain('Make ramp');
-    item('Remove ramp').run();
+    expect(labels(true)).toContain('Remove ramp A');
+    expect(labels(true)).not.toContain('Make ramp'); // the selection is that ramp
+    item('Remove ramp A').run();
     expect(s().doc.ramps).toHaveLength(0);
     item('Up a level').run();
     expect(s().doc.tiles.map((t) => t.level)).toEqual([1, 1]);

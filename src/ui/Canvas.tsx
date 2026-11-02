@@ -8,7 +8,7 @@ import { checkConnections } from '../state/connections';
 import { dropOverlaps, landing, movingIds } from '../state/drag';
 import { useEditor } from '../state/editorStore';
 import { aboveIds, drawingOrder, tileAt } from '../state/layout';
-import { conflictIds, rampStates, rampTilesById } from '../state/ramps';
+import { conflictIds, rampHeights, rampStates, rampTilesById } from '../state/ramps';
 import { RampMarks } from './RampMarks';
 import { HexTile } from './HexTile';
 import { pan, screenToWorld, viewBox } from '../state/view';
@@ -190,11 +190,12 @@ export function Canvas() {
 
   const ramps = useMemo(() => rampStates(system, layout), [system, layout]);
   const rampTiles = useMemo(() => rampTilesById(ramps), [ramps]);
+  const heights = useMemo(() => rampHeights(system, layout, ramps), [system, layout, ramps]);
   // Track ends that don't connect; tiles being moved are checked where they land, not where they were.
   const moving = useMemo(() => movingIds(drag), [drag]);
   const looseEnds = useMemo(
-    () => checkConnections(system, layout.tiles.filter((t) => !moving.has(t.id)), rampTiles).filter((e) => e.status !== 'connected'),
-    [system, layout.tiles, moving, rampTiles],
+    () => checkConnections(system, layout.tiles.filter((t) => !moving.has(t.id)), heights).filter((e) => e.status !== 'connected'),
+    [system, layout.tiles, moving, heights],
   );
 
   // Tiles lying on other tiles, or above or below a ramp, are drawn red, judged without the tiles being dragged away.
