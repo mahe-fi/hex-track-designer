@@ -547,5 +547,5 @@ change in behaviour. It starts with the tests (Z.0.1): the suite is made system-
 code before any application code moves (Z.0.2). That opens the way to Rokuhan Z, and later to other scales such as H0 after a similar study.
 
 **Rokuhan Z (L)** (planned 2026-11-02): option A of the study, the 275 mm hex from stock track only, as a third track
-system beside Rokuhan Z. Stock tiles first, printed curves later and optional. Milestones ZL.1–ZL.7 in
+system beside Rokuhan Z. Stock tiles first, printed curves later and optional. Milestones ZL.1–ZL.8 in
 [`rokuhan-z-l.md`](rokuhan-z-l.md).
