@@ -429,19 +429,13 @@ KATO makes no flex track, but other makers' N-scale flex track can be laid on a 
 study does with Rokuhan's R016 (see §9). A flex curve can have any radius, so tiles the stock lineup can't build become
 possible. Whether to use flex track is the user's choice; the switch for it comes with the palette work (Z.6, see below).
 
-- **5.1 KATO research with flex track.** Rerun the milestone 1.4 search for KATO N with flex track variants added, the
-  way Z.3 added printed curves for Rokuhan: one flex curve per track between stock pieces, **R216 or wider** (decided
-  2026-11-01: HEX TRAK's own curve radius), with a flex straight on one side where the ports need it. Three lanes, as
-  today. Findings in `docs/research/`, beside today's, with and without flex track.
-  - *Joining Unitrack (decided 2026-11-01):* through KATO's own conversion piece, which joins Unitrack to conventional
-    N-scale track. The flex track is any N-scale flex track that joins that piece; the planner names no maker. Before the
-    search: write down the conversion piece (part number, length, which end takes which joiner) in
-    `docs/background/`, with the source, since its length goes into every flex route.
-  - *Order (agreed 2026-11-01):* the Z.3 branch moves the KATO search to `src/research/kato/` and puts the parts it
-    shares with the Rokuhan search in `src/research/shared/`. That move reaches `main` first; this milestone builds on it.
-- **5.2 Flex tiles in the catalog.** The tiles the user picks from 5.1. Every tile records whether it uses flex track and
-  which lanes it uses (both can be worked out from its pieces and ports). The parts list counts flex track (pieces to
-  buy, from the length laid), the conversion pieces and the printed guides, for every track system.
+- **5.1 KATO research with flex track.** ✔ Closed 2026-11-02: no KATO tile can use flex track. The flex track would join
+  Unitrack through KATO's conversion piece, 20-045 S62J (62 mm, a Unijoiner at one end and a conventional rail joiner at
+  the other), one at each end. With those, no 60° curve fits the 248 mm hex at R216 or wider, nor above R140. Without
+  them, a curve of R216 or wider reaches only the ports the stock R216 and R249 curves already reach. Worked out by hand
+  in [`research/kato-flex.md`](research/kato-flex.md); the search was not written.
+- **5.2 Flex tiles in the catalog.** Dropped for KATO with 5.1 (2026-11-02). Rokuhan Z has its flex tiles and their parts
+  (flex track, printed guides) from the Z milestones.
 
   *Palette (moved 2026-11-01):* the palette for large catalogs (tabs by main feature, a track count filter, the flex
   track on / off switch) and "fits here" were milestones 5.3 and 5.4. They are now part of the Rokuhan work, together as milestone
