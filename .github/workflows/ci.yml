@@ -1,4 +1,6 @@
-# Lint, typecheck, build and test on every push and pull request (the checks AGENTS.md asks for before committing).
+# Lint, typecheck, build and test on every push, to any branch (the checks AGENTS.md asks for before committing). A pull
+# request from a branch here is checked by its pushes; one from a fork pushes to the fork, so pull requests from forks
+# run here too, and only those, so nothing runs twice.
 name: CI
 
 on:
@@ -18,6 +20,7 @@ concurrency:
 jobs:
   checks:
     name: Lint, test, build
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -38,6 +41,7 @@ jobs:
 
   e2e:
     name: Browser tests (Firefox)
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

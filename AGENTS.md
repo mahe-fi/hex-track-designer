@@ -82,7 +82,7 @@
   `gh run list`, `gh run watch`. If it isn't installed or logged in, ask the user rather than working around it.
 - Tests: `pnpm test` (about 1 s) while working; it skips the slow research search (`pnpm test:research`, about 15 s).
 - Before committing: `pnpm test:all`, `pnpm lint` and `pnpm build` must all pass, and `pnpm test:e2e` when the UI changed.
-- CI (`.github/workflows/ci.yml`) runs the same checks, the e2e tests included, on every push and pull request. Check
+- CI (`.github/workflows/ci.yml`) runs the same checks, the e2e tests included, on every push (and on pull requests from forks). Check
   that it passes (`gh run list`, `gh run watch`) before asking for a merge.
 - `docs/PLAN.md` is the plan and milestone list; keep it up to date when work changes it.
   Background material is in `docs/background/`, research results in `docs/research/` (regenerate with `pnpm research`, and `pnpm research:rokuhan` for Rokuhan Z).
