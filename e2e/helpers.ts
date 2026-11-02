@@ -1,11 +1,20 @@
 import { test as base, expect, type Page } from '@playwright/test';
 import { KATO_N, type TestSystem } from '../src/testing/systems';
 
-/** Playwright's test, failing any test that logs a console error or throws an uncaught exception in the page. */
+/**
+ * Playwright's test, failing any test that logs a console error, throws an uncaught exception in the page, or does
+ * something the Content Security Policy blocks (in the production build; see playwright.config.ts).
+ */
 export const test = base.extend<{ pageErrors: string[] }>({
   pageErrors: [
     async ({ page }, use) => {
       const errors: string[] = [];
+      await page.exposeFunction('reportCspViolation', (text: string) => errors.push(`blocked by the CSP: ${text}`));
+      await page.addInitScript(() =>
+        document.addEventListener('securitypolicyviolation', (e) =>
+          (window as unknown as { reportCspViolation(text: string): void }).reportCspViolation(`${e.violatedDirective} ${e.blockedURI}`),
+        ),
+      );
       page.on('console', (msg) => {
         // Only the app's own errors: Firefox also logs Playwright's failed lookups, which the test reports anyway.
         if (msg.type() === 'error' && msg.location().url.startsWith('http')) errors.push(`console error: ${msg.text()}`);

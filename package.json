@@ -15,6 +15,7 @@
     "test:research": "vitest run src/research",
     "test:all": "vitest run",
     "test:e2e": "playwright test",
+    "test:e2e:built": "E2E_BUILT=1 playwright test",
     "postinstall": "playwright install firefox"
   },
   "dependencies": {
