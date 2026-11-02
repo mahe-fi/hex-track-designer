@@ -75,8 +75,10 @@ pnpm test           # unit tests (about 1 s; skips the slow research search)
 pnpm test:all       # every test, including the research search (about 15 s)
 pnpm test:research  # only the research search
 pnpm test:e2e       # browser smoke tests with Playwright in Firefox (about 30 s)
-pnpm test:e2e:built # the same, against the production build with its Content Security Policy (about 40 s)
+pnpm test:e2e:built # the same, against the built site under its subpath, with its Content Security Policy (about 45 s)
 pnpm research       # regenerate docs/research from the current catalog
-pnpm build          # typecheck + production build
+pnpm build          # typecheck + production build of the app
+pnpm build:site     # the GitHub Pages site: the app under /hex-trak-designer/, the documentation pages in docs/
+pnpm docs:dev       # dev server for the documentation pages (site/)
 pnpm lint
 ```

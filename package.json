@@ -7,8 +7,10 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "build:site": "SITE_BASE=/hex-trak-designer/ pnpm build && SITE_BASE=/hex-trak-designer/ vitepress build site",
     "lint": "eslint .",
     "preview": "vite preview",
+    "docs:dev": "vitepress dev site",
     "test": "vitest run --exclude 'src/research/kato/**'",
     "test:watch": "vitest --exclude 'src/research/kato/**'",
     "research": "tsx scripts/research.ts",
@@ -41,6 +43,7 @@
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.72.1",
     "vite": "^6.4.5",
+    "vitepress": "2.0.0-alpha.21",
     "vitest": "^5.0.5"
   },
   "packageManager": "pnpm@10.34.7+sha512.ba98abc585539933375b5971f4bc6d6c73a1b4b7edc4a879e7d102fe5423d1e02309d67c60a11f04955093a96e521ad9c3b138cdd654ca5be563f378b3ae48bd",

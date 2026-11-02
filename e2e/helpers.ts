@@ -57,7 +57,7 @@ export interface SavedLayout {
 
 /** Open the app with nothing saved. */
 export async function openApp(page: Page): Promise<void> {
-  await page.goto('/');
+  await page.goto('./');
   await expect(page.getByRole('application', { name: 'Layout canvas' })).toBeVisible();
 }
 
