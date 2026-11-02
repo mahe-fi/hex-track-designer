@@ -872,6 +872,54 @@ body {
   cursor: pointer;
 }
 
+/* About */
+
+.about-button {
+  order: 99;
+  margin-left: auto;
+  width: 2em;
+  border-radius: 50%;
+  font-weight: 600;
+}
+
+.about {
+  max-width: min(520px, calc(100vw - 32px));
+  padding: 0;
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--panel-border);
+  border-radius: 8px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+}
+
+.about::backdrop {
+  background: rgba(0, 0, 0, 0.35);
+}
+
+.about-content {
+  padding: 16px 20px;
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.about h2 {
+  margin: 0 0 8px;
+  font-size: 1.1rem;
+}
+
+.about p {
+  margin: 0 0 10px;
+}
+
+.about a {
+  color: var(--select);
+}
+
+.about-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
 /* Tile drawing */
 
 .hex-base {
