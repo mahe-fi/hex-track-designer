@@ -17,7 +17,7 @@ the site's front page, the app sits under `/app/`, and the customizer joins late
 | Dependabot | 9 alerts on `main` (2 critical, 1 high, 6 moderate), reported on push |
 | Branches on GitHub | 14, most of them merged |
 | Commit author | the owner's personal email address on every commit of the owner's (638) |
-| Third-party documents | none on GitHub. The HEX TRAK deck PDF was removed from the history on 2026-10-31 (linked instead). It survives only in two local refs on the owner's machine, never pushed; the other stale local branches that held it were deleted on 2026-11-01 |
+| Third-party documents | none; they are linked, not committed |
 | Machine-specific paths in docs | removed on 2026-11-01 (README has a Tools and a WSL section instead) |
 
 ## Decisions (2026-11-02)
@@ -64,9 +64,6 @@ Everything reachable on GitHub becomes public, on every branch, so the history i
 
 - **Branches on GitHub:** delete the merged ones. Decide for each unmerged one (`cad-freecad-models`, `docs-sources`,
   `rename-designer`) whether it goes public as it is, gets merged first, or is deleted.
-- **Local refs that still hold the deck PDF:** reset the local copy of `cad-freecad-models` to
-  `origin/cad-freecad-models` (the only difference is the PDF; check for uncommitted work first), and delete the other
-  local ref that holds it. Neither is on GitHub, but neither should ever be pushed.
 - **Commit email:** keep the owner's personal address in the history, or rewrite the history once to GitHub's noreply
   address. Rewriting means a one-time force-push of every branch, an explicit exception to the rule in AGENTS.md, and must
   happen before going public; afterwards it can't be taken back. From now on, commit with whichever address is chosen.
@@ -137,7 +134,7 @@ dependencies and the build.
 - **Review every document** ✔ (`docs/`, AGENTS.md, CLAUDE.md, the CAD branch's `.claude/` and `.agents/`) for anything
   written only for the owner or an agent that reads oddly in public, personal details, and links to private places.
   AGENTS.md and CLAUDE.md stay: they describe how the project is developed. Found and changed: decisions addressed to
-  "you" now name the owner; the commit email and the owner's local copies are no longer spelled out here; a personal
+  "you" now name the owner; the commit email is no longer spelled out here; a personal
   byline in the customizer plan. Nothing else personal or private; the CAD branch's agent files are fine as they are.
   The commit email is still in the history: 6.2 decides.
 - **On GitHub** (the owner sets them in 6.8):

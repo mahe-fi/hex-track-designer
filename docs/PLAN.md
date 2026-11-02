@@ -453,8 +453,8 @@ The repository goes public. It comes before the OpenSCAD customizer (phase 7), w
 GitHub Pages. The plan, with where things stand and who does what, is [`publication.md`](publication.md):
 
 - **6.1 Contact HEX TRAK's creators** about the name, credit and use of the deck, before anything else.
-- **6.2 History and branches:** everything on GitHub becomes public; merged branches, refs holding the old deck PDF,
-  the commit email, and a final scan.
+- **6.2 History and branches:** everything on GitHub becomes public; merged branches, the commit email, and a final
+  scan.
 - **6.3 Licences and notices:** ✔ Done 2026-11-02: MIT for the code, CC BY-NC-SA for the models, a dependency licence check in CI, notices
   in the published site, a trademark disclaimer.
 - **6.4 Security review and hardening:** ✔ Done 2026-11-02: untrusted layout files, no unsafe HTML, a Content Security Policy, dependency
