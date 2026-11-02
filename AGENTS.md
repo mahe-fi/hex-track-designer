@@ -65,6 +65,8 @@
 
 - `pnpm test:e2e` runs the Playwright smoke tests in `e2e/` (Firefox, about 30 s). It starts its own dev server on port
   5174, so it doesn't clash with the user's server on 5173. Add a test there for new UI behaviour that matters.
+  `pnpm test:e2e:built` runs the same tests against the production build, with the site's Content Security Policy; run it
+  too when a change loads anything new (a library, a font, an image, a worker). CI runs both.
 - The tests use Firefox only: it needs the fewest system libraries. `pnpm install` downloads it; if it can't start
   for a missing library, see "Tools" in README.md.
 - A layout can be set up quickly by writing the autosave key `hex-trak-designer/layout` in localStorage (the export file

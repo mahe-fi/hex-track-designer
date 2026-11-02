@@ -4,7 +4,7 @@ import { useEditor } from '../state/editorStore';
 import { LEVELS } from '../state/layout';
 import { conflictIds, rampHeights, rampStates } from '../state/ramps';
 import { levelSupports } from '../bom/levelSupports';
-import { importLayout, layoutFileName, overlapWarning, serializeDoc } from '../state/persistence';
+import { fileSizeError, importLayout, layoutFileName, overlapWarning, serializeDoc } from '../state/persistence';
 import { downloadBlob, downloadText } from './download';
 import { LayoutName } from './LayoutName';
 import { NewLayoutMenu } from './NewLayoutMenu';
@@ -62,6 +62,11 @@ export function Toolbar() {
     const file = e.target.files?.[0];
     e.target.value = ''; // so choosing the same file again still triggers a change
     if (!file) return;
+    const tooLarge = fileSizeError(file.size);
+    if (tooLarge) {
+      useEditor.getState().showNotice({ title: "This file couldn't be imported", lines: [tooLarge] });
+      return;
+    }
     const replaced = importLayout(await file.text(), useEditor.getState(), () =>
       window.confirm('Replace the current layout with the imported one?'),
     );

@@ -20,6 +20,14 @@ root; the documentation sits beside it; the customizer joins later under its own
 | Third-party documents | none on GitHub. The HEX TRAK deck PDF was removed from the history on 2026-10-31 (linked instead). It survives locally in the `cad-freecad-models` branch of the Windows worktree and in an old agent checkpoint ref; the other stale local branches that held it were deleted on 2026-11-01 |
 | Machine-specific paths in docs | removed on 2026-11-01 (README has a Tools and a WSL section instead) |
 
+## Decisions (2026-11-02)
+
+- **Copyright holder:** Markus Heikkilä, on the code's MIT licence and the models' CC BY-NC-SA 4.0 licence.
+- **Contributions:** issues and pull requests are both welcome; pull requests follow the rules in AGENTS.md.
+- **Documentation pages (6.7):** built with VitePress.
+- **Order of the preparation:** 6.4, then 6.3, 6.6, and 6.5 with 6.7, each its own pull request. Wording that depends on
+  the answers to 6.1 (the credit, the name) waits for them.
+
 ## Who does what
 
 Contacting people, changing repository settings and making the repository public are the **owner's**. An agent drafts,
@@ -79,25 +87,30 @@ Everything reachable on GitHub becomes public, on every branch, so the history i
 
 ### 6.4 Security review and hardening
 
-The app runs entirely in the browser with no server, so the review is about untrusted input, the dependencies and the
-build.
+✔ Done 2026-11-02. The app runs entirely in the browser with no server, so the review was about untrusted input, the
+dependencies and the build.
 
 - **Code:**
-  - Imported layout files (and, later, share links) are untrusted input. Review that loading validates every field and
-    can't be made to hang or crash (huge files, deep nesting, odd numbers), and add tests for hostile files.
-  - No `dangerouslySetInnerHTML`, `innerHTML`, `eval` or `new Function`; names and texts from a layout are shown as text
-    only, in the app and in the PDF.
-  - A Content Security Policy as a `<meta>` tag (GitHub Pages can't send headers): scripts and styles from the site
-    only, no inline scripts, no outside connections.
-  - Nothing is sent anywhere: no analytics, no cookies, layouts stay in the browser's storage. The README says so.
+  - Layout files and the autosaved layout are untrusted input. `readDoc` checks every field and caps sizes: at most
+    5,000 tiles and ramps, hex coordinates within ±1,000, ids of at most 100 characters, values quoted in notes cut to 40
+    characters, and at most 20 notes. Its work grows in step with the file (sets instead of nested searches).
+    Files over 5 MB are refused before they are read. Tests with hostile files are in `document.test.ts` and
+    `persistence.test.ts`.
+  - No `dangerouslySetInnerHTML`, `innerHTML`, `eval` or `new Function` in the app. Layout names and other texts are
+    shown as text; the PDF drawing escapes the labels it puts in its SVG.
+  - A Content Security Policy as a `<meta>` tag in the built page (`vite.config.ts`; GitHub Pages can't send headers):
+    scripts, styles, fonts and connections from the site only, images also from `data:` and `blob:`, no plugins.
+    The dev server leaves it out, as hot reloading needs inline scripts. `pnpm test:e2e:built` runs the browser tests
+    against the production build, and every browser test fails on anything the policy blocks.
+  - Nothing is sent anywhere: no analytics, no cookies, no outside connections; layouts stay in the browser's storage.
+    The README says so in 6.5.
 - **Dependencies and build:**
-  - Clear the Dependabot alerts on `main`; `pnpm audit` passes in CI.
-  - The lockfile is installed frozen in CI, and only listed packages may run install scripts (`onlyBuiltDependencies`
-    in `package.json`, today only esbuild). Both are already so; keep them that way.
-  - GitHub Actions stay pinned to commit hashes (already so), and every workflow declares the least `permissions` it
-    needs (`contents: read` by default).
-  - A CodeQL code scanning workflow for JavaScript/TypeScript.
-- **`SECURITY.md`:** how to report a vulnerability privately (GitHub's private vulnerability reporting).
+  - The last Dependabot alert (minimatch, through eslint) is fixed with a pnpm override; `pnpm audit` runs in CI.
+  - The lockfile is installed frozen in CI, and only esbuild may run install scripts (`onlyBuiltDependencies`).
+  - GitHub Actions are pinned to commit hashes, and every workflow declares `contents: read` unless it needs more.
+  - CodeQL code scanning for JavaScript and TypeScript (`.github/workflows/codeql.yml`), on pushes to `main`, pull
+    requests and weekly. It is skipped while the repository is private, where code scanning isn't available.
+- **`SECURITY.md`:** report privately through GitHub's private vulnerability reporting, which the owner turns on in 6.8.
 
 ### 6.5 Documentation for outside readers
 

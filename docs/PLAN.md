@@ -457,7 +457,7 @@ GitHub Pages. The plan, with where things stand and who does what, is [`publicat
   the commit email, and a final scan.
 - **6.3 Licences and notices:** MIT for the code, CC BY-NC-SA for the models, a dependency licence check in CI, notices
   in the published site, a trademark disclaimer.
-- **6.4 Security review and hardening:** untrusted layout files, no unsafe HTML, a Content Security Policy, dependency
+- **6.4 Security review and hardening:** ✔ Done 2026-11-02: untrusted layout files, no unsafe HTML, a Content Security Policy, dependency
   alerts, workflow permissions, CodeQL, `SECURITY.md`.
 - **6.5 Documentation for outside readers:** README, contribution policy, a review of every document.
 - **6.6 GitHub Pages site:** the designer app at the site root, documentation beside it, deployed from `main`.

@@ -62,10 +62,35 @@ export function cleanName(name: string): string {
   return name.replace(/\s+/g, ' ').trim().slice(0, NAME_MAX).trim();
 }
 
+/** Most tiles read from a file; more are dropped. Far beyond any real layout (a 5,000-tile HEX TRAK layout covers about 300 m²). */
+export const MAX_TILES = 5000;
+
+/** Largest hex coordinate read from a file, either way from the origin: far beyond any real layout, small enough for exact maths. */
+export const MAX_COORD = 1000;
+
+/** Longest tile or ramp id read from a file, in characters. The app's own ids are about 14. */
+export const MAX_ID_LENGTH = 100;
+
+/** Most notes listed about dropped parts; the rest are counted in one last note. */
+export const MAX_NOTES = 20;
+
+/** Longest value quoted in a note, in characters. */
+const QUOTE_MAX = 40;
+
+/** A value from a file, quoted for a note: as text, cut short if long, so a hostile file can't flood the notice. */
+export function quote(v: unknown): string {
+  const text = String(v);
+  return `"${text.length > QUOTE_MAX ? `${text.slice(0, QUOTE_MAX)}…` : text}"`;
+}
+
+const isCoord = (v: unknown): v is number => Number.isInteger(v) && Math.abs(v as number) <= MAX_COORD;
+
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 
 /**
- * Read a saved or imported document, keeping everything usable.
+ * Read a saved or imported document, keeping everything usable. The data may come from any file, so nothing in it is
+ * trusted: every field is checked, sizes are capped (MAX_TILES, MAX_COORD, MAX_ID_LENGTH) and the work grows in step
+ * with the file's size.
  * Returns the document and a description of each thing it dropped: unknown tile types, bad positions, rotations or
  * levels, duplicate ids, malformed ramps or ramps sharing tiles, build options that no longer exist, and an unusable
  * grade limit, and ramps none of whose tiles are in the layout. Tiles on the same hex are kept, in file order (see
@@ -73,6 +98,7 @@ const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'obj
  * one, a missing level (files from before levels) is level 0, and missing ramps or grade limit are none and the default.
  * The track system comes from `system`; files from before systems are KATO N (LEGACY_SYSTEM_ID). An unknown system
  * leaves nothing usable, so the result is an empty KATO N layout (parseDocText refuses such files first).
+ * At most MAX_NOTES notes are listed; one last note counts the rest.
  */
 export function readDoc(data: unknown): { doc: LayoutDoc; dropped: string[] } {
   const dropped: string[] = [];
@@ -80,23 +106,27 @@ export function readDoc(data: unknown): { doc: LayoutDoc; dropped: string[] } {
   if (!isRecord(data)) return { doc: emptyDoc(legacy), dropped: ['not a layout document'] };
   const systemId = typeof data.system === 'string' ? data.system : LEGACY_SYSTEM_ID;
   const system = findTrackSystem(systemId);
-  if (!system) return { doc: emptyDoc(legacy), dropped: [`unknown track system "${systemId}"`] };
+  if (!system) return { doc: emptyDoc(legacy), dropped: [`unknown track system ${quote(systemId)}`] };
 
   const doc: LayoutDoc = { ...emptyDoc(system), name: typeof data.name === 'string' ? cleanName(data.name) : '', tiles: [], ramps: [], bomPrefs: {} };
   const tiles = Array.isArray(data.tiles) ? data.tiles : [];
   if (!Array.isArray(data.tiles)) dropped.push('no tile list');
-  tiles.forEach((t, i) => {
+  if (tiles.length > MAX_TILES) dropped.push(`tiles ${MAX_TILES + 1} to ${tiles.length}: more than ${MAX_TILES} tiles`);
+  const tileIds = new Set<string>();
+  tiles.slice(0, MAX_TILES).forEach((t, i) => {
     const drop = (why: string) => dropped.push(`tile ${i + 1}: ${why}`);
     if (!isRecord(t)) return drop('not a tile');
     const { id, typeId, q, r, rotation } = t;
     const level = t.level ?? 0;
     const type = typeof typeId === 'string' ? findTileType(system, typeId) : undefined;
     if (typeof id !== 'string' || !id) return drop('missing id');
-    if (!type) return drop(`unknown tile type "${String(typeId)}"`);
-    if (!Number.isInteger(q) || !Number.isInteger(r)) return drop('bad position');
+    if (id.length > MAX_ID_LENGTH) return drop('id too long');
+    if (!type) return drop(`unknown tile type ${quote(typeId)}`);
+    if (!isCoord(q) || !isCoord(r)) return drop('bad position');
     if (!Number.isInteger(rotation) || (rotation as number) < 0 || (rotation as number) > 5) return drop('bad rotation');
     if (!LEVELS.includes(level as never)) return drop('bad level');
-    if (doc.tiles.some((other) => other.id === id)) return drop(`duplicate id "${id}"`);
+    if (tileIds.has(id)) return drop(`duplicate id ${quote(id)}`);
+    tileIds.add(id);
     doc.tiles.push({
       id,
       typeId: type.id,
@@ -107,21 +137,26 @@ export function readDoc(data: unknown): { doc: LayoutDoc; dropped: string[] } {
     });
   });
 
+  // Every ramp needs a tile of its own or shares one, and no ramp is longer than the layout, so MAX_TILES caps both.
   const ramps = Array.isArray(data.ramps) ? data.ramps : [];
-  ramps.forEach((r, i) => {
+  if (ramps.length > MAX_TILES) dropped.push(`ramps ${MAX_TILES + 1} to ${ramps.length}: more than ${MAX_TILES} ramps`);
+  const rampIds = new Set<string>();
+  ramps.slice(0, MAX_TILES).forEach((r, i) => {
     const drop = (why: string) => dropped.push(`ramp ${i + 1}: ${why}`);
     if (!isRecord(r) || typeof r.id !== 'string' || !r.id) return drop('missing id');
-    const { id, tileIds } = r;
-    if (!Array.isArray(tileIds) || tileIds.length === 0 || !tileIds.every((t) => typeof t === 'string')) return drop('bad tile list');
-    if (doc.ramps.some((other) => other.id === id)) return drop(`duplicate id "${id}"`);
-    if (!tileIds.some((t) => doc.tiles.some((tile) => tile.id === t))) return drop('none of its tiles are in the layout');
-    doc.ramps.push({ id, tileIds: [...tileIds] });
+    const { id, tileIds: ids } = r;
+    if (id.length > MAX_ID_LENGTH) return drop('id too long');
+    if (!Array.isArray(ids) || ids.length === 0 || ids.length > MAX_TILES || !ids.every((t) => typeof t === 'string')) return drop('bad tile list');
+    if (rampIds.has(id)) return drop(`duplicate id ${quote(id)}`);
+    if (!ids.some((t) => tileIds.has(t))) return drop('none of its tiles are in the layout');
+    rampIds.add(id);
+    doc.ramps.push({ id, tileIds: [...ids] });
   });
 
   if ('gradeLimit' in data) {
     const limit = data.gradeLimit;
     if (typeof limit === 'number' && limit > 0 && limit <= MAX_GRADE_LIMIT) doc.gradeLimit = limit;
-    else dropped.push(`grade limit "${String(limit)}" isn't a usable percentage; using ${system.sizes.defaultGradeLimit}%`);
+    else dropped.push(`grade limit ${quote(limit)} isn't a usable percentage; using ${system.sizes.defaultGradeLimit}%`);
   }
 
   // Palette filters (added in Z.6; earlier files show every tile). Not worth a note when unusable: they only filter.
@@ -131,8 +166,9 @@ export function readDoc(data: unknown): { doc: LayoutDoc; dropped: string[] } {
   if (isRecord(data.bomPrefs)) {
     for (const [code, optionId] of Object.entries(data.bomPrefs)) {
       if (recipeFor(system.recipes, code)?.options.some((o) => o.id === optionId)) doc.bomPrefs[code] = optionId as string;
-      else dropped.push(`build option "${code}: ${String(optionId)}" no longer exists`);
+      else dropped.push(`build option ${quote(`${code}: ${String(optionId)}`)} no longer exists`);
     }
   }
+  if (dropped.length > MAX_NOTES) dropped.splice(MAX_NOTES - 1, Infinity, `and ${dropped.length - MAX_NOTES + 1} more`);
   return { doc, dropped };
 }

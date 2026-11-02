@@ -3,8 +3,10 @@ import { emptyDoc } from './document';
 import { useEditor } from './editorStore';
 import {
   FILE_FORMAT,
+  fileSizeError,
   importLayout,
   layoutFileName,
+  MAX_FILE_LENGTH,
   overlapWarning,
   parseDocText,
   restoreSaved,
@@ -113,6 +115,21 @@ describe('layout files', () => {
     expect(parseDocText('null')).toEqual({ error: "This file isn't a HEX TRAK layout." });
     expect(parseDocText(JSON.stringify({ format: FILE_FORMAT, version: 4, tiles: [] }))).toEqual({
       error: 'This layout was saved by a newer version of the planner.',
+    });
+  });
+
+  it('refuses text or a file over 5 MB before reading it, as no layout is that large', () => {
+    const tooLarge = 'This file is too large to be a layout (over 5 MB).';
+    expect(fileSizeError(5_000_000)).toBeNull();
+    expect(fileSizeError(5_000_001)).toBe(tooLarge);
+    const padded = JSON.stringify({ format: FILE_FORMAT, version: 3, tiles: [] }).padEnd(MAX_FILE_LENGTH + 1, ' ');
+    expect(parseDocText(padded)).toEqual({ error: tooLarge });
+    expect(parseDocText(padded.trimEnd())).toHaveProperty('data');
+  });
+
+  it('quotes at most 40 characters of an unknown track system', () => {
+    expect(parseDocText(JSON.stringify({ format: FILE_FORMAT, version: 3, system: 'z'.repeat(500), tiles: [] }))).toEqual({
+      error: `This layout is for a track system this version doesn't know ("${'z'.repeat(40)}…").`,
     });
   });
 });

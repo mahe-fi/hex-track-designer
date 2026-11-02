@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cleanName, emptyDoc, NAME_MAX, readDoc } from './document';
+import { cleanName, emptyDoc, MAX_COORD, MAX_ID_LENGTH, MAX_NOTES, MAX_TILES, NAME_MAX, readDoc } from './document';
 import { KATO_N } from '../testing/systems';
 import { appSystem } from '../testing/appSystems';
 
@@ -141,6 +141,69 @@ describe('reading a layout document', () => {
       'build option "R216-45: gold-plated" no longer exists',
       'build option "R999: x" no longer exists',
     ]);
+  });
+});
+
+describe('reading a hostile layout document', () => {
+  it(`drops tiles more than ${MAX_COORD} hexes from the origin, and huge numbers`, () => {
+    const { doc, dropped } = readDoc({
+      tiles: [
+        tile({ q: MAX_COORD, r: -MAX_COORD }),
+        tile({ id: 'b', q: MAX_COORD + 1 }),
+        tile({ id: 'c', r: -1e300 }),
+        tile({ id: 'd', q: Number.MAX_SAFE_INTEGER + 2 }),
+      ],
+    });
+    expect(doc.tiles.map((t) => t.id)).toEqual(['a']);
+    expect(dropped).toEqual(['tile 2: bad position', 'tile 3: bad position', 'tile 4: bad position']);
+  });
+
+  it(`drops tiles and ramps with ids longer than ${MAX_ID_LENGTH} characters`, () => {
+    const long = 'x'.repeat(MAX_ID_LENGTH + 1);
+    const { doc, dropped } = readDoc({
+      tiles: [tile(), tile({ id: long, q: 1 })],
+      ramps: [{ id: long, tileIds: ['a'] }],
+    });
+    expect(doc.tiles.map((t) => t.id)).toEqual(['a']);
+    expect(doc.ramps).toEqual([]);
+    expect(dropped).toEqual(['tile 2: id too long', 'ramp 1: id too long']);
+  });
+
+  it('quotes at most 40 characters of a value from the file in a note', () => {
+    const { dropped } = readDoc({ tiles: [tile({ typeId: 'y'.repeat(1000) })] });
+    expect(dropped).toEqual([`tile 1: unknown tile type "${'y'.repeat(40)}…"`]);
+  });
+
+  it(`reads at most ${MAX_TILES} tiles and ramps, saying how many more there were`, () => {
+    const tiles = Array.from({ length: MAX_TILES + 3 }, (_, i) => tile({ id: `t${i}`, q: i % 100, r: Math.floor(i / 100) }));
+    const ramps = Array.from({ length: MAX_TILES + 2 }, (_, i) => ({ id: `r${i}`, tileIds: [`t${i}`] }));
+    const { doc, dropped } = readDoc({ tiles, ramps });
+    expect(doc.tiles).toHaveLength(MAX_TILES);
+    expect(doc.tiles[MAX_TILES - 1].id).toBe(`t${MAX_TILES - 1}`);
+    expect(doc.ramps).toHaveLength(MAX_TILES);
+    expect(dropped).toEqual([
+      `tiles ${MAX_TILES + 1} to ${MAX_TILES + 3}: more than ${MAX_TILES} tiles`,
+      `ramps ${MAX_TILES + 1} to ${MAX_TILES + 2}: more than ${MAX_TILES} ramps`,
+    ]);
+  });
+
+  it(`lists at most ${MAX_NOTES} notes, counting the rest in the last one`, () => {
+    const { dropped } = readDoc({ tiles: Array.from({ length: 50 }, (_, i) => tile({ id: `t${i}`, typeId: 'monorail' })) });
+    expect(dropped).toHaveLength(MAX_NOTES);
+    expect(dropped[0]).toBe('tile 1: unknown tile type "monorail"');
+    expect(dropped[MAX_NOTES - 2]).toBe(`tile ${MAX_NOTES - 1}: unknown tile type "monorail"`);
+    expect(dropped[MAX_NOTES - 1]).toBe(`and ${50 - MAX_NOTES + 1} more`);
+  });
+
+  it('reads a full layout with long ramp lists quickly: the work grows in step with the file', () => {
+    // 5,000 tiles and a million ramp entries, about 5 MB of JSON: comparing every entry with every tile would take minutes.
+    const tiles = Array.from({ length: MAX_TILES }, (_, i) => tile({ id: `t${i}`, q: i % 100, r: Math.floor(i / 100) }));
+    const ramps = Array.from({ length: 1000 }, (_, i) => ({ id: `r${i}`, tileIds: Array.from({ length: 1000 }, () => 'none') }));
+    const started = performance.now();
+    const { doc } = readDoc({ tiles, ramps });
+    expect(performance.now() - started).toBeLessThan(2000);
+    expect(doc.tiles).toHaveLength(MAX_TILES);
+    expect(doc.ramps).toEqual([]);
   });
 });
 
