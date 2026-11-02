@@ -109,7 +109,7 @@ dependencies and the build.
   - The lockfile is installed frozen in CI, and only esbuild may run install scripts (`onlyBuiltDependencies`).
   - GitHub Actions are pinned to commit hashes, and every workflow declares `contents: read` unless it needs more.
   - CodeQL code scanning for JavaScript and TypeScript (`.github/workflows/codeql.yml`), on pushes to `main`, pull
-    requests and weekly.
+    requests and weekly. It is skipped while the repository is private, where code scanning isn't available.
 - **`SECURITY.md`:** report privately through GitHub's private vulnerability reporting, which the owner turns on in 6.8.
 
 ### 6.5 Documentation for outside readers

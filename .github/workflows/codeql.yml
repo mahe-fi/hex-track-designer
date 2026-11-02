@@ -17,6 +17,8 @@ jobs:
   analyze:
     name: Analyze (JavaScript and TypeScript)
     runs-on: ubuntu-latest
+    # Code scanning needs a public repository on this plan; until then the job is skipped.
+    if: ${{ !github.event.repository.private }}
     permissions:
       contents: read
       # To upload the results.
