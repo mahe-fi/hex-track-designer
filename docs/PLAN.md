@@ -462,7 +462,7 @@ GitHub Pages. The plan, with where things stand and who does what, is [`publicat
 - **6.5 Documentation for outside readers:** README, contribution policy, a review of every document.
 - **6.6 GitHub Pages site:** ✔ Done 2026-11-02: the designer app at the site root, documentation beside it, deployed from `main`.
 - **6.7 Site content:** documentation of the track systems for builders: HEX TRAK, KATO N (Rokuhan Z later), building the
-  tiles, using the designer.
+  tiles, using the designer. The documentation becomes the site's front page and the app moves to `/app/`.
 - **6.8 Repository settings and going public:** the owner's checklist; the site goes live with it.
 
 The site's focus from the start is the designer app and the documentation of the systems; the customizer (phase 7)
@@ -493,7 +493,7 @@ model is also published on Printables with default STLs and a link back. The pla
 - The designer app already sits at the repo root with its own Vite config, `e2e/` and `ci.yml`. The customizer goes in
   its own folder (`app/`, as the plan says) with its own Vite config and tests, and the existing CI is extended, not
   replaced. The Pages workflow from 6.6 builds it too. The customizer lives under `/models/`, not at the site root as
-  its plan says: the root is the designer app (decided 2026-11-01).
+  its plan says: the root is the documentation, with the designer under `/app/` (decided 2026-11-01, 2026-11-02).
 - *Likely first models:* the printed parts in [`tile-design.md`](tile-design.md), such as ramp spacers and the Rokuhan
   curve guides (Z.5).
 

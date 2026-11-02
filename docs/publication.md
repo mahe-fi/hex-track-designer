@@ -4,8 +4,9 @@ What has to happen before the repository `mahe-fi/hex-trak-designer` goes public
 with. This is phase 6 of [`PLAN.md`](PLAN.md); it comes before the OpenSCAD customizer (phase 7), which adds its pages to
 the same site.
 
-**The site's focus from the start: the designer app and documentation of the track systems.** The app is at the site
-root; the documentation sits beside it; the customizer joins later under its own path.
+**The site's focus from the start: the designer app and documentation of the track systems.** The documentation is
+the site's front page, the app sits under `/app/`, and the customizer joins later under its own path (6.7 moves them
+there; 6.6 built the frame with the app at the root).
 
 ## Where things stand (2026-11-01)
 
@@ -28,6 +29,8 @@ root; the documentation sits beside it; the customizer joins later under its own
   2026-11-02 because VitePress 1.6.4 depends on Vite 5, whose known vulnerabilities fail `pnpm audit`.
 - **Order of the preparation:** 6.4, then 6.3, 6.6, and 6.5 with 6.7, each its own pull request. Wording that depends on
   the answers to 6.1 (the credit, the name) waits for them.
+- **Front page:** visitors land on the documentation, which explains HEX TRAK and links to the designer at `/app/`,
+  rather than straight in the app. Made in 6.7, with the content.
 
 ## Who does what
 
@@ -141,6 +144,7 @@ repository on the current plan).
   - `/docs/` the documentation pages (VitePress, sources in `site/`), a home page for now; 6.7 writes the content. The
     pages sit directly in `docs/`, without subfolders, because their link back to the app is the relative `../`;
   - later `/models/` for the OpenSCAD customizer (phase 7), which the customizer plan had at the root.
+  6.7 swaps the first two: the documentation becomes the front page and the app moves to `/app/`.
 - **Build:** `pnpm build:site` builds the app with `SITE_BASE=/hex-trak-designer/` (Vite's `base`) and the documentation
   pages into `dist/docs`. `.github/workflows/pages.yml` runs it when CI has passed on `main`, on the commit CI checked,
   and deploys `dist` with `actions/deploy-pages` (pinned actions, `pages: write` only in the deploy job). It is skipped
@@ -168,6 +172,17 @@ planning), rewritten for that reader.
 - **Format:** Markdown in the repository, built into static pages by the Pages workflow. Which tool builds them is
   decided in this milestone; keep it small and in the same Vite and pnpm setup. Pictures are generated from the app's
   own code where possible (as the research galleries are), so they stay right when the catalog changes.
+- **The documentation becomes the front page** (decided 2026-11-02): the pages move from `/docs/` to the site root and
+  the app from the root to `/app/`, so `https://mahe-fi.github.io/hex-trak-designer/` opens on what HEX TRAK is, with
+  the designer one click away. What changes:
+  - the app is built with `base` `<site>/app/` into `dist/app`, the pages with `base` `<site>/` into `dist`, the pages
+    first (each build empties its own output folder);
+  - the links: "Open the designer" goes to `/app/` through the site base (VitePress's `withBase`, not a relative
+    `../`), the About dialog's "Documentation" to the site root, and the footer's notices link through the base too, so
+    the pages can have subfolders (`kato-n/`, `building/`…);
+  - a `pnpm preview:site` script that serves the whole of `dist` under the site path, used by `pnpm test:e2e:built`,
+    whose app tests then start from `/app/`;
+  - the e2e test of the links, the layout described in 6.6, the README.
 - **Done when** a builder who has never seen the repository can learn the system and start a layout from the site.
 
 ### 6.8 Repository settings and going public (owner)
