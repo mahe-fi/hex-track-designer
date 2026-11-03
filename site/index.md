@@ -14,10 +14,10 @@ hero:
 ---
 
 <div class="front-screenshot">
-  <img class="screenshot light-only" src="/designer-light.png" alt="The designer with a two-level oval: a passing siding on level 0, ramps up both sides and the far curve on level 1, with the parts list beside it">
+  <img class="screenshot light-only" src="/designer-light.png" alt="The designer with a figure eight: the upper level crosses the lower track on a bridge, ramps on the outer lane climb through the curves, and a siding branches off the lower track, with the parts list beside it">
   <img class="screenshot dark-only" src="/designer-dark.png" alt="The same layout in dark mode">
 
-A two-level oval in KATO N. [Download it](/examples/two-level-oval.json){download} and open it in the designer with
-Import.
+A figure eight in KATO N, with a bridge and a siding. [Download it](/examples/figure-eight.json){download} and open it in
+the designer with Import.
 
 </div>

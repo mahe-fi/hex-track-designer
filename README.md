@@ -6,7 +6,7 @@ the list of track pieces and printed parts to build them.
 **[Open the designer](https://mahe-fi.github.io/hex-trak-designer/app/)** ·
 **[Documentation](https://mahe-fi.github.io/hex-trak-designer/)**
 
-![The designer with a two-level oval and its parts list](site/public/designer-light.png)
+![The designer with a figure eight, a bridge and a siding, and its parts list](site/public/designer-light.png)
 
 - **Place hexagonal tiles** from a palette, rotate and mirror them, copy and move groups, with undo.
 - **Check the track:** open ends, track that doesn't line up, and tiles in each other's way are marked as you go.

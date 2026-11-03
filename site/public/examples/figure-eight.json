@@ -1,0 +1,43 @@
+{
+  "format": "hex-trak-layout",
+  "version": 3,
+  "system": "kato-n",
+  "name": "Figure eight",
+  "bomPrefs": {},
+  "gradeLimit": 5,
+  "trackFilter": "all",
+  "flexTrack": true,
+  "tiles": [
+    {"id": "t1", "typeId": "straight", "q": 0, "r": 0, "rotation": 0, "level": 0},
+    {"id": "t2", "typeId": "straight", "q": 0, "r": 0, "rotation": 2, "level": 1},
+    {"id": "t3", "typeId": "straight", "q": 1, "r": 0, "rotation": 0, "level": 0},
+    {"id": "t4", "typeId": "turnout-compact-R", "q": 2, "r": 0, "rotation": 0, "level": 0},
+    {"id": "t5", "typeId": "s-track-R", "q": 3, "r": 0, "rotation": 0, "level": 0},
+    {"id": "t6", "typeId": "straight-offset", "q": 4, "r": 0, "rotation": 3, "level": 0},
+    {"id": "t7", "typeId": "curve-r249", "q": 5, "r": 0, "rotation": 0, "level": 0},
+    {"id": "t8", "typeId": "curve-r249", "q": 6, "r": -1, "rotation": 5, "level": 0},
+    {"id": "t9", "typeId": "curve-r249", "q": 6, "r": -2, "rotation": 4, "level": 0},
+    {"id": "t10", "typeId": "straight-offset", "q": 5, "r": -2, "rotation": 0, "level": 0},
+    {"id": "t11", "typeId": "s-track-L", "q": 4, "r": -2, "rotation": 0, "level": 1},
+    {"id": "t12", "typeId": "straight", "q": 3, "r": -2, "rotation": 0, "level": 1},
+    {"id": "t13", "typeId": "curve-r216", "q": 2, "r": -2, "rotation": 3, "level": 1},
+    {"id": "t14", "typeId": "straight", "q": 1, "r": -1, "rotation": 2, "level": 1},
+    {"id": "t15", "typeId": "s-track-L", "q": -1, "r": 1, "rotation": 2, "level": 1},
+    {"id": "t16", "typeId": "curve-r249", "q": -2, "r": 2, "rotation": 0, "level": 0},
+    {"id": "t17", "typeId": "curve-r249", "q": -3, "r": 2, "rotation": 1, "level": 0},
+    {"id": "t18", "typeId": "curve-r249", "q": -3, "r": 1, "rotation": 2, "level": 0},
+    {"id": "t19", "typeId": "curve-r249", "q": -2, "r": 0, "rotation": 3, "level": 0},
+    {"id": "t20", "typeId": "s-track-R", "q": -1, "r": 0, "rotation": 3, "level": 0},
+    {"id": "t21", "typeId": "curve-r216", "q": 2, "r": 1, "rotation": 1, "level": 0},
+    {"id": "t22", "typeId": "straight", "q": 3, "r": 1, "rotation": 0, "level": 0},
+    {"id": "t23", "typeId": "scenery", "q": 4, "r": -2, "rotation": 0, "level": 0},
+    {"id": "t24", "typeId": "scenery", "q": 3, "r": -2, "rotation": 0, "level": 0},
+    {"id": "t25", "typeId": "scenery", "q": 2, "r": -2, "rotation": 0, "level": 0},
+    {"id": "t26", "typeId": "scenery", "q": 1, "r": -1, "rotation": 0, "level": 0},
+    {"id": "t27", "typeId": "scenery", "q": -1, "r": 1, "rotation": 0, "level": 0}
+  ],
+  "ramps": [
+    {"id": "ramp-east", "tileIds": ["t6", "t7", "t8", "t9", "t10"]},
+    {"id": "ramp-west", "tileIds": ["t16", "t17", "t18", "t19", "t20"]}
+  ]
+}
