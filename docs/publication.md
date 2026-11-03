@@ -15,7 +15,7 @@ the site's front page, the app sits under `/app/`, and the customizer joins late
 | Licence | MIT for the code (`LICENSE`), CC BY-NC-SA 4.0 for the models (6.3) |
 | GitHub Pages | not enabled; the deploy workflow is ready (6.6) |
 | Dependabot | no open alerts; `pnpm audit` runs in CI (6.4) |
-| Branches on GitHub | `main`, `z-scale`, and `cad-freecad-models` (unmerged, pull request #1 open) |
+| Branches on GitHub | `main` and `z-scale`; `cad-freecad-models` to be deleted (6.2) |
 | Commit author | GitHub's noreply address on every commit; the history was rewritten on 2026-11-03 |
 | Third-party documents | none; they are linked, not committed |
 | Machine-specific paths in docs | removed on 2026-11-01 (README has a Tools and a WSL section instead) |
@@ -62,8 +62,9 @@ The app carries the HEX TRAK name and is built on its geometry and tile set, so 
 
 Everything reachable on GitHub becomes public, on every branch, so the history is reviewed, not only the latest commit.
 
-- **Branches on GitHub:** ✔ the merged ones deleted (2026-11-02). Left to decide: `cad-freecad-models` (the FreeCAD
-  models, pull request #1), whether it goes public as it is, gets merged first, or is deleted.
+- **Branches on GitHub:** ✔ the merged ones deleted (2026-11-02). `cad-freecad-models` (the FreeCAD draft, pull
+  request #1): decided 2026-11-03, its design notes moved into `tile-design.md` and the plan (milestone 7.7), the
+  FreeCAD models and STLs dropped for a rewrite in OpenSCAD; the branch is deleted and #1 closed.
 - **Commit email:** ✔ (2026-11-03) the history was rewritten to GitHub's noreply address and pushed to a new
   repository of the same name; the old one was deleted. Commit with the noreply address from now on. Pull requests are
   numbered afresh, so "Merge pull request #N" in older commit messages doesn't name the new repository's #N.

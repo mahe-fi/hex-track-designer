@@ -1,6 +1,9 @@
 # Tile design (for the CAD models)
 
-What the 3D-printed tiles must provide, collected from the plan and the multi-level draft. All sizes in mm. The planner
+What the 3D-printed tiles must provide, collected from the plan and the multi-level draft. All sizes in mm. The models
+are to be written in OpenSCAD (phase 7, milestone 7.7 of [`PLAN.md`](PLAN.md)). A first FreeCAD draft (October 2026)
+settled the joints, the tools and the sizes marked *draft* below; it was dropped, and the OpenSCAD models confirm or
+change those sizes. The planner
 works from the same numbers (`src/geometry/hex.ts`, `ports.ts`, `supports.ts`, `src/state/layout.ts`, and each track
 system's sizes in `src/systems/`). The sections up to "Open questions" are HEX TRAK's, for KATO N; Rokuhan Z tiles
 follow in [their own section](#rokuhan-z-tiles-option-b).
@@ -27,6 +30,8 @@ can be wired down through the notch, and power can be fed or carried on between 
 - **Still to measure:** where the 24-818 wire leaves the joiner and its diameter, to size the notch.
 - Where to feed power is up to whoever builds the layout. The planner doesn't count terminal unijoiners or track
   wiring; the notches only make it possible anywhere.
+- *Draft size,* until the 24-818 is measured: **14 wide along the edge, 2.5 deep into each tile, through the full
+  thickness.**
 
 ## Corner sockets for level support posts (decided 2026-10-26)
 
@@ -36,10 +41,67 @@ corner, on a tile below.
 - **Post:** a regular hexagon with **8** sides (16 corner to corner, 13.9 across the flats), **50** visible height
   (levels are 60 apart, tile top to tile top, less the 10 tile).
 - **Socket:** in each of the six corners of every tile, top and underside, a hexagonal recess for the post, with one
-  corner of the hexagon in the tile's corner and two sides along its edges (both are 120° corners). Socket depth, and so
-  the printed post length, is up to the CAD model.
+  corner of the hexagon in the tile's corner and two sides along its edges (both are 120° corners).
+- *Draft:* sockets **4 deep**, top and underside, leaving a 2 web, with **0.15 clearance** per side. The tiles rest on
+  the post ends, so the printed post length (50 + 2 × 4 = 58) sets the level spacing exactly.
 - Track never comes within 34 of a post's centre; the planner's catalog test keeps it at more than 25 (post 8 + half the
   34 wide clearance outline).
+
+## Joining neighbouring tiles (decided 2026-10-26)
+
+Tiles on one level are held together by **disc magnets just inside their edges**: detachable, no glue.
+
+- **Why magnets:** they need no movement in a particular direction. Track and unijoiners stick out of the edges, so a
+  tile has to go into its place however it fits round them, also into a gap between several neighbours; clips, pins
+  or dovetails would need it to slide in from one side.
+- **Placement:** every edge has **two 6 × 3 magnets, at ±55 from the edge midpoint**, halfway up the tile, axis across
+  the edge.
+- **Polarity:** the magnet clockwise of the midpoint (seen from above) has its **N pole facing out**, the other **S**.
+  A neighbour's edge runs the other way, so N always meets S: any two tiles attract at any rotation. One magnet the
+  wrong way round makes that edge repel, which is what the alignment tool (below) prevents.
+- **Slot** (*draft sizes*): 6.2 along the edge, 3.2 deep, behind a **0.6 wall** at the edge face, **open at the tile's
+  underside** (the top is for scenery) and closed 1.9 below the top. The magnet is pushed up into it after printing,
+  standing on edge, until it stops at the roof, which centres it at mid-height. Two vertical **crush ribs** on the
+  slot's inner wall stand 0.3 into it, a 0.1 press fit, so the magnet stays in, also on a raised tile standing on posts.
+  The neighbour's pull goes through the wall, pressing the magnet against plastic, never out of the slot. To take one
+  out, pull it down with pliers or a stronger magnet.
+- **Checked in the draft:** in all six relative rotations every magnet faces one of the other pole on the neighbour,
+  lined up, 1.4 apart (two walls and the fit). The slots stay 2.7 clear of the post sockets and 11.9 of the wire
+  notches.
+- **Limits:** magnets hold well against pulling apart, much less against sliding along the edge (the tiles' fit and the
+  unijoiners help there). They sit 22 from the nearest track centreline at the edge, worth keeping in mind with
+  couplers that uncouple magnetically. The 1.4 gap costs pull; for more, 8 × 3 discs with a thinner wall, or 10 × 5
+  blocks.
+
+## Magnet alignment tool
+
+A printed bar as thick as a tile that stands in for a correctly built neighbour, so tile magnets go in the right way
+round every time: two **reference magnets** at the tile magnets' spacing, facing the tile with the poles a neighbour
+would have.
+
+- **Markings:** one face engraved **TILE TOP**, the other **UNDERSIDE**, each with arrows pointing at the tile. The tool
+  is always laid the same way up as the tile. Three ribs on its tile side drop into the edge's wire notches and centre
+  it.
+- **Making it, once:** a magnet into each slot, with the pole marked beside the slot (**N** in one, **S** in the other)
+  facing the tile side; check with a compass or a magnet marked N. Every tool and tile must follow the same rule, so
+  the letters matter, not just making the two opposite.
+- **Fitting tile magnets:** the tile upside down (its slots open upwards), the tool against an edge with UNDERSIDE up.
+  A magnet dropped into each slot of that edge is turned the right way round by the tool's magnet and pulled against the
+  wall; push it home and move to the next edge.
+- **Checking a tile:** against an edge, the same way up as the tile, the tool sticks at both ends if both magnets are
+  right; an end that pushes away has a magnet the wrong way round. Laid the wrong way up, it pushes away at both ends.
+
+## Test pieces
+
+For tuning a printer's clearances before printing whole tiles (a solid tile is about 520 cm³, a coupon about 21):
+
+- **Test coupon:** one corner of the real tile, 48 along each edge and 22 deep, with exactly the tile's features there:
+  a post socket top and underside, a magnet slot in each edge (N facing out on one, S on the other) and a wire notch on
+  each edge. Two coupons mate edge to edge as two tiles do, so a pair tests the magnets' pull and polarity through the
+  walls, the slot press fit and the notch halves meeting.
+- **Test post:** a post 14 long (both socket depths and 6 between), to try in the sockets.
+- **What to tune:** the socket clearance, the magnet ribs and fit, the wall in front of the magnet, and the wire notch
+  once the 24-818 is measured. These are parameters of the models.
 
 ## Ramp tiles
 
@@ -49,11 +111,27 @@ each track: a track-wide strip shaped like the track (straight 248, curve R216 o
 The planner lists every spacer with its heights. The very first spacer of a ramp can't be zero thick at its low end, so
 it may need a recess or a slightly lowered base tile there to keep the track level at the joint.
 
+- **Made to measure:** every spacer of a layout comes from its exported layout file, for any number of ramps, each
+  with its own grade. The planner works out each spacer's shape, radius, hand (which way a curve turns, or an S-track
+  shifts, going uphill), lane and its heights at both ends; the model builds one STL per spacer, named by its part
+  number in the planner's ramp parts list, its shape and heights (`A2-1_Curve_R216_R_10p1-20p1`: ramp A, tile 2, first
+  track, a right-hand R216 curve from 10.1 to 20.1 above the base tile). Ramps the planner reports as broken are skipped.
+- *Draft:* spacers **25 wide** (the assumed Unitrack roadbed width, to be measured) and **never thinner than 1.0**: the
+  low end of a ramp's first spacer is 1.0, a 1 mm step at the joint, until the recess or lowered base tile is designed.
+  A spacer's end lands within about 1.2 of its port (KATO's curve geometry isn't exact; the planner allows 3).
+
+## Printing the tile
+
+A solid tile is about 520 cm³ of plastic and 286 corner to corner, so it needs a print bed of 300 or more. To be solved
+in the model: hollowing it with ribs, or splitting it for smaller printers. Wire routing under the tile is still to
+design.
+
 ## Open questions
 
 - Unitrack height (deck to rail top), assumed about 6: it sets the clearance under level 1 (about 44).
 - The 24-818's wire exit and diameter, for the notches.
-- How neighbouring tiles are fixed to each other on one level (clips, pins, magnets), beyond the post sockets.
+- The Unitrack roadbed width, for the spacers (assumed 25).
+- Whether 6 × 3 magnets pull hard enough through the two 0.6 walls (a printed pair of test coupons answers it).
 
 ## Rokuhan Z tiles (option B)
 
@@ -77,6 +155,12 @@ level and ramp figures decided in [`background/clearances-z.md`](background/clea
   KATO's terminal unijoiner that we know of, so the wires would be soldered to the rail joiners.
 - **Power feed:** Rokuhan's S220 (R009) has a feed point of its own. A straight tile needs a hole or a channel under it
   for the feeder's cable; where on the S220 it sits is still to measure.
+
+### Joining tiles
+
+Magnets in the edges as HEX TRAK, with the same polarity rule, but not at ±55: on the 127.0 edge that puts a magnet
+within 5.4 of the corner, where the post socket takes 8. The spacing is to be chosen in the model, with the same 2.7
+clearance to the sockets and notches.
 
 ### Corner sockets for level support posts
 
@@ -133,3 +217,4 @@ apart.
 - Whether R016's loose roadbed is as tall as stock roadbed, so the rails are level where flex and stock track meet.
 - Whether the bent R016 keeps its curve once pinned, with the guide taken off (test fit, study §9).
 - The joint rule (study §7), which decides whether ports carry joiners.
+- The magnets' spacing on the 127.0 edge.
