@@ -79,6 +79,10 @@
 ## Project basics
 
 - Tools: see "Tools" in README.md. Package manager: **pnpm** (not npm). Node: the major version in `.nvmrc`.
+- **New package versions wait 3 days:** pnpm (`minimumReleaseAge` in `pnpm-workspace.yaml`) and Dependabot (`cooldown`
+  in `.github/dependabot.yml`) both skip versions younger than that; keep the two equal. If pnpm stops with
+  `ERR_PNPM_NO_MATURE_MATCHING_VERSION`, wait, or for an urgent security fix list that package in
+  `minimumReleaseAgeExclude` and remove it again once the version is 3 days old.
 - **Pull requests and CI with the GitHub CLI (`gh`)**, recommended for agents: `gh pr create`, `gh pr view`,
   `gh run list`, `gh run watch`. If it isn't installed or logged in, ask the user rather than working around it.
 - Tests: `pnpm test` (about 1 s) while working; it skips the slow research search (`pnpm test:research`, about 15 s).

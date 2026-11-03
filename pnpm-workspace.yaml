@@ -1,0 +1,3 @@
+# New package versions are used only once they are 3 days old (in minutes), the same window Dependabot
+# waits (cooldown in .github/dependabot.yml). It keeps freshly published, possibly compromised releases out.
+minimumReleaseAge: 4320
