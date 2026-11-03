@@ -1,4 +1,4 @@
-# Builds the GitHub Pages site (the app at the root, the documentation pages in docs/) and deploys it, after CI has
+# Builds the GitHub Pages site (the documentation pages, with the app in app/) and deploys it, after CI has
 # passed on main. Skipped while the repository is private: Pages needs a public repository on this plan.
 name: Pages
 

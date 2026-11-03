@@ -165,6 +165,30 @@ repository on the current plan).
 - **Not covered by the Content Security Policy:** the documentation pages. VitePress puts inline scripts in every page,
   and the pages show only our own text, so the policy stays on the app, where layout files come in.
 
+#### Private preview
+
+While the repository is private, `.github/workflows/preview.yml` deploys the same build to Cloudflare Pages after CI
+has passed on `main`, at `https://hex-trak-designer-preview.pages.dev/hex-trak-designer/` (the root redirects there),
+so the people asked in 6.1 can try it. Cloudflare Access lets in only the email addresses on its list, who log in with
+a one-time code sent to them; the pages also ask search engines not to index them. The workflow is skipped once the
+repository is public.
+
+Setting it up (owner, once):
+
+1. A free Cloudflare account. Note its account ID (Workers & Pages, in the sidebar).
+2. An API token (My Profile → API Tokens → Create custom token) with the permission Account → Cloudflare Pages → Edit,
+   for this account only.
+3. In the repository's Settings → Secrets and variables → Actions, the secrets `CLOUDFLARE_API_TOKEN` and
+   `CLOUDFLARE_ACCOUNT_ID`. Then run the Preview workflow by hand (Actions → Preview → Run workflow); it creates the
+   Pages project on its first run.
+4. Cloudflare Zero Trust (free plan, up to 50 people): Access → Applications → Add an application → Self-hosted, with
+   the domains `hex-trak-designer-preview.pages.dev` and `*.hex-trak-designer-preview.pages.dev` (each deploy also gets
+   its own address under it). One policy: Allow, Include Emails, listing the people. Login method: One-time PIN.
+5. Open the preview in a private window: it must ask for an email address before showing anything.
+
+To let someone in later, add their address to the policy. After going public, delete the Pages project, the Access
+application and the token, and remove the two secrets (6.8).
+
 ### 6.7 Site content: documenting the track systems
 
 ✔ Done 2026-11-02, apart from the credit's wording, which waits for 6.1. Documentation for people building layouts, not
@@ -197,6 +221,8 @@ An agent prepares this list as a checklist; the owner works through it.
    website and topics from 6.5. Merge commits only, and head branches deleted after merging.
 5. Make the repository public, then enable GitHub Pages with GitHub Actions as the source; the workflow from 6.6
    deploys the site.
+   Then take down the private preview (6.6): the Cloudflare Pages project, the Access application, the API token and the
+   two repository secrets.
 6. After going public, apply the rulesets and check them:
    ```sh
    gh api -X POST repos/mahe-fi/hex-trak-designer/rulesets --input .github/rulesets/main.json
