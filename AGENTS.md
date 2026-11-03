@@ -8,8 +8,9 @@
 - **Give each branch its own worktree**, outside the main checkout. Where worktrees live depends on the developer's
   setup; a sibling directory works, e.g. `git worktree add -b m6-persistence ../hex-trak-designer-worktrees/m6-persistence
   main`. The main checkout stays on `main` for the user. Run `pnpm install` in a new worktree before testing. After the
-  branch is merged, remove it with `git worktree remove <path>` and delete the branch, locally and on GitHub
-  (`gh pr merge --merge --delete-branch` does the latter when you merge). Never delete `z-scale`.
+  branch is merged, remove it with `git worktree remove <path>`, delete the local branch and run `git fetch --prune`;
+  GitHub deletes the merged branch itself. Never delete `z-scale`: until its ruleset is in place, GitHub deletes it too
+  after a pull request from `z-scale` is merged, so push it back from the local copy if it's gone.
 - **Merge into `main` only after the user explicitly says to.** Finished work, passing tests, or permission
   given for an earlier merge do not count. Ask, then wait.
 - Commit in meaningful, self-contained steps. Each commit should typecheck and pass the tests on its own.
@@ -20,12 +21,13 @@
   - Branch each Z milestone (Z.1 onwards) from `z-scale`, in its own worktree as above, and open its pull request against
     `z-scale`, not `main`. Merge into `z-scale` only after the user says so, as for `main`.
   - N scale work carries on in branches from `main`, as before.
-  - Keep the two in step by merging `main` into `z-scale` (a merge commit; never rebase `z-scale`, never force-push it),
-    when the user asks or before a Z pull request that needs the latest `main`.
+  - Keep the two in step by merging `main` into `z-scale` through a pull request from `main` (or from a branch of
+    `z-scale` with `main` merged in, when conflicts need fixing), when the user asks or before a Z pull request that
+    needs the latest `main`. A merge commit; never rebase `z-scale`, never force-push it.
   - `z-scale` is merged into `main` whenever it has changes that would benefit milestones in `main`, and only when the
     user asks. Resolve conflicts in `z-scale` first: merge `main` into `z-scale`, fix any conflicts there and check it
     passes, then merge `z-scale` into `main` through a pull request (a merge commit; `z-scale` stays for the next Z work).
-  - `z-scale` may be pushed like a feature branch.
+  - `z-scale` changes only through pull requests, as `main` does (rulesets in `.github/rulesets/`).
 
 ## Code
 
