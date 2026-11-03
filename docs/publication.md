@@ -176,8 +176,10 @@ for developers: short pages that describe things as they are, with no design his
 - **Generated from the app's code,** so the pages follow the catalog: each track system's figures and its tile catalog
   (a picture and the pieces of every tile, grouped as in the palette) come from `src/site/catalog.ts`, through VitePress
   data loaders (`site/data/`) when the site is built.
-- **Example layout:** `site/public/examples/two-level-oval.json`, a KATO N oval on both levels, offered for download on
-  the front page; a unit test checks it opens cleanly with every end joined and its ramps within the grade limit. The
+- **Example layout:** `site/public/examples/figure-eight.json`, a KATO N figure eight with a bridge and a stub siding,
+  offered for download on the front page; a unit test checks it opens cleanly, with valid ramps, no mismatched ends and
+  every raised tile supported. Its ramps climb through curves and are marked steep, and the siding ends open: the
+  screenshot shows the warnings as a user sees them. The
   front page's screenshots of it (light and dark) are made by `node scripts/site-screenshots.mjs`.
 
 ### 6.8 Repository settings and going public (owner)

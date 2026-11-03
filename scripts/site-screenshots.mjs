@@ -6,7 +6,7 @@ import { createServer } from 'vite';
 
 const PUBLIC = new URL('../site/public/', import.meta.url);
 const PORT = 5177;
-const LAYOUT = readFileSync(new URL('examples/two-level-oval.json', PUBLIC), 'utf8');
+const LAYOUT = readFileSync(new URL('examples/figure-eight.json', PUBLIC), 'utf8');
 
 const server = await createServer({ server: { port: PORT, strictPort: true }, logLevel: 'error' });
 await server.listen();

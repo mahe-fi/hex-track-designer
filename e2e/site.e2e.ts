@@ -28,8 +28,8 @@ test('opens the example layout from the front page in the designer', async ({ pa
   await page.goto('./');
   await page.evaluate((text) => localStorage.setItem('hex-trak-designer/layout', text), layout);
   await page.reload();
-  await expect(page.getByLabel('Layout name')).toHaveValue('Two-level oval');
-  await expect(page.locator('.status-open')).toHaveCount(0);
+  await expect(page.getByLabel('Layout name')).toHaveValue('Figure eight');
+  await expect(page.locator('.status-open')).toHaveText(/1 open end/); // the siding's stub
   await expect(page.locator('.status-mismatch')).toHaveCount(0);
 });
 
