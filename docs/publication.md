@@ -184,15 +184,28 @@ for developers: short pages that describe things as they are, with no design his
 
 An agent prepares this list as a checklist; the owner works through it.
 
-1. Rulesets for `main` and `z-scale`: changes only through pull requests, CI must pass, no force-push, no deletion.
+1. Rulesets for `main` and `z-scale`: changes only through pull requests merged with a merge commit, both CI jobs must
+   pass, no force-push, no deletion, no one bypasses them. Prepared in `.github/rulesets/` (2026-11-03); GitHub refuses
+   rulesets on a private repository on this plan, so they are applied after going public (step 6).
 2. Secret scanning with push protection, Dependabot alerts and security updates, private vulnerability reporting, and
    CodeQL default setup or the workflow from 6.4.
-3. Actions: the default `GITHUB_TOKEN` read-only, approval needed before workflows from forks run.
-4. Features: issues on (the contribution policy welcomes them); wiki and projects off. The description, website and
-   topics from 6.5.
+3. Actions: ✔ the default `GITHUB_TOKEN` read-only. Approval needed before workflows from forks run (offered only on a
+   public repository).
+4. ✔ (2026-11-03) Features: issues on (the contribution policy welcomes them); wiki and projects off. The description,
+   website and topics from 6.5. Merge commits only, and head branches deleted after merging.
 5. Make the repository public, then enable GitHub Pages with GitHub Actions as the source; the workflow from 6.6
    deploys the site.
-6. After going public: open the repository and the site (app and documentation) while logged out, check that only the intended branches are
+6. After going public, apply the rulesets and check them:
+   ```sh
+   gh api -X POST repos/mahe-fi/hex-trak-designer/rulesets --input .github/rulesets/main.json
+   gh api -X POST repos/mahe-fi/hex-trak-designer/rulesets --input .github/rulesets/z-scale.json
+   gh ruleset check main
+   ```
+   Then open a test pull request whose CI fails and check that it can't be merged. CI runs twice on a pull request from
+   this repository: the push run does the work, the pull-request run is skipped under the same check names, and GitHub
+   counts a skipped check as passed. If the pull request can be merged, the required checks need names only the push
+   run reports.
+7. Also after going public: open the repository and the site (app and documentation) while logged out, check that only the intended branches are
    visible, and read the secret scanning results. Check that the Security tab offers **Report a vulnerability** and that
    **New issue** offers the Report a problem form and the Security problem link: both are missing until the repository is
    public and private vulnerability reporting is on.
