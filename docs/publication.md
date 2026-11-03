@@ -173,18 +173,32 @@ so the people asked in 6.1 can try it. Cloudflare Access lets in only the email 
 a one-time code sent to them; the pages also ask search engines not to index them. The workflow is skipped once the
 repository is public.
 
-Setting it up (owner, once):
+Setting it up (owner, once). Access can't pick a `pages.dev` address directly (it lists only domains of your own on
+Cloudflare), so it starts from the Pages project, which therefore exists before anything is deployed:
 
 1. A free Cloudflare account. Note its account ID (Workers & Pages, in the sidebar).
 2. An API token (My Profile → API Tokens → Create custom token) with the permission Account → Cloudflare Pages → Edit,
    for this account only.
-3. In the repository's Settings → Secrets and variables → Actions, the secrets `CLOUDFLARE_API_TOKEN` and
-   `CLOUDFLARE_ACCOUNT_ID`. Then run the Preview workflow by hand (Actions → Preview → Run workflow); it creates the
-   Pages project on its first run.
-4. Cloudflare Zero Trust (free plan, up to 50 people): Access → Applications → Add an application → Self-hosted, with
-   the domains `hex-trak-designer-preview.pages.dev` and `*.hex-trak-designer-preview.pages.dev` (each deploy also gets
-   its own address under it). One policy: Allow, Include Emails, listing the people. Login method: One-time PIN.
-5. Open the preview in a private window: it must ask for an email address before showing anything.
+3. Create the empty Pages project with the token:
+   ```sh
+   curl -X POST -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
+     -d '{"name":"hex-trak-designer-preview","production_branch":"main"}' \
+     https://api.cloudflare.com/client/v4/accounts/$ACCOUNT_ID/pages/projects
+   ```
+4. Workers & Pages → `hex-trak-designer-preview` → Settings → **Enable access policy**. The first time, Cloudflare asks
+   for a Zero Trust team name and plan: choose Free (up to 50 people; it may ask for a payment method). This protects
+   only the per-deploy addresses (`*.hex-trak-designer-preview.pages.dev`), so widen it to the main one too:
+   - select **Manage** on the new policy; under Access → Applications, open the project's application → **Configure**;
+   - under Public hostname, empty the **Subdomain** field (it holds `*`) and save, renaming the application if
+     Cloudflare complains;
+   - back in the project's Settings, select **Enable access policy** again for the per-deploy addresses.
+   Two Access applications now cover the project: the main address and the per-deploy ones.
+5. In each of the two applications' policies, change who is let in to **Emails**, listing the people. Under Zero
+   Trust → Settings → Authentication, add **One-time PIN** as a login method.
+6. Open `https://hex-trak-designer-preview.pages.dev/` in a private window: it must ask for an email address.
+7. In the repository's Settings → Secrets and variables → Actions, the secrets `CLOUDFLARE_API_TOKEN` and
+   `CLOUDFLARE_ACCOUNT_ID`. Then run the Preview workflow by hand (Actions → Preview → Run workflow), and check the
+   site again in a private window.
 
 To let someone in later, add their address to the policy. After going public, delete the Pages project, the Access
 application and the token, and remove the two secrets (6.8).

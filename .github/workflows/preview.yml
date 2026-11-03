@@ -60,7 +60,8 @@ jobs:
         with:
           name: preview
           path: site
-      # The Pages project is created on the first deploy; later runs find it.
+      # The owner creates the Pages project first, to put Access in front of it before anything is deployed
+      # (docs/publication.md); this step only stands in if it is missing.
       - name: Create the Pages project if it's missing
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
