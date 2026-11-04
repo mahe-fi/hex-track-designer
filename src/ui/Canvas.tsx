@@ -6,6 +6,7 @@ import { portPose } from '../geometry/ports';
 import { gridPath, hexOutlinePath, jointTick } from '../geometry/svg';
 import { checkConnections } from '../state/connections';
 import { dropOverlaps, landing, movingIds } from '../state/drag';
+import { picksForFits } from '../state/fitsHere';
 import { useEditor } from '../state/editorStore';
 import { aboveIds, drawingOrder, tileAt } from '../state/layout';
 import { conflictIds, rampHeights, rampStates, rampTilesById } from '../state/ramps';
@@ -146,11 +147,13 @@ export function Canvas() {
 
   const onPointerUp = () => {
     const editor = useEditor.getState();
-    // A click on empty space clears the selection, and on an empty hex next to open track ends picks it for "fits here".
+    // A click on empty space clears the selection, and on a hex next to open track ends picks it for "fits here": an
+    // empty hex, or one with tiles only on other levels (their clicks come here, see onTilePointerDown).
     const p = panRef.current;
     if (p && !p.moved) {
       const hex = clientToHex(svgRef.current, p.x, p.y);
-      editor.pickHex(hex && !tileAt(editor.doc, hex, editor.activeLevel) ? hex : null);
+      const pick = hex && (!tileAt(editor.doc, hex, editor.activeLevel) || picksForFits(systemOf(editor.doc), editor.doc, hex, editor.activeLevel));
+      editor.pickHex(pick ? hex : null);
     }
     if (pressRef.current?.wasSelected) editor.select([pressRef.current.id]);
     panRef.current = null;
@@ -168,9 +171,15 @@ export function Canvas() {
 
   const onTilePointerDown = (id: string) => (e: React.PointerEvent) => {
     if (e.button !== 0) return; // middle button falls through to panning
+    // A tile on another level, on a hex that is empty on the active level with open track ends facing it: the press
+    // falls through to the canvas, so a click picks the hex for "fits here" on the active level (onPointerUp).
+    const editor = useEditor.getState();
+    const pressed = editor.doc.tiles.find((t) => t.id === id);
+    const forFits =
+      !editor.drag && !e.shiftKey && pressed && pressed.level !== editor.activeLevel && picksForFits(systemOf(editor.doc), editor.doc, pressed, editor.activeLevel);
+    if (forFits) return;
     e.stopPropagation();
     e.preventDefault();
-    const editor = useEditor.getState();
     if (editor.drag) return; // the click that drops a paste
     if (e.shiftKey) {
       editor.toggleSelected(id); // Shift-click adds or removes the tile; no drag

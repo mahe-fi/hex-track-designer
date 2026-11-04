@@ -48,6 +48,16 @@ export function hexNeeds(system: TrackSystem, layout: RampLayout, hex: Axial, le
   return { required, closedEdges };
 }
 
+/**
+ * Whether a click on `hex` picks it for "fits here" on `level`: it has no tile on that level (a tile on another level
+ * doesn't count), and open track ends on that level face it. When true, the click picks the hex rather than selecting a
+ * tile on another level there.
+ */
+export function picksForFits(system: TrackSystem, layout: RampLayout, hex: Axial, level: number): boolean {
+  if (layout.tiles.some((t) => t.q === hex.q && t.r === hex.r && t.level === level)) return false;
+  return hexNeeds(system, layout, hex, level).required.length > 0;
+}
+
 /** Whether a tile with `ports` meets every required port, and puts no others on a closed edge. */
 function fits(ports: readonly Port[], needs: HexNeeds): boolean {
   const keys = new Set(ports.map(portKey));
