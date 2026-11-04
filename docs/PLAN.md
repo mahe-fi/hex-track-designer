@@ -563,3 +563,8 @@ code before any application code moves (Z.0.2). That opens the way to Rokuhan Z,
 **Rokuhan Z (L)** (planned 2026-11-02): option A of the study, the 275 mm hex from stock track only, as a third track
 system beside Rokuhan Z, from stock track only. Milestones ZL.1–ZL.7 in [`rokuhan-z-l.md`](rokuhan-z-l.md): ZL.1–ZL.6
 done 2026-11-04; the test fit, ZL.7, waits for track. Printed curves (ZL.8) were dropped.
+
+**KATO N test-fit kit** (2026-11-04): the per-system kits of ZL.5 gained a KATO N kit, `test-fit/kato-n/`, sheets K1–K4
+with the research tiles that miss the most and that HEX TRAK's deck doesn't have: the #6 turnout (2.3 mm, which the
+research says to check on real track first), the compact turnout (2.0 mm) and the wide S (1.2 mm). Results come in
+through the site's Test fit page and its issue form once the repository is public.

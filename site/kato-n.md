@@ -8,6 +8,11 @@ import TileCatalog from './.vitepress/theme/components/TileCatalog.vue';
 
 KATO Unitrack in N scale, as HEX TRAK was designed for. Every tile is built from stock Unitrack pieces; nothing is cut.
 
+::: tip Some tiles still need a test fit
+The #6 turnout, the compact turnout and the wide S-track tiles are worked out from KATO's figures, not yet laid with
+real track. You can help: see [Test fit](/test-fit).
+:::
+
 <SystemFacts :facts="data.facts" />
 
 ## Track

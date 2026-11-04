@@ -23,6 +23,8 @@ export interface Kit {
   /** Folder name under test-fit/, the system's id. */
   id: string;
   systemId: string;
+  /** Width of the track's roadbed in mm, drawn as a band either side of the centreline. */
+  roadbed: number;
   sheets: readonly KitSheet[];
   /** True for a system with printed curves: the kit includes the curve guides (see guides.ts). */
   guides: boolean;
@@ -31,12 +33,16 @@ export interface Kit {
 /**
  * The kits. Rokuhan Z (L)'s sheets cover every stock shape of its catalog: the straight and the turnout's two routes,
  * the S-track and the lane-change curve, the double curve, the double crossover. Rokuhan Z's are the study's B sheets
- * with the lane-change curve added, for its guide.
+ * with the lane-change curve added, for its guide. KATO N's are the tiles HEX TRAK's deck doesn't have and the
+ * research found, with the largest misses: the #6 turnout (2.28 mm, which docs/research says to check on real track
+ * first), the compact turnout (1.99 mm) and the wide S (1.23 mm). Rokuhan's roadbed is 16 mm wide
+ * (docs/background/rokuhan-track-lineup.md); KATO's is taken as 25 mm, still to measure (docs/tile-design.md).
  */
 export const KITS: readonly Kit[] = [
   {
     id: 'rokuhan-z-l',
     systemId: 'rokuhan-z-l',
+    roadbed: 16,
     guides: false,
     sheets: [
       { id: 'L1', tileId: 'turnout-parallel-L', checks: 'straight and turnout' },
@@ -48,11 +54,24 @@ export const KITS: readonly Kit[] = [
   {
     id: 'rokuhan-z',
     systemId: 'rokuhan-z',
+    roadbed: 16,
     guides: true,
     sheets: [
       { id: 'B1', tileId: 'turnout-parallel-L', checks: 'straight and turnout' },
       { id: 'B2', tileId: 'curve-triple', checks: 'printed curves R165.5, R190.5, R215.5' },
       { id: 'B3', tileId: 'lane-curve-L', checks: 'printed lane-change curve' },
+    ],
+  },
+  {
+    id: 'kato-n',
+    systemId: 'kato-n',
+    roadbed: 25,
+    guides: false,
+    sheets: [
+      { id: 'K1', tileId: 'turnout6-parallel-L', checks: '#6 turnout' },
+      { id: 'K2', tileId: 'turnout-compact-L-parallel', checks: 'compact turnout' },
+      { id: 'K3', tileId: 's-track-wide-curve-L', checks: 'wide S-track and curve' },
+      { id: 'K4', tileId: 'turnout6-facing-4-L', checks: '#6 turnout facing a #4' },
     ],
   },
 ];
@@ -86,6 +105,13 @@ const KIND_NAMES: Record<string, string> = {
   sTrack: 'S-track',
   turnout: 'Turnout',
   doubleCrossover: 'Double crossover',
+  compactTurnout: 'Compact turnout',
+  wideS: 'Wide S-track',
+  turnout4: '#4 turnout',
+  turnout6: '#6 turnout',
+  wye: 'Wye',
+  wyeLadder: 'Wye with #4 turnouts',
+  crossover: 'Crossover',
 };
 
 /** Polylines along a route from `pose`: a sideways shift (a double-track piece's second track) starts a new one. */

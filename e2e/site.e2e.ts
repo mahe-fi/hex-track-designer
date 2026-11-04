@@ -35,8 +35,8 @@ test('offers every test-fit kit file for download, from the Test fit page', asyn
   await page.getByRole('link', { name: 'Test fit', exact: true }).first().click();
   await expect(page.getByRole('heading', { name: 'Test fit', level: 1 })).toBeVisible();
   const links = page.locator('a[download]');
-  // Rokuhan Z (L): 2 PDFs; Rokuhan Z: 2 PDFs and 5 guides.
-  await expect(links).toHaveCount(9);
+  // Rokuhan Z (L): 2 PDFs; Rokuhan Z: 2 PDFs and 5 guides; KATO N: 2 PDFs.
+  await expect(links).toHaveCount(11);
   for (const href of await links.evaluateAll((as) => as.map((a) => (a as HTMLAnchorElement).href))) {
     const response = await page.request.get(href);
     expect(response.status(), href).toBe(200);

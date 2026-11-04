@@ -14,6 +14,7 @@ import { KITS } from '../src/testfit/sheets';
 
 const ROOT = join(import.meta.dirname, '..');
 const MODEL = join(ROOT, 'models/curve-guide');
+const FIXED_DATE = new Date('2026-11-04T00:00:00Z');
 
 /** The PDF's built-in fonts show Latin-1 only (see export/pages.test.ts): replace the few other characters used. */
 const latin1 = (s: string) => s.replace(/−/g, '-').replace(/×/g, 'x').replace(/·/g, '|').replace(/°/g, ' deg').replace(/→/g, '->');
@@ -75,6 +76,11 @@ async function main() {
     a3.setProperties({ title: `Test fit, ${system.name}: sheets (A3)`, creator: 'HEX TRAK Designer' });
     const a4 = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'landscape' });
     a4.setProperties({ title: `Test fit, ${system.name}: sheets (A4, two pages per sheet)`, creator: 'HEX TRAK Designer' });
+    // A fixed date and file id, so regenerating a kit whose sheets haven't changed leaves its files as they are.
+    for (const pdf of [a3, a4]) {
+      pdf.setCreationDate(FIXED_DATE);
+      pdf.setFileId('00000000000000000000000000000000');
+    }
     kit.sheets.forEach((sheet, i) => {
       const shapes = sheetShapes(system, kit, sheet);
       if (i > 0) a3.addPage('a3', 'portrait');
