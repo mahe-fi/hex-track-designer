@@ -304,7 +304,7 @@ the PNGs; see "Tools" in the README).
 
 ## 11. Proposed plan
 
-Option A comes into the app later as its own track system, Rokuhan Z (L): plan and milestones ZL.1–ZL.8 in
+Option A comes into the app later as its own track system, Rokuhan Z (L): plan and milestones ZL.1–ZL.7 in
 [`rokuhan-z-l.md`](rokuhan-z-l.md) (2026-11-02).
 
 Milestones numbered **Z.n**, separate from the HEX TRAK phases. Z.0 can start now; it doesn't depend on the test fit
@@ -373,8 +373,10 @@ conflicts resolved in `z-scale` first (AGENTS.md, Git workflow).
   flex track. Record the results here.
   *Waiting (2026-11-01)* until the parts for it are bought. Until then the app keeps what it assumes: the R165.5 tiles,
   bare tile ports with loose joiners (§7), 25 mm double crossover spacing, and flex track pinned to the tile.
-  Kit in [`test-fit/`](../test-fit/README.md): full-size template sheets (A3, or A4 in two pieces) with every check's
-  track drawn on them, printable curve guides for R164.5, R190.5 and R215.5, and a results table.
+  Kits in [`test-fit/`](../test-fit/README.md), one per system since milestone ZL.5 of [`rokuhan-z-l.md`](rokuhan-z-l.md)
+  (2026-11-04): full-size sheets (A3, or A4 in two pieces) with catalog tiles' track drawn on them, each with its results
+  table; the Rokuhan Z kit (option B) also has the catalog's bending guides. Option C's sheets and the R164.5 guide were
+  dropped with option C; they are in the history.
 - **Z.3 Rokuhan lineup and tile search.** Add the Rokuhan pieces to the research search, plus printed curves of any radius
   for options B and C, run it for the chosen hex size and write the findings in `docs/research/`, as milestone 1.4 did for
   KATO.

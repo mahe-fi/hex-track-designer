@@ -5,6 +5,8 @@
  *
  * Links to the app and to the notices go through the site base, so they work from pages in subfolders too.
  */
+import { cpSync, mkdirSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
 import { defineConfig } from 'vitepress';
 import { thirdPartyNotices } from '../../scripts/thirdPartyNotices';
 
@@ -24,6 +26,17 @@ export default defineConfig({
   cleanUrls: false,
   // The pages' own bundle (Vue, VitePress's theme) gets its notices too, at the site root (the app's are in app/).
   vite: { plugins: [thirdPartyNotices()] },
+  // The test-fit kits' sheets and guides, copied from test-fit/ so the Test fit page's links serve what the repository
+  // holds (its previews and READMEs stay in the repository).
+  buildEnd: ({ outDir }) => {
+    const kits = join(import.meta.dirname, '../../test-fit');
+    for (const kit of readdirSync(kits, { withFileTypes: true }).filter((d) => d.isDirectory())) {
+      mkdirSync(join(outDir, 'test-fit', kit.name), { recursive: true });
+      for (const name of readdirSync(join(kits, kit.name)).filter((n) => /\.(pdf|stl)$/.test(n))) {
+        cpSync(join(kits, kit.name, name), join(outDir, 'test-fit', kit.name, name));
+      }
+    }
+  },
   themeConfig: {
     // The app is outside VitePress: _self makes it a full page load rather than a route inside the pages.
     nav: [{ text: 'Open the designer', link: '/app/', target: '_self' }],
@@ -31,8 +44,11 @@ export default defineConfig({
       { text: 'What HEX TRAK is', link: '/hex-trak' },
       { text: 'KATO N', link: '/kato-n' },
       { text: 'Rokuhan Z', link: '/rokuhan-z' },
+      { text: 'Rokuhan Z (L)', link: '/rokuhan-z-l' },
       { text: 'Building the tiles', link: '/building' },
       { text: 'Using the designer', link: '/designer' },
+      { text: 'Test fit', link: '/test-fit' },
+      { text: 'Want to help?', link: '/help' },
       { text: 'Reporting a problem', link: '/report' },
     ],
     outline: [2, 3],

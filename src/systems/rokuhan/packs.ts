@@ -7,7 +7,11 @@ const of = (code: string, qty: number) => ({ code, qty });
 
 const defs: Pack[] = [
   { item: 'R001', name: 'Straight 110 mm', contents: [of('S110', 4)] },
+  { item: 'R024', name: 'Straight 55 mm', contents: [of('S55', 2)] },
+  { item: 'R030', name: 'Straight 25 mm', contents: [of('S25', 4)] },
   { item: 'R009', name: 'Straight 220 mm', contents: [of('S220', 4)] },
+  { item: 'R032', name: 'Curve R195 30°', contents: [of('R195-30', 6)] },
+  { item: 'R033', name: 'Curve R220 30°', contents: [of('R220-30', 6)] },
   { item: 'R012', name: 'Curve R490 13°', contents: [of('R490-13', 2)] },
   { item: 'R016', name: 'Flexible track 330 mm', contents: [of('R016', 1)] },
   { item: 'R039', name: '110 mm turnout left', contents: [of('EP490-13L', 1), of('S110C', 1)] },
@@ -16,4 +20,4 @@ const defs: Pack[] = [
 ];
 
 /** The Rokuhan items the parts list can need, by catalog number. */
-export const ROKUHAN_Z_PACKS = packTable(defs);
+export const ROKUHAN_PACKS = packTable(defs);

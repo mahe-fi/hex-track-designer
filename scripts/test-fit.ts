@@ -1,0 +1,118 @@
+/**
+ * Makes the test-fit kits in test-fit/<system>/ (docs/rokuhan-z-l.md, milestone ZL.5): full-size sheets with a catalog
+ * tile's track drawn on them, as A3 and as A4 halves, their previews, and for systems with printed curves the bending
+ * guides from the OpenSCAD model's presets. The figures come from the app's systems (src/testfit/). Run with
+ * `pnpm test-fit`; the previews need Playwright's Firefox (see "Tools" in README.md). Units are mm.
+ */
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { jsPDF } from 'jspdf';
+import { findTrackSystem } from '../src/systems';
+import { A3, sheetShapes, sheetSvg, type Shape } from '../src/testfit/drawing';
+import { guideFileName, guideMesh, meshStl, parsePresets, scadDefaults } from '../src/testfit/guides';
+import { KITS } from '../src/testfit/sheets';
+
+const ROOT = join(import.meta.dirname, '..');
+const MODEL = join(ROOT, 'models/curve-guide');
+
+/** The PDF's built-in fonts show Latin-1 only (see export/pages.test.ts): replace the few other characters used. */
+const latin1 = (s: string) => s.replace(/−/g, '-').replace(/×/g, 'x').replace(/·/g, '|').replace(/°/g, ' deg').replace(/→/g, '->');
+
+function toPdf(pdf: jsPDF, shapes: Shape[], dy = 0) {
+  for (const s of shapes) {
+    if (s.kind === 'poly') {
+      pdf.setDrawColor(s.color).setLineWidth(s.width);
+      pdf.setLineDashPattern(s.dash ?? [], 0);
+      const [first, ...rest] = s.points;
+      let prev = first;
+      const deltas = rest.map((p) => {
+        const d: [number, number] = [p.x - prev.x, p.y - prev.y];
+        prev = p;
+        return d;
+      });
+      pdf.lines(deltas, first.x, first.y + dy, [1, 1], 'S', false);
+    } else {
+      pdf.setFont('helvetica', s.bold ? 'bold' : 'normal').setFontSize((s.size / 25.4) * 72).setTextColor('#000');
+      pdf.text(latin1(s.str), s.x, s.y + dy, { align: s.align ?? 'left' });
+    }
+  }
+  pdf.setLineDashPattern([], 0);
+}
+
+/**
+ * The sheet for A4 printers: cut across into two A4 landscape pages (210 mm tall) that overlap by 25 mm, with a dashed
+ * line on each where the other page's edge lies, to line them up and tape them. The pages start 10 mm and 195 mm down
+ * the A3 sheet, which keeps the title and the 100 mm bar clear of the printer's margins.
+ */
+function a4Halves(pdf: jsPDF, shapes: Shape[], sheetId: string, first: boolean) {
+  const tops = [10, 195];
+  const joins = [tops[1] - tops[0], tops[0] + 210 - tops[1]];
+  tops.forEach((top, i) => {
+    if (!first || i > 0) pdf.addPage('a4', 'landscape');
+    pdf.saveGraphicsState();
+    pdf.rect(0, 0, 297, 210, null);
+    pdf.clip();
+    pdf.discardPath();
+    toPdf(pdf, shapes, -top);
+    pdf.restoreGraphicsState();
+    pdf.setDrawColor('#000').setLineWidth(0.3).setLineDashPattern([3, 2], 0);
+    pdf.line(5, joins[i], 292, joins[i]);
+    pdf.setLineDashPattern([], 0);
+    pdf.setFont('helvetica', 'normal').setFontSize(8).setTextColor('#000');
+    pdf.text(`Sheet ${sheetId}, ${i === 0 ? 'top' : 'bottom'} half: overlap the pages on the dashed line`, 292, i === 0 ? joins[0] - 2 : joins[1] + 4, { align: 'right' });
+  });
+}
+
+async function main() {
+  const previews: [string, string][] = [];
+  for (const kit of KITS) {
+    const system = findTrackSystem(kit.systemId)!;
+    const out = join(ROOT, 'test-fit', kit.id);
+    rmSync(join(out, 'previews'), { recursive: true, force: true });
+    mkdirSync(join(out, 'previews'), { recursive: true });
+
+    const a3 = new jsPDF({ unit: 'mm', format: 'a3', orientation: 'portrait' });
+    a3.setProperties({ title: `Test fit, ${system.name}: sheets (A3)`, creator: 'HEX TRAK Designer' });
+    const a4 = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'landscape' });
+    a4.setProperties({ title: `Test fit, ${system.name}: sheets (A4, two pages per sheet)`, creator: 'HEX TRAK Designer' });
+    kit.sheets.forEach((sheet, i) => {
+      const shapes = sheetShapes(system, kit, sheet);
+      if (i > 0) a3.addPage('a3', 'portrait');
+      toPdf(a3, shapes);
+      a4Halves(a4, shapes, sheet.id, i === 0);
+      previews.push([join(out, 'previews', `${sheet.id}.png`), sheetSvg(shapes)]);
+    });
+    writeFileSync(join(out, 'sheets-a3.pdf'), Buffer.from(a3.output('arraybuffer')));
+    writeFileSync(join(out, 'sheets-a4.pdf'), Buffer.from(a4.output('arraybuffer')));
+    console.log(`${kit.id}: ${kit.sheets.length} A3 sheets, ${2 * kit.sheets.length} A4 pages`);
+
+    if (kit.guides) {
+      const defaults = scadDefaults(readFileSync(join(MODEL, 'model.scad'), 'utf8'));
+      for (const preset of parsePresets(readFileSync(join(MODEL, 'meta.yaml'), 'utf8'))) {
+        const file = guideFileName(preset);
+        const mesh = guideMesh({ ...defaults, ...preset.params });
+        writeFileSync(join(out, file), meshStl(file.replace(/\.stl$/, ''), mesh));
+        console.log(`  ${file}: ${mesh.size.map((v) => v.toFixed(1)).join(' × ')} mm, ${(mesh.volume / 1000).toFixed(1)} cm³`);
+      }
+    }
+  }
+
+  // Previews of the sheets, for the READMEs and for checking them.
+  if (process.env.PREVIEW !== '0') {
+    try {
+      const { firefox } = await import('@playwright/test');
+      const browser = await firefox.launch();
+      const page = await browser.newPage({ viewport: { width: 2 * A3.w, height: 2 * A3.h } });
+      for (const [path, svg] of previews) {
+        await page.setContent(`<html><body style="margin:0">${svg.replace(`width="${A3.w}mm" height="${A3.h}mm"`, `width="${2 * A3.w}" height="${2 * A3.h}"`)}</body></html>`);
+        await page.screenshot({ path });
+      }
+      await browser.close();
+      console.log('previews written');
+    } catch (e) {
+      console.log(`previews skipped: ${(e as Error).message.split('\n')[0]}`);
+    }
+  }
+}
+
+await main();

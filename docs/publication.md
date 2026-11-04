@@ -132,6 +132,9 @@ dependencies and the build.
 - **Reporting problems** ✔ (2026-11-02): an issue form (`.github/ISSUE_TEMPLATE/bug_report.yml`) that asks for the
   exported layout file, a Reporting a problem page on the site, and a link to it from the About dialog. Security
   problems go to private reporting (`config.yml` links there). Needs issues turned on (6.8).
+- **Test fit reports** (ZL.6, 2026-11-04): a second issue form, `test_fit.yml`, for results measured on a test-fit kit,
+  linked from the site's Test fit page. It labels its issues `test-fit`: create that label in 6.8, as GitHub leaves out
+  labels that don't exist.
 - **Review every document** ✔ (`docs/`, AGENTS.md, CLAUDE.md, the CAD branch's `.claude/` and `.agents/`) for anything
   written only for the owner or an agent that reads oddly in public, personal details, and links to private places.
   AGENTS.md and CLAUDE.md stay: they describe how the project is developed. Found and changed: decisions addressed to

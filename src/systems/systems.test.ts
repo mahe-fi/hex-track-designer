@@ -18,10 +18,11 @@ describe.each(TEST_SYSTEMS)('track system, $name', (sys) => {
     });
   });
 
-  it('has a straight tile whose track crosses the hex, one across-flats long', () => {
+  it('has a straight tile whose track crosses the hex, one across-flats of straight pieces end to end', () => {
     const straight = system.tiles.find((t) => t.id === 'straight')!;
-    const piece = system.primitives.assembly(straight.primitives[0].prim).pieces[0];
-    expect(piece.routes[0]).toEqual([{ kind: 'line', length: sys.acrossFlats }]);
+    const segments = system.primitives.assembly(straight.primitives[0].prim).pieces.flatMap((p) => p.routes[0]);
+    expect(segments.every((s) => s.kind === 'line')).toBe(true);
+    expect(segments.reduce((sum, s) => sum + (s.kind === 'line' ? s.length : 0), 0)).toBeCloseTo(sys.acrossFlats, 9);
   });
 
   it('says what every kind of primitive is, for the palette, in sections it lists', () => {
