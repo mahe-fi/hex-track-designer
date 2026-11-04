@@ -16,6 +16,8 @@ on:
     types: [completed]
     branches: [main]
   workflow_dispatch:
+  push: # TEMPORARY, for testing before merge
+    branches: [preview-site]
 
 permissions:
   contents: read
@@ -32,7 +34,7 @@ jobs:
   build:
     name: Build the site
     runs-on: ubuntu-latest
-    if: ${{ github.event_name == 'workflow_dispatch' || (github.event.repository.private && github.event.workflow_run.conclusion == 'success') }}
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event_name == 'push' || (github.event.repository.private && github.event.workflow_run.conclusion == 'success') }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
