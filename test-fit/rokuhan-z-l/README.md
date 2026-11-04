@@ -16,10 +16,10 @@ Rokuhan's R195 or R220 30°. How to print and use the sheets: [`../README.md`](.
 
 | Sheet | Tile | Checks |
 |---|---|---|
-| A1 | Turnout left + parallel straight | the straight, S220 + S55; the turnout's straight route (S55 + turnout + S110) and diverging route (+ R490-13°) |
-| A2 | Curve changing lane left + S-track | the S-track, 2 × R490-13° + S55; the lane-change curve, 2 × S25 + R195-30° + R220-30° |
-| A3 | Double curve R195 + R220 | S25 + 2 × R195-30° + S25, and outside it S25 + 2 × R220-30° + S25 |
-| A4 | Double crossover | DX220 + S55 on each track: its length and track spacing (taken as 25 mm) |
+| L1 | Turnout left + parallel straight | the straight, S220 + S55; the turnout's straight route (S55 + turnout + S110) and diverging route (+ R490-13°) |
+| L2 | Curve changing lane left + S-track | the S-track, 2 × R490-13° + S55; the lane-change curve, 2 × S25 + R195-30° + R220-30° |
+| L3 | Double curve R195 + R220 | S25 + 2 × R195-30° + S25, and outside it S25 + 2 × R220-30° + S25 |
+| L4 | Double crossover | DX220 + S55 on each track: its length and track spacing (taken as 25 mm) |
 
 ## Also try
 
@@ -30,14 +30,14 @@ Rokuhan's R195 or R220 30°. How to print and use the sheets: [`../README.md`](.
 
 | Check | Sheet | Expected off | Measured off at the far end (along / across) | Notes |
 |---|---|---|---|---|
-| Straight | A1 | exact | | |
-| Turnout, straight route | A1 | exact | | |
-| Turnout, diverging | A1 | 0.47 mm | | |
-| S-track | A2 | 0.47 mm | | |
-| Lane-change curve | A2 | 0.14 mm | | |
-| Curve R220 (outer) | A3 | 0.14 mm | | |
-| Curve R195 | A3 | 0.14 mm | | |
-| Double crossover, both tracks | A4 | exact | | |
-| Double crossover, track spacing | A4 | 25 mm | | |
+| Straight | L1 | exact | | |
+| Turnout, straight route | L1 | exact | | |
+| Turnout, diverging | L1 | 0.47 mm | | |
+| S-track | L2 | 0.47 mm | | |
+| Lane-change curve | L2 | 0.14 mm | | |
+| Curve R220 (outer) | L3 | 0.14 mm | | |
+| Curve R195 | L3 | 0.14 mm | | |
+| Double crossover, both tracks | L4 | exact | | |
+| Double crossover, track spacing | L4 | 25 mm | | |
 | Joiner on one rail, tile joint | — | | | |
 | Rolling stock on R195 and the turnouts | — | | | |

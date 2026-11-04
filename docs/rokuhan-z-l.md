@@ -11,9 +11,9 @@ the inside lane (it would need R170 in 30° pieces, which Rokuhan doesn't make).
 Planned 2026-11-02. Decisions so far:
 
 - **Name:** Rokuhan Z (L), id `rokuhan-z-l`.
-- **Catalog:** stock first. The 54 three-lane tiles of the option A research come in first (ZL.3); the printed-curve
-  tiles (588 in the research with flex track where stock track fails) are a later, optional milestone (ZL.8), after a
-  review of which are worth having.
+- **Catalog:** stock track only: the 54 three-lane tiles of the option A research (ZL.3). The printed-curve tiles (588
+  in the research with flex track where stock track fails) were an optional milestone, ZL.8, dropped on 2026-11-04: the
+  system's point is that nothing is bent or printed for the track.
 - **Lanes:** three, as KATO N and Rokuhan Z.
 - **Test-fit kits:** one per system. Rokuhan Z (L) gets its own kit, and both kits are documented on the site: how to
   print, how to use them, and the files to download (ZL.5, ZL.6).
@@ -102,7 +102,7 @@ ready to ship, at the owner's request.
   - Each kit's figures come from the system's own data in the app (pieces and assemblies), not a copy, so a kit follows
     its catalog; a test checks each sheet's track ends land on their ports.
   - The study's §9 and Z.2 point to the kits; the results go in each kit's table and then in the study.
-  ✔ Done 2026-11-04. Each sheet is one catalog tile (sheets A1–A4 for Rokuhan Z (L), B1–B3 for Rokuhan Z), laid by the
+  ✔ Done 2026-11-04. Each sheet is one catalog tile (sheets L1–L4 for Rokuhan Z (L), B1–B3 for Rokuhan Z; not A1–A4, which read as paper sizes), laid by the
   app's own primitives, in `src/testfit/`; `scripts/test-fit.ts` (`pnpm test-fit`) replaces `test-fit.mjs`. The guides
   are meshed from the OpenSCAD model's presets and defaults (read, not run: OpenSCAD isn't a dependency), and a test
   checks the presets are exactly the guides the catalog uses.
@@ -117,14 +117,20 @@ ready to ship, at the owner's request.
     at a stale copy.
   - e2e tests open the Rokuhan Z (L) catalog and fetch each kit file the Test fit page links to. Optionally an example
     layout, checked by the example test.
+  - Added 2026-11-04: a **Want to help?** page (test fits first, then problems, built tiles, code) and a **Test fit
+    report** issue form (`.github/ISSUE_TEMPLATE/test_fit.yml`), so results from others come in once the repository is
+    public; they are checked and written into the kit's results table, and a tile that misses is rebuilt or dropped.
+  ✔ Done 2026-11-04, without an example layout. The Test fit page's tables of sheets, tracks and expected misses come from
+  `src/testfit/`, its file list and sizes from `test-fit/`; the site build copies the kit files into `test-fit/` in the
+  site. Rokuhan Z (L)'s sheets are L1–L4.
 - **ZL.7 Test fit (owner).** The Rokuhan Z (L) kit with real track, on its printed sheets. Results recorded in the kit's
   table, the study's §9 and here. Shared open questions with Rokuhan Z: the double crossover's spacing, the joint rule,
   track height.
-- **ZL.8 Printed curves (optional, later).** From the research with printed curves (588 three-lane tiles), pick the
-  tiles worth adding: inside-lane curves (R213.2), the inward and two-lane lane-change curves, turnout branches to a 60°
-  edge, the 90° crossing. Then: R016 flex track and guide shapes in the parts list, curve-guide presets in
-  [`models/curve-guide/`](../models/curve-guide/model.scad), ramp spacers for the new shapes, and the documentation.
-  The palette's Flex track switch appears by itself once the catalog has flex tiles.
+  *Waiting (2026-11-04)* until the owner has track, as Rokuhan Z's Z.2; results from others can come in through the
+  site's Test fit page once the repository is public. Until then the app keeps the published figures.
+- ~~**ZL.8 Printed curves.**~~ Dropped 2026-11-04. It would have added tiles from the research with printed curves
+  (inside-lane curves, inward lane changes, turnout branches to a 60° edge, the 90° crossing), against the system's
+  point of stock track only. The research stays in `docs/research/rokuhan/` (option A with printed curves).
 
 ## Open questions
 

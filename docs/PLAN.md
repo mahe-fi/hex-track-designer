@@ -469,7 +469,8 @@ GitHub Pages. The plan, with where things stand and who does what, is [`publicat
 - **6.6 GitHub Pages site:** ✔ Done 2026-11-02: the documentation pages and the designer app, deployed from `main`.
 - **6.7 Site content:** ✔ Done 2026-11-02 (the credit's wording waits for 6.1): documentation for builders, the site's
   front page, with the designer under `/app/`: HEX TRAK, KATO N, Rokuhan Z, building the tiles, using the designer; the
-  tile catalogs are generated from the app's data.
+  tile catalogs are generated from the app's data. Since ZL.6 (2026-11-04) also Rokuhan Z (L), Test fit (the kits to
+  download) and Want to help?.
 - **6.8 Repository settings and going public:** the owner's checklist; the site goes live with it.
 
 The site's focus from the start is the designer app and the documentation of the systems; the customizer (phase 7)
@@ -560,5 +561,5 @@ change in behaviour. It starts with the tests (Z.0.1): the suite is made system-
 code before any application code moves (Z.0.2). That opens the way to Rokuhan Z, and later to other scales such as H0 after a similar study.
 
 **Rokuhan Z (L)** (planned 2026-11-02): option A of the study, the 275 mm hex from stock track only, as a third track
-system beside Rokuhan Z. Stock tiles first, printed curves later and optional. Milestones ZL.1–ZL.8 in
-[`rokuhan-z-l.md`](rokuhan-z-l.md).
+system beside Rokuhan Z, from stock track only. Milestones ZL.1–ZL.7 in [`rokuhan-z-l.md`](rokuhan-z-l.md): ZL.1–ZL.6
+done 2026-11-04; the test fit, ZL.7, waits for track. Printed curves (ZL.8) were dropped.

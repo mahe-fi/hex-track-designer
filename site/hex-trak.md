@@ -24,9 +24,11 @@ the track that climbs evenly from one level to the other. See [Building the tile
 
 ## Track systems
 
-The designer supports two track systems:
+The designer supports three track systems:
 
 - [KATO N](/kato-n): KATO Unitrack in N scale, the original HEX TRAK.
 - [Rokuhan Z](/rokuhan-z): Rokuhan track in Z scale, on a smaller 220 mm hex, with some curves bent from flex track.
+- [Rokuhan Z (L)](/rokuhan-z-l): Rokuhan track in Z scale from stock pieces only, on a larger 275 mm hex, with fewer
+  tiles.
 
 HEX TRAK, KATO, Unitrack, Rokuhan and Märklin are their owners' names. This project is not affiliated with any of them.
