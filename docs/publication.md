@@ -178,7 +178,7 @@ index them. The root of each address redirects to `/hex-trak-designer/`.
   (Cloudflare shortens long names and replaces characters other than letters, digits and `-`), for showing work in
   progress to the people on the list. Only people with write access to the repository can run it.
 
-Before each deploy the workflow runs `scripts/previewSetup.ts`, which looks at what exists on Cloudflare and creates or
+Before each deploy the workflow runs `scripts/previewSetup.mts`, which looks at what exists on Cloudflare and creates or
 corrects the rest: the Pages project, the One-time PIN login, the policy "Hex Trak Designer preview: invited people"
 and an Access application covering both `hex-trak-designer-preview.pages.dev` and the per-deploy addresses under it.
 An application already covering them, such as one made by the dashboard's "Enable access policy" button, is taken

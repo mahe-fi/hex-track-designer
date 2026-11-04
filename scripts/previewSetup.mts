@@ -6,8 +6,8 @@
  * login, so nothing is deployed, or left deployed, in the open.
  *
  * Runs with Node's own TypeScript support, without installing the project's packages:
- *   node scripts/previewSetup.ts setup
- *   node scripts/previewSetup.ts check https://hex-trak-designer-preview.pages.dev/ …
+ *   node scripts/previewSetup.mts setup
+ *   node scripts/previewSetup.mts check https://hex-trak-designer-preview.pages.dev/ …
  * Environment: CLOUDFLARE_API_TOKEN, PREVIEW_EMAILS, PROJECT, and optionally CLOUDFLARE_ACCOUNT_ID (found from the
  * token otherwise). `setup` writes the account ID to $GITHUB_OUTPUT as account-id when it is set.
  */
@@ -213,6 +213,7 @@ async function check(urls: string[]): Promise<void> {
       }
       last = response instanceof Error ? response.message : `${response.status} ${response.headers.get('location') ?? ''}`;
       if (attempt === 12) throw new Error(`${url} doesn't ask for a login (last answer: ${last}).`);
+      console.log(`${url} answered ${last}; trying again in 10 s.`);
       await new Promise((resolve) => setTimeout(resolve, 10_000));
     }
   }

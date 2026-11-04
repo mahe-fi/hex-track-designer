@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { appHosts, appSettings, asksForLogin, parseEmails, POLICY_NAME, policySettings, projectApps } from './previewSetup';
+import { appHosts, appSettings, asksForLogin, parseEmails, POLICY_NAME, policySettings, projectApps } from './previewSetup.mts';
 
 describe('reading the preview email list', () => {
   it('splits on commas, spaces and new lines, lower-cases and drops repeats', () => {
