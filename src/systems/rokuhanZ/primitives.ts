@@ -3,7 +3,7 @@ import { startPose, type Primitive } from '../../geometry/primitives';
 import type { Segment } from '../../geometry/pose';
 import { buildAssembly, type Assembly, type TrackChain } from '../../geometry/track';
 import { ROKUHAN_Z_GRID } from './grid';
-import { ROKUHAN_Z_PIECES } from './pieces';
+import { ROKUHAN_PIECES } from '../rokuhan/pieces';
 
 /**
  * Rokuhan's primitive kinds and the pieces that build them, as found by the tile research (docs/research/rokuhan,
@@ -73,7 +73,7 @@ function startOffset(p: RokuhanPrimitive): number {
 /** Rokuhan track laid for one primitive, starting on the west edge. */
 export function primitiveAssembly(p: RokuhanPrimitive): Assembly {
   const build = builders[p.kind] as (p: RokuhanPrimitive, t: TrackChain) => void;
-  return buildAssembly(ROKUHAN_Z_PIECES, startPose(ROKUHAN_Z_GRID, startOffset(p)), (t) => build(p, t));
+  return buildAssembly(ROKUHAN_PIECES, startPose(ROKUHAN_Z_GRID, startOffset(p)), (t) => build(p, t));
 }
 
 /** Rokuhan's primitive set: every kind a tile may use, the plain-track ones, and how to build them. */
