@@ -21174,7 +21174,7 @@ solid curve-guide-r215.5
       vertex 223.7000 0.0000 1.6000
     endloop
   endfacet
-  facet normal -0.8660 0.5000 -0.0000
+  facet normal -0.8660 0.5000 0.0000
     outer loop
       vertex 102.6500 177.7950 0.0000
       vertex 103.6500 179.5271 1.6000
