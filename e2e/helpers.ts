@@ -87,7 +87,10 @@ export async function savedTiles(page: Page): Promise<Omit<SavedTile, 'id'>[]> {
 /** Start a new, empty layout in a track system, by its name in the New menu ("KATO N", "Rokuhan Z"). */
 export async function newLayout(page: Page, systemName: string): Promise<void> {
   await page.getByRole('button', { name: 'New' }).click();
-  await page.getByRole('menuitem', { name: systemName }).click();
+  // The item's name is the system's name and its hex size, e.g. "Rokuhan Z 220 mm hex"; matched whole, so "Rokuhan Z"
+  // doesn't also pick "Rokuhan Z (L)".
+  const escaped = systemName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  await page.getByRole('menuitem', { name: new RegExp(`^${escaped}\\s*\\d+ mm hex$`) }).click();
 }
 
 /**

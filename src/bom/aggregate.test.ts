@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { billOfMaterials, bomText } from './aggregate';
 import { expandPiece } from './recipes';
 import { pieceIn } from '../catalog/pieces';
-import { KATO_N, ROKUHAN_Z } from '../testing/systems';
+import { KATO_N, ROKUHAN_Z, ROKUHAN_Z_L } from '../testing/systems';
 import { appSystem } from '../testing/appSystems';
 
 const system = appSystem(KATO_N);
@@ -181,5 +181,60 @@ describe('bill of materials, Rokuhan Z', () => {
     expect(bomText(bom('curve-triple', 'curve-r190'))).toContain(
       'Printed bending guides, one of each: R165.5 60° (1 flex track), R190.5 60° (2 flex tracks), R215.5 60° (1 flex track)',
     );
+  });
+});
+
+describe('bill of materials, Rokuhan Z (L)', () => {
+  const zl = appSystem(ROKUHAN_Z_L);
+  const rqty = (b: ReturnType<typeof billOfMaterials>) => Object.fromEntries(b.lines.map((l) => [l.code, l.qty]));
+  const packs = (b: ReturnType<typeof billOfMaterials>) => b.packs.map((p) => [p.item, p.packs]);
+
+  it('counts a small layout by hand: pieces, the cut straight with its turnout, and packs', () => {
+    // Straight: S220 + S55. Two curves R195: 2 × (2 × S25 + 2 × R195-30°). Turnout: S55, turnout, R490-13° and its S110
+    // cut straight. Double crossover: DX220 + 2 × S55. So 1 S220, 4 S55, 4 S25, 4 R195-30°, 1 R490-13°, 1 turnout, 1
+    // DX220. Packs: S220 in 4s (1), S55 in 2s (2), S25 in 4s (1), R195-30° in 6s (1), R490-13° in 2s (1).
+    const b = billOfMaterials(zl, tiles('straight', 'curve-r195', 'curve-r195', 'turnout-L', 'double-crossover'));
+    expect(rqty(b)).toEqual({ S220: 1, S55: 4, S25: 4, 'R195-30': 4, 'R490-13': 1, 'EP490-13L': 1, DX220: 1 });
+    expect(b.included.map((l) => [l.code, l.qty])).toEqual([['S110C', 1]]);
+    expect(packs(b)).toEqual([
+      ['R009', 1],
+      ['R012', 1],
+      ['R024', 2],
+      ['R030', 1],
+      ['R032', 1],
+      ['R039', 1],
+      ['R078', 1],
+    ]);
+    expect(b.guides).toEqual([]);
+  });
+
+  it('counts the lane-change curve as 2 × S25, one R195-30° and one R220-30°', () => {
+    const b = billOfMaterials(zl, tiles('lane-curve-L', 'lane-curve-R'));
+    expect(rqty(b)).toEqual({ S25: 4, 'R195-30': 2, 'R220-30': 2 });
+    expect(packs(b)).toEqual([
+      ['R030', 1],
+      ['R032', 1],
+      ['R033', 1],
+    ]);
+  });
+
+  it('buys the straight as S220 + S55, or by choice as 2 × S110 + S55 or 5 × S55', () => {
+    // Five straights: 5 S220 (2 packs of 4) and 5 S55 (3 packs of 2); as halves 10 S110 (3 packs of 4); as S55s, 25 (13).
+    const five = tiles('straight', 'straight', 'straight', 'straight', 'straight-offset');
+    const plain = billOfMaterials(zl, five);
+    expect(rqty(plain)).toEqual({ S220: 5, S55: 5 });
+    expect(packs(plain)).toEqual([
+      ['R009', 2],
+      ['R024', 3],
+    ]);
+    const halves = billOfMaterials(zl, five, { S220: '2xS110' });
+    expect(rqty(halves)).toEqual({ S110: 10, S55: 5 });
+    expect(packs(halves)).toEqual([
+      ['R001', 3],
+      ['R024', 3],
+    ]);
+    const shorts = billOfMaterials(zl, five, { S220: '4xS55' });
+    expect(rqty(shorts)).toEqual({ S55: 25 });
+    expect(packs(shorts)).toEqual([['R024', 13]]);
   });
 });

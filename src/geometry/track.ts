@@ -86,15 +86,16 @@ export class TrackChain {
 
   /**
    * Lay a double-track piece whose route 1 is the second track (it starts with a sideways shift);
-   * further routes are drawn only. The chain continues on route 0.
+   * further routes are drawn only. The chain continues on route 0; `second`, if given, builds on from route 1's end.
    */
-  doubleTrack(code: string): this {
+  doubleTrack(code: string, second?: (c: TrackChain) => void): this {
     const placed = this.assembly.place(code, this.pose, false);
-    const [main, second] = pieceRoutes(placed);
+    const [main, other] = pieceRoutes(placed);
     this.assembly.pieces.push(placed);
-    const secondStart = advance(this.pose, second[0]);
+    const secondStart = advance(this.pose, other[0]);
     this.assembly.loose.push({ ...secondStart, heading: secondStart.heading + Math.PI });
-    this.assembly.chain(advanceAll(this.pose, second));
+    const chain = this.assembly.chain(advanceAll(this.pose, other));
+    second?.(chain);
     this.pose = advanceAll(this.pose, main);
     return this;
   }

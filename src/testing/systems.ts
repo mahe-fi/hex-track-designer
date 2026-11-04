@@ -110,8 +110,32 @@ export const ROKUHAN_Z: TestSystem = {
   safeRadius: 195,
 };
 
+/**
+ * Rokuhan Z (L), option A of docs/rokuhan-z-scale.md (§3): a 275 mm hex from stock track only, S220 + S55 across the
+ * flats; edge 275 ÷ √3 = 158.77 mm. Lanes, fit, clearances and sizes as Rokuhan Z (docs/rokuhan-z-l.md): the same scale
+ * and track. The research (docs/research/rokuhan, option A) uses the same 1 mm fit and 22 mm between tracks.
+ */
+export const ROKUHAN_Z_L: TestSystem = {
+  id: 'rokuhan-z-l',
+  name: 'Rokuhan Z (L)',
+  acrossFlats: 275,
+  hexEdge: 158.77,
+  laneSpacing: 25,
+  laneOffsets: [-1, 0, 1],
+  snapTolerance: 1,
+  minClearance: 22,
+  trackHalfWidth: 12,
+  postSide: 8,
+  levelSpacing: 50,
+  tileThickness: 10,
+  defaultGradeLimit: 4,
+  curveDrag: 3.2,
+  // As Rokuhan Z; here R195 is also the tightest curve the catalog has.
+  safeRadius: 195,
+};
+
 /** Every system the system-independent rules run against. */
-export const TEST_SYSTEMS: readonly TestSystem[] = [KATO_N, ROKUHAN_Z, MADE_UP];
+export const TEST_SYSTEMS: readonly TestSystem[] = [KATO_N, ROKUHAN_Z, ROKUHAN_Z_L, MADE_UP];
 
 /** A system's grid from these reference figures, to call the geometry functions with values independent of the app. */
 export function gridOf(s: TestSystem): Grid {

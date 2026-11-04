@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { jointsLines, jointsText, tileJoints } from './joints';
 import type { PlacedTile } from '../state/layout';
-import { KATO_N, ROKUHAN_Z } from '../testing/systems';
+import { KATO_N, ROKUHAN_Z, ROKUHAN_Z_L } from '../testing/systems';
 import { appSystem } from '../testing/appSystems';
 
 const rokuhan = appSystem(ROKUHAN_Z);
@@ -34,6 +34,16 @@ describe('tile joints, Rokuhan Z', () => {
         "off the tiles' track ends can be used; spares: Rokuhan A012, 10 metal + 10 plastic joiners.",
     ]);
     expect(jointsLines(tileJoints(rokuhan, layout(tile('a', 'straight', 0, 0)))!)).toEqual([]);
+  });
+});
+
+describe('tile joints, Rokuhan Z (L)', () => {
+  const zl = appSystem(ROKUHAN_Z_L);
+
+  it('counts the tile joints as Rokuhan Z does: one where a straight meets a curve, loose joiners at each', () => {
+    const two = tileJoints(zl, layout(tile('a', 'straight', 0, 0), tile('b', 'curve-r195', 1, 0)))!;
+    expect(two.joints).toBe(1);
+    expect(jointsText(two)[0]).toContain('1 joint between tiles, each with 2 metal rail joiners and 1 plastic roadbed joiner');
   });
 });
 

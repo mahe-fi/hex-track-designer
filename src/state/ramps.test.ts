@@ -16,7 +16,7 @@ import {
   removeRamp,
   type RampLayout,
 } from './ramps';
-import { KATO_N, ROKUHAN_Z } from '../testing/systems';
+import { KATO_N, ROKUHAN_Z, ROKUHAN_Z_L } from '../testing/systems';
 import { appSystem } from '../testing/appSystems';
 
 const system = appSystem(KATO_N);
@@ -446,6 +446,36 @@ describe('ramp heights and grades, Rokuhan Z', () => {
     expect(curve.grade).toBeCloseTo(0.2308, 4);
     expect(curve.effectiveGrade).toBeCloseTo(0.2502, 4);
     expect(curve.spacers).toMatchObject([{ shape: 'lane-curve', radius: 165.5, hand: 'left', baseHeight: 0, topHeight: 50 }]);
+  });
+});
+
+describe('ramp heights and grades, Rokuhan Z (L)', () => {
+  const zl = appSystem(ROKUHAN_Z_L);
+  const zlLayout = (tiles: PlacedTile[], ramps: RampLayout['ramps']) => ({ tiles, ramps, gradeLimit: ROKUHAN_Z_L.defaultGradeLimit });
+
+  it('climbs 50 mm: 5 straights at 50 ÷ (5 × 275) = 3.64%, within the 4% limit; 4 at 50 ÷ 1100 = 4.55%, steep', () => {
+    const [five] = rampStates(zl, zlLayout(joined(5), [{ id: 'r', tileIds: ids(row(5)) }]));
+    expect(five.problem).toBeNull();
+    expect(five.grade).toBeCloseTo(0.0364, 4);
+    expect(five.tiles.some((t) => t.steep)).toBe(false);
+    expect(five.tiles[0].spacers).toMatchObject([{ shape: 'straight', length: 275 }]);
+    const [four] = rampStates(zl, zlLayout(joined(4), [{ id: 'r', tileIds: ids(row(4)) }]));
+    expect(four.grade).toBeCloseTo(0.0455, 4);
+    expect(four.tiles.every((t) => t.steep)).toBe(true);
+  });
+
+  it('puts a curve spacer under the curve, S25 lead-ins and all, adding 3.2 ÷ 195 = 1.64% curve drag', () => {
+    // The curve runs from W0 to NE0 (turning left), between a level 0 straight to the west and a level 1 straight to the
+    // NE. One tile climbs 50 mm over its 25 + 195 · π/3 + 25 = 254.20 mm: 19.67%, 21.31% with drag.
+    const tiles = [tile('in', -1, 0), tile('c', 0, 0, 'curve-r195'), tile('out', 1, -1, 'straight', 2, 1)];
+    const [state] = rampStates(zl, zlLayout(tiles, [{ id: 'r', tileIds: ['c'] }]));
+    expect(state.problem).toBeNull();
+    const [curve] = state.tiles;
+    expect(curve.grade).toBeCloseTo(0.1967, 4);
+    expect(curve.effectiveGrade).toBeCloseTo(0.2131, 4);
+    expect(curve.spacers).toHaveLength(1);
+    expect(curve.spacers[0]).toMatchObject({ shape: 'curve', radius: 195, hand: 'left', baseHeight: 0, topHeight: 50 });
+    expect(curve.spacers[0].length).toBeCloseTo(254.2, 1);
   });
 });
 

@@ -3,7 +3,8 @@ import { portPose } from '../../geometry/ports';
 import { assemblyPorts } from '../../geometry/primitives';
 import { distance } from '../../geometry/pose';
 import { pieceRoutes } from '../../geometry/track';
-import { curveRadius, primitiveAssembly, type RokuhanPrimitive } from './primitives';
+import type { RokuhanPrimitive } from '../rokuhan/primitives';
+import { curveRadius, primitiveAssembly } from './primitives';
 import { gridOf, ROKUHAN_Z } from '../../testing/systems';
 
 const g = gridOf(ROKUHAN_Z);
