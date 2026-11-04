@@ -11,9 +11,9 @@ the inside lane (it would need R170 in 30° pieces, which Rokuhan doesn't make).
 Planned 2026-11-02. Decisions so far:
 
 - **Name:** Rokuhan Z (L), id `rokuhan-z-l`.
-- **Catalog:** stock first. The 54 three-lane tiles of the option A research come in first (ZL.3); the printed-curve
-  tiles (588 in the research with flex track where stock track fails) are a later, optional milestone (ZL.8), after a
-  review of which are worth having.
+- **Catalog:** stock track only: the 54 three-lane tiles of the option A research (ZL.3). The printed-curve tiles (588
+  in the research with flex track where stock track fails) were an optional milestone, ZL.8, dropped on 2026-11-04: the
+  system's point is that nothing is bent or printed for the track.
 - **Lanes:** three, as KATO N and Rokuhan Z.
 - **Test-fit kits:** one per system. Rokuhan Z (L) gets its own kit, and both kits are documented on the site: how to
   print, how to use them, and the files to download (ZL.5, ZL.6).
@@ -126,11 +126,11 @@ ready to ship, at the owner's request.
 - **ZL.7 Test fit (owner).** The Rokuhan Z (L) kit with real track, on its printed sheets. Results recorded in the kit's
   table, the study's §9 and here. Shared open questions with Rokuhan Z: the double crossover's spacing, the joint rule,
   track height.
-- **ZL.8 Printed curves (optional, later).** From the research with printed curves (588 three-lane tiles), pick the
-  tiles worth adding: inside-lane curves (R213.2), the inward and two-lane lane-change curves, turnout branches to a 60°
-  edge, the 90° crossing. Then: R016 flex track and guide shapes in the parts list, curve-guide presets in
-  [`models/curve-guide/`](../models/curve-guide/model.scad), ramp spacers for the new shapes, and the documentation.
-  The palette's Flex track switch appears by itself once the catalog has flex tiles.
+  *Waiting (2026-11-04)* until the owner has track, as Rokuhan Z's Z.2; results from others can come in through the
+  site's Test fit page once the repository is public. Until then the app keeps the published figures.
+- ~~**ZL.8 Printed curves.**~~ Dropped 2026-11-04. It would have added tiles from the research with printed curves
+  (inside-lane curves, inward lane changes, turnout branches to a 60° edge, the 90° crossing), against the system's
+  point of stock track only. The research stays in `docs/research/rokuhan/` (option A with printed curves).
 
 ## Open questions
 
