@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { entryFit, fitsFor, hexNeeds } from './fitsHere';
+import { entryFit, fitsFor, hexNeeds, picksForFits } from './fitsHere';
 import type { PlacedTile } from './layout';
 import { tilePorts, tileType } from '../catalog/tiles';
 import { KATO_N, ROKUHAN_Z } from '../testing/systems';
@@ -52,6 +52,27 @@ describe('fits here, KATO N', () => {
       const ports = tilePorts(kato, tileType(kato, f.typeId), f.rotation).filter((p) => p.edge === 0 || p.edge === 3);
       expect(ports, f.typeId).toEqual(expect.arrayContaining([{ edge: 3, offset: 0 }, { edge: 0, offset: 0 }]));
     }
+    expect(fits).toContainEqual({ typeId: 'straight', rotation: 0 });
+  });
+});
+
+describe('fits here on the active level, KATO N', () => {
+  // A level 1 straight at (0, 0) ends open on its east edge; the hex east of it, (1, 0), has a level 0 straight only.
+  const upper = tile('u', 'straight', 0, 0, 0, 1);
+  const lower = tile('l', 'straight', 1, 0);
+
+  it('picks a hex with a tile on another level only, when open ends on the active level face it', () => {
+    expect(picksForFits(kato, layout(upper, lower), { q: 1, r: 0 }, 1)).toBe(true);
+  });
+
+  it("doesn't pick a hex that has a tile on the active level, or where no open end on that level faces it", () => {
+    expect(picksForFits(kato, layout(upper, lower), { q: 1, r: 0 }, 0)).toBe(false); // the level 0 straight is there
+    expect(picksForFits(kato, layout(upper, lower, tile('v', 'straight', 1, 0, 0, 1)), { q: 1, r: 0 }, 1)).toBe(false);
+    expect(picksForFits(kato, layout(lower), { q: 1, r: 0 }, 1)).toBe(false); // nothing open on level 1
+  });
+
+  it('offers the tiles that join the level 1 end, as on an empty hex', () => {
+    const fits = fitsFor(kato, hexNeeds(kato, layout(upper, lower), { q: 1, r: 0 }, 1));
     expect(fits).toContainEqual({ typeId: 'straight', rotation: 0 });
   });
 });

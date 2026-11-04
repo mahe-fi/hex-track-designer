@@ -13,7 +13,8 @@ The designer runs in your browser; nothing is installed or sent anywhere. [Open 
 - **Drag a tile** from the palette on the left onto the grid. Tabs sort the tiles by kind (straight, curve, lane change,
   turnout, crossing, scenery); the buttons above them show tiles with 1, 2 or 3 tracks.
 - **Fits here:** click an empty hex next to the end of a track, and the palette shows only the tiles that join it, already
-  turned the right way. Click one to place it.
+  turned the right way. Click one to place it. It works on the active level: on level 1, a hex with a tile only on level
+  0 counts as empty.
 - **Rotate** with R (Shift+R the other way) or the mouse wheel over a selected tile. **Mirror** with F: a tile with a left and
   right version switches to the other.
 - **Move** a tile by dragging it. Hold Alt as you start the drag to move a copy.
