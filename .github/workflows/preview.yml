@@ -1,0 +1,103 @@
+# Deploys a private preview of the site to Cloudflare Pages, built as for GitHub Pages and served under the same
+# /hex-trak-designer/ path; Cloudflare Access lets in only the people listed (docs/publication.md, "Private preview").
+# - While the repository is private, main is deployed after CI has passed on it, to
+#   https://hex-trak-designer-preview.pages.dev/hex-trak-designer/.
+# - Any branch can be deployed by hand (Actions → Preview → Run workflow, or gh workflow run preview.yml --ref <branch>),
+#   private or public, to https://<branch>.hex-trak-designer-preview.pages.dev/hex-trak-designer/.
+# Before each deploy, scripts/previewSetup.mts creates or corrects what is missing on Cloudflare (the Pages project, the
+# login, the policy and the Access application) and checks that the addresses ask for a login. Needs the repository
+# secrets CLOUDFLARE_API_TOKEN and PREVIEW_EMAILS (the permissions and the list format are in docs/publication.md);
+# CLOUDFLARE_ACCOUNT_ID only if the token reaches more than one account.
+name: Preview
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: preview
+  cancel-in-progress: false
+
+env:
+  PROJECT: hex-trak-designer-preview
+
+# Actions are pinned to the commit of a release (the version is in the comment), as in ci.yml.
+jobs:
+  build:
+    name: Build the site
+    runs-on: ubuntu-latest
+    if: ${{ github.event_name == 'workflow_dispatch' || (github.event.repository.private && github.event.workflow_run.conclusion == 'success') }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The commit CI passed on, not whatever main is now.
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build:site
+      # The site under /hex-trak-designer/ as on GitHub Pages, the root redirecting there, and no search indexing.
+      - run: |
+          mkdir preview
+          mv dist preview/hex-trak-designer
+          echo '/ /hex-trak-designer/ 302' > preview/_redirects
+          printf '/*\n  X-Robots-Tag: noindex\n' > preview/_headers
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: preview
+          path: preview
+          retention-days: 1
+
+  deploy:
+    name: Deploy to Cloudflare Pages
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          sparse-checkout: |
+            .nvmrc
+            scripts/previewSetup.mts
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+      - name: Set up Cloudflare Access
+        id: access
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          PREVIEW_EMAILS: ${{ secrets.PREVIEW_EMAILS }}
+        run: node scripts/previewSetup.mts setup
+      # Nothing is deployed unless the addresses already ask for a login: the main one, and a made-up one under it,
+      # standing for the deployment's own address and the branch's, which don't exist yet.
+      - name: Check the preview asks for a login
+        run: node scripts/previewSetup.mts check "https://$PROJECT.pages.dev/" "https://login-check.$PROJECT.pages.dev/"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: preview
+          path: site
+      - uses: cloudflare/wrangler-action@953926a2e2182532811c01a25e53647d93bf07c0 # v4.1.3
+        id: deploy
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ steps.access.outputs.account-id }}
+          # Pinned, and older than the 3-day wait for new versions (AGENTS.md).
+          wranglerVersion: 4.156.0
+          # main is the production branch, at the project's own address; other branches get an address of their own.
+          command: pages deploy site --project-name=${{ env.PROJECT }} --branch=${{ github.event.workflow_run.head_branch || github.ref_name }}
+      - name: Check the deployed preview asks for a login
+        env:
+          DEPLOYMENT_URL: ${{ steps.deploy.outputs.deployment-url }}
+          ALIAS_URL: ${{ steps.deploy.outputs.pages-deployment-alias-url }}
+        run: node scripts/previewSetup.mts check "$DEPLOYMENT_URL/hex-trak-designer/" ${ALIAS_URL:+"$ALIAS_URL/hex-trak-designer/"}
