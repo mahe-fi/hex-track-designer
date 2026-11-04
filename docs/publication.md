@@ -167,41 +167,41 @@ repository on the current plan).
 
 #### Private preview
 
-While the repository is private, `.github/workflows/preview.yml` deploys the same build to Cloudflare Pages after CI
-has passed on `main`, at `https://hex-trak-designer-preview.pages.dev/hex-trak-designer/` (the root redirects there),
-so the people asked in 6.1 can try it. Cloudflare Access lets in only the email addresses on its list, who log in with
-a one-time code sent to them; the pages also ask search engines not to index them. The workflow is skipped once the
-repository is public.
+`.github/workflows/preview.yml` deploys the site's build to Cloudflare Pages, where Cloudflare Access lets in only the
+email addresses on its list, who log in with a one-time code sent to them; the pages also ask search engines not to
+index them. The root of each address redirects to `/hex-trak-designer/`.
 
-Setting it up (owner, once). Access can't pick a `pages.dev` address directly (it lists only domains of your own on
-Cloudflare), so it starts from the Pages project, which therefore exists before anything is deployed:
+- **`main`, while the repository is private:** deployed after CI has passed on it, to
+  `https://hex-trak-designer-preview.pages.dev/hex-trak-designer/`, so the people asked in 6.1 can try it.
+- **Any branch, by hand, also after going public:** Actions → Preview → Run workflow and pick the branch, or
+  `gh workflow run preview.yml --ref <branch>`. It goes to `https://<branch>.hex-trak-designer-preview.pages.dev/`
+  (Cloudflare shortens long names and replaces characters other than letters, digits and `-`), for showing work in
+  progress to the people on the list. Only people with write access to the repository can run it.
 
-1. A free Cloudflare account. Note its account ID (Workers & Pages, in the sidebar).
-2. An API token (My Profile → API Tokens → Create custom token) with the permission Account → Cloudflare Pages → Edit,
-   for this account only.
-3. Create the empty Pages project with the token:
-   ```sh
-   curl -X POST -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
-     -d '{"name":"hex-trak-designer-preview","production_branch":"main"}' \
-     https://api.cloudflare.com/client/v4/accounts/$ACCOUNT_ID/pages/projects
-   ```
-4. Workers & Pages → `hex-trak-designer-preview` → Settings → **Enable access policy**. The first time, Cloudflare asks
-   for a Zero Trust team name and plan: choose Free (up to 50 people; it may ask for a payment method). This protects
-   only the per-deploy addresses (`*.hex-trak-designer-preview.pages.dev`), so widen it to the main one too:
-   - select **Manage** on the new policy; under Access → Applications, open the project's application → **Configure**;
-   - under Public hostname, empty the **Subdomain** field (it holds `*`) and save, renaming the application if
-     Cloudflare complains;
-   - back in the project's Settings, select **Enable access policy** again for the per-deploy addresses.
-   Two Access applications now cover the project: the main address and the per-deploy ones.
-5. In each of the two applications' policies, change who is let in to **Emails**, listing the people. Under Zero
-   Trust → Settings → Authentication, add **One-time PIN** as a login method.
-6. Open `https://hex-trak-designer-preview.pages.dev/` in a private window: it must ask for an email address.
-7. In the repository's Settings → Secrets and variables → Actions, the secrets `CLOUDFLARE_API_TOKEN` and
-   `CLOUDFLARE_ACCOUNT_ID`. Then run the Preview workflow by hand (Actions → Preview → Run workflow), and check the
-   site again in a private window.
+Before each deploy the workflow runs `scripts/previewSetup.ts`, which looks at what exists on Cloudflare and creates or
+corrects the rest: the Pages project, the One-time PIN login, the policy "Hex Trak Designer preview: invited people"
+and an Access application covering both `hex-trak-designer-preview.pages.dev` and the per-deploy addresses under it.
+An application already covering them, such as one made by the dashboard's "Enable access policy" button, is taken
+over. It then checks that the address asks an anonymous visitor to log in, and deploys only if it does; after the
+deploy it checks the site and the new deployment's own address again.
 
-To let someone in later, add their address to the policy. After going public, delete the Pages project, the Access
-application and the token, and remove the two secrets (6.8).
+Setting it up (owner, once):
+
+1. A free Cloudflare account, with Zero Trust joined on the Free plan (a team name; up to 50 people). The API can't
+   do this part.
+2. An API token (My Profile → API Tokens → Create custom token) for this account only, with the permissions:
+   - Account → Cloudflare Pages → Edit;
+   - Account → Access: Apps and Policies → Edit;
+   - Account → Access: Organizations, Identity Providers, and Groups → Edit.
+3. In the repository's Settings → Secrets and variables → Actions, the secrets `CLOUDFLARE_API_TOKEN` (the token) and
+   `PREVIEW_EMAILS` (the people let in: email addresses separated by commas or new lines). The workflow finds the
+   account from the token; `CLOUDFLARE_ACCOUNT_ID` is needed only if the token reaches more than one.
+4. Run the Preview workflow by hand (Actions → Preview → Run workflow), then open
+   `https://hex-trak-designer-preview.pages.dev/` in a private window: it must ask for an email address.
+
+To let someone in, add their address to `PREVIEW_EMAILS` and run the workflow; the next deploy does the same. The
+preview stays after going public, for branches; to take it down, delete the Pages project, the Access application and
+policy, and the token, and remove the secrets.
 
 ### 6.7 Site content: documenting the track systems
 
@@ -235,8 +235,6 @@ An agent prepares this list as a checklist; the owner works through it.
    website and topics from 6.5. Merge commits only, and head branches deleted after merging.
 5. Make the repository public, then enable GitHub Pages with GitHub Actions as the source; the workflow from 6.6
    deploys the site.
-   Then take down the private preview (6.6): the Cloudflare Pages project, the Access application, the API token and the
-   two repository secrets.
 6. After going public, apply the rulesets and check them:
    ```sh
    gh api -X POST repos/mahe-fi/hex-trak-designer/rulesets --input .github/rulesets/main.json
