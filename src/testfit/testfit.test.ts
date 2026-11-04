@@ -7,18 +7,29 @@ import type { TrackSystem } from '../systems/types';
 import { A3, sheetShapes } from './drawing';
 import { guideFileName, guideMesh, parsePresets, scadDefaults, type GuideParams } from './guides';
 import { KITS, missText, portName, sheetTracks, type Kit } from './sheets';
-import { ROKUHAN_Z, ROKUHAN_Z_L } from '../testing/systems';
+import { KATO_N, ROKUHAN_Z, ROKUHAN_Z_L } from '../testing/systems';
 
 const kit = (id: string) => KITS.find((k) => k.id === id)!;
 const systemOf = (k: Kit): TrackSystem => findTrackSystem(k.systemId)!;
 const misses = (k: Kit, sheetId: string) => sheetTracks(systemOf(k), k.sheets.find((s) => s.id === sheetId)!).map((t) => t.miss);
 
 describe('test-fit kits', () => {
-  it('has one kit per Rokuhan system, in a folder named after it', () => {
+  it('has one kit per track system, in a folder named after it', () => {
     expect(KITS.map((k) => [k.id, k.systemId])).toEqual([
       [ROKUHAN_Z_L.id, ROKUHAN_Z_L.id],
       [ROKUHAN_Z.id, ROKUHAN_Z.id],
+      [KATO_N.id, KATO_N.id],
     ]);
+  });
+
+  it('expects the KATO N fits of the research: #6 turnout 2.3 mm, compact turnout 2.0, wide S and curves 1.2', () => {
+    // docs/research/README.md: the #6 turnout 2.3 mm off, the wide S 1.2 mm; the curves R216 / R249 1.2 mm.
+    const kato = kit('kato-n');
+    const round = (xs: number[]) => xs.map((x) => Math.round(x * 10) / 10);
+    expect(round(misses(kato, 'K1'))).toEqual([2.3, 0]); // #6 turnout, straight
+    expect(round(misses(kato, 'K2'))).toEqual([2, 0]); // compact turnout, straight
+    expect(round(misses(kato, 'K3'))).toEqual([1.2, 1.2]); // wide S, curve
+    for (const s of kato.sheets) for (const m of misses(kato, s.id)) expect(m).toBeLessThanOrEqual(KATO_N.snapTolerance);
   });
 
   it.each(KITS.flatMap((k) => k.sheets.map((s) => [k.id, s.id, s] as const)))('%s sheet %s: every track end lands on a port', (id, _sheet, s) => {

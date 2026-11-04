@@ -9,8 +9,6 @@ import { missText, portName, sheetTracks, type Kit, type KitSheet } from './shee
 /** A3 portrait, in mm. */
 export const A3 = { w: 297, h: 420 };
 
-/** Rokuhan's Classic Track roadbed is 16 mm wide (docs/background/rokuhan-track-lineup.md): drawn as a dashed band. */
-const ROADBED = 16;
 /** Page y of the hex's top corner: room above for the title, below for the legend and the 100 mm bar. */
 const HEX_TOP = 36;
 const COLORS = ['#c0392b', '#1f6fb2', '#2e8b57', '#8e44ad'];
@@ -53,7 +51,7 @@ export function sheetShapes(system: TrackSystem, kit: Kit, sheet: KitSheet): Sha
     14,
     26,
     `Hex ${g.acrossFlats} mm across the flats, edge ${edge.toFixed(1)} mm · lanes ${g.laneSpacing} mm apart · ` +
-      `grey band: ${ROADBED} mm roadbed · ticks across the track: piece joints and track ends`,
+      `grey band: ${kit.roadbed} mm roadbed · ticks across the track: piece joints and track ends`,
     3,
   );
 
@@ -79,8 +77,8 @@ export function sheetShapes(system: TrackSystem, kit: Kit, sheet: KitSheet): Sha
   tracks.forEach((t, i) => {
     const color = COLORS[i % COLORS.length];
     for (const line of t.lines) {
-      poly(offsetLine(line, ROADBED / 2), 0.25, '#999', [1.5, 1]);
-      poly(offsetLine(line, -ROADBED / 2), 0.25, '#999', [1.5, 1]);
+      poly(offsetLine(line, kit.roadbed / 2), 0.25, '#999', [1.5, 1]);
+      poly(offsetLine(line, -kit.roadbed / 2), 0.25, '#999', [1.5, 1]);
     }
     for (const line of t.lines) poly(line, 0.45, color);
     for (const j of t.joints) {
