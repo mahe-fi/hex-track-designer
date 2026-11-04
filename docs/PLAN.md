@@ -258,9 +258,11 @@ src/
              katoN/ (KATO N: grid, pieces, packs (what each item's pack holds), primitives (kinds and the pieces that
              build them), recipes, tiles.json with
              68 tiles including a trackless scenery tile and right-hand variants as mirrorOf),
-             rokuhan/ (what the Rokuhan systems share: pieces, packs, sizes, track look, tile joints),
-             rokuhanZ/ (Rokuhan Z, option B: grid, primitives, recipes, printed curves as R016 flex track on a named
-             guide, tiles.json with every three-lane research tile, 154 with scenery)
+             rokuhan/ (what the Rokuhan systems share: pieces, packs, sizes, track look, tile joints, primitive
+             kinds), rokuhanZ/ (Rokuhan Z, option B: grid, primitives, recipes, printed curves as R016 flex track on a
+             named guide, tiles.json with every three-lane research tile, 154 with scenery),
+             rokuhanZL/ (Rokuhan Z (L), option A: the 275 mm hex from stock track, tiles.json with the 54 three-lane
+             research tiles, 55 with scenery)
   geometry/  grid.ts (a system's hex size, lane spacing, lane limit, snap tolerance), hex.ts (axial coords, pixel <-> hex,
              rotation about a hex, bounds), pose.ts (poses, line/arc/shift segments), ports.ts (edge + lane offset),
              track.ts (turtle builder from a piece table, sampling), primitives.ts (placements, mirroring, start pose,

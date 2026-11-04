@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { paletteTabs, tileTab, trackCount, usesFlex, type PaletteTab } from './palette';
 import { tileType } from './tiles';
-import { KATO_N, ROKUHAN_Z, TEST_SYSTEMS } from '../testing/systems';
+import { KATO_N, ROKUHAN_Z, ROKUHAN_Z_L, TEST_SYSTEMS } from '../testing/systems';
 import { appSystem } from '../testing/appSystems';
 
 const ALL = { tracks: 'all', flex: true } as const;
@@ -120,5 +120,26 @@ describe('palette, Rokuhan Z', () => {
     const t = tileType(rokuhan, 'double-crossover-curve-L');
     expect(tileTab(rokuhan, t)).toBe('crossing');
     expect(trackCount(rokuhan, t)).toBe(3);
+  });
+});
+
+describe('palette, Rokuhan Z (L)', () => {
+  const zl = appSystem(ROKUHAN_Z_L);
+
+  it("files its 54 tiles as the research does: 5 straight, 7 curve, 12 lane change, 8 turnout and 2 crossing entries", () => {
+    // docs/research/rokuhan, option A: 14 symmetric tiles and 20 left/right pairs, one entry each; plus scenery.
+    const tabs = paletteTabs(zl, ALL);
+    expect(tabs.map((t) => [t.label, t.count])).toEqual([
+      ['Straight', 5],
+      ['Curve', 7],
+      ['Lane change', 12],
+      ['Turnout', 8],
+      ['Crossing', 2],
+      ['Scenery', 1],
+    ]);
+  });
+
+  it('has no flex track, so the palette has no flex track switch to show', () => {
+    expect(zl.tiles.some((t) => usesFlex(zl, t))).toBe(false);
   });
 });

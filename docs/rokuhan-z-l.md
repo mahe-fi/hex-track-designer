@@ -61,6 +61,7 @@ ready to ship, at the owner's request.
   half-width 12, posts 8, levels 50, tiles 10, grade 4%, curve drag 3.2, safe radius 195. Added to `TEST_SYSTEMS`, so every
   rule that holds for any system runs for it. Written before the system code, and committed with ZL.3's first
   commit, so every commit passes the tests.
+  ✔ Done 2026-11-04, with ZL.3.
 - **ZL.3 The system and its stock catalog.** `src/systems/rokuhanZL/`:
   - *Grid and sizes* as above.
   - *Primitives* for option A, each built from stock pieces: straight (S220 + S55), 60° curve (S25 + 2 × R…-30° + S25,
@@ -79,6 +80,11 @@ ready to ship, at the owner's request.
   - *In the app:* **New** offers it ("Rokuhan Z (L) · 275 mm hex"); the toolbar shows it; the palette has no Flex track
     switch (no flex tiles); the parts list counts tile joints as Rokuhan Z does. An e2e test starts a layout, places a
     curve and checks the parts list.
+  ✔ Done 2026-11-04, in `src/systems/rokuhanZL/`. The six primitive kinds are Rokuhan Z's, with the same ports (shared
+  in `src/systems/rokuhan/primitives.ts`), built from stock: the S55 goes before the turnout, after the S-track's curves
+  and on both tracks after the DX220. Tile ids follow Rokuhan Z's where a tile has the same ports there (`curve-r195` for
+  its `curve-r190`); the catalog test names each tile's research row and checks its ports and pieces against it. The
+  shared test of the straight tile now adds up its pieces (S220 + S55) instead of expecting one piece.
 - **ZL.4 Tile design.** A Rokuhan Z (L) section in [`tile-design.md`](tile-design.md): the 275 mm tile (edge 158.8,
   10 thick), wire notches, 40 mm posts and sockets, ramp spacers, and the S220's feed point. No printed track parts.
 - **ZL.5 A test-fit kit per system.** Today's kit in [`test-fit/`](../test-fit/README.md) holds the study's three
