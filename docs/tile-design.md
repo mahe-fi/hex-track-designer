@@ -6,7 +6,8 @@ settled the joints, the tools and the sizes marked *draft* below; it was dropped
 change those sizes. The planner
 works from the same numbers (`src/geometry/hex.ts`, `ports.ts`, `supports.ts`, `src/state/layout.ts`, and each track
 system's sizes in `src/systems/`). The sections up to "Open questions" are HEX TRAK's, for KATO N; Rokuhan Z tiles
-follow in [their own section](#rokuhan-z-tiles-option-b).
+and Rokuhan Z (L) tiles follow in their own sections ([Rokuhan Z](#rokuhan-z-tiles-option-b),
+[Rokuhan Z (L)](#rokuhan-z-l-tiles-option-a)).
 
 ## Basic tile
 
@@ -218,3 +219,67 @@ apart.
 - Whether the bent R016 keeps its curve once pinned, with the guide taken off (test fit, study §9).
 - The joint rule (study §7), which decides whether ports carry joiners.
 - The magnets' spacing on the 127.0 edge.
+
+## Rokuhan Z (L) tiles (option A)
+
+Milestone ZL.4 of [`rokuhan-z-l.md`](rokuhan-z-l.md): the 275 mm hex from stock Rokuhan track only. The same scale and
+track as Rokuhan Z, so the same levels, clearances and joints ([`background/clearances-z.md`](background/clearances-z.md));
+only the hex is larger. There are **no printed track parts**: every curve is Rokuhan's R195 or R220 30°.
+
+- **Shape:** a pointy-top hexagon, **275 across the flats** (an S220 and an S55 end to end), so the edges are **158.8**
+  long and the corners 158.8 from the centre.
+- **Thickness:** **10**.
+- **Ports:** as Rokuhan Z: the edge midpoint or **25** either side of it, three lanes, offsets −1, 0 and +1. The rail
+  joint is at the tile edge. A track end may miss its port by at most 1; the catalog's worst is 0.47 (the S-track and
+  the turnout's diverging route), the curves 0.14.
+- **Every tile has the same base,** scenery tiles included.
+
+### Joints and wiring
+
+- **Joints:** as Rokuhan Z: every port bare, with loose joiners at each joint (2 metal rail joiners and 1 plastic
+  roadbed joiner), until the test fit settles the rule. The planner counts them in the parts list.
+- **Wire notches:** as Rokuhan Z, a notch at every port position on every edge (18 per tile), for wires from both rails
+  (6.5 apart), soldered to the rail joiners.
+- **Power feed:** every straight tile has an S220 (R009) with its feed point, so a straight tile needs a hole or channel
+  under it for the feeder's cable; where on the S220 it sits is still to measure. A straight built from 2 × S110 + S55
+  or 5 × S55 (the parts list's other build options) has no feed point.
+
+### Joining tiles
+
+Magnets in the edges as HEX TRAK, with the same polarity rule, and at the same **±55** from the edge midpoint: on the
+158.8 edge the magnet's outer side is 21.3 from the corner, 7.8 more than on HEX TRAK's 143.2 edge, so it stays clear
+of the post socket; and 19.9 from the outer wire notch (14 wide, at 25), against HEX TRAK's 11.9.
+
+### Corner sockets for level support posts
+
+As Rokuhan Z: six hexagonal posts per raised tile, **8** sides, **40** visible height (levels **50** apart, less the 10
+tile). Track keeps more than **20** from a post's centre; the planner's catalog test checks every tile.
+
+### Ramp tiles
+
+As HEX TRAK: a scenery tile with a spacer under each track, shaped like it and climbing evenly. The Rokuhan Z (L)
+spacers follow the stock track, straight lead-ins included:
+
+| Spacer | Track | Length along the track |
+|---|---|---|
+| Straight | S220 + S55 | 275 |
+| Curve R195, left or right | S25 + R195 60° + S25 (lane 0) | 254.2 |
+| Curve R220, left or right | S25 + R220 60° + S25 (outer lane) | 280.4 |
+| Lane-change curve R195, left or right | 2 × S25, then R195 30° and R220 30° | 267.3 |
+| S-track, left or right | 2 × R490 13° + S55 | 277.4 |
+
+The planner names a curve spacer by its radius and a lane-change curve by its tightest one, R195. At the 4% default
+grade limit, one level (50) takes 1250 of track: 5 straight tiles, at 50 ÷ 1375 = 3.6%. Curves count 3.2 ÷ radius
+extra (R195: +1.6%).
+
+### Printing the tile
+
+A solid tile is about 640 cm³ and 317.5 corner to corner, so it needs a print bed of about 320 or more: larger than
+most printers', so splitting it matters more than for HEX TRAK's 286.
+
+### Open questions (Z (L))
+
+As Rokuhan Z (track height, the S220's feed point, the joint rule), and:
+
+- The double crossover's track spacing, taken as 25 (study §9).
+- Whether the S25 lead-ins and 30° curves hold their 0.14 fit on real track (the test fit, ZL.7).
