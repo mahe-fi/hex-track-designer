@@ -15,7 +15,7 @@ the site's front page, the app sits under `/app/`, and the customizer joins late
 | Licence | MIT for the code (`LICENSE`), CC BY-NC-SA 4.0 for the models (6.3) |
 | GitHub Pages | not enabled; the deploy workflow is ready (6.6) |
 | Dependabot | no open alerts; `pnpm audit` runs in CI (6.4) |
-| Branches on GitHub | `main` and `z-scale`; `preview-site` (draft pull request #6, 6.6) |
+| Branches on GitHub | `main` and `z-scale` |
 | Commit author | GitHub's noreply address on every commit; the history was rewritten on 2026-11-03 |
 | Third-party documents | none; they are linked, not committed |
 | Machine-specific paths in docs | removed on 2026-11-01 (README has a Tools and a WSL section instead) |
