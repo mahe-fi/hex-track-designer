@@ -10,7 +10,7 @@ import type { TrackSystem } from '../systems/types';
 
 /** One sheet of a kit: a tile of the catalog, and what laying its track checks. */
 export interface KitSheet {
-  /** Sheet number, e.g. "A1". */
+  /** Sheet number, e.g. "L1". */
   id: string;
   /** The catalog tile the sheet shows. */
   tileId: string;
@@ -39,10 +39,10 @@ export const KITS: readonly Kit[] = [
     systemId: 'rokuhan-z-l',
     guides: false,
     sheets: [
-      { id: 'A1', tileId: 'turnout-parallel-L', checks: 'straight and turnout' },
-      { id: 'A2', tileId: 'lane-curve-s-track-L', checks: 'S-track and lane-change curve' },
-      { id: 'A3', tileId: 'curve-double', checks: 'double curve R195 + R220' },
-      { id: 'A4', tileId: 'double-crossover', checks: 'double crossover' },
+      { id: 'L1', tileId: 'turnout-parallel-L', checks: 'straight and turnout' },
+      { id: 'L2', tileId: 'lane-curve-s-track-L', checks: 'S-track and lane-change curve' },
+      { id: 'L3', tileId: 'curve-double', checks: 'double curve R195 + R220' },
+      { id: 'L4', tileId: 'double-crossover', checks: 'double crossover' },
     ],
   },
   {

@@ -102,7 +102,7 @@ ready to ship, at the owner's request.
   - Each kit's figures come from the system's own data in the app (pieces and assemblies), not a copy, so a kit follows
     its catalog; a test checks each sheet's track ends land on their ports.
   - The study's §9 and Z.2 point to the kits; the results go in each kit's table and then in the study.
-  ✔ Done 2026-11-04. Each sheet is one catalog tile (sheets A1–A4 for Rokuhan Z (L), B1–B3 for Rokuhan Z), laid by the
+  ✔ Done 2026-11-04. Each sheet is one catalog tile (sheets L1–L4 for Rokuhan Z (L), B1–B3 for Rokuhan Z; not A1–A4, which read as paper sizes), laid by the
   app's own primitives, in `src/testfit/`; `scripts/test-fit.ts` (`pnpm test-fit`) replaces `test-fit.mjs`. The guides
   are meshed from the OpenSCAD model's presets and defaults (read, not run: OpenSCAD isn't a dependency), and a test
   checks the presets are exactly the guides the catalog uses.
@@ -117,6 +117,12 @@ ready to ship, at the owner's request.
     at a stale copy.
   - e2e tests open the Rokuhan Z (L) catalog and fetch each kit file the Test fit page links to. Optionally an example
     layout, checked by the example test.
+  - Added 2026-11-04: a **Want to help?** page (test fits first, then problems, built tiles, code) and a **Test fit
+    report** issue form (`.github/ISSUE_TEMPLATE/test_fit.yml`), so results from others come in once the repository is
+    public; they are checked and written into the kit's results table, and a tile that misses is rebuilt or dropped.
+  ✔ Done 2026-11-04, without an example layout. The Test fit page's tables of sheets, tracks and expected misses come from
+  `src/testfit/`, its file list and sizes from `test-fit/`; the site build copies the kit files into `test-fit/` in the
+  site. Rokuhan Z (L)'s sheets are L1–L4.
 - **ZL.7 Test fit (owner).** The Rokuhan Z (L) kit with real track, on its printed sheets. Results recorded in the kit's
   table, the study's §9 and here. Shared open questions with Rokuhan Z: the double crossover's spacing, the joint rule,
   track height.

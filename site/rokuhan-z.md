@@ -10,6 +10,7 @@ HEX TRAK in Z scale, with Rokuhan track on a smaller hex. Choose it under **New*
 
 ::: warning Not yet tried on real track
 The tile sizes and the flex-track curves come from Rokuhan's published figures and still need a test fit with real track.
+You can help: see [Test fit](/test-fit).
 :::
 
 <SystemFacts :facts="data.facts" />

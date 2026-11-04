@@ -1,0 +1,57 @@
+name: Test fit report
+description: What you measured laying real track on a test-fit sheet.
+labels: [test-fit]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for testing. The kits, how to print them and how to measure are on the site's Test fit page. Every result
+        helps, an exact fit as much as a miss.
+  - type: dropdown
+    id: kit
+    attributes:
+      label: Kit
+      options:
+        - Rokuhan Z (L)
+        - Rokuhan Z
+    validations:
+      required: true
+  - type: checkboxes
+    id: scale
+    attributes:
+      label: Print scale
+      options:
+        - label: The 100 mm bar on each sheet I used measured 100 mm.
+          required: true
+  - type: textarea
+    id: results
+    attributes:
+      label: What you measured
+      description: >-
+        For each track you laid: the sheet, the track (as the sheet's legend names it), and how far its far end missed
+        the tick, along the track and across it, in mm. Say which end you started from.
+      placeholder: |
+        L1, Straight W−1 → E+1: 0.2 along, 0.1 across
+        L1, Turnout left, diverging: 0.6 along, 0.3 across
+        L3, Curve R195: …
+    validations:
+      required: true
+  - type: textarea
+    id: track
+    attributes:
+      label: Your track
+      description: Classic or PC track, how old, and anything unusual (cut pieces, other joiners).
+    validations:
+      required: true
+  - type: textarea
+    id: other
+    attributes:
+      label: Other checks
+      description: >-
+        Optional: the double crossover's track spacing, a joiner on one rail at a tile edge, how flex track kept its
+        curve with the guide off, which trains ran through the curves and turnouts.
+  - type: textarea
+    id: photos
+    attributes:
+      label: Photos
+      description: Optional, but they help a lot. Drag them here.

@@ -469,7 +469,8 @@ GitHub Pages. The plan, with where things stand and who does what, is [`publicat
 - **6.6 GitHub Pages site:** ✔ Done 2026-11-02: the documentation pages and the designer app, deployed from `main`.
 - **6.7 Site content:** ✔ Done 2026-11-02 (the credit's wording waits for 6.1): documentation for builders, the site's
   front page, with the designer under `/app/`: HEX TRAK, KATO N, Rokuhan Z, building the tiles, using the designer; the
-  tile catalogs are generated from the app's data.
+  tile catalogs are generated from the app's data. Since ZL.6 (2026-11-04) also Rokuhan Z (L), Test fit (the kits to
+  download) and Want to help?.
 - **6.8 Repository settings and going public:** the owner's checklist; the site goes live with it.
 
 The site's focus from the start is the designer app and the documentation of the systems; the customizer (phase 7)

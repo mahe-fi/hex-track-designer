@@ -2,14 +2,14 @@
 
 What a tile needs, for 3D printing or any other way of making it. Sizes in mm.
 
-| | KATO N | Rokuhan Z |
-|---|---|---|
-| Across the flats | 248 | 220 |
-| Edge length (also centre to corner) | 143.2 | 127.0 |
-| Thickness | 10 | 10 |
-| Lanes | 3, 33 apart | 3, 25 apart |
-| Levels apart (tile top to tile top) | 60 | 50 |
-| Post height between tiles | 50 | 40 |
+| | KATO N | Rokuhan Z | Rokuhan Z (L) |
+|---|---|---|---|
+| Across the flats | 248 | 220 | 275 |
+| Edge length (also centre to corner) | 143.2 | 127.0 | 158.8 |
+| Thickness | 10 | 10 | 10 |
+| Lanes | 3, 33 apart | 3, 25 apart | 3, 25 apart |
+| Levels apart (tile top to tile top) | 60 | 50 | 50 |
+| Post height between tiles | 50 | 40 | 40 |
 
 ## The base tile
 
@@ -48,14 +48,14 @@ A ramp tile is a scenery tile with a **spacer** under each climbing track: a str
 it (straight, curve or S-track), flat across and rising evenly from its low end to its high end. The designer lists
 every spacer with its heights.
 
-Plan ramps at the grade limit or below (5% for KATO N, 4% for Rokuhan Z). Curves pull like extra grade, and the designer
-includes that. At 5%, a straight KATO N ramp needs 5 tiles.
+Plan ramps at the grade limit or below (5% for KATO N, 4% for both Rokuhan systems). Curves pull like extra grade, and
+the designer includes that. A straight ramp needs 5 tiles in KATO N, 6 in Rokuhan Z and 5 in Rokuhan Z (L).
 
 ## Printed curve guides (Rokuhan Z)
 
 Rokuhan Z's curves are flex track bent on a printed guide: a base plate with a wall either side of the roadbed. Bend the
 flex track in it, pin or screw the track to the tile through its roadbed, and take the guide off for the next curve.
-One guide of each shape is enough.
+One guide of each shape is enough. Rokuhan Z (L) needs none: its curves are stock pieces.
 
 The guides are one parametric OpenSCAD model,
 [`models/curve-guide`](https://github.com/mahe-fi/hex-trak-designer/tree/main/models/curve-guide), with a preset for

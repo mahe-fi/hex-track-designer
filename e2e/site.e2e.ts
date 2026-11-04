@@ -21,6 +21,30 @@ test('lists the KATO N tiles with their pictures and pieces', async ({ page }) =
   await expect(page.locator('.tile-card', { hasText: /^Compact turnout, leftMirror/ })).toContainText('Mirror image: Compact turnout, right');
 });
 
+test('lists the Rokuhan Z (L) tiles with their stock pieces', async ({ page }) => {
+  await page.goto('../rokuhan-z-l.html');
+  await expect(page.getByRole('heading', { name: 'Rokuhan Z (L)', level: 1 })).toBeVisible();
+  const curve = page.locator('.tile-card', { hasText: /^Curve R195\d+ ×/ });
+  await expect(curve.locator('svg .hex')).toHaveCount(1);
+  await expect(curve).toContainText('R032');
+  await expect(curve).toContainText('R030');
+});
+
+test('offers every test-fit kit file for download, from the Test fit page', async ({ page }) => {
+  await page.goto('../help.html');
+  await page.getByRole('link', { name: 'Test fit', exact: true }).first().click();
+  await expect(page.getByRole('heading', { name: 'Test fit', level: 1 })).toBeVisible();
+  const links = page.locator('a[download]');
+  // Rokuhan Z (L): 2 PDFs; Rokuhan Z: 2 PDFs and 5 guides.
+  await expect(links).toHaveCount(9);
+  for (const href of await links.evaluateAll((as) => as.map((a) => (a as HTMLAnchorElement).href))) {
+    const response = await page.request.get(href);
+    expect(response.status(), href).toBe(200);
+    expect((await response.body()).length, href).toBeGreaterThan(10_000);
+  }
+  await expect(page.getByRole('link', { name: 'test fit report' })).toHaveAttribute('href', /template=test_fit\.yml/);
+});
+
 test('opens the example layout from the front page in the designer', async ({ page }) => {
   await page.goto('../');
   const href = await page.getByRole('link', { name: 'Download it' }).getAttribute('href');

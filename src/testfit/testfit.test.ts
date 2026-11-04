@@ -33,10 +33,10 @@ describe('test-fit kits', () => {
     // docs/research/rokuhan, findings for option A, and the hand calculations in systems/rokuhanZL/primitives.test.ts.
     const zl = kit('rokuhan-z-l');
     const round = (xs: number[]) => xs.map((x) => Math.round(x * 100) / 100);
-    expect(round(misses(zl, 'A1'))).toEqual([0, 0.47]); // straight, turnout
-    expect(round(misses(zl, 'A2'))).toEqual([0.47, 0.14]); // S-track, lane-change curve
-    expect(round(misses(zl, 'A3'))).toEqual([0.14, 0.14]); // R220, R195
-    expect(round(misses(zl, 'A4'))).toEqual([0]); // double crossover
+    expect(round(misses(zl, 'L1'))).toEqual([0, 0.47]); // straight, turnout
+    expect(round(misses(zl, 'L2'))).toEqual([0.47, 0.14]); // S-track, lane-change curve
+    expect(round(misses(zl, 'L3'))).toEqual([0.14, 0.14]); // R220, R195
+    expect(round(misses(zl, 'L4'))).toEqual([0]); // double crossover
   });
 
   it('covers every kind of track in the Rokuhan Z (L) catalog, and both curve pieces', () => {

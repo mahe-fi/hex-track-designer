@@ -33,6 +33,7 @@ body:
       options:
         - KATO N
         - Rokuhan Z
+        - Rokuhan Z (L)
         - Doesn't matter
     validations:
       required: true
