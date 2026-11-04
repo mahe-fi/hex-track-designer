@@ -19,6 +19,12 @@ ignored by git.
   ([World of Railways](https://www.world-of-railways.co.uk/News/train-trax-js-models-launch-the-hex-trak-modular-system-for-n-gauge)).
   No licence or written terms of use were found (2026-10-31). Community: the Facebook group
   [The Hex Trak Hive](https://www.facebook.com/groups/924449766015358/).
+- **Train Trax UK's MDF modules** (read 2026-11-04, for milestone 4.3 of [`../PLAN.md`](../PLAN.md)): laser cut from
+  6 mm MDF. [Standard modules](https://traintrax.co.uk/standard-hex-trak-modules-pack-3), pack of 3, 248 mm across the
+  flats, 12 mm thick; the Double-Height Module, a 12 mm lower tile with an upper one 60 mm above it (72 mm overall), the
+  upper part removable, described on [traintrax.co.uk/hex-trak](https://traintrax.co.uk/hex-trak); the
+  [Embankment module](https://traintrax.co.uk/embankment-hex-trak-module), single track, 60 mm between levels. No ramp or
+  incline module is sold.
 
 ## Track systems
 
