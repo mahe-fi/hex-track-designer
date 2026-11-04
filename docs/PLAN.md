@@ -495,8 +495,13 @@ model is also published on Printables with default STLs and a link back. The pla
   its own folder (`app/`, as the plan says) with its own Vite config and tests, and the existing CI is extended, not
   replaced. The Pages workflow from 6.6 builds it too. The customizer lives under `/models/`, not at the site root as
   its plan says: the root is the documentation, with the designer under `/app/` (decided 2026-11-01, 2026-11-02).
-- *Likely first models:* the printed parts in [`tile-design.md`](tile-design.md), such as ramp spacers and the Rokuhan
-  curve guides (Z.5).
+- **7.7 Tile parts in OpenSCAD** (added 2026-11-03): the printed parts of [`tile-design.md`](tile-design.md) as
+  parametric models in `models/`, one track system per preset: the base tile (magnet slots, post sockets, wire
+  notches), the support post, the ramp spacers, the magnet alignment tool and the test coupon and test post. Spacers are
+  made to measure from a layout: the designer exports a layout's ramp parts (shape, radius, hand, lane, heights and part
+  number per spacer) as a parameter file the models read. A FreeCAD draft of these parts (October 2026) was dropped;
+  its decisions are in `tile-design.md`, and its sizes are confirmed or changed here.
+- *Likely first models:* the Rokuhan curve guides (Z.5), then the tile parts (7.7).
 
 **Phase 8**: tile editor (moved from phase 4 on 2026-11-01)
 
@@ -509,7 +514,9 @@ model is also published on Printables with default STLs and a link back. The pla
 ## 7a. Tile design
 
 What the 3D-printed tiles must provide (dimensions, wire notches for terminal unijoiners at every port, corner sockets
-for level support posts, ramp spacers) is collected in [`tile-design.md`](tile-design.md).
+for level support posts, magnet joints between tiles and the tool that sets their polarity, test pieces for tuning a
+printer, made-to-measure ramp spacers) is collected in [`tile-design.md`](tile-design.md). The models follow in
+milestone 7.7.
 
 ## 8. Open questions and things to verify
 

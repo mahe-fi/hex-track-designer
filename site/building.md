@@ -19,6 +19,19 @@ What a tile needs, for 3D printing or any other way of making it. Sizes in mm.
 - **Wire notches:** a small notch in the edge at every lane position (18 per tile), half on each tile, for feeder wires
   from both rails. Power can then be fed or carried on at any joint.
 
+## Joining tiles
+
+Neighbouring tiles are held together by **disc magnets just inside their edges**: detachable, without glue, and a tile
+can go into a gap between several neighbours, round the track ends sticking out of their edges.
+
+- **Two magnets per edge,** one either side of the midpoint, pushed into slots from the tile's underside after printing.
+- **The same rule on every edge:** the magnet clockwise of the midpoint, seen from above, has its N pole facing out,
+  the other its S pole. A neighbour's edge runs the other way, so any two tiles attract at any rotation.
+- **A magnet alignment tool,** a printed bar holding two magnets the way a neighbour would, turns each magnet the right
+  way round as it goes in, and shows a wrong one by pushing away.
+- **Test coupons,** a corner of the tile printed on its own, try a printer's fit of the magnets, posts and notches before
+  printing whole tiles.
+
 ## Levels
 
 A tile on level 1 stands on six hexagonal posts, one in each corner, on a tile below.
@@ -52,7 +65,7 @@ each shape the catalog uses. Print them flat side down, without supports.
 
 - The track's height above the deck, which sets the clearance under level 1.
 - Where a feeder wire leaves KATO's terminal unijoiner, to size the notches.
-- How neighbouring tiles are fixed to each other.
+- Whether the magnets pull hard enough through the tile walls (a pair of test coupons answers it).
 
 ## Licence
 
