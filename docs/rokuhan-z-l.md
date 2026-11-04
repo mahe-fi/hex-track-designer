@@ -102,6 +102,10 @@ ready to ship, at the owner's request.
   - Each kit's figures come from the system's own data in the app (pieces and assemblies), not a copy, so a kit follows
     its catalog; a test checks each sheet's track ends land on their ports.
   - The study's §9 and Z.2 point to the kits; the results go in each kit's table and then in the study.
+  ✔ Done 2026-11-04. Each sheet is one catalog tile (sheets A1–A4 for Rokuhan Z (L), B1–B3 for Rokuhan Z), laid by the
+  app's own primitives, in `src/testfit/`; `scripts/test-fit.ts` (`pnpm test-fit`) replaces `test-fit.mjs`. The guides
+  are meshed from the OpenSCAD model's presets and defaults (read, not run: OpenSCAD isn't a dependency), and a test
+  checks the presets are exactly the guides the catalog uses.
 - **ZL.6 Documentation.**
   - A Rokuhan Z (L) page on the site (figures and tile catalog from the app's data, as the other system pages), and the
     system added to What HEX TRAK is, Building the tiles (a column in the table) and Using the designer (New).

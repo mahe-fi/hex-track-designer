@@ -288,9 +288,12 @@ src/
              runs, tile keys); tested by `pnpm test:research`
   testing/   reference figures for each track system (systems.ts), the app's systems for them (appSystems.ts), and a
              made-up test system (madeUpSystem.ts)
+  testfit/   the test-fit kits (test-fit/): sheets.ts (each kit's sheets, catalog tiles laid by the system's primitives),
+             drawing.ts (a sheet as page shapes and SVG), guides.ts (bending guides meshed from the OpenSCAD presets)
   ui/        Canvas, HexTile, RampMarks, Palette, BomPanel, Toolbar, NewLayoutMenu, LayoutName, ContextMenu, DragPreview,
              Notice, download.ts
-scripts/     research.ts (regenerates docs/research), research-rokuhan.ts (regenerates docs/research/rokuhan)
+scripts/     research.ts (regenerates docs/research), research-rokuhan.ts (regenerates docs/research/rokuhan),
+             test-fit.ts (regenerates the kits in test-fit/; `pnpm test-fit`)
 e2e/         Playwright smoke tests (*.e2e.ts) and helpers
 models/      OpenSCAD models for printed parts (CC BY-NC-SA 4.0, models/LICENSE): curve-guide/ (flex track guides);
              the layout phase 7's customizer builds on
