@@ -1,7 +1,7 @@
 import { pieceTable, type PieceDef } from '../../catalog/pieces';
 import type { Segment } from '../../geometry/pose';
 
-// Rokuhan Z pieces the tiles use: geometry codes as in the tile research (src/research/rokuhan/lineup.ts), Rokuhan's
+// Rokuhan Z pieces the tiles of both Rokuhan systems use: geometry codes as in the tile research (src/research/rokuhan/lineup.ts), Rokuhan's
 // Classic Track numbers, and the routes each piece lays (see PieceDef). Sources: docs/background/rokuhan-track-lineup.md.
 
 const line = (length: number): Segment => ({ kind: 'line', length });
@@ -11,6 +11,8 @@ const shift = (lateral: number): Segment => ({ kind: 'shift', lateral });
 const defs: PieceDef[] = [
   { code: 'S220', item: 'R009', group: 'straight', description: 'Straight 220 mm (with power feed point)', routes: [[line(220)]] },
   { code: 'S110', item: 'R001', group: 'straight', description: 'Straight 110 mm', routes: [[line(110)]] },
+  { code: 'S55', item: 'R024', group: 'straight', description: 'Straight 55 mm', routes: [[line(55)]] },
+  { code: 'S25', item: 'R030', group: 'straight', description: 'Straight 25 mm', routes: [[line(25)]] },
   {
     // The turnout pack's "110 mm cut straight", read as the straight that runs on beside the R490-13° return.
     code: 'S110C',
@@ -20,6 +22,8 @@ const defs: PieceDef[] = [
     routes: [[line(110)]],
     includedWith: 'R039 / R040',
   },
+  { code: 'R195-30', item: 'R032', group: 'curve', description: 'Curve R195 30°', routes: [[arc(195, 30)]] },
+  { code: 'R220-30', item: 'R033', group: 'curve', description: 'Curve R220 30°', routes: [[arc(220, 30)]] },
   { code: 'R490-13', item: 'R012', group: 'curve', description: 'Curve R490 13°', routes: [[arc(490, 13)]] },
   {
     // Laid bent on a printed guide (TrackChain.flex); one per printed curve, as each has one pair of end sections.
@@ -48,4 +52,4 @@ const defs: PieceDef[] = [
 ];
 
 /** Every Rokuhan piece the planner knows, by code. */
-export const ROKUHAN_Z_PIECES = pieceTable(defs);
+export const ROKUHAN_PIECES = pieceTable(defs);

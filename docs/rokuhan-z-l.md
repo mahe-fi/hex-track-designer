@@ -48,12 +48,14 @@ S25 (R030, 4 per pack), S55 (R024, 2), R195-30° (R032, 6) and R220-30° (R033, 
 ## Milestones
 
 Numbered **ZL.n**. Like every Z milestone they go through the `z-scale` branch (AGENTS.md, Git workflow): merge `main`
-into `z-scale` first (it is behind), branch each milestone from it, and merge `z-scale` into `main` when the system is
+into `z-scale` first (done 2026-11-04, a fast-forward), branch each milestone from it, and merge `z-scale` into `main` when the system is
 ready to ship, at the owner's request.
 
 - **ZL.1 Shared Rokuhan data (refactor).** Rokuhan Z's pieces, packs, joints, sizes and track look move to a shared
   Rokuhan module that both systems use, so piece numbers and pack contents live in one place. Add the four new pieces and
   their packs. No change in behaviour: every existing test passes unchanged.
+  ✔ Done 2026-11-04, in `src/systems/rokuhan/`: pieces and packs (with S25, S55, R195-30° and R220-30°), and the sizes,
+  track look, joints and vendor in `track.ts`. Rokuhan Z's recipes stay its own, since its straight differs.
 - **ZL.2 Test figures first.** Rokuhan Z (L)'s reference figures in `src/testing/systems.ts`, written from the study, not
   from the app: hex 275, edge 158.77 (275 ÷ √3), lanes 25, offsets −1 to +1, snap 1 mm, 22 mm between tracks, clearance
   half-width 12, posts 8, levels 50, tiles 10, grade 4%, curve drag 3.2, safe radius 195. Added to `TEST_SYSTEMS`, so every
