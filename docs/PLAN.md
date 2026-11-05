@@ -519,6 +519,19 @@ model is also published on Printables with default STLs and a link back. The pla
   after the palette work (Z.6) has reached `main`, so custom tiles can use flex track and land in the palette's tabs
   like catalog tiles.
 
+**Phase 9**: half hexes and corners (added 2026-11-05)
+
+Train Trax UK also sell half hexes and corner pieces, which square off a layout's edges so it can be rectangular. They
+are big enough for at least the inner straights or R216 curves.
+
+- **9.1 Shapes and sizes.** Find the exact shapes and sizes of the half hexes and corner pieces (Train Trax UK's
+  product pages, or ask them), and write them down in `docs/background/` with the source.
+- **9.2 The tiles in the designer.** Place half hexes and corners at a layout's edge alongside the hex grid: their
+  positions and turns, drawing, connections, and the parts list (the MDF pieces to buy as well as the track).
+- **9.3 Research: which track fits.** Run the track search (`src/research/`) over the new shapes to find which KATO
+  pieces fit, starting with the inner straights and R216 curves, and add the tiles that fit to the catalog. Then the
+  same for Rokuhan Z, if the pieces come in Z scale sizes.
+
 ---
 
 ## 7a. Tile design
