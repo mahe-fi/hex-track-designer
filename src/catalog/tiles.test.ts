@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { canonicalRotation, checkCatalog, distinctRotations, mirrorAxis, mirroredTile, mirrorImage, tileAssembly, tilePorts, tileTracks, tileType } from './tiles';
+import { canonicalRotation, checkCatalog, distinctRotations, mirrorAxis, mirroredTile, mirrorImage, tileAssembly, tilePorts, tileJunctions,
+  tileTracks, tileType } from './tiles';
 import { portKey, portPose } from '../geometry/ports';
 import tileData from '../systems/katoN/tiles.json';
 import { edge } from '../geometry/hex';
@@ -164,10 +165,29 @@ describe('tracks through a tile, KATO N', () => {
     expect(mirroredTile(kato, 'scenery', 0, 1)).toEqual({ typeId: 'scenery', rotation: 0 });
   });
 
-  it('has no plain tracks for tiles with a junction', () => {
-    for (const id of ['turnout-compact-L', 'turnout4-L', 'wye', 'crossover-L', 'turnout-compact-L-parallel']) {
-      expect(tileTracks(kato, tileType(kato, id))).toBeNull();
+  it('leaves junctions out of the plain tracks', () => {
+    for (const id of ['turnout-compact-L', 'turnout4-L', 'wye', 'crossover-L']) {
+      expect(tileTracks(kato, tileType(kato, id))).toEqual([]);
     }
+    expect(tileTracks(kato, tileType(kato, 'turnout-compact-L-parallel')).map((tr) => tr.kind)).toEqual(['straight']);
+    // #4 turnout + curve: the curve (R216, 60°: 216·π/3 = 226.2 mm) is the one plain track.
+    const [curve, ...rest] = tileTracks(kato, tileType(kato, 'turnout4-curve-L'));
+    expect(rest).toEqual([]);
+    expect(curve.kind).toBe('curve60');
+    expect(curve.length).toBeCloseTo((216 * Math.PI) / 3, 1);
+  });
+
+  it('lists the ends of each junction, turned with the tile', () => {
+    // A turnout has three ends: one at the points, two at the frogs' side.
+    expect(tileJunctions(kato, tileType(kato, 'turnout4-L')).map((ends) => ends.length)).toEqual([3]);
+    expect(tileJunctions(kato, tileType(kato, 'straight'))).toEqual([]);
+    // #4 turnout + curve turned by 2: the turnout runs from the W edge (3) to the E edge (0), beside the curve W → NW.
+    const [ends] = tileJunctions(kato, tileType(kato, 'turnout4-curve-L'), 2);
+    expect(ends.map(({ edge, offset }) => [edge, offset]).sort()).toEqual([
+      [0, 0],
+      [0, 1],
+      [3, -1],
+    ]);
   });
 });
 

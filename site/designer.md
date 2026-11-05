@@ -41,7 +41,8 @@ The designer runs in your browser; nothing is installed or sent anywhere. [Open 
 - **Make a ramp:** lay a run of track whose ends lead to a tile on level 0 and a tile on level 1. Select the run's tiles
   (Shift-click), right-click and choose **Make ramp**. The designer works out which end is low, the
   height of every tile and its grade, and marks tiles steeper than the limit.
-- Only plain track can climb: straights, curves and S-tracks, no turnouts. Track beside a climbing track can stay level.
+- Only plain track can climb: straights, curves and S-tracks, no turnouts. Track beside a climbing track can stay level,
+  and so can a turnout beside it, on the ramp's low level.
 
 ## Parts list
 
