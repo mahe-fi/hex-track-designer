@@ -207,3 +207,32 @@ test('makes the way back down a U-turn a second ramp over the double track the f
   await expect(panel).toContainText('8 base tiles (scenery tiles) and 10 spacers');
   await expect(panel.getByRole('table', { name: /Ramp B/ })).toContainText('B1 (on A1)');
 });
+
+test('makes a ramp over a turnout + curve tile, climbing the curve and keeping the turnout level', async ({ page }) => {
+  // The user's layout of 2026-11-05: a level 0 double S-track, then a #4 turnout + curve tile whose curve climbs on
+  // through two R216 curves to a level 1 straight; the turnout stays on level 0.
+  const tile = (id: string, typeId: string, q: number, r: number, rotation: number, level = 0) => ({ id, typeId, q, r, rotation, level });
+  await openWithLayout(page, {
+    tiles: [
+      tile('west', 's-track-double-R', -2, -2, 0),
+      tile('x', 'turnout4-curve-L', -1, -2, 2),
+      tile('c1', 'curve-r216', 0, -3, 3),
+      tile('c2', 'curve-r216', 1, -3, 4),
+      tile('upper', 'straight', 1, -2, 1, 1),
+    ],
+  });
+  await page.getByRole('button', { name: 'Fit' }).click(); // the tiles lie north of the hex the view starts on
+  await clickHex(page, -1, -2);
+  await page.keyboard.down('Shift');
+  await clickHex(page, 0, -3);
+  await clickHex(page, 1, -3);
+  await page.keyboard.up('Shift');
+  const p = await hexOnScreen(page, 0, -3);
+  await page.mouse.click(p.x, p.y, { button: 'right' });
+  await page.getByRole('menuitem', { name: /^Make ramp/ }).click();
+
+  expect((await saved(page)).ramps).toEqual([{ id: expect.any(String), tileIds: ['x', 'c1', 'c2'] }]);
+  await expect(page.getByText('A 0 mm')).toBeVisible();
+  await expect(page.getByText('A 60 mm')).toBeVisible();
+  await page.screenshot({ path: 'test-results/ramp-turnout.png' });
+});

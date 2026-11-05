@@ -66,8 +66,11 @@ way, or shows as not joined up (§2.5). There is no Reverse ramp.
   end tile, say). On a shared tile each ramp has its own grade and heights; tracks the other ramp climbs aren't level
   track to it. Make ramp works on a selection that includes other ramps' tiles, unless it is exactly one ramp already;
   Remove ramp names the ramp it removes (one the selection covers whole, else one of a tile only it holds).
-- **No junctions:** no turnouts, crossovers or wyes (uneven pickup, and cars roll away). That leaves straights, curves
-  and S-tracks of any kind. **R216 curves are allowed now**; the grade check (§2.3) warns when they make a ramp too steep.
+- **No climbing junctions:** turnouts, crossovers and wyes don't climb (uneven pickup, and cars roll away). That leaves
+  straights, curves and S-tracks of any kind. **A junction beside the climbing track stays level** (decided 2026-11-05),
+  like level track, but only on the ramp's low level, where it lies on the base tile: there is no spacer to raise it, so
+  a junction meeting track on another level is refused. A tile with only a junction can't be part of a ramp. **R216
+  curves are allowed now**; the grade check (§2.3) warns when they make a ramp too steep.
 - **Ignores parked tiles:** tiles overlapping the chain (red, §2.4) don't count in these checks.
 - **Any length from one tile up.** A single tile climbs a whole level at about 24%, so its grade will warn.
 

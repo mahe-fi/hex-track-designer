@@ -412,6 +412,8 @@ primitives lay, so new tiles need no BOM changes.
   spacer. Level track may leave through a side edge. Connections compare heights per track end, not per tile edge.
   Ramps may share tiles, each climbing its own track (a track climbs in one ramp only), so a U-turn on level 1 can be
   reached by one ramp and left by another over the same double track; the shared tile's base tile is counted once.
+  Since 2026-11-05 a junction beside the climbing track stays level too, on the ramp's low level only (a #4 turnout +
+  curve tile can climb its curve).
 
 **Phase 4**
 

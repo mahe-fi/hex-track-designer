@@ -133,13 +133,15 @@ export interface TileTrack {
 
 const segmentLength = (s: Segment) => (s.kind === 'line' ? s.length : s.kind === 'arc' ? (s.radius * Math.abs(s.angle) * Math.PI) / 180 : 0);
 
+const isPlain = (system: TrackSystem, { prim }: Placement) => system.primitives.plainTrack.includes(prim.kind);
+
 /**
- * The tracks on a tile turned by `rotation`, one per primitive, or null when the tile has a junction (a turnout,
- * crossover or wye), whose tracks don't each run on their own from one edge to another.
+ * The plain tracks on a tile turned by `rotation`, one per plain-track primitive in the tile's order. Junctions (turnouts,
+ * crossovers, wyes) are left out, as their tracks don't each run on their own from one edge to another; see
+ * tileJunctions.
  */
-export function tileTracks(system: TrackSystem, t: TileType, rotation = 0): TileTrack[] | null {
-  if (!t.primitives.every(({ prim }) => system.primitives.plainTrack.includes(prim.kind))) return null;
-  return t.primitives.map(({ prim, rotation: r }) => {
+export function tileTracks(system: TrackSystem, t: TileType, rotation = 0): TileTrack[] {
+  return t.primitives.filter((p) => isPlain(system, p)).map(({ prim, rotation: r }) => {
     const asm = rotateAssembly(system.primitives.assembly(prim), deg(60 * (r + rotation)));
     const [start, end] = assemblyPorts(system.grid, asm);
     const segments = asm.pieces.flatMap((p) => pieceRoutes(p)[0]);
@@ -152,6 +154,13 @@ export function tileTracks(system: TrackSystem, t: TileType, rotation = 0): Tile
       path: asm.pieces.flatMap((p, i) => sampleRoute(p.pose, pieceRoutes(p)[0]).slice(i === 0 ? 0 : 1)),
     };
   });
+}
+
+/** The ports of each junction (turnout, crossover, wye) on a tile turned by `rotation`, in the tile's order. */
+export function tileJunctions(system: TrackSystem, t: TileType, rotation = 0): Port[][] {
+  return t.primitives
+    .filter((p) => !isPlain(system, p))
+    .map(({ prim, rotation: r }) => assemblyPorts(system.grid, rotateAssembly(system.primitives.assembly(prim), deg(60 * (r + rotation)))));
 }
 
 /**

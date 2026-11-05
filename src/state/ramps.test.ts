@@ -159,9 +159,9 @@ describe('following the track through a chain', () => {
     );
   });
 
-  it('refuses junctions, and scenery tiles with no track', () => {
+  it('refuses tiles with only a junction, and scenery tiles with no track', () => {
     expect(problemOf(chainRuns(system, [tile('a', 0, 0), tile('t', 1, 0, 'turnout4-L')]))).toBe(
-      "tile 2 (#4 turnout, left) has a turnout, crossover or wye; ramps can't.",
+      "tile 2 (#4 turnout, left) has only a turnout, crossover or wye, and those can't climb.",
     );
     expect(problemOf(chainRuns(system, [tile('a', 0, 0), tile('x', 1, 0, 'scenery')]))).toBe('tile 2 (Scenery) has no track.');
   });
@@ -532,6 +532,52 @@ describe('ramp tiles with level track beside the climbing track, KATO N', () => 
     expect([statusOf(l, 'x', 3, 0), statusOf(l, 'x', 3, -1), statusOf(l, 'x', 0, 1)]).toEqual(['connected', 'connected', 'connected']);
     // The curve's NE end leads nowhere: open.
     expect(statusOf(l, 'x', 5, 0)).toBe('open');
+  });
+
+  describe('a turnout beside the climbing curve', () => {
+    // The user's layout of 2026-11-05: a #4 turnout + curve tile turned by 2, its curve running W0 → NW0 and its turnout
+    // W−1 → E0 / E+1. West, a level 0 double S-track meets the curve and the turnout; the curve climbs on through two
+    // R216 curves to a level 1 straight.
+    const tiles = [
+      tile('west', -2, -2, 's-track-double-R'),
+      tile('x', -1, -2, 'turnout4-curve-L', 2),
+      tile('c1', 0, -3, 'curve-r216', 3),
+      tile('c2', 1, -3, 'curve-r216', 4),
+      tile('upper', 1, -2, 'straight', 1, 1),
+    ];
+
+    it('climbs the curve and keeps the turnout on the low level, with no spacer', () => {
+      const l = made(tiles, ['x', 'c1', 'c2']) as RampLayout;
+      const [state] = rampStates(system, l);
+      expect(state.problem).toBeNull();
+      expect(state.tiles.map((t) => [t.tileId, t.rising])).toEqual([
+        ['x', [true]],
+        ['c1', [true]],
+        ['c2', [true]],
+      ]);
+      // Three R216 curves: 60 mm over 3 · 216·π/3 = 216·π mm. One spacer per tile, under the curve.
+      expect(state.grade).toBeCloseTo(60 / (216 * Math.PI), 6);
+      expect(state.tiles.map((t) => t.spacers.map((sp) => sp.shape))).toEqual([['curve'], ['curve'], ['curve']]);
+      // The turnout meets the S-track on level 0; its E ends lead nowhere.
+      expect([statusOf(l, 'x', 3, -1), statusOf(l, 'x', 3, 0), statusOf(l, 'x', 0, 0), statusOf(l, 'x', 0, 1)]).toEqual([
+        'connected',
+        'connected',
+        'open',
+        'open',
+      ]);
+    });
+
+    it('joins the turnout to level 0 track beyond it', () => {
+      const l = made([...tiles, tile('east', 0, -2)], ['x', 'c1', 'c2']) as RampLayout;
+      expect(rampStates(system, l)[0].problem).toBeNull();
+      expect(statusOf(l, 'x', 0, 0)).toBe('connected');
+    });
+
+    it('refuses a turnout that meets track on another level', () => {
+      expect(made([...tiles, tile('east', 0, -2, 'straight', 0, 1)], ['x', 'c1', 'c2'])).toBe(
+        "The junction on tile 1 (#4 turnout + curve, left) meets track on another level; on a ramp tile it must stay on the ramp's low level.",
+      );
+    });
   });
 
   it('keeps level track on the upper level on a flat spacer the full level height', () => {
