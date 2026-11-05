@@ -51,7 +51,10 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm exec playwright install --with-deps firefox
+      # The browser only: the runner image already has the system libraries Firefox needs. --with-deps added fonts and
+      # codecs from Ubuntu's mirror, which at times took up to 20 minutes.
+      - run: pnpm exec playwright install firefox
+        timeout-minutes: 5
       - run: pnpm test:e2e
       # Again against the production build, as the site serves it: with its Content Security Policy.
       - run: pnpm test:e2e:built
