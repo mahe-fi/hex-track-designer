@@ -413,7 +413,8 @@ primitives lay, so new tiles need no BOM changes.
   Ramps may share tiles, each climbing its own track (a track climbs in one ramp only), so a U-turn on level 1 can be
   reached by one ramp and left by another over the same double track; the shared tile's base tile is counted once.
   Since 2026-11-05 a junction beside the climbing track stays level too, on the ramp's low level only (a #4 turnout +
-  curve tile can climb its curve).
+  curve tile can climb its curve), and track running into another ramp's tile is followed on through that ramp to
+  where it ends, so a way back down can end on the tile the way up starts on, climbing its other lane.
 
 **Phase 4**
 

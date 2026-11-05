@@ -36,8 +36,10 @@ levels; which end is low is read from those ends every time the layout changes.
 2. Choose **Make ramp** in the context menu.
 3. The planner checks the run (§2.2) and that **the track enters at one level and leaves at another**: at one end it
    runs into a tile on one level, at the other end into a tile on another level. Only tiles the track lines up with
-   count (not tiles merely beside the end, tiles parked on top of others, or tiles of other ramps): when a ramp climbs
-   over its own start, both ends face the same hex. The ramp's tiles all move to the lower level; from then on their
+   count (not tiles merely beside the end, or tiles parked on top of others): when a ramp climbs over its own start,
+   both ends face the same hex. Where the track runs into another ramp's tile, it is followed on through that ramp's
+   tiles to where it ends (decided 2026-11-05; before, other ramps' tiles counted as nothing), so a way back down can
+   end on the tile the way up starts on. The ramp's tiles all move to the lower level; from then on their
    level doesn't matter to the ramp, only its ends do. **Remove ramp** turns it back into plain tiles.
 
 If the ends change later (the tile at one end is deleted, or its level changes), the ramp follows: it climbs the other
@@ -62,8 +64,9 @@ way, or shows as not joined up (§2.5). There is no Reverse ramp.
 - **Ramps may share tiles (decided 2026-11-01):** two ramps can run over the same tiles as long as each climbs its own
   track, for example double track whose lanes part, one climbing to a level 1 U-turn (ramp A) and the other coming
   back down from it (ramp B), or two parallel tracks climbing opposite ways. **A track climbs in one ramp only**: a
-  later ramp that would climb it again is broken, and Make ramp refuses a ramp that would break another (by taking its
-  end tile, say). On a shared tile each ramp has its own grade and heights; tracks the other ramp climbs aren't level
+  later ramp that would climb it again is broken, and Make ramp refuses a ramp that would break another. Track that runs
+  through several ramps from one level to another climbs in the first ramp, in the order they were made, that it runs
+  through from end to end; in the others it is level, on the level of its end on that side of the climb. On a shared tile each ramp has its own grade and heights; tracks the other ramp climbs aren't level
   track to it. Make ramp works on a selection that includes other ramps' tiles, unless it is exactly one ramp already;
   Remove ramp names the ramp it removes (one the selection covers whole, else one of a tile only it holds).
 - **No climbing junctions:** turnouts, crossovers and wyes don't climb (uneven pickup, and cars roll away). That leaves

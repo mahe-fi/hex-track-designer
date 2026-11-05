@@ -236,3 +236,45 @@ test('makes a ramp over a turnout + curve tile, climbing the curve and keeping t
   await expect(page.getByText('A 60 mm')).toBeVisible();
   await page.screenshot({ path: 'test-results/ramp-turnout.png' });
 });
+
+test('makes a way back down over the double curve another ramp starts on, climbing its other lane (KATO N)', async ({ page }) => {
+  // The user's layout of 2026-11-05: ramp A climbs the outer lane of the double curve at (−4,−1) east to level 1; ramp B
+  // comes back down from level 1 over three double straights and the double curve at (−4,0) to the inner lane of A's
+  // first tile, where it runs on into A's level lane.
+  const tile = (id: string, typeId: string, q: number, r: number, rotation: number, level = 0) => ({ id, typeId, q, r, rotation, level });
+  await openWithLayout(page, {
+    tiles: [
+      tile('d1', 'curve-double', -4, 0, 1),
+      tile('a1', 'curve-double', -4, -1, 2),
+      tile('a2', 'curve-double', -3, -2, 3),
+      tile('a3', 's-track-double-R', -2, -2, 0),
+      tile('a4', 'turnout4-curve-L', -1, -2, 2),
+      tile('a5', 'curve-r216', 0, -3, 3),
+      tile('a6', 'curve-r216', 1, -3, 4),
+      tile('top', 'straight', 1, -2, 1, 1),
+      tile('top2', 'curve-r216', 1, -1, 5, 1),
+      tile('top3', 'curve-r216', 0, 0, 0, 1),
+      tile('d2', 'straight-double', -3, 0, 3),
+      tile('d3', 'straight-double', -2, 0, 3),
+      tile('d4', 'straight-double', -1, 0, 3),
+      tile('low', 'straight-offset', 0, 0, 3),
+    ],
+    ramps: [{ id: 'a', tileIds: ['a1', 'a2', 'a3', 'a4', 'a5', 'a6'] }],
+  });
+  await page.getByRole('button', { name: 'Fit' }).click();
+  await clickHex(page, -4, -1);
+  await page.keyboard.down('Shift');
+  for (const [q, r] of [[-4, 0], [-3, 0], [-2, 0], [-1, 0]]) await clickHex(page, q, r);
+  await page.keyboard.up('Shift');
+  const p = await hexOnScreen(page, -2, 0);
+  await page.mouse.click(p.x, p.y, { button: 'right' });
+  await page.getByRole('menuitem', { name: /^Make ramp/ }).click();
+
+  expect((await saved(page)).ramps).toEqual([
+    { id: 'a', tileIds: ['a1', 'a2', 'a3', 'a4', 'a5', 'a6'] },
+    { id: expect.any(String), tileIds: ['a1', 'd1', 'd2', 'd3', 'd4'] },
+  ]);
+  await expect(page.getByText('B 0 mm')).toBeVisible();
+  await expect(page.getByText('B 60 mm')).toBeVisible();
+  await page.screenshot({ path: 'test-results/ramp-back-down.png' });
+});
