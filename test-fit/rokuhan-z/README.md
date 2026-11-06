@@ -1,6 +1,6 @@
 # Test-fit kit: Rokuhan Z
 
-The 220 mm hex with printed curves ([`docs/rokuhan-z-scale.md`](../../docs/rokuhan-z-scale.md), option B): three sheets
+The 220 mm hex with printed curves ([`docs/rokuhan-z.md`](../../docs/rokuhan-z.md) §4): three sheets
 and the bending guides the catalog's curves need. How to print and use the sheets: [`../README.md`](../README.md).
 
 ## Files
@@ -37,7 +37,7 @@ R016's manual describes; then pin it, take the guide off and check it keeps its 
 
 ## Also try
 
-- A joiner on one rail only at a tile joint (the joint rule, study §7).
+- A joiner on one rail only at a tile joint (the joint rule, [`docs/rokuhan-z.md`](../../docs/rokuhan-z.md) §7).
 - Your longest models through R165.5 and the turnouts, and two long coaches side by side on the triple curve.
 
 ## Results

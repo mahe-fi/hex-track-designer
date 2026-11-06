@@ -8,7 +8,7 @@ import { ROKUHAN_Z_GRID } from './grid';
 // option B). Curves are printed: R016 flex track on a printed guide.
 
 /**
- * Radius of a printed 60° curve in mm: a pure arc of 110 · √3 = 190.53 mm on lane 0 (study §4), 25 mm less or more a
+ * Radius of a printed 60° curve in mm: a pure arc of 110 · √3 = 190.53 mm on lane 0 (docs/rokuhan-z.md §4), 25 mm less or more a
  * lane in or out, rounded to 0.1 mm as the research and the test-fit guides are. A curve turning left has offset +1
  * (north) on its inside.
  */

@@ -60,7 +60,7 @@ describe('primitives, KATO N', () => {
       { edge: 0, offset: 0 },
       { edge: 5, offset: 0 },
     ]);
-    // The straight route totals exactly 248 mm; the diverging one misses the port by ~2 mm (see PLAN.md §1).
+    // The straight route totals exactly 248 mm; the diverging one misses the port by ~2 mm (see docs/design.md §2).
     expect(distance(a.endpoints[1], portPose(g, { edge: 0, offset: 0 }))).toBeLessThan(1e-9);
     expect(distance(a.endpoints[2], portPose(g, { edge: 5, offset: 0 }))).toBeCloseTo(2.0, 0);
   });

@@ -2,7 +2,7 @@ import { tileMinRadius } from './radius';
 import { tileAssembly, type TileType } from './tiles';
 import type { TileFeature, TrackSystem } from '../systems/types';
 
-// The palette for large catalogs (milestone Z.6 of docs/rokuhan-z-scale.md): tabs worked out from each tile's tracks,
+// The palette (docs/design.md §6): tabs worked out from each tile's tracks,
 // the same for every track system, one entry per left/right pair, simplest first, and filters for the number of tracks
 // and for flex track.
 

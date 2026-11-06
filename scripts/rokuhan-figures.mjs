@@ -1,12 +1,13 @@
-// Draws the figures for docs/rokuhan-z-scale.md: hex tiles from Rokuhan Z track (stock 275 mm hex, and 220 mm and 190 mm
-// hexes with printed curves), an example layout, and smallest loops compared with HEX TRAK. Run with `node scripts/rokuhan-figures.mjs`
-// (Playwright's Firefox renders them; see "Tools" in README.md); writes PNGs to docs/rokuhan-z-scale/.
+// Draws the figures for docs/rokuhan-z.md: hex tiles of Rokuhan Z (L) (275 mm hex, stock track) and Rokuhan Z (220 mm
+// hex, flex-track curves), an example layout of each, and smallest loops compared with HEX TRAK. Run with
+// `node scripts/rokuhan-figures.mjs` (Playwright's Firefox renders them; see "Tools" in README.md); writes PNGs to
+// docs/rokuhan-z/.
 // Units are mm and degrees. Geometry uses y up; the SVG flips it. Every track end that doesn't meet another end within
 // 3 mm is marked red on the drawing and listed on the console, so a drawn layout is also a fit check.
 import { mkdirSync } from 'node:fs';
 import { firefox } from '@playwright/test';
 
-const OUT = new URL('../docs/rokuhan-z-scale/', import.meta.url);
+const OUT = new URL('../docs/rokuhan-z/', import.meta.url);
 const SNAP = 3;
 const rad = (d) => (d * Math.PI) / 180;
 const u = (deg) => [Math.cos(rad(deg)), Math.sin(rad(deg))];
@@ -15,24 +16,11 @@ const u = (deg) => [Math.cos(rad(deg)), Math.sin(rad(deg))];
 
 const Z = { lane: 25, roadbed: 16, gauge: 6.5 };
 const N = { lane: 33, roadbed: 25, gauge: 9 };
-/** Pieces: straight, arc, and the same marked as custom (flex rail on printed roadbed). */
+/** Pieces: straight, arc, and the same marked as custom (flex track bent on a printed guide). */
 const s = (...lengths) => lengths.map((len) => ({ s: len }));
 const arc = (r, a, dir = 'L') => ({ r, a, dir });
 const custom = (piece) => ({ ...piece, custom: true });
 const mirror = (steps) => steps.map((st) => ('s' in st ? st : { ...st, dir: st.dir === 'R' ? 'L' : 'R' }));
-
-/**
- * Return leg of a 110 mm turnout in a hex D across: after the turnout's R490-13° branch, a straight and a reverse 13° arc
- * that end on the next lane (25 mm over) at the far edge. Solves s·sin13 + R·(1 − cos13) = lateral left,
- * s·cos13 + R·sin13 = length left.
- */
-function turnoutReturn(D) {
-  const sn = Math.sin(rad(13)), cs = Math.cos(rad(13));
-  const lat = 25 - 490 * (1 - cs), len = D - 490 * sn;
-  const det = sn * sn - cs * (1 - cs);
-  const st = (lat * sn - len * (1 - cs)) / det, R = (len * sn - lat * cs) / det;
-  return { s: st, R };
-}
 
 /** 60° curve on a lane: radius steps by the lane spacing, straights (if any) stay the same. */
 const stockCurve = (set, lane, dir) => {
@@ -42,26 +30,17 @@ const stockCurve = (set, lane, dir) => {
 const customCurve = (set, lane, dir) => [custom(arc(set.curveR + (dir === 'L' ? -1 : 1) * lane * set.sys.lane, 60, dir))];
 
 const HEX275 = {
-  name: 'Hex 275 mm, stock Rokuhan track', D: 275, sys: Z,
+  name: 'Rokuhan Z (L), hex 275 mm, stock track', D: 275, sys: Z,
   straight: s(220, 55),
   curveR: 195, curveT: s(25), curve: stockCurve, curveLabel: '60° curve: S25 + 2 × R195-30° + S25',
   sTrack: [arc(490, 13), arc(490, 13, 'R'), ...s(55)], sLabel: 'S-track: 2 × R490-13° + S55',
   turnout: { straight: s(110, 110, 55), diverging: [arc(490, 13), arc(490, 13, 'R'), ...s(55)] },
   turnoutLabel: '110 mm turnout + R490-13° + S55',
 };
-const ret190 = turnoutReturn(190);
-const HEX190 = {
-  name: 'Hex 190 mm, printed curves', D: 190, sys: Z,
-  straight: s(110, 55, 25),
-  curveR: 190 * Math.sqrt(3) / 2, curve: customCurve, curveLabel: '60° curve: printed R164.5',
-  sTrack: [custom(arc(367.3, 15)), custom(arc(367.3, 15, 'R'))], sLabel: 'S-track: printed 2 × R367-15°',
-  turnout: { straight: s(110, 55, 25), diverging: [arc(490, 13), custom({ s: ret190.s }), custom(arc(ret190.R, 13, 'R'))] },
-  turnoutLabel: `110 mm turnout + printed S${ret190.s.toFixed(0)} + R${ret190.R.toFixed(0)}-13°`,
-};
 const HEX220 = {
-  name: 'Hex 220 mm, printed curves only', D: 220, sys: Z,
+  name: 'Rokuhan Z, hex 220 mm, flex-track curves', D: 220, sys: Z,
   straight: s(220),
-  curveR: 220 * Math.sqrt(3) / 2, curve: customCurve, curveLabel: '60° curve: printed R190.5',
+  curveR: 220 * Math.sqrt(3) / 2, curve: customCurve, curveLabel: '60° curve: flex track R190.5',
   sTrack: [arc(490, 13), arc(490, 13, 'R')], sLabel: 'S-track: 2 × R490-13°',
   turnout: { straight: s(110, 110), diverging: [arc(490, 13), arc(490, 13, 'R')] },
   turnoutLabel: '110 mm turnout + R490-13°',
@@ -78,7 +57,7 @@ const HEX220 = {
     }],
   ],
 };
-for (const t of [HEX275, HEX190, HEX220]) t.a = t.D / 2;
+for (const t of [HEX275, HEX220]) t.a = t.D / 2;
 
 // ---------- turtle ----------
 
@@ -285,13 +264,13 @@ async function main() {
   mkdirSync(OUT, { recursive: true });
   const figures = [];
 
-  for (const [set, file, scale] of [[HEX190, 'tiles-190.png', 1.7], [HEX220, 'tiles-220.png', 1.4], [HEX275, 'tiles-275.png', 1.3]]) {
+  for (const [set, file, scale] of [[HEX220, 'tiles-220.png', 1.4], [HEX275, 'tiles-275.png', 1.3]]) {
     const dr = catalog(set);
     report(`tiles ${set.name}`, dr);
     figures.push([file, `${set.name}: tiles`, [{ svg: svg(dr, { scale }) }]]);
   }
 
-  for (const [set, file, scale] of [[HEX190, 'layout-190.png', 1.0], [HEX220, 'layout-220.png', 0.9], [HEX275, 'layout-275.png', 0.75]]) {
+  for (const [set, file, scale] of [[HEX220, 'layout-220.png', 0.9], [HEX275, 'layout-275.png', 0.75]]) {
     const ex = exampleOval(set);
     report(`layout ${set.name}`, ex.dr, ex.buffers);
     figures.push([file, `${set.name}: oval with a passing loop and a branch to a siding`, [{ svg: svg(ex.dr, { scale, buffers: ex.buffers }) }]]);
@@ -299,9 +278,8 @@ async function main() {
 
   const loops = [
     ['HEX TRAK (KATO N)<br>hex 248 mm, R216<br>744 × 716 mm', KATO248],
-    ['Rokuhan Z, stock track<br>hex 275 mm, R195<br>825 × 794 mm', HEX275],
-    ['Rokuhan Z, printed curves only<br>hex 220 mm, R190.5<br>660 × 635 mm', HEX220],
-    ['Rokuhan Z, printed curves and S-tracks<br>hex 190 mm, R164.5<br>570 × 549 mm', HEX190],
+    ['Rokuhan Z (L), stock track<br>hex 275 mm, R195<br>825 × 794 mm', HEX275],
+    ['Rokuhan Z, flex-track curves<br>hex 220 mm, R190.5<br>660 × 635 mm', HEX220],
   ].map(([caption, set]) => {
     const dr = ring(set);
     report(`ring ${caption.replaceAll('<br>', ', ')}`, dr);
@@ -314,7 +292,7 @@ async function main() {
   await page.setViewportSize({ width: 2400, height: 1200 });
   const legend = `<div style="font:14px sans-serif;color:#444;margin-bottom:8px">`
     + `<span style="display:inline-block;width:28px;height:10px;background:${COLORS.stock};vertical-align:middle"></span> stock Rokuhan track &nbsp; `
-    + `<span style="display:inline-block;width:28px;height:10px;background:${COLORS.custom};vertical-align:middle"></span> flex rail on printed roadbed`
+    + `<span style="display:inline-block;width:28px;height:10px;background:${COLORS.custom};vertical-align:middle"></span> flex track bent on a printed guide`
     + ` &nbsp; white ticks: joints</div>`;
   for (const [file, title, parts] of figures) {
     const panels = parts

@@ -1,5 +1,5 @@
 /**
- * The third-party notices of the built site (milestone 6.3). The bundle carries code from its dependencies (React,
+ * The third-party notices of the built site (docs/design.md §8). The bundle carries code from its dependencies (React,
  * zustand, jsPDF…), and their licences ask for their copyright notices to come with it. A Vite plugin collects the
  * packages the bundle really contains, checks their licences against an allowlist, and writes their notices to
  * third-party-notices.txt beside the app, which the About dialog links to.

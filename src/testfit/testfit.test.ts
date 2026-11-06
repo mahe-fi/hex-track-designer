@@ -40,7 +40,7 @@ describe('test-fit kits', () => {
     }
   });
 
-  it('expects the Rokuhan Z (L) fits of the study: straights exact, curves 0.14 mm, S-track and turnout 0.47 mm', () => {
+  it('expects the Rokuhan Z (L) fits of docs/rokuhan-z.md §3: straights exact, curves 0.14 mm, S-track and turnout 0.47 mm', () => {
     // docs/research/rokuhan, findings for option A, and the hand calculations in systems/rokuhanZL/primitives.test.ts.
     const zl = kit('rokuhan-z-l');
     const round = (xs: number[]) => xs.map((x) => Math.round(x * 100) / 100);

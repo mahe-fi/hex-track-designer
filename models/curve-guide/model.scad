@@ -1,6 +1,6 @@
 // Flex track curve guide — © 2026 Markus Heikkilä — CC BY-NC-SA 4.0 — https://creativecommons.org/licenses/by-nc-sa/4.0/
 //
-// A printed guide to bend flex track (Rokuhan R016) on: a base plate with a wall either side of the track's roadbed, along a curve with an optional straight before and after it (docs/rokuhan-z-scale.md §6,
+// A printed guide to bend flex track (Rokuhan R016) on: a base plate with a wall either side of the track's roadbed, along a curve with an optional straight before and after it (docs/rokuhan-z.md §6,
 // docs/tile-design.md). All sizes in mm, angles in degrees. Print flat side down, without supports.
 //
 // The track's centreline starts at the origin's +x side, at (radius, 0), heading +y, and turns towards `hand` after

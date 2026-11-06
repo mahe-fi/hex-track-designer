@@ -1,5 +1,5 @@
 /**
- * The documentation pages of the site (milestones 6.6 and 6.7), built with VitePress into dist, the site's front page;
+ * The documentation pages of the site (docs/site.md), built with VitePress into dist, the site's front page;
  * the app goes in dist/app. `pnpm build:site` builds both for GitHub Pages (the pages first, as VitePress empties dist);
  * `pnpm docs:dev` serves the pages alone while writing them.
  *

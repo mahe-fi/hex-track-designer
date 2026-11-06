@@ -1,7 +1,7 @@
 # Z scale clearances and grades, for multi-level layouts
 
-Collected 2026-11-01 for milestone Z.5 of [`../rokuhan-z-scale.md`](../rokuhan-z-scale.md), the Z counterpart of
-[`clearances.md`](clearances.md) (N scale). The decisions taken from it are at the end. All heights are measured from the
+Collected 2026-11-01 for the Rokuhan Z systems ([`../rokuhan-z.md`](../rokuhan-z.md)), the Z counterpart of
+[`clearances.md`](clearances.md) (N scale). What the designer takes from it is at the end. All heights are measured from the
 **top of the rail** of the lower track. Z scale gauge G = 6.5 mm.
 
 ## European: MOROP NEM
@@ -46,8 +46,8 @@ Source: [s-7_2012.02.pdf (archived)](https://web.archive.org/web/2016/http://www
 ## Rokuhan track height
 
 Not published: Rokuhan's product pages give lengths and radii only, and no retailer or forum figure was found. A Rokuhan
-straight's "product size" (0.6 × 23.5 × 1.6 cm for the 220 mm straight) looks like the packet, not the track. Planned
-as **at most 6 mm**, deck to rail top; to measure with the test-fit kit (milestone Z.2).
+straight's "product size" (0.6 × 23.5 × 1.6 cm for the 220 mm straight) looks like the packet, not the track. Taken as
+**at most 6 mm**, deck to rail top, until measured in a test fit.
 
 ## Grade advice for Z scale
 
@@ -64,7 +64,7 @@ on the Märklin users' forum):
   scaled here by the gauges (6.5 ÷ 9), to **3.2 mm ÷ radius**: derived, not measured. R165.5 then adds 1.9%, R190.5
   1.7% and R215.5 1.5%.
 
-## Decided (2026-11-01)
+## Used in the designer
 
 - **Levels are 50 mm apart** (tile top to tile top), with **10 mm tiles** as in N. With Rokuhan track at most 6 mm tall,
   that leaves **≥ 34 mm above the lower rail**: more than NEM with overhead wire (27 mm, a 30 mm tunnel) and NMRA Modern

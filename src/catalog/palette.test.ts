@@ -7,7 +7,7 @@ import { appSystem } from '../testing/appSystems';
 const ALL = { tracks: 'all', flex: true } as const;
 const ids = (tab: PaletteTab | undefined) => tab?.groups.flatMap((g) => g.tiles.map((t) => t.id));
 
-// The rules of milestone Z.6 (docs/rokuhan-z-scale.md): six tabs by a tile's strongest feature (crossing > turnout >
+// The palette's rules (docs/design.md §6): six tabs by a tile's strongest feature (crossing > turnout >
 // lane change > curve > straight, scenery for no track), one entry per left/right pair, simplest first.
 
 describe.each(TEST_SYSTEMS)('palette, $name', (sys) => {

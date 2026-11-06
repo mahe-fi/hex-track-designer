@@ -30,7 +30,7 @@ describe('tight-radius info, KATO N', () => {
     expect(min('curve-r216')).toBe(216);
     expect(min('curve-r249')).toBe(249);
     expect(min('turnout4-L')).toBe(481); // #4 turnout: R481 15°
-    expect(min('turnout-compact-L')).toBe(150); // compact turnout: R150 45° then R315 15° (deck; PLAN.md §1)
+    expect(min('turnout-compact-L')).toBe(150); // compact turnout: R150 45° then R315 15° (deck; docs/design.md §2)
   });
 
   it('takes the tightest over the layout, and flags HEX TRAK\'s R216 as tighter than KATO\'s R249', () => {

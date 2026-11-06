@@ -4,7 +4,7 @@ import { portPose, snapToPort, type Port } from '../geometry/ports';
 import { pieceRoutes, rotateAssembly, sampleRoute } from '../geometry/track';
 import type { TrackSystem } from '../systems/types';
 
-// The test-fit kits (docs/rokuhan-z-l.md, milestone ZL.5): full-size sheets to lay real track on, one kit per track
+// The test-fit kits (test-fit/README.md): full-size sheets to lay real track on, one kit per track
 // system. Each sheet shows one tile of the system's catalog, its track drawn from the system's own pieces, so a kit
 // follows its catalog. Coordinates are mm about the hex centre, y down (south), as in the rest of the app.
 
@@ -32,7 +32,7 @@ export interface Kit {
 
 /**
  * The kits. Rokuhan Z (L)'s sheets cover every stock shape of its catalog: the straight and the turnout's two routes,
- * the S-track and the lane-change curve, the double curve, the double crossover. Rokuhan Z's are the study's B sheets
+ * the S-track and the lane-change curve, the double curve, the double crossover. Rokuhan Z's are its B sheets
  * with the lane-change curve added, for its guide. KATO N's are the tiles HEX TRAK's deck doesn't have and the
  * research found, with the largest misses: the #6 turnout (2.28 mm, which docs/research says to check on real track
  * first), the compact turnout (1.99 mm) and the wide S (1.23 mm). Rokuhan's roadbed is 16 mm wide

@@ -1,5 +1,5 @@
 /**
- * Milestone Z.3: search the Rokuhan Z lineup for every tile buildable on option A's 275 mm hex (stock track) and on
+ * Search the Rokuhan Z lineup for every tile buildable on option A's 275 mm hex (stock track) and on
  * option B's 220 mm hex (plus printed curves), and write the review files, each once with five lanes and once with three.
  * Run with `pnpm research:rokuhan`.
  */

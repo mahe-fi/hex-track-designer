@@ -42,7 +42,7 @@ export interface Bom {
   /** The packs to buy for all those pieces (included ones too), and the pieces they leave over (see packsToBuy). */
   packs: PackLine[];
   spares: Spare[];
-  /** The tightest curve the layout's trains run through (milestone 4.2), or null with no curves. */
+  /** The tightest curve the layout's trains run through (docs/design.md §1), or null with no curves. */
   tightest: TightestCurve | null;
 }
 

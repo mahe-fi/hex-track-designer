@@ -6,7 +6,7 @@ import { overlappingIds } from './layout';
 import { HEIGHT_TOLERANCE, rampHeights, rampStates, type RampLayout } from './ramps';
 import type { TrackSystem } from '../systems/types';
 
-// "Fits here" (milestone Z.6 of docs/rokuhan-z-scale.md): for an empty hex next to open track ends, the tiles that
+// "Fits here" (docs/design.md §6): for an empty hex next to open track ends, the tiles that
 // connect to them. Plain logic on ports, from the connection check (state/connections.ts).
 
 /** A tile type and the rotation it fits in. */

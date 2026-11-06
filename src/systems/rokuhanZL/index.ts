@@ -8,7 +8,7 @@ import { ROKUHAN_Z_L_PRIMITIVES } from './primitives';
 import { ROKUHAN_Z_L_RECIPES } from './recipes';
 import tileData from './tiles.json';
 
-// The same scale and track as Rokuhan Z, so the same sizes, look and joints (docs/rokuhan-z-l.md).
+// The same scale and track as Rokuhan Z, so the same sizes, look and joints (docs/rokuhan-z.md §8).
 const parts: TrackSystemParts = {
   id: 'rokuhan-z-l',
   name: 'Rokuhan Z (L)',
@@ -23,5 +23,5 @@ const parts: TrackSystemParts = {
   joints: ROKUHAN_JOINTS,
 };
 
-/** Rokuhan Z track on a 275 mm hex (option A of docs/rokuhan-z-scale.md), from stock pieces only. */
+/** Rokuhan Z track on a 275 mm hex (docs/rokuhan-z.md §3), from stock pieces only. */
 export const ROKUHAN_Z_L: TrackSystem = { ...parts, tiles: checkCatalog(parts, tileData) };

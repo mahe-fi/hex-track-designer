@@ -37,7 +37,7 @@ const builders: { [K in KatoPrimitive['kind']]: (p: Extract<KatoPrimitive, { kin
   curve60: (p, t) => {
     const r = curveRadius(p.dir, p.offset);
     // R183 needs cut track and is not used (dropped 2026-11-01).
-    if (r !== 216 && r !== 249) throw new Error(`No 60° curve of radius ${r} in phase 1`);
+    if (r !== 216 && r !== 249) throw new Error(`No 60° curve of radius ${r} in KATO N's catalog`);
     t.curve(`R${r}-45`, p.dir).curve(`R${r}-15`, p.dir);
   },
   compactTurnout: (p, t) =>

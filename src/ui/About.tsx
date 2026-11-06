@@ -23,8 +23,8 @@ function OutLink({ href, children }: { href: string; children: React.ReactNode }
 
 /**
  * The About button and its dialog: what the app is, credit to HEX TRAK's creators, the trademark disclaimer, privacy,
- * and the licences with a link to the third-party notices (milestone 6.3). The credit's wording waits for HEX TRAK's
- * creators' answer (publication.md, 6.1).
+ * and the licences with a link to the third-party notices (docs/design.md §8). The credit's wording is a first one, until
+ * HEX TRAK's creators answer (issue #25).
  */
 export function About() {
   const dialog = useRef<HTMLDialogElement>(null);

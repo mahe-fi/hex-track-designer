@@ -4,7 +4,7 @@ license: CC-BY-NC-SA-4.0
 libs: []
 render_timeout_s: 60
 presets:
-  # The guides the Rokuhan Z catalog needs (milestone Z.4; the parts list names them the same way).
+  # The guides the Rokuhan Z catalog needs (the parts list names them the same way).
   - name: R190.5 60°
     params: { radius: 190.5 }
   - name: R165.5 60°

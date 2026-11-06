@@ -2,7 +2,7 @@ import { pieceRoutes } from '../geometry/track';
 import { tileAssembly, tileType, type TileType } from './tiles';
 import type { TrackSystem } from '../systems/types';
 
-// Tight-radius info (milestone 4.2 of docs/PLAN.md): the tightest curve a layout's trains run through, against the
+// Tight-radius info (docs/design.md §1): the tightest curve a layout's trains run through, against the
 // radius the system's vehicles are sure to take (KATO: R249 for any vehicle that doesn't state its own minimum).
 
 const tileCache = new WeakMap<TileType, number>();

@@ -1,5 +1,5 @@
 /**
- * Makes the test-fit kits in test-fit/<system>/ (docs/rokuhan-z-l.md, milestone ZL.5): full-size sheets with a catalog
+ * Makes the test-fit kits in test-fit/<system>/ (test-fit/README.md): full-size sheets with a catalog
  * tile's track drawn on them, as A3 and as A4 halves, their previews, and for systems with printed curves the bending
  * guides from the OpenSCAD model's presets. The figures come from the app's systems (src/testfit/). Run with
  * `pnpm test-fit`; the previews need Playwright's Firefox (see "Tools" in README.md). Units are mm.
