@@ -44,8 +44,9 @@ them. Piece dimensions are facts taken from their published catalogs; their docu
 
 ## Development
 
-The plan, the domain model and the milestones are in [docs/PLAN.md](docs/PLAN.md); the rules for working on the code,
-for people and AI agents alike, in [AGENTS.md](AGENTS.md). The default branch is `main`; work happens on topic branches
+How the app works is in [docs/](docs/README.md); the roadmap is in the
+[issues](https://github.com/mahe-fi/hex-trak-designer/issues) (see [CONTRIBUTING.md](CONTRIBUTING.md)); the rules for
+working on the code, for people and AI agents alike, in [AGENTS.md](AGENTS.md). The default branch is `main`; work happens on topic branches
 merged into `main` by pull request.
 
 ### Tools
