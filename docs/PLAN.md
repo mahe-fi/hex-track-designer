@@ -413,7 +413,8 @@ primitives lay, so new tiles need no BOM changes.
   Ramps may share tiles, each climbing its own track (a track climbs in one ramp only), so a U-turn on level 1 can be
   reached by one ramp and left by another over the same double track; the shared tile's base tile is counted once.
   Since 2026-11-05 a junction beside the climbing track stays level too, on the ramp's low level only (a #4 turnout +
-  curve tile can climb its curve).
+  curve tile can climb its curve), and track running into another ramp's tile is followed on through that ramp to
+  where it ends, so a way back down can end on the tile the way up starts on, climbing its other lane.
 
 **Phase 4**
 
@@ -517,6 +518,19 @@ model is also published on Printables with default STLs and a link back. The pla
 - **8.1 Tile editor.** Compose custom tiles from primitives and save them to a user catalog. It comes after phase 5 and
   after the palette work (Z.6) has reached `main`, so custom tiles can use flex track and land in the palette's tabs
   like catalog tiles.
+
+**Phase 9**: half hexes and corners (added 2026-11-05)
+
+Train Trax UK also sell half hexes and corner pieces, which square off a layout's edges so it can be rectangular. They
+are big enough for at least the inner straights or R216 curves.
+
+- **9.1 Shapes and sizes.** Find the exact shapes and sizes of the half hexes and corner pieces (Train Trax UK's
+  product pages, or ask them), and write them down in `docs/background/` with the source.
+- **9.2 The tiles in the designer.** Place half hexes and corners at a layout's edge alongside the hex grid: their
+  positions and turns, drawing, connections, and the parts list (the MDF pieces to buy as well as the track).
+- **9.3 Research: which track fits.** Run the track search (`src/research/`) over the new shapes to find which KATO
+  pieces fit, starting with the inner straights and R216 curves, and add the tiles that fit to the catalog. Then the
+  same for Rokuhan Z, if the pieces come in Z scale sizes.
 
 ---
 
