@@ -49,6 +49,20 @@ How the app works is in [docs/](docs/README.md); the roadmap is in the
 working on the code, for people and AI agents alike, in [AGENTS.md](AGENTS.md). The default branch is `main`; work happens on topic branches
 merged into `main` by pull request.
 
+### Getting started
+
+```sh
+git clone https://github.com/mahe-fi/hex-trak-designer.git
+cd hex-trak-designer
+corepack enable pnpm   # once, if pnpm isn't installed yet
+pnpm install           # the packages, and Playwright's browsers for the browser tests
+pnpm dev               # the designer at http://localhost:5173/
+pnpm test              # unit tests
+```
+
+The tools are listed below. On Linux, `pnpm install` may warn that the host is missing libraries for the browsers; the
+install still succeeds, and only the browser tests need them (see the system libraries below, and WSL).
+
 ### Tools
 
 | Tool | Needed for | How to get it |
@@ -112,11 +126,15 @@ pnpm test:all       # every test, including the research search (about 15 s)
 pnpm test:research  # only the research search
 pnpm test:e2e       # browser smoke tests with Playwright in Firefox, Chromium and WebKit (about 45 s)
 pnpm test:e2e:built # the same, against the built site under its subpath, with its Content Security Policy (about 60 s)
-pnpm research       # regenerate docs/research from the current catalog
+pnpm research       # regenerate docs/research (the KATO N tile search)
+pnpm research:rokuhan  # regenerate docs/research/rokuhan (the Rokuhan tile search)
+pnpm test-fit       # regenerate the test-fit kits in test-fit/
 pnpm build          # typecheck + production build of the app
 pnpm build:site     # the GitHub Pages site in dist: documentation pages at the root, the app in app/
 pnpm preview:site   # serve it at http://localhost:4173/hex-trak-designer/
 pnpm docs:dev       # dev server for the documentation pages (site/)
-node scripts/site-screenshots.mjs  # the front page's screenshots of the example layout (site/public/)
+node scripts/site-screenshots.mjs     # the front page's screenshots of the example layout (site/public/)
+node scripts/palette-screenshots.mjs  # the screenshots in docs/palette/
+node scripts/rokuhan-figures.mjs      # the figures in docs/rokuhan-z/
 pnpm lint
 ```
