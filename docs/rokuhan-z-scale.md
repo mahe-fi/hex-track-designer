@@ -369,7 +369,7 @@ conflicts resolved in `z-scale` first (AGENTS.md, Git workflow).
        150 mm up and are tuned once a Z system can be seen (Z.4). The track's bed and rail widths are per system.
      - "HEX TRAK" stays in titles and file names: it is the planner's name, not KATO's.
 - **Z.1 Feasibility.** ✔ This document and the lineup file.
-- **Z.2 Test fit.** The checks in §9 on printed hex templates; for options B and C, a first printed curve guide and an R016
+- **Z.2 Test fit.** ([#41](https://github.com/mahe-fi/hex-trak-designer/issues/41)) The checks in §9 on printed hex templates; for options B and C, a first printed curve guide and an R016
   flex track. Record the results here.
   *Waiting (2026-11-01)* until the parts for it are bought. Until then the app keeps what it assumes: the R165.5 tiles,
   bare tile ports with loose joiners (§7), 25 mm double crossover spacing, and flex track pinned to the tile.

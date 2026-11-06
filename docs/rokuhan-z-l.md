@@ -123,7 +123,7 @@ ready to ship, at the owner's request.
   ✔ Done 2026-11-04, without an example layout. The Test fit page's tables of sheets, tracks and expected misses come from
   `src/testfit/`, its file list and sizes from `test-fit/`; the site build copies the kit files into `test-fit/` in the
   site. Rokuhan Z (L)'s sheets are L1–L4.
-- **ZL.7 Test fit (owner).** The Rokuhan Z (L) kit with real track, on its printed sheets. Results recorded in the kit's
+- **ZL.7 Test fit (owner).** ([#42](https://github.com/mahe-fi/hex-trak-designer/issues/42)) The Rokuhan Z (L) kit with real track, on its printed sheets. Results recorded in the kit's
   table, the study's §9 and here. Shared open questions with Rokuhan Z: the double crossover's spacing, the joint rule,
   track height.
   *Waiting (2026-11-04)* until the owner has track, as Rokuhan Z's Z.2; results from others can come in through the

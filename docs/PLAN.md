@@ -309,7 +309,7 @@ A layout records its system (`LayoutDoc.systemId`, file version 3), and the edit
 
 ## 7. Milestones
 
-Milestones are numbered *phase.step*.
+Milestones are numbered *phase.step*. Each open milestone links to its GitHub issue, which tracks the work; the GitHub milestones group the issues by phase.
 
 **Phase 1** (done)
 
@@ -428,7 +428,7 @@ primitives lay, so new tiles need no BOM changes.
   Curves, and the PDF's drawing page in its header line. Below the system's safe radius (`sizes.safeRadius`: KATO
   R249, Rokuhan R195) the parts list advises checking the models' minimum radius, as advice, not an error: HEX TRAK's
   own R216 is below KATO's R249. Logic in `src/catalog/radius.ts`.
-- **4.3 Tile make: 3D-printed or Train Trax UK MDF** (planned 2026-11-04, KATO N only). A layout setting chooses how its
+- **4.3 Tile make: 3D-printed or Train Trax UK MDF** ([#28](https://github.com/mahe-fi/hex-trak-designer/issues/28)) (planned 2026-11-04, KATO N only). A layout setting chooses how its
   tiles are made: the 3D-printed tiles of [`tile-design.md`](tile-design.md) (the default), or Train Trax UK's laser-cut
   MDF modules ([sources](background/README.md#hex-trak)). The drawing doesn't change; the sizes and the parts list do.
   - *Train Trax UK's figures* (traintrax.co.uk, 2026-11-04): Standard Modules, 248 across the flats, **12 thick**, packs
@@ -487,8 +487,8 @@ possible. Whether to use flex track is the user's choice; the switch for it come
 The repository goes public. It comes before the OpenSCAD customizer (phase 7), which needs a public repository with
 GitHub Pages. The plan, with where things stand and who does what, is [`publication.md`](publication.md):
 
-- **6.1 Contact HEX TRAK's creators** about the name, credit and use of the deck, before anything else.
-- **6.2 History and branches:** everything on GitHub becomes public; merged branches, the commit email, and a final
+- **6.1 Contact HEX TRAK's creators** ([#25](https://github.com/mahe-fi/hex-trak-designer/issues/25)) about the name, credit and use of the deck, before anything else.
+- **6.2 History and branches:** ([#26](https://github.com/mahe-fi/hex-trak-designer/issues/26)) everything on GitHub becomes public; merged branches, the commit email, and a final
   scan.
 - **6.3 Licences and notices:** ✔ Done 2026-11-02: MIT for the code, CC BY-NC-SA for the models, a dependency licence check in CI, notices
   in the published site, a trademark disclaimer.
@@ -500,7 +500,7 @@ GitHub Pages. The plan, with where things stand and who does what, is [`publicat
   front page, with the designer under `/app/`: HEX TRAK, KATO N, Rokuhan Z, building the tiles, using the designer; the
   tile catalogs are generated from the app's data. Since ZL.6 (2026-11-04) also Rokuhan Z (L), Test fit (the kits to
   download) and Want to help?.
-- **6.8 Repository settings and going public:** the owner's checklist; the site goes live with it.
+- **6.8 Repository settings and going public:** ([#27](https://github.com/mahe-fi/hex-trak-designer/issues/27)) the owner's checklist; the site goes live with it.
 
 The site's focus from the start is the designer app and the documentation of the systems; the customizer (phase 7)
 joins it later under its own path.
@@ -512,16 +512,16 @@ Customizer parameters, preview it in 3D and download an STL, with OpenSCAD runni
 model is also published on Printables with default STLs and a link back. The plan, with its technical decisions, repo layout, CI and risks, is
 [`openscad-customizer.md`](openscad-customizer.md); its phases become milestones 7.1–7.6.
 
-- **7.1 Spike:** prove WASM rendering (pinned OpenSCAD snapshot, BOSL2, no `SharedArrayBuffer`), dump the parameter
+- **7.1 Spike:** ([#29](https://github.com/mahe-fi/hex-trak-designer/issues/29)) prove WASM rendering (pinned OpenSCAD snapshot, BOSL2, no `SharedArrayBuffer`), dump the parameter
   export format, decide on reusing `openscad-playground`'s runner; answers in `docs/decisions.md`. Also adds the model
   licence (`models/LICENSE`) and third-party notices.
-- **7.2 Worker and render client:** a fresh WASM instance per render in a worker, cancel and timeout, `-D` serialisation
+- **7.2 Worker and render client:** ([#30](https://github.com/mahe-fi/hex-trak-designer/issues/30)) a fresh WASM instance per render in a worker, cancel and timeout, `-D` serialisation
   with validation.
-- **7.3 Customizer page:** form from `params.json`, debounced render, three.js viewer with dimensions in mm, presets,
+- **7.3 Customizer page:** ([#31](https://github.com/mahe-fi/hex-trak-designer/issues/31)) form from `params.json`, debounced render, three.js viewer with dimensions in mm, presets,
   share links, STL and parameter-set downloads.
-- **7.4 Multi-model build and gallery:** adding a model is adding a folder under `models/`.
-- **7.5 Printables bundle:** CI renders each preset to STL plus a thumbnail; uploading stays manual.
-- **7.6 Hardening** (optional): offline cache, 3MF export, render-time warning.
+- **7.4 Multi-model build and gallery:** ([#32](https://github.com/mahe-fi/hex-trak-designer/issues/32)) adding a model is adding a folder under `models/`.
+- **7.5 Printables bundle:** ([#33](https://github.com/mahe-fi/hex-trak-designer/issues/33)) CI renders each preset to STL plus a thumbnail; uploading stays manual.
+- **7.6 Hardening** ([#34](https://github.com/mahe-fi/hex-trak-designer/issues/34)) (optional): offline cache, 3MF export, render-time warning.
 
 *Fitting the customizer plan to this repository* (these override the plan document where they differ):
 
@@ -531,7 +531,7 @@ model is also published on Printables with default STLs and a link back. The pla
   its own folder (`app/`, as the plan says) with its own Vite config and tests, and the existing CI is extended, not
   replaced. The Pages workflow from 6.6 builds it too. The customizer lives under `/models/`, not at the site root as
   its plan says: the root is the documentation, with the designer under `/app/` (decided 2026-11-01, 2026-11-02).
-- **7.7 Tile parts in OpenSCAD** (added 2026-11-03): the printed parts of [`tile-design.md`](tile-design.md) as
+- **7.7 Tile parts in OpenSCAD** ([#35](https://github.com/mahe-fi/hex-trak-designer/issues/35)) (added 2026-11-03): the printed parts of [`tile-design.md`](tile-design.md) as
   parametric models in `models/`, one track system per preset: the base tile (magnet slots, post sockets, wire
   notches), the support post, the ramp spacers, the magnet alignment tool and the test coupon and test post. Spacers are
   made to measure from a layout: the designer exports a layout's ramp parts (shape, radius, hand, lane, heights and part
@@ -541,7 +541,7 @@ model is also published on Printables with default STLs and a link back. The pla
 
 **Phase 8**: tile editor (moved from phase 4 on 2026-11-01)
 
-- **8.1 Tile editor.** Compose custom tiles from primitives and save them to a user catalog. It comes after phase 5 and
+- **8.1 Tile editor.** ([#36](https://github.com/mahe-fi/hex-trak-designer/issues/36)) Compose custom tiles from primitives and save them to a user catalog. It comes after phase 5 and
   after the palette work (Z.6) has reached `main`, so custom tiles can use flex track and land in the palette's tabs
   like catalog tiles.
 
@@ -550,11 +550,11 @@ model is also published on Printables with default STLs and a link back. The pla
 Train Trax UK also sell half hexes and corner pieces, which square off a layout's edges so it can be rectangular. They
 are big enough for at least the inner straights or R216 curves.
 
-- **9.1 Shapes and sizes.** Find the exact shapes and sizes of the half hexes and corner pieces (Train Trax UK's
+- **9.1 Shapes and sizes.** ([#37](https://github.com/mahe-fi/hex-trak-designer/issues/37)) Find the exact shapes and sizes of the half hexes and corner pieces (Train Trax UK's
   product pages, or ask them), and write them down in `docs/background/` with the source.
-- **9.2 The tiles in the designer.** Place half hexes and corners at a layout's edge alongside the hex grid: their
+- **9.2 The tiles in the designer.** ([#38](https://github.com/mahe-fi/hex-trak-designer/issues/38)) Place half hexes and corners at a layout's edge alongside the hex grid: their
   positions and turns, drawing, connections, and the parts list (the MDF pieces to buy as well as the track).
-- **9.3 Research: which track fits.** Run the track search (`src/research/`) over the new shapes to find which KATO
+- **9.3 Research: which track fits.** ([#39](https://github.com/mahe-fi/hex-trak-designer/issues/39)) Run the track search (`src/research/`) over the new shapes to find which KATO
   pieces fit, starting with the inner straights and R216 curves, and add the tiles that fit to the catalog. Then the
   same for Rokuhan Z, if the pieces come in Z scale sizes.
 
@@ -606,7 +606,7 @@ code before any application code moves (Z.0.2). That opens the way to Rokuhan Z,
 system beside Rokuhan Z, from stock track only. Milestones ZL.1–ZL.7 in [`rokuhan-z-l.md`](rokuhan-z-l.md): ZL.1–ZL.6
 done 2026-11-04; the test fit, ZL.7, waits for track. Printed curves (ZL.8) were dropped.
 
-**KATO N test-fit kit** (2026-11-04): the per-system kits of ZL.5 gained a KATO N kit, `test-fit/kato-n/`, sheets K1–K4
+**KATO N test-fit kit** (2026-11-04, [#40](https://github.com/mahe-fi/hex-trak-designer/issues/40)): the per-system kits of ZL.5 gained a KATO N kit, `test-fit/kato-n/`, sheets K1–K4
 with the research tiles that miss the most and that HEX TRAK's deck doesn't have: the #6 turnout (2.3 mm, which the
 research says to check on real track first), the compact turnout (2.0 mm) and the wide S (1.2 mm). Results come in
 through the site's Test fit page and its issue form once the repository is public.
