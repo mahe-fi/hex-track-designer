@@ -21,8 +21,13 @@ const LABEL_ALONG = 42;
  */
 const GRADE_Y = -48;
 const NUMBER_Y = -20;
-/** How far apart (mm) the labels of a second ramp on a shared tile sit from the first ramp's. */
-const SHARED_STEP = 30;
+/**
+ * On a tile two ramps share, each ramp has one line, its tile number and grade ("A1 ⚠ 5.9%"), the lines stacked around
+ * the hex centre (mm). The edge height labels of both ramps lie at least 31.5 mm above or below the centre wherever they
+ * are wide enough to reach the lines (see nearEdge), so lines between −27 and +27 mm stay clear of them.
+ */
+const SHARED_FIRST_Y = -14;
+const SHARED_STEP = 28;
 /** Chevron size along and across the track, in mm. */
 const CHEVRON_LENGTH = 12;
 const CHEVRON_HALF_WIDTH = 14;
@@ -75,8 +80,8 @@ interface Props {
 /**
  * What the canvas shows on ramps (docs/multi-level.md §3): chevrons pointing uphill, each tile's effective grade (amber
  * with ⚠ when steep), the ramp letter and the heights at its two ends, and for a selected ramp the height at every tile
- * edge and each tile's number in the parts list (A1, A2…). On a tile two ramps share, the second ramp's labels sit
- * apart from the first's and its grade names the ramp. Broken ramps get a dashed red outline. Drawn over the tiles;
+ * edge and each tile's number in the parts list (A1, A2…). On a tile two ramps share, each ramp's number (or letter,
+ * when not selected) and grade make one line, and the second ramp's height labels sit on the other side of each edge. Broken ramps get a dashed red outline. Drawn over the tiles;
  * it takes no clicks.
  */
 export function RampMarks({ ramps, tiles, selectedIds, moving }: Props) {
@@ -128,15 +133,20 @@ export function RampMarks({ ramps, tiles, selectedIds, moving }: Props) {
             <g key={`ramp:${state.letter}:${t.id}`} transform={`translate(${c.x} ${c.y})`} className={rt.steep ? 'ramp-tile steep' : 'ramp-tile'}>
               {rt.steep && <path className="ramp-steep" d={outline} />}
               <path className="ramp-chevron" d={chevrons(system, t, rt)} />
-              <text className="ramp-label ramp-grade" y={GRADE_Y - slot * SHARED_STEP} textAnchor="middle" dominantBaseline="middle">
-                {shared && `${state.letter} `}
+              <text
+                className="ramp-label ramp-grade"
+                y={shared ? SHARED_FIRST_Y + slot * SHARED_STEP : GRADE_Y}
+                textAnchor="middle"
+                dominantBaseline="middle"
+              >
+                {shared && `${state.letter}${selected ? rt.index + 1 : ''} `}
                 {rt.steep ? `⚠ ${formatGrade(rt.effectiveGrade)}` : formatGrade(rt.effectiveGrade)}
               </text>
               {rt.index === 0 && heightLabel(rt.entryEdge, `${state.letter} ${formatMm(rt.entryHeight)}`, 'low')}
               {rt.index === last && heightLabel(rt.exitEdge, `${state.letter} ${formatMm(rt.exitHeight)}`, 'high')}
               {selected && rt.index !== last && heightLabel(rt.exitEdge, formatMm(rt.exitHeight), 'exit')}
-              {selected && (
-                <text className="ramp-label ramp-number" y={NUMBER_Y + slot * SHARED_STEP} textAnchor="middle" dominantBaseline="middle">
+              {selected && !shared && (
+                <text className="ramp-label ramp-number" y={NUMBER_Y} textAnchor="middle" dominantBaseline="middle">
                   {`${state.letter}${rt.index + 1}`}
                 </text>
               )}
