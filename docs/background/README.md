@@ -25,6 +25,26 @@ ignored by git.
   upper part removable, described on [traintrax.co.uk/hex-trak](https://traintrax.co.uk/hex-trak); the
   [Embankment module](https://traintrax.co.uk/embankment-hex-trak-module), single track, 60 mm between levels. No ramp or
   incline module is sold.
+- **Train Trax UK's partial modules** (read 2026-11-06), for squaring off a layout's edges, both 12 mm thick, from 6 mm
+  MDF, in pairs. No corner piece is sold.
+  - [Half Hex-TRAK modules](https://traintrax.co.uk/half-hex-trak-modules-pack-2): "124mm (across the flat edges) by
+    286mm (point-to point)", fitted with "216mm radius curves (Kato 20-170 & 20-171)", "used in place of full modules on
+    an edge, to save some space".
+  - [Edge Hex-TRAK modules](https://traintrax.co.uk/edge-hex-trak-modules-pack-2): "248mm (across the flat edges) by
+    213mm", fitted with "either 248mm of straight track (Kato 20-000) or 216mm radius curves (Kato 20-170 & 20-171)", to
+    fit a 600 mm table. "A circle of 4 edge modules and 2 half modules measures 499mm wide by 575mm deep. An oval of 6
+    edge modules and 2 half modules measures 747mm wide by 575mm deep", growing in 248 mm steps. Dimension drawings are
+    on the product page (images only).
+  - *The shapes, worked out from these figures* (the pages don't say where the cuts are): the half module is a hex
+    cut in two along its long diagonal, point to point: 124 × 286.4, three edges and the cut. The edge module is a hex
+    with one point cut off along the line through the two neighbouring corners: 248 × 214.8 (stated as 213, so the cut
+    is probably about 2 mm further in, shortening the two edges beside it a little): four edges and the cut. The
+    track fits: on the half module the curve between its two slanted edges comes no nearer the cut than 33 mm; on the
+    edge module the straight and the curves from a side edge to a far slanted edge stay below the cut. Check: with
+    straights running across the page, the circle is a ring of six round an empty hex: two edge modules above (points cut off at
+    the top), two below (at the bottom), and a half module at each side, its cut facing out. Its width is 2 × 248 = 496
+    (stated 499), its depth 71.6 + 2 × 214.8 + 71.6 = 572.8 (stated 575); the oval adds one edge module above and one
+    below, 248 wider. Half modules square off the sides a layout's rows step out at, edge modules its top and bottom.
 
 ## Track systems
 
