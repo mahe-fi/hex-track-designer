@@ -66,14 +66,19 @@
 
 ## Browser checks
 
-- `pnpm test:e2e` runs the Playwright smoke tests in `e2e/` (Firefox, about 30 s). It starts its own dev server on port
+- `pnpm test:e2e` runs the Playwright smoke tests in `e2e/` (Firefox, Chromium and WebKit, about 45 s). It starts its own dev server on port
   5174, so it doesn't clash with the user's server on 5173. Add a test there for new UI behaviour that matters.
   `pnpm test:e2e:built` runs the same tests against the built site, as GitHub Pages serves it: under its subpath, with the
   documentation pages and the Content Security Policy. Run it too when a change loads anything new (a library, a font, an
   image, a worker) or touches paths or the documentation pages. CI runs both. Open pages with relative URLs (`'./'`), so
   tests work under either path.
-- The tests use Firefox only: it needs the fewest system libraries. `pnpm install` downloads it; if it can't start
-  for a missing library, see "Tools" in README.md.
+- The tests run in Firefox, Chromium (Chrome, Edge) and WebKit (Safari). `pnpm install` downloads the browsers; if one
+  can't start for a missing library, see "Tools" in README.md. While working, `--project firefox` (or another) runs
+  one browser only. WebKit reports the styles of its own drop-down lists as blocked by the Content Security Policy;
+  `e2e/helpers.ts` ignores those reports and no others.
+- CI runs WebKit in Playwright's Docker image (`mcr.microsoft.com/playwright`), which has the system libraries it needs.
+  When Playwright is updated, change the image's version in `.github/workflows/ci.yml` to match; a CI step fails until
+  it does.
 - A layout can be set up quickly by writing the autosave key `hex-trak-designer/layout` in localStorage (the export file
   format) and reloading; `openWithLayout` in `e2e/helpers.ts` does this.
 - Check for console errors (the e2e tests fail on them), and look at screenshots, not just DOM state.

@@ -55,32 +55,48 @@ merged into `main` by pull request.
 | **Git** | everything | your system's usual way |
 | **Node.js**, the major version in `.nvmrc` | everything | any installer or version manager; most version managers read `.nvmrc` |
 | **pnpm**, the version in `package.json` (`packageManager`) | installing, scripts | `corepack enable pnpm` (Corepack comes with Node 24), or pnpm's own installer |
-| **Firefox for Playwright** | browser tests, figure scripts | automatic: `pnpm install` downloads it (`postinstall`); again by hand with `pnpm exec playwright install firefox` |
+| **Playwright's Firefox, Chromium and WebKit** | browser tests (Firefox also for the figure scripts) | automatic: `pnpm install` downloads them (`postinstall`); again by hand with `pnpm exec playwright install firefox chromium webkit` |
 | **GitHub CLI** (`gh`), recommended | pull requests and CI checks from the command line, which AI agents use (AGENTS.md) | [cli.github.com](https://cli.github.com), then `gh auth login` |
 
 Only pnpm is used: no npm or yarn lockfile is kept.
 
-**Firefox's system libraries (Linux only).** Playwright's Firefox needs some shared libraries a desktop system normally
-has, but a minimal server or container may lack. If `pnpm test:e2e` says Firefox can't start because a library is
-missing, install them with `pnpm exec playwright install-deps firefox` (needs administrator rights; Debian and Ubuntu),
-or install the library named in the error with your package manager. macOS and Windows need nothing extra. On WSL, see
-below.
+**The browsers' system libraries (Linux only).** Playwright's browsers need shared libraries a desktop system normally
+has, but a minimal server or container may lack; WebKit needs the most (GStreamer, GTK and more). If `pnpm test:e2e`
+says a browser can't start because libraries are missing, install them with `pnpm exec playwright install-deps`
+(needs administrator rights; Debian and Ubuntu), or install the libraries named in the error with your package manager.
+macOS and Windows need nothing extra. Without administrator rights, see WSL below.
 
 ### WSL
 
 The app is developed under WSL (Windows Subsystem for Linux) too. Two things differ there:
 
-- **Firefox needs `libasound.so.2`,** which WSL's Ubuntu doesn't install. With administrator rights:
-  `sudo apt install libasound2t64` (`libasound2` before Ubuntu 24.04), or `pnpm exec playwright install-deps firefox`.
-  Without them, unpack the package into your home directory and point Firefox at it:
+- **The browsers need libraries WSL's Ubuntu doesn't install.** With administrator rights,
+  `pnpm exec playwright install-deps` installs them all. Without them, download the packages and unpack them into your
+  home directory. On Ubuntu 22.04 these were missing (package names change between releases: `libasound2t64` from
+  24.04, for example; `pnpm exec playwright install-deps --dry-run` and the error messages name what's needed):
+
+  | Browser | Packages |
+  |---|---|
+  | Firefox | `libasound2` |
+  | Chromium | `libnss3 libnspr4` |
+  | WebKit | `libatomic1 libavif13 libenchant-2-2 libevent-2.1-7 libflite1 libgstreamer-plugins-base1.0-0 libgstreamer-gl1.0-0 libgstreamer-plugins-bad1.0-0 libharfbuzz-icu0 libhyphen0 libmanette-0.2-0 libopus0 libwebpdemux2 libwebpmux3 libxslt1.1 libgles2`, and what those need: `libaom3 libaspell15 libdav1d5 libevdev2 libgav1-0 libgudev-1.0-0 libhunspell-1.7-0 liborc-0.4-0 libva-drm2 libva2 libyuv0 libabsl20210324` |
 
   ```sh
-  cd /tmp && apt download libasound2t64
-  dpkg -x libasound2t64_*.deb ~/.local/lib/libasound
-  export LD_LIBRARY_PATH=~/.local/lib/libasound/usr/lib/x86_64-linux-gnu   # e.g. in ~/.bashrc
+  mkdir -p /tmp/debs && cd /tmp/debs && apt download libasound2 libnss3 libnspr4   # and WebKit's list
+  for f in *.deb; do dpkg -x "$f" ~/.local/lib/browser-libs; done
+  export LD_LIBRARY_PATH=~/.local/lib/browser-libs/usr/lib/x86_64-linux-gnu:~/.local/lib/browser-libs/lib/x86_64-linux-gnu   # e.g. in ~/.bashrc
   ```
 
-  Chromium needs several more libraries, which is why the tests use Firefox only.
+  Firefox and Chromium then start. WebKit needs two more steps: its start script replaces `LD_LIBRARY_PATH` with its own
+  folders, so link the libraries into its folder, and Playwright's check before starting it looks for the libraries of
+  the windowed WebKit too, which the headless tests don't use, so turn that check off:
+
+  ```sh
+  for f in ~/.local/lib/browser-libs/{usr/,}lib/x86_64-linux-gnu/*.so*; do
+    ln -sf "$f" ~/.cache/ms-playwright/webkit-*/minibrowser-wpe/sys/lib/
+  done   # again after a Playwright update brings a new WebKit
+  export PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS=1   # e.g. in ~/.bashrc
+  ```
 - **A checkout on a Windows drive** (`/mnt/c`, `/mnt/d`…) doesn't pass file changes to Linux file watchers, so the dev
   server switches to polling there by itself (`vite.config.ts`). That works, but slower; a checkout in the Linux file
   system (under `~`) is faster.
@@ -88,13 +104,13 @@ The app is developed under WSL (Windows Subsystem for Linux) too. Two things dif
 ### Commands
 
 ```sh
-pnpm install        # also downloads Playwright's Firefox
+pnpm install        # also downloads Playwright's Firefox, Chromium and WebKit
 pnpm dev            # dev server
 pnpm test           # unit tests (about 1 s; skips the slow research search)
 pnpm test:all       # every test, including the research search (about 15 s)
 pnpm test:research  # only the research search
-pnpm test:e2e       # browser smoke tests with Playwright in Firefox (about 30 s)
-pnpm test:e2e:built # the same, against the built site under its subpath, with its Content Security Policy (about 45 s)
+pnpm test:e2e       # browser smoke tests with Playwright in Firefox, Chromium and WebKit (about 45 s)
+pnpm test:e2e:built # the same, against the built site under its subpath, with its Content Security Policy (about 60 s)
 pnpm research       # regenerate docs/research from the current catalog
 pnpm build          # typecheck + production build of the app
 pnpm build:site     # the GitHub Pages site in dist: documentation pages at the root, the app in app/
