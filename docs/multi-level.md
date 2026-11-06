@@ -189,7 +189,8 @@ How a level 1 tile is held up, with track free to run under it:
 
 - **Ramp tiles:** chevrons along the track pointing uphill, and the tile's effective grade at its centre ("4.6%").
   Entry and exit heights appear at the ramp's two ends ("0 mm", "60 mm"), and at every tile edge when the ramp is selected,
-  together with each tile's number in the parts list ("A3").
+  together with each tile's number in the parts list ("A3"). On a tile two ramps share, each ramp gets one line at the
+  centre, its number (or letter) and grade ("A1 ⚠ 5.9%"), and their height labels sit on either side of each edge.
 - **Steep tiles** (effective grade above the limit): amber hex outline with "⚠ 6.2%". The status line counts them
   ("2 steep ramp tiles", amber), and hovering it shows the steepest grade. This is advice only, like open track ends; it
   doesn't block saving.
