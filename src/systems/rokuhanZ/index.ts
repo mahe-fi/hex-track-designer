@@ -22,5 +22,5 @@ const parts: TrackSystemParts = {
   joints: ROKUHAN_JOINTS,
 };
 
-/** Rokuhan Z track on a 220 mm hex (option B of docs/rokuhan-z-scale.md), with printed curves. */
+/** Rokuhan Z track on a 220 mm hex (docs/rokuhan-z.md §4), with printed curves. */
 export const ROKUHAN_Z: TrackSystem = { ...parts, tiles: checkCatalog(parts, tileData) };

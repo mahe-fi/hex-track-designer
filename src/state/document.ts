@@ -159,7 +159,7 @@ export function readDoc(data: unknown): { doc: LayoutDoc; dropped: string[] } {
     else dropped.push(`grade limit ${quote(limit)} isn't a usable percentage; using ${system.sizes.defaultGradeLimit}%`);
   }
 
-  // Palette filters (added in Z.6; earlier files show every tile). Not worth a note when unusable: they only filter.
+  // Palette filters (files without them show every tile). Not worth a note when unusable: they only filter.
   if (TRACK_FILTERS.includes(data.trackFilter as TrackFilter)) doc.trackFilter = data.trackFilter as TrackFilter;
   if (typeof data.flexTrack === 'boolean') doc.flexTrack = data.flexTrack;
 

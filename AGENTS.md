@@ -16,15 +16,14 @@
 - Commit in meaningful, self-contained steps. Each commit should typecheck and pass the tests on its own.
 - **Pushing:** feature branches may be pushed to `origin` freely. Push `main` only when the user asks. Never force-push.
   GitHub is reached over SSH (the user's git config rewrites `https://github.com/` to `git@github.com:`).
-- **Z scale work goes through the `z-scale` branch** (see `docs/rokuhan-z-scale.md` §11). It is created from `main` once
-  milestone Z.0 (track systems in the code) is merged there. From then on:
-  - Branch each Z milestone (Z.1 onwards) from `z-scale`, in its own worktree as above, and open its pull request against
+- **Z scale work goes through the `z-scale` branch,** a long-lived branch from `main`:
+  - Branch each piece of Z scale work from `z-scale`, in its own worktree as above, and open its pull request against
     `z-scale`, not `main`. Merge into `z-scale` only after the user says so, as for `main`.
   - N scale work carries on in branches from `main`, as before.
   - Keep the two in step by merging `main` into `z-scale` through a pull request from `main` (or from a branch of
     `z-scale` with `main` merged in, when conflicts need fixing), when the user asks or before a Z pull request that
     needs the latest `main`. A merge commit; never rebase `z-scale`, never force-push it.
-  - `z-scale` is merged into `main` whenever it has changes that would benefit milestones in `main`, and only when the
+  - `z-scale` is merged into `main` whenever it has changes that would benefit work in `main`, and only when the
     user asks. Resolve conflicts in `z-scale` first: merge `main` into `z-scale`, fix any conflicts there and check it
     passes, then merge `z-scale` into `main` through a pull request (a merge commit; `z-scale` stays for the next Z work).
   - `z-scale` changes only through pull requests, as `main` does (rulesets in `.github/rulesets/`).
@@ -96,7 +95,17 @@
 - Before committing: `pnpm test:all`, `pnpm lint` and `pnpm build` must all pass, and `pnpm test:e2e` when the UI changed.
 - CI (`.github/workflows/ci.yml`) runs the same checks, the e2e tests included, on every push (and on pull requests from forks). Check
   that it passes (`gh run list`, `gh run watch`) before asking for a merge.
-- `docs/PLAN.md` is the plan and milestone list; keep it up to date when work changes it.
-  Background material is in `docs/background/`, research results in `docs/research/` (regenerate with `pnpm research`, and `pnpm research:rokuhan` for Rokuhan Z).
+- **The roadmap is in the GitHub issues,** with the labels and milestones described in CONTRIBUTING.md ("Ideas and the
+  roadmap"). An issue holds the design of its work. Before starting, check its status label is `status: ready`; when
+  work settles an open question or finds a new one, write it into the issue (or open one) and update its status. A pull
+  request names its issue (`Closes #N` when it finishes it).
+- **Documents in the repository describe the current state only** (index: `docs/README.md`): no plans, no ideas, no
+  history of decisions, no dates of when something was decided, no milestone numbers. Plans and open questions go in
+  the issues; history is in git. When a change lands, update the documents it makes wrong, in the same pull request.
+  A short *why* for how things are is fine.
+- **The site's pages (`site/`) are for people building layouts,** not developers: short, plain facts, sizes and how-to
+  steps, with no reasoning about the design (that belongs in `docs/`) and none of the above history either.
+- Background material is in `docs/background/`, research results in `docs/research/` (regenerate with `pnpm research`,
+  and `pnpm research:rokuhan` for Rokuhan Z).
 - **Don't commit third-party documents** (PDFs, scans, catalog pages). Link to where they are published and list them,
   with the download location, in `docs/background/README.md`.

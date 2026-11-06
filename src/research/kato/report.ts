@@ -1,5 +1,5 @@
 /**
- * Milestone 1.4, step 3: the review document and galleries.
+ * The KATO search, step 3: the review document and galleries.
  */
 import { hexSize } from '../../geometry/grid';
 import { hexCorners } from '../../geometry/hex';
@@ -15,7 +15,7 @@ import { CROSSINGS, CROSSOVER, CURVES, S60, STRAIGHTS, TURNOUTS, WYE } from './l
 import type { Rules } from './search';
 import type { Pieces } from '../shared/pieces';
 
-// The research covers KATO N only (milestone 1.4).
+// The research covers KATO N only.
 const HEX_SIZE = hexSize(KATO_N.grid);
 
 const EDGE_NAMES = ['E', 'SE', 'SW', 'W', 'NW', 'NE'];

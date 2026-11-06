@@ -65,7 +65,7 @@ describe('primitives, Rokuhan Z', () => {
       { edge: 3, offset: 0 },
       { edge: 0, offset: -1 },
     ]);
-    // Hand calculation (study §4): 2 · 490 · sin 13° = 220.46 mm long, 2 · 490 · (1 − cos 13°) = 25.12 mm across, so
+    // Hand calculation (docs/rokuhan-z.md §2): 2 · 490 · sin 13° = 220.46 mm long, 2 · 490 · (1 − cos 13°) = 25.12 mm across, so
     // the end misses by √(0.46² + 0.12²) = 0.47 mm.
     expect(misses({ kind: 'sTrack', dir: 'L', offset: 0 })[1]).toBeCloseTo(0.47, 1);
   });

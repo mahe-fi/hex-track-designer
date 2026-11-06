@@ -1,6 +1,6 @@
 # Test-fit kit: Rokuhan Z (L)
 
-The 275 mm hex from stock Rokuhan track only ([`docs/rokuhan-z-l.md`](../../docs/rokuhan-z-l.md)): four sheets that
+The 275 mm hex from stock Rokuhan track only ([`docs/rokuhan-z.md`](../../docs/rokuhan-z.md) §3): four sheets that
 cover every kind of track in the catalog. There is nothing to print but paper: no curve guides, as every curve is
 Rokuhan's R195 or R220 30°. How to print and use the sheets: [`../README.md`](../README.md).
 
@@ -23,7 +23,7 @@ Rokuhan's R195 or R220 30°. How to print and use the sheets: [`../README.md`](.
 
 ## Also try
 
-- A joiner on one rail only at a tile joint (the joint rule, study §7).
+- A joiner on one rail only at a tile joint (the joint rule, [`docs/rokuhan-z.md`](../../docs/rokuhan-z.md) §7).
 - Your longest models through R195 and the turnouts, and two long coaches side by side on the double curve.
 
 ## Results

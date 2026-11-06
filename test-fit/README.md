@@ -36,4 +36,4 @@ pieces in the order they are laid, and how far its far end is expected to miss i
 2. At the far end, measure how far the track end is from its port tick, along the track and across it. The planner
    allows up to 3 mm for KATO and 1 mm for Rokuhan; the legend gives what the geometry expects.
 3. Write it in the kit's results table. For Rokuhan, copy the results into
-   [`docs/rokuhan-z-scale.md`](../docs/rokuhan-z-scale.md) §9 when done.
+   [`docs/rokuhan-z.md`](../docs/rokuhan-z.md) §9 when done.

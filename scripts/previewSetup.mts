@@ -1,5 +1,5 @@
 /**
- * Sets up the private preview of the site on Cloudflare (docs/publication.md, "Private preview"), run by
+ * Sets up the private preview of the site on Cloudflare (docs/site.md, "Private preview"), run by
  * .github/workflows/preview.yml before every deploy. Each run looks at what exists and creates or corrects the rest:
  * the Pages project, the One-time PIN login, the policy listing who may see the preview, and the Access application
  * that puts the policy in front of the project's addresses. `check` then confirms that the addresses really ask for a
@@ -128,7 +128,7 @@ async function cf<T>(token: string, method: string, path: string, body?: object,
 
 function required(name: string): string {
   const value = process.env[name]?.trim();
-  if (!value) throw new Error(`${name} is not set (a repository secret; see docs/publication.md, "Private preview").`);
+  if (!value) throw new Error(`${name} is not set (a repository secret; see docs/site.md, "Private preview").`);
   return value;
 }
 

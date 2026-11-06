@@ -1,6 +1,6 @@
 import { clickHex, expect, openApp, openWithLayout, saved, test } from './helpers';
 
-// The About dialog (milestone 6.3): credit, trademarks, privacy and licences, with the third-party notices the build
+// The About dialog: credit, trademarks, privacy and licences, with the third-party notices the build
 // writes beside the app.
 
 test('opens About from the toolbar with the credit, disclaimer and licences, and closes it', async ({ page }) => {

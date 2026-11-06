@@ -52,7 +52,7 @@ export interface Sizes {
   defaultGradeLimit: number;
   /**
    * The curve radius vehicles are sure to take when they don't state their own minimum; the planner points out curves
-   * tighter than this (milestone 4.2).
+   * tighter than this.
    */
   safeRadius: number;
 }
@@ -66,7 +66,7 @@ export interface TrackLook {
 }
 
 /**
- * Loose parts that join the track where two tiles meet, for systems whose tile edges are left bare (Rokuhan Z, study §7).
+ * Loose parts that join the track where two tiles meet, for systems whose tile edges are left bare (Rokuhan, docs/rokuhan-z.md §7).
  * Absent when the track's own joiners do it, as KATO's Unijoiners do.
  */
 export interface JointParts {

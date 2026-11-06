@@ -85,8 +85,8 @@ export const MADE_UP: TestSystem = {
 };
 
 /**
- * Rokuhan Z, option B of docs/rokuhan-z-scale.md (chosen 2026-10-31): a 220 mm hex, edge 220 ÷ √3 = 127.02 mm (§4),
- * Rokuhan's 25 mm double-track spacing, three lanes (decided 2026-11-01). From the tile research
+ * Rokuhan Z (docs/rokuhan-z.md §4): a 220 mm hex, edge 220 ÷ √3 = 127.02 mm (§4),
+ * Rokuhan's 25 mm double-track spacing, three lanes. From the tile research
  * (docs/research/rokuhan): ends within 1 mm of their port, tracks 22 mm apart. docs/background/clearances-z.md: train
  * half-width 12 mm (NMRA Modern's 24 mm outline), levels 50 mm apart, 10 mm tiles, curve drag 3.2 ÷ R, 4% grade limit;
  * docs/multi-level.md: 8 mm posts.
@@ -106,13 +106,13 @@ export const ROKUHAN_Z: TestSystem = {
   tileThickness: 10,
   defaultGradeLimit: 4,
   curveDrag: 3.2,
-  // Rokuhan publishes no minimum; R195 is what Märklin users treat as safe for long coaches (docs/rokuhan-z-scale.md §2).
+  // Rokuhan publishes no minimum; R195 is what Märklin users treat as safe for long coaches (docs/rokuhan-z.md §2).
   safeRadius: 195,
 };
 
 /**
- * Rokuhan Z (L), option A of docs/rokuhan-z-scale.md (§3): a 275 mm hex from stock track only, S220 + S55 across the
- * flats; edge 275 ÷ √3 = 158.77 mm. Lanes, fit, clearances and sizes as Rokuhan Z (docs/rokuhan-z-l.md): the same scale
+ * Rokuhan Z (L) (docs/rokuhan-z.md §3): a 275 mm hex from stock track only, S220 + S55 across the
+ * flats; edge 275 ÷ √3 = 158.77 mm. Lanes, fit, clearances and sizes as Rokuhan Z (docs/rokuhan-z.md §8): the same scale
  * and track. The research (docs/research/rokuhan, option A) uses the same 1 mm fit and 22 mm between tracks.
  */
 export const ROKUHAN_Z_L: TestSystem = {
