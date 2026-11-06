@@ -428,6 +428,32 @@ primitives lay, so new tiles need no BOM changes.
   Curves, and the PDF's drawing page in its header line. Below the system's safe radius (`sizes.safeRadius`: KATO
   R249, Rokuhan R195) the parts list advises checking the models' minimum radius, as advice, not an error: HEX TRAK's
   own R216 is below KATO's R249. Logic in `src/catalog/radius.ts`.
+- **4.3 Tile make: 3D-printed or Train Trax UK MDF** (planned 2026-11-04, KATO N only). A layout setting chooses how its
+  tiles are made: the 3D-printed tiles of [`tile-design.md`](tile-design.md) (the default), or Train Trax UK's laser-cut
+  MDF modules ([sources](background/README.md#hex-trak)). The drawing doesn't change; the sizes and the parts list do.
+  - *Train Trax UK's figures* (traintrax.co.uk, 2026-11-04): Standard Modules, 248 across the flats, **12 thick**, packs
+    of 3; the Double-Height Module, a 12 mm lower tile and an upper one **60 apart** (72 overall), the upper part
+    removable for cleaning. Also Half-Hex, Edge and Embankment modules, which the catalog has no tiles for (out of scope).
+  - *Levels* (decided 2026-11-04): with MDF, a raised tile is a Double-Height Module: no posts and no post sockets, and
+    no warning for a raised tile with nothing under it, as the module brings its own lower tile. Levels stay 60 apart, so
+    ramp grades don't change.
+  - *Clearance:* 12 mm tiles leave 48 between the lower tile's top and the upper one's underside (printed: 50), about
+    42 above the lower rail ([`background/clearances.md`](background/clearances.md): NEM with overhead wire 41 and NMRA
+    Classic 42 still fit, NMRA Modern 44 no longer does). Say so where the designer and the site give the clearance.
+  - *Parts list* (decided 2026-11-04): Train Trax products instead of printed parts: Standard Modules in packs of 3 for
+    the level 0 tiles that have nothing above them, one Double-Height Module per raised tile (its lower part counted
+    with it), no posts. No prices or shop links, as for the track.
+  - *Ramps: open, to ask Train Trax UK* (2026-11-04), as they sell no ramp or incline module: whether a ramp is the
+    planner's printed spacers on an MDF module (spacer heights then start from a 12 mm base), something they make or
+    plan, or something else. Until answered the milestone isn't started, or starts without ramps and warns that ramps
+    need printed spacers.
+  - *Where it lives:* the choice is part of the layout (saved in the file, a version bump with old files read as
+    printed), offered for KATO N only, beside the grade limit. The sizes are a variant of KATO N's (`Sizes`), so the
+    shared code takes them as before.
+  - *Tests:* the clearance figures, the parts list for a small layout with a raised tile counted by hand, the file round
+    trip and old files; e2e: switch to MDF and check the parts list.
+  - *Docs:* the KATO N and Building the tiles pages on the site, and the Train Trax pages in
+    [`background/README.md`](background/README.md).
 
 Dropped 2026-10-26: share links and other sharing tools, and PNG/SVG export (the PDF export is enough). Dropped
 2026-11-01: R183 curves (the old 4.4). The tile editor (the old 4.2) moved to phase 8.
