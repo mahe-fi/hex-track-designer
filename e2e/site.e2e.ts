@@ -1,29 +1,31 @@
 import { expect, test } from './helpers';
 
-// The documentation pages of the built site (site/): the front page, the track system pages with their tile catalogs,
+// The documentation pages of the built site (site/): the front page, the layout system pages with their tile catalogs,
 // and the example layout they offer, which must open in the designer. The fixture fails a test on console errors.
 
 test.skip(!process.env.E2E_BUILT, 'the documentation pages are built with the site');
 
 test('shows the front page with the screenshot and a link to the guide', async ({ page }) => {
   await page.goto('../');
-  await expect(page.getByRole('heading', { name: 'HEX TRAK Designer', level: 1 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Hex TRAK Designer', level: 1 })).toBeVisible();
   await expect(page.locator('img.screenshot:visible')).toHaveCount(1);
   await page.getByRole('link', { name: 'Read the guide' }).click();
-  await expect(page.getByRole('heading', { name: 'What HEX TRAK is', level: 1 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'What Hex TRAK is', level: 1 })).toBeVisible();
 });
 
-test('lists the KATO N tiles with their pictures and pieces', async ({ page }) => {
-  await page.goto('../kato-n.html');
+test('lists the Hex TRAK tiles with their pictures and pieces', async ({ page }) => {
+  await page.goto('../hex-trak-n.html');
+  await expect(page.getByRole('heading', { name: 'Hex TRAK', level: 1 })).toBeVisible();
+  await expect(page.locator('table')).toContainText('N scale, KATO Unitrack');
   const straight = page.locator('.tile-card', { hasText: /^Straight1 ×/ });
   await expect(straight.locator('svg .hex')).toHaveCount(1);
   await expect(straight).toContainText('1 × 20-000 Straight 248 mm');
   await expect(page.locator('.tile-card', { hasText: /^Compact turnout, leftMirror/ })).toContainText('Mirror image: Compact turnout, right');
 });
 
-test('lists the Rokuhan Z (L) tiles with their stock pieces', async ({ page }) => {
-  await page.goto('../rokuhan-z-l.html');
-  await expect(page.getByRole('heading', { name: 'Rokuhan Z (L)', level: 1 })).toBeVisible();
+test('lists the Z Hex TRAK 275 tiles with their stock pieces', async ({ page }) => {
+  await page.goto('../z-hex-trak-275.html');
+  await expect(page.getByRole('heading', { name: 'Z Hex TRAK 275', level: 1 })).toBeVisible();
   const curve = page.locator('.tile-card', { hasText: /^Curve R195\d+ ×/ });
   await expect(curve.locator('svg .hex')).toHaveCount(1);
   await expect(curve).toContainText('R032');
@@ -35,7 +37,7 @@ test('offers every test-fit kit file for download, from the Test fit page', asyn
   await page.getByRole('link', { name: 'Test fit', exact: true }).first().click();
   await expect(page.getByRole('heading', { name: 'Test fit', level: 1 })).toBeVisible();
   const links = page.locator('a[download]');
-  // Rokuhan Z (L): 2 PDFs; Rokuhan Z: 2 PDFs and 5 guides; KATO N: 2 PDFs.
+  // Z Hex TRAK 275: 2 PDFs; Z Hex TRAK 220: 2 PDFs and 5 guides; Hex TRAK: 2 PDFs.
   await expect(links).toHaveCount(11);
   for (const href of await links.evaluateAll((as) => as.map((a) => (a as HTMLAnchorElement).href))) {
     const response = await page.request.get(href);

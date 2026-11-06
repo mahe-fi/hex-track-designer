@@ -4,8 +4,8 @@ What the 3D-printed tiles provide. All sizes in mm. Sizes marked *draft* are the
 tried; the OpenSCAD models of the tile parts ([#35](https://github.com/mahe-fi/hex-trak-designer/issues/35)) and the
 measurements they need ([#45](https://github.com/mahe-fi/hex-trak-designer/issues/45)) confirm or change them. The
 Rokuhan curve guide is the one part already modelled. The planner works from the same numbers (`src/geometry/hex.ts`,
-`ports.ts`, `supports.ts`, `src/state/layout.ts`, and each track system's sizes in `src/systems/`). The first sections
-are HEX TRAK's, for KATO N; [Rokuhan Z](#rokuhan-z-tiles) and [Rokuhan Z (L)](#rokuhan-z-l-tiles) tiles follow in their
+`ports.ts`, `supports.ts`, `src/state/layout.ts`, and each system's sizes in `src/systems/`). The first sections
+are Hex TRAK's, for Hex TRAK; [Z Hex TRAK 220](#rokuhan-z-tiles) and [Z Hex TRAK 275](#rokuhan-z-l-tiles) tiles follow in their
 own sections.
 
 ## Basic tile
@@ -123,14 +123,14 @@ The planner lists every spacer with its heights.
 A solid tile is about 520 cm³ of plastic and 286 corner to corner, so it needs a print bed of 300 or more. The design
 assumes Unitrack is about 6 tall, deck to rail top, which sets the clearance under level 1 (about 44).
 
-## Rokuhan Z tiles
+## Z Hex TRAK 220 tiles
 
-The same design as HEX TRAK's on the 220 mm hex of [`rokuhan-z.md`](rokuhan-z.md) §4, with the level and ramp figures of
+The same design as Hex TRAK's on the 220 mm hex of [`z-hex-trak.md`](z-hex-trak.md) §4, with the level and ramp figures of
 [`background/clearances-z.md`](background/clearances-z.md).
 
 - **Shape:** a pointy-top hexagon, **220 across the flats** (one Rokuhan S220 straight), so the edges are **127.0** long
   and the corners 127.0 from the centre.
-- **Thickness:** **10**, as HEX TRAK.
+- **Thickness:** **10**, as Hex TRAK.
 - **Ports:** track crosses an edge at right angles, at the edge midpoint or **25** either side of it (Rokuhan's
   double-track spacing): three lanes, offsets −1, 0 and +1. The rail joint is at the tile edge. A track end may miss its
   port by at most 1 (Rokuhan joiners have little play); the catalog's worst is 0.47.
@@ -139,8 +139,8 @@ The same design as HEX TRAK's on the 220 mm hex of [`rokuhan-z.md`](rokuhan-z.md
 ### Joints and wiring
 
 - **Joints:** every port is bare and loose joiners join the tiles: 2 metal rail joiners and 1 plastic roadbed joiner per
-  joint ([`rokuhan-z.md`](rokuhan-z.md) §7). The planner counts them in the parts list.
-- **Wire notches:** as HEX TRAK, a notch at every port position on every edge (18 per tile), half on each side of the
+  joint ([`z-hex-trak.md`](z-hex-trak.md) §7). The planner counts them in the parts list.
+- **Wire notches:** as Hex TRAK, a notch at every port position on every edge (18 per tile), half on each side of the
   shared edge, for wires from both rails (6.5 apart, either side of the lane's centreline). Rokuhan has no counterpart to
   KATO's terminal unijoiner that we know of, so the wires would be soldered to the rail joiners.
 - **Power feed:** Rokuhan's S220 (R009) has a feed point of its own. A straight tile needs a hole or a channel under it
@@ -148,13 +148,13 @@ The same design as HEX TRAK's on the 220 mm hex of [`rokuhan-z.md`](rokuhan-z.md
 
 ### Joining tiles
 
-Magnets in the edges as HEX TRAK, with the same polarity rule, but not at ±55: on the 127.0 edge that puts a magnet
+Magnets in the edges as Hex TRAK, with the same polarity rule, but not at ±55: on the 127.0 edge that puts a magnet
 within 5.4 of the corner, where the post socket takes 8. The spacing keeps the same 2.7 clearance to the sockets and
 notches; its value isn't set yet ([#35](https://github.com/mahe-fi/hex-trak-designer/issues/35)).
 
 ### Corner sockets for level support posts
 
-As HEX TRAK: six hexagonal posts per raised tile, one in each corner, in sockets in the tiles above and below.
+As Hex TRAK: six hexagonal posts per raised tile, one in each corner, in sockets in the tiles above and below.
 
 - **Post:** a regular hexagon with **8** sides, **40** visible height (levels are **50** apart, tile top to tile top,
   less the 10 tile).
@@ -165,14 +165,14 @@ As HEX TRAK: six hexagonal posts per raised tile, one in each corner, in sockets
 
 ### Ramp tiles
 
-As HEX TRAK: a scenery tile with a spacer under each track, shaped like it and climbing evenly. The Rokuhan spacers:
+As Hex TRAK: a scenery tile with a spacer under each track, shaped like it and climbing evenly. The Rokuhan spacers:
 straight 220; curves R165.5, R190.5 and R215.5 60°; the lane-change curve, 43.3 straight + R165.5 60°, left or right;
 and the S-track, 2 × R490 13°. At the 4% default grade limit, one level (50) takes 1250 of track, about 6 straight tiles.
 Curves count 3.2 ÷ radius extra (R165.5: +1.9%).
 
 ### Printed curve guides
 
-The flex-track curves (R016 bent on a printed guide, [`rokuhan-z.md`](rokuhan-z.md) §6) are bent on guides made from one parametric OpenSCAD model,
+The flex-track curves (R016 bent on a printed guide, [`z-hex-trak.md`](z-hex-trak.md) §6) are bent on guides made from one parametric OpenSCAD model,
 [`../models/curve-guide/model.scad`](../models/curve-guide/model.scad): a base plate with a wall either side of the
 roadbed, along a curve of any radius and angle, with an optional straight before or after it. Its presets
 (`meta.yaml`) are the guides the Rokuhan catalog needs, named as in the parts list:
@@ -197,28 +197,28 @@ apart.
 - **Channel:** the 16 roadbed plus 0.4 play, 2 walls, a 1.6 base plate and 2.5 walls above it (4.1 in all), as the
   test-fit guides; all of these are parameters.
 - **Printing:** flat side down, no supports; 7.4 to 9.6 cm³ each. Render a preset in desktop OpenSCAD (set the
-  values in its Customizer) and export STL; the test-fit kit (`test-fit/rokuhan-z/`) has them as STL.
+  values in its Customizer) and export STL; the test-fit kit (`test-fit/z-hex-trak-220/`) has them as STL.
 - **Licence:** the models in `models/` are CC BY-NC-SA 4.0 ([`../models/LICENSE`](../models/LICENSE)).
 
-## Rokuhan Z (L) tiles
+## Z Hex TRAK 275 tiles
 
-The 275 mm hex of [`rokuhan-z.md`](rokuhan-z.md) §3, from stock Rokuhan track only. The same scale and
-track as Rokuhan Z, so the same levels, clearances and joints ([`background/clearances-z.md`](background/clearances-z.md));
+The 275 mm hex of [`z-hex-trak.md`](z-hex-trak.md) §3, from stock Rokuhan track only. The same scale and
+track as Z Hex TRAK 220, so the same levels, clearances and joints ([`background/clearances-z.md`](background/clearances-z.md));
 only the hex is larger. There are **no printed track parts**: every curve is Rokuhan's R195 or R220 30°.
 
 - **Shape:** a pointy-top hexagon, **275 across the flats** (an S220 and an S55 end to end), so the edges are **158.8**
   long and the corners 158.8 from the centre.
 - **Thickness:** **10**.
-- **Ports:** as Rokuhan Z: the edge midpoint or **25** either side of it, three lanes, offsets −1, 0 and +1. The rail
+- **Ports:** as Z Hex TRAK 220: the edge midpoint or **25** either side of it, three lanes, offsets −1, 0 and +1. The rail
   joint is at the tile edge. A track end may miss its port by at most 1; the catalog's worst is 0.47 (the S-track and
   the turnout's diverging route), the curves 0.14.
 - **Every tile has the same base,** scenery tiles included.
 
 ### Joints and wiring
 
-- **Joints:** as Rokuhan Z: every port bare, with loose joiners at each joint (2 metal rail joiners and 1 plastic
+- **Joints:** as Z Hex TRAK 220: every port bare, with loose joiners at each joint (2 metal rail joiners and 1 plastic
   roadbed joiner). The planner counts them in the parts list.
-- **Wire notches:** as Rokuhan Z, a notch at every port position on every edge (18 per tile), for wires from both rails
+- **Wire notches:** as Z Hex TRAK 220, a notch at every port position on every edge (18 per tile), for wires from both rails
   (6.5 apart), soldered to the rail joiners.
 - **Power feed:** every straight tile has an S220 (R009) with its feed point, so a straight tile needs a hole or channel
   under it for the feeder's cable. A straight built from 2 × S110 + S55
@@ -226,18 +226,18 @@ only the hex is larger. There are **no printed track parts**: every curve is Rok
 
 ### Joining tiles
 
-Magnets in the edges as HEX TRAK, with the same polarity rule, and at the same **±55** from the edge midpoint: on the
-158.8 edge the magnet's outer side is 21.3 from the corner, 7.8 more than on HEX TRAK's 143.2 edge, so it stays clear
-of the post socket; and 19.9 from the outer wire notch (14 wide, at 25), against HEX TRAK's 11.9.
+Magnets in the edges as Hex TRAK, with the same polarity rule, and at the same **±55** from the edge midpoint: on the
+158.8 edge the magnet's outer side is 21.3 from the corner, 7.8 more than on Hex TRAK's 143.2 edge, so it stays clear
+of the post socket; and 19.9 from the outer wire notch (14 wide, at 25), against Hex TRAK's 11.9.
 
 ### Corner sockets for level support posts
 
-As Rokuhan Z: six hexagonal posts per raised tile, **8** sides, **40** visible height (levels **50** apart, less the 10
+As Z Hex TRAK 220: six hexagonal posts per raised tile, **8** sides, **40** visible height (levels **50** apart, less the 10
 tile). Track keeps more than **20** from a post's centre; the planner's catalog test checks every tile.
 
 ### Ramp tiles
 
-As HEX TRAK: a scenery tile with a spacer under each track, shaped like it and climbing evenly. The Rokuhan Z (L)
+As Hex TRAK: a scenery tile with a spacer under each track, shaped like it and climbing evenly. The Z Hex TRAK 275
 spacers follow the stock track, straight lead-ins included:
 
 | Spacer | Track | Length along the track |
@@ -255,4 +255,4 @@ extra (R195: +1.6%).
 ### Printing the tile
 
 A solid tile is about 640 cm³ and 317.5 corner to corner, so it needs a print bed of about 320 or more: larger than
-most printers', so splitting it matters more than for HEX TRAK's 286.
+most printers', so splitting it matters more than for Hex TRAK's 286.

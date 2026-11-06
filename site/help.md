@@ -1,11 +1,11 @@
 # Want to help?
 
-HEX TRAK Designer is a free, open project. These help it most:
+Hex TRAK Designer is a free, open project. These help it most:
 
 ## Test-fit the tiles
 
 Many tiles are planned from the makers' published figures and need checking with real track: the Rokuhan tiles, and
-KATO N tiles such as the #6 turnout. If you have the track, a printer and an hour, print a sheet, lay the track on it
+Hex TRAK tiles such as the #6 turnout. If you have the track, a printer and an hour, print a sheet, lay the track on it
 and tell us what you measured. See [Test fit](/test-fit).
 
 ## Report what doesn't work

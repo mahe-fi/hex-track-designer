@@ -85,7 +85,7 @@ describe.each(TEST_SYSTEMS)('tile catalog rules, $name', (sys) => {
   );
 });
 
-describe('tile catalog, KATO N', () => {
+describe('tile catalog, Hex TRAK', () => {
   it('mirrors a tile with a companion to the companion, and a curve to itself turned', () => {
     expect(mirrorImage(kato, tileType(kato, 'turnout4-L'))).toEqual({ typeId: 'turnout4-R', turn: 0 });
     // The R216 curve joins edge 3 to edge 5 (a 60° turn, one edge between). Its mirror image (edge e → 6 − e)
@@ -116,7 +116,7 @@ describe('tile catalog, KATO N', () => {
   });
 });
 
-describe('tracks through a tile, KATO N', () => {
+describe('tracks through a tile, Hex TRAK', () => {
   const ends = (typeId: string, rotation = 0) => tileTracks(kato, tileType(kato, typeId), rotation)!.map((t) => t.ends.map(portKey));
 
   it('measures a straight: 248 mm from the W edge to the E edge, no curve', () => {
@@ -191,7 +191,7 @@ describe('tracks through a tile, KATO N', () => {
   });
 });
 
-describe('rotations, KATO N', () => {
+describe('rotations, Hex TRAK', () => {
   it('lists only rotations that look different', () => {
     expect(distinctRotations(kato, tileType(kato, 'straight'))).toEqual([0, 1, 2]);
     expect(distinctRotations(kato, tileType(kato, 'straight-offset'))).toEqual([0, 1, 2, 3, 4, 5]);
@@ -209,7 +209,7 @@ describe('rotations, KATO N', () => {
   });
 });
 
-describe('catalog check, KATO N', () => {
+describe('catalog check, Hex TRAK', () => {
   const ok = (over: Record<string, unknown> = {}) => ({
     id: 'a',
     name: 'A',

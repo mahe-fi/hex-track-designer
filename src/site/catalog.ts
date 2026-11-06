@@ -4,14 +4,18 @@ import { tileType, type TileType } from '../catalog/tiles';
 import { tileDrawing } from '../export/drawing';
 import { hexSize } from '../geometry/grid';
 import { hexOutlinePath } from '../geometry/svg';
-import type { TrackSystem } from '../systems/types';
+import { systemName, type LayoutSystem } from '../systems/types';
 
-// What the documentation site (site/) shows of a track system: its main figures and its tile catalog with pictures and
+// What the documentation site (site/) shows of a layout system: its main figures and its tile catalog with pictures and
 // pieces, worked out from the app's own data when the site is built, so the pages follow the catalog.
 
-/** A track system's main figures, in mm (grade in percent). */
+/** A layout system's main figures, in mm (grade in percent). */
 export interface SystemFacts {
+  /** Hex system and track, e.g. "Hex TRAK · KATO Unitrack". */
   name: string;
+  hexName: string;
+  scale: string;
+  trackName: string;
   vendor: string;
   acrossFlats: number;
   /** Edge length, also centre to corner. */
@@ -58,10 +62,13 @@ const n = (v: number) => +v.toFixed(2);
 const escapeXml = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 /** The system's main figures. */
-export function systemFacts(system: TrackSystem): SystemFacts {
+export function systemFacts(system: LayoutSystem): SystemFacts {
   const { grid, sizes } = system;
   return {
-    name: system.name,
+    name: systemName(system),
+    hexName: system.hex.name,
+    scale: system.hex.scale,
+    trackName: system.track.name,
     vendor: system.vendor,
     acrossFlats: grid.acrossFlats,
     hexEdge: n(hexSize(grid)),
@@ -79,7 +86,7 @@ export function systemFacts(system: TrackSystem): SystemFacts {
  * A tile as a standalone SVG picture in mm around the hex centre, unrotated. Colours come from CSS classes, so the page
  * sets them (light and dark); stroke widths are the system's drawing widths.
  */
-export function tileSvg(system: TrackSystem, tile: TileType): string {
+export function tileSvg(system: LayoutSystem, tile: TileType): string {
   const { tracks, flex, joints } = tileDrawing(system, tile);
   const half = n(hexSize(system.grid)) + 2;
   const { bedWidth, railWidth } = system.look;
@@ -95,7 +102,7 @@ export function tileSvg(system: TrackSystem, tile: TileType): string {
 }
 
 /** One tile for the catalog page: its picture, pieces and guides. */
-function catalogTile(system: TrackSystem, tile: TileType): CatalogTile {
+function catalogTile(system: LayoutSystem, tile: TileType): CatalogTile {
   const bom = billOfMaterials(system, [{ typeId: tile.id }]);
   return {
     id: tile.id,
@@ -112,7 +119,7 @@ function catalogTile(system: TrackSystem, tile: TileType): CatalogTile {
  * the palette's tabs and sections, simplest first. A tab with sections gets one group per section, headed "tab:
  * section".
  */
-export function tileCatalog(system: TrackSystem): CatalogGroup[] {
+export function tileCatalog(system: LayoutSystem): CatalogGroup[] {
   return paletteTabs(system, { tracks: 'all', flex: true }).flatMap((tab) =>
     tab.groups.map((group) => ({
       heading: group.section ? `${tab.label}: ${group.section}` : tab.label,

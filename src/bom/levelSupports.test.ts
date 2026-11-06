@@ -23,7 +23,7 @@ describe('level supports', () => {
   });
 });
 
-describe('level supports, KATO N', () => {
+describe('level supports, Hex TRAK', () => {
   it('counts six posts, 50 mm high, for every raised tile', () => {
     // Levels are 60 mm apart and tiles 10 mm thick: 60 − 10 = 50 mm between them.
     const s = levelSupports(system, { tiles: [tile('a', 0), tile('b', 1), tile('up', 0, 1), tile('up2', 1, 1)], ramps: [] });

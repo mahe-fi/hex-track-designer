@@ -1,7 +1,7 @@
 import type { Grid } from '../../geometry/grid';
 
 /**
- * Rokuhan Z (docs/rokuhan-z.md §4): a 220 mm hex, one Rokuhan S220 across the flats, with three
+ * Z Hex TRAK 220 (docs/z-hex-trak.md §4): a 220 mm hex, one Rokuhan S220 across the flats, with three
  * tracks at Rokuhan's 25 mm double-track spacing. Rokuhan joiners have little play, so a track end
  * may miss its port by at most 1 mm; the worst tile misses by 0.47 mm (docs/research/rokuhan).
  */

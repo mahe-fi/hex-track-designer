@@ -1,8 +1,8 @@
-# Flex track on KATO N tiles
+# Flex track on Hex TRAK tiles
 
-Can N-scale flex track, joined to Unitrack through KATO's conversion piece, build HEX TRAK tiles the stock lineup can't?
-**No.** No tile with a 60° flex curve fits the 248 mm hex, worked out by hand below; no search was written. So KATO N
-has no flex tiles. Flex track on printed guides is used for Rokuhan Z ([`rokuhan/README.md`](rokuhan/README.md)).
+Can N-scale flex track, joined to Unitrack through KATO's conversion piece, build Hex TRAK tiles the stock lineup can't?
+**No.** No tile with a 60° flex curve fits the 248 mm hex, worked out by hand below; no search was written. So Hex TRAK
+has no flex tiles. Flex track on printed guides is used for Z Hex TRAK 220 ([`rokuhan/README.md`](rokuhan/README.md)).
 
 ## The conversion piece
 
@@ -29,7 +29,7 @@ middle lane). The figures are for the shorter of the two distances.
 
 So:
 
-- **With the conversion pieces**, no 60° curve fits at any radius HEX TRAK would take (R216 or wider),
+- **With the conversion pieces**, no 60° curve fits at any radius Hex TRAK would take (R216 or wider),
   nor at any radius above R140.
 - **Without them** (flex track joining Unitrack some other way), a curve of R216 or wider reaches only the ports that the
   stock R216 and R249 curves already reach. The hex was sized for R216 as its tightest curve, so there is no room for

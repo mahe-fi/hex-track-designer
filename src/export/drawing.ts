@@ -4,7 +4,7 @@ import { hexToPixel, type Axial, type Bounds } from '../geometry/hex';
 import { assemblyPaths, hexOutlinePath, jointPoses, jointTick } from '../geometry/svg';
 import { pieceRoutes } from '../geometry/track';
 import { aboveIds, drawingOrder, type PlacedTile } from '../state/layout';
-import type { TrackSystem } from '../systems/types';
+import type { LayoutSystem } from '../systems/types';
 
 /** The track of one tile as SVG path data, in mm around the hex centre. */
 export interface TileDrawing {
@@ -17,7 +17,7 @@ export interface TileDrawing {
 }
 
 /** What a tile type looks like at a rotation (in 60° steps clockwise). */
-export function tileDrawing(system: TrackSystem, tile: TileType, rotation = 0): TileDrawing {
+export function tileDrawing(system: LayoutSystem, tile: TileType, rotation = 0): TileDrawing {
   const asm = tileAssembly(system, tile, rotation);
   return {
     tracks: assemblyPaths(asm),
@@ -69,7 +69,7 @@ const n = (v: number) => +v.toFixed(2);
  * tiles, by tile id (the ramp tile numbers, A1, A2…, which the parts list uses). Null for no tiles.
  */
 export function layoutSvg(
-  system: TrackSystem,
+  system: LayoutSystem,
   tiles: readonly PlacedTile[],
   labels: ReadonlyMap<string, string> = new Map(),
 ): { svg: string; width: number; height: number } | null {

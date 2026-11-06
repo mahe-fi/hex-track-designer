@@ -1,6 +1,6 @@
-# HEX TRAK Designer
+# Hex TRAK Designer
 
-Plan [HEX TRAK](https://mahe-fi.github.io/hex-trak-designer/hex-trak.html) model railway layouts in your browser, and get
+Plan [Hex TRAK](https://mahe-fi.github.io/hex-trak-designer/hex-trak.html) model railway layouts in your browser, and get
 the list of track pieces and printed parts to build them.
 
 **[Open the designer](https://mahe-fi.github.io/hex-trak-designer/app/)** ·
@@ -14,11 +14,12 @@ the list of track pieces and printed parts to build them.
   height and grade.
 - **Parts list:** the track pieces, rounded up to the maker's packs, plus ramp spacers, support posts and printed parts.
 - **Save and print:** layouts are kept in the browser, exported as files, and printed as a PDF with the parts list.
-- **Track systems:** KATO Unitrack in N scale (the original HEX TRAK), and Rokuhan in Z scale.
+- **Hex systems:** Hex TRAK in N scale with KATO Unitrack, the original, and Z Hex TRAK 220 and 275 in Z scale with
+  Rokuhan track.
 
 It runs entirely in your browser: no account, no server, nothing sent anywhere.
 
-HEX TRAK was originated by Justin (TableTopRailroad) and developed with [Train Trax UK](https://traintrax.co.uk/hex-trak).
+Hex TRAK was originated by Justin (TableTopRailroad) and developed with [Train Trax UK](https://traintrax.co.uk/hex-trak).
 The tiles and their geometry follow Terry Moore's [Hex-TRAK Introduction](https://ntrak.org/Mini-Modules#hex), published
 by NTRAK.
 
@@ -38,7 +39,7 @@ attach the exported layout that shows it.
 
 ## Trademarks
 
-HEX TRAK, KATO, Unitrack, Rokuhan and Märklin are their owners' names. This project is not affiliated with any of
+Hex TRAK, KATO, Unitrack, Rokuhan and Märklin are their owners' names. This project is not affiliated with any of
 them. Piece dimensions are facts taken from their published catalogs; their documents are linked, not copied (see
 [`docs/background/README.md`](docs/background/README.md)).
 
@@ -126,7 +127,7 @@ pnpm test:all       # every test, including the research search (about 15 s)
 pnpm test:research  # only the research search
 pnpm test:e2e       # browser smoke tests with Playwright in Firefox, Chromium and WebKit (about 45 s)
 pnpm test:e2e:built # the same, against the built site under its subpath, with its Content Security Policy (about 60 s)
-pnpm research       # regenerate docs/research (the KATO N tile search)
+pnpm research       # regenerate docs/research (the Hex TRAK tile search)
 pnpm research:rokuhan  # regenerate docs/research/rokuhan (the Rokuhan tile search)
 pnpm test-fit       # regenerate the test-fit kits in test-fit/
 pnpm build          # typecheck + production build of the app
@@ -135,6 +136,6 @@ pnpm preview:site   # serve it at http://localhost:4173/hex-trak-designer/
 pnpm docs:dev       # dev server for the documentation pages (site/)
 node scripts/site-screenshots.mjs     # the front page's screenshots of the example layout (site/public/)
 node scripts/palette-screenshots.mjs  # the screenshots in docs/palette/
-node scripts/rokuhan-figures.mjs      # the figures in docs/rokuhan-z/
+node scripts/rokuhan-figures.mjs      # the figures in docs/z-hex-trak/
 pnpm lint
 ```

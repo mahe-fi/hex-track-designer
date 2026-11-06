@@ -12,7 +12,7 @@ interface Props {
   className?: string;
 }
 
-/** One HEX TRAK module, drawn in mm around the origin. Place it with a parent <g transform>. */
+/** One Hex TRAK module, drawn in mm around the origin. Place it with a parent <g transform>. */
 export const HexTile = memo(function HexTile({ tile, rotation = 0, className }: Props) {
   const system = useEditor((s) => systemOf(s.doc));
   const outline = useMemo(() => hexOutlinePath(system.grid), [system]);

@@ -931,7 +931,7 @@ body {
 .track-bed {
   fill: none;
   stroke: var(--bed);
-  /* Set from the track system (TrackSystem.look) on the app root. */
+  /* Set from the layout's system (LayoutSystem.look) on the app root. */
   stroke-width: var(--bed-width);
 }
 

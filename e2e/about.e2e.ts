@@ -6,7 +6,7 @@ import { clickHex, expect, openApp, openWithLayout, saved, test } from './helper
 test('opens About from the toolbar with the credit, disclaimer and licences, and closes it', async ({ page }) => {
   await openApp(page);
   await page.getByRole('button', { name: 'About' }).click();
-  const about = page.getByRole('dialog', { name: 'HEX TRAK Designer' });
+  const about = page.getByRole('dialog', { name: 'Hex TRAK Designer' });
   await expect(about).toBeVisible();
   await expect(about).toContainText('Train Trax UK');
   await expect(about).toContainText('not affiliated');
@@ -36,7 +36,7 @@ test('links the app and the documentation pages both ways, on the built site und
   await page.getByRole('button', { name: 'About' }).click();
   await page.getByRole('link', { name: 'Documentation' }).click();
   await expect(page).toHaveURL(/\/hex-trak-designer\/$/);
-  await expect(page.getByRole('heading', { name: 'HEX TRAK Designer', level: 1 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Hex TRAK Designer', level: 1 })).toBeVisible();
   // The pages' own notices, at the site root (a relative request would resolve against the app's base URL).
   const docsNotices = await page.request.get(new URL('third-party-notices.txt', page.url()).href);
   expect(await docsNotices.text()).toMatch(/^vitepress \d/m);
@@ -50,6 +50,6 @@ test('serves the third-party notices with the built app', async ({ page }) => {
   const response = await page.request.get('./third-party-notices.txt');
   expect(response.ok()).toBe(true);
   const text = await response.text();
-  expect(text).toMatch(/^HEX TRAK Designer: third-party notices/);
+  expect(text).toMatch(/^Hex TRAK Designer: third-party notices/);
   for (const name of ['react', 'zustand', 'jspdf']) expect(text).toMatch(new RegExp(`^${name} \\d`, 'm'));
 });

@@ -11,6 +11,7 @@ import { LayoutName } from './LayoutName';
 import { NewLayoutMenu } from './NewLayoutMenu';
 import { formatGrade } from '../bom/rampParts';
 import { systemOf } from '../state/document';
+import { systemName } from '../systems/types';
 import { radiusLabel, tightestCurve } from '../catalog/radius';
 import { BinIcon, MirrorIcon } from './icons';
 
@@ -76,10 +77,10 @@ export function Toolbar() {
 
   return (
     <header className="toolbar">
-      <h1>HEX TRAK Designer</h1>
+      <h1>Hex TRAK Designer</h1>
       <LayoutName />
-      <span className="system-name" title="The track system this layout is built from (choose one under New)">
-        {system.name}
+      <span className="system-name" title="The hex system and track this layout is built with (choose under New)">
+        {systemName(system)}
       </span>
       <div className="toolbar-group" role="group" aria-label="Layout">
         <NewLayoutMenu />

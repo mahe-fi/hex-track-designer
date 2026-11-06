@@ -2,7 +2,7 @@ import { tileType } from '../catalog/tiles';
 import { advance, advanceAll, deg, distance, type Point, type Pose, type Segment } from '../geometry/pose';
 import { portPose, snapToPort, type Port } from '../geometry/ports';
 import { pieceRoutes, rotateAssembly, sampleRoute } from '../geometry/track';
-import type { TrackSystem } from '../systems/types';
+import type { LayoutSystem } from '../systems/types';
 
 // The test-fit kits (test-fit/README.md): full-size sheets to lay real track on, one kit per track
 // system. Each sheet shows one tile of the system's catalog, its track drawn from the system's own pieces, so a kit
@@ -18,7 +18,7 @@ export interface KitSheet {
   checks: string;
 }
 
-/** A kit: the sheets for one track system, and whether it has bending guides for flex track. */
+/** A kit: the sheets for one layout system, and whether it has bending guides for flex track. */
 export interface Kit {
   /** Folder name under test-fit/, the system's id. */
   id: string;
@@ -31,16 +31,16 @@ export interface Kit {
 }
 
 /**
- * The kits. Rokuhan Z (L)'s sheets cover every stock shape of its catalog: the straight and the turnout's two routes,
- * the S-track and the lane-change curve, the double curve, the double crossover. Rokuhan Z's are its B sheets
- * with the lane-change curve added, for its guide. KATO N's are the tiles HEX TRAK's deck doesn't have and the
+ * The kits. Z Hex TRAK 275's sheets cover every stock shape of its catalog: the straight and the turnout's two routes,
+ * the S-track and the lane-change curve, the double curve, the double crossover. Z Hex TRAK 220's are its B sheets
+ * with the lane-change curve added, for its guide. Hex TRAK's are the tiles Hex TRAK's deck doesn't have and the
  * research found, with the largest misses: the #6 turnout (2.28 mm, which docs/research says to check on real track
  * first), the compact turnout (1.99 mm) and the wide S (1.23 mm). Rokuhan's roadbed is 16 mm wide
  * (docs/background/rokuhan-track-lineup.md); KATO's is taken as 25 mm, still to measure (docs/tile-design.md).
  */
 export const KITS: readonly Kit[] = [
   {
-    id: 'rokuhan-z-l',
+    id: 'z-hex-trak-275',
     systemId: 'rokuhan-z-l',
     roadbed: 16,
     guides: false,
@@ -52,7 +52,7 @@ export const KITS: readonly Kit[] = [
     ],
   },
   {
-    id: 'rokuhan-z',
+    id: 'z-hex-trak-220',
     systemId: 'rokuhan-z',
     roadbed: 16,
     guides: true,
@@ -63,7 +63,7 @@ export const KITS: readonly Kit[] = [
     ],
   },
   {
-    id: 'kato-n',
+    id: 'hex-trak',
     systemId: 'kato-n',
     roadbed: 25,
     guides: false,
@@ -138,7 +138,7 @@ function routeLines(pose: Pose, segs: Segment[]): Point[][] {
 const pieceLabel = (code: string, guide?: string) => (guide ? `${code} on guide ${guide}` : code);
 
 /** The tracks of a kit sheet: each primitive of its tile, laid from the system's pieces as the tile places it. */
-export function sheetTracks(system: TrackSystem, sheet: KitSheet): SheetTrack[] {
+export function sheetTracks(system: LayoutSystem, sheet: KitSheet): SheetTrack[] {
   const tile = tileType(system, sheet.tileId);
   return tile.primitives.map(({ prim, rotation }) => {
     const asm = rotateAssembly(system.primitives.assembly(prim), deg(60 * rotation));

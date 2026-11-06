@@ -1,7 +1,7 @@
 import { hexSize, type Grid } from './grid';
 import type { Point } from './pose';
 
-// Pointy-top hexes in axial coordinates (q, r). Sizes come from the track system's grid.
+// Pointy-top hexes in axial coordinates (q, r). Sizes come from the layout system's grid.
 
 /** Edge e faces outward at e * 60°, clockwise from east: 0 E, 1 SE, 2 SW, 3 W, 4 NW, 5 NE. */
 export type Edge = 0 | 1 | 2 | 3 | 4 | 5;

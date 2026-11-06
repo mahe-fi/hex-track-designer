@@ -7,20 +7,20 @@ public; until then, and for branches, a private preview on Cloudflare Pages show
 ## What is where
 
 - `/`: the documentation pages (VitePress, sources in `site/`). The front page says what the designer does, with a
-  screenshot, an example layout to download and links to the designer and the guide. The other pages: What HEX TRAK
-  is (with the credit), KATO N, Rokuhan Z, Rokuhan Z (L), Building the tiles, Using the designer, Test fit (the kits to
+  screenshot, an example layout to download and links to the designer and the guide. The other pages: What Hex TRAK
+  is (with the credit), Hex TRAK, Z Hex TRAK 220, Z Hex TRAK 275, Building the tiles, Using the designer, Test fit (the kits to
   download), Want to help? and Reporting a problem.
 - `/app/`: the designer.
 - `third-party-notices.txt` at the root (Vue and VitePress) and in `/app/` (the app's bundle).
 
 The pages describe things as they are, briefly; no design history and no plans.
 
-**Generated from the app's code,** so the pages follow the catalogs: each track system's figures and its tile catalog
+**Generated from the app's code,** so the pages follow the catalogs: each hex system's figures and its tile catalog
 (a picture and the pieces of every tile, grouped as in the palette) come from `src/site/catalog.ts`, and the Test fit
 page's tables from `src/testfit/` and the files in `test-fit/`, through VitePress data loaders (`site/data/`). The site
 build copies the kit files into the site, so its links never point at a stale copy.
 
-**Example layout:** `site/public/examples/figure-eight.json`, a KATO N figure eight with a bridge and a stub siding. A unit
+**Example layout:** `site/public/examples/figure-eight.json`, a Hex TRAK figure eight with a bridge and a stub siding. A unit
 test checks it opens cleanly, with valid ramps, no mismatched ends and every raised tile supported. Its ramps climb
 through curves and are marked steep, and the siding ends open, so the screenshot shows the warnings as a user sees
 them. The front page's screenshots of it (light and dark) are made by `node scripts/site-screenshots.mjs`.

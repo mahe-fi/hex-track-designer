@@ -8,7 +8,7 @@ const rokuhan = appSystem(ROKUHAN_Z);
 const tile = (id: string, typeId: string, q: number, r: number, rotation = 0): PlacedTile => ({ id, typeId, q, r, rotation, level: 0 });
 const layout = (...tiles: PlacedTile[]) => ({ tiles, ramps: [], gradeLimit: 5 });
 
-describe('tile joints, Rokuhan Z', () => {
+describe('tile joints, Z Hex TRAK 220', () => {
   it('counts one joint where two straights meet, and none at open ends', () => {
     // Two straights side by side along the east-west axis: one joint between them, two open ends.
     expect(tileJoints(rokuhan, layout(tile('a', 'straight', 0, 0), tile('b', 'straight', 1, 0)))?.joints).toBe(1);
@@ -37,17 +37,17 @@ describe('tile joints, Rokuhan Z', () => {
   });
 });
 
-describe('tile joints, Rokuhan Z (L)', () => {
+describe('tile joints, Z Hex TRAK 275', () => {
   const zl = appSystem(ROKUHAN_Z_L);
 
-  it('counts the tile joints as Rokuhan Z does: one where a straight meets a curve, loose joiners at each', () => {
+  it('counts the tile joints as Z Hex TRAK 220 does: one where a straight meets a curve, loose joiners at each', () => {
     const two = tileJoints(zl, layout(tile('a', 'straight', 0, 0), tile('b', 'curve-r195', 1, 0)))!;
     expect(two.joints).toBe(1);
     expect(jointsText(two)[0]).toContain('1 joint between tiles, each with 2 metal rail joiners and 1 plastic roadbed joiner');
   });
 });
 
-describe('tile joints, KATO N', () => {
+describe('tile joints, Hex TRAK', () => {
   it('has no loose joint parts: Unijoiners on the track join the tiles', () => {
     const kato = appSystem(KATO_N);
     expect(tileJoints(kato, layout(tile('a', 'straight', 0, 0), tile('b', 'straight', 1, 0)))).toBeUndefined();

@@ -2,7 +2,7 @@
 
 What a tile needs, for 3D printing or any other way of making it. Sizes in mm.
 
-| | KATO N | Rokuhan Z | Rokuhan Z (L) |
+| | Hex TRAK | Z Hex TRAK 220 | Z Hex TRAK 275 |
 |---|---|---|---|
 | Across the flats | 248 | 220 | 275 |
 | Edge length (also centre to corner) | 143.2 | 127.0 | 158.8 |
@@ -48,14 +48,14 @@ A ramp tile is a scenery tile with a **spacer** under each climbing track: a str
 it (straight, curve or S-track), flat across and rising evenly from its low end to its high end. The designer lists
 every spacer with its heights.
 
-Plan ramps at the grade limit or below (5% for KATO N, 4% for both Rokuhan systems). Curves pull like extra grade, and
-the designer includes that. A straight ramp needs 5 tiles in KATO N, 6 in Rokuhan Z and 5 in Rokuhan Z (L).
+Plan ramps at the grade limit or below (5% for Hex TRAK, 4% for both Z Hex TRAK systems). Curves pull like extra grade, and
+the designer includes that. A straight ramp needs 5 tiles in Hex TRAK, 6 in Z Hex TRAK 220 and 5 in Z Hex TRAK 275.
 
-## Printed curve guides (Rokuhan Z)
+## Printed curve guides (Z Hex TRAK 220)
 
-Rokuhan Z's curves are flex track bent on a printed guide: a base plate with a wall either side of the roadbed. Bend the
+Z Hex TRAK 220's curves are flex track bent on a printed guide: a base plate with a wall either side of the roadbed. Bend the
 flex track in it, pin or screw the track to the tile through its roadbed, and take the guide off for the next curve.
-One guide of each shape is enough. Rokuhan Z (L) needs none: its curves are stock pieces.
+One guide of each shape is enough. Z Hex TRAK 275 needs none: its curves are stock pieces.
 
 The guides are one parametric OpenSCAD model,
 [`models/curve-guide`](https://github.com/mahe-fi/hex-trak-designer/tree/main/models/curve-guide), with a preset for

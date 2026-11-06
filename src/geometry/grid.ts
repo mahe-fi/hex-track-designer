@@ -1,6 +1,6 @@
 /**
- * The dimensions of a track system's hex grid, in mm. Every geometry function that needs a size takes a grid, so no
- * track system's figures are built into the shared code.
+ * The dimensions of a layout system's hex grid, in mm. Every geometry function that needs a size takes a grid, so no
+ * layout system's figures are built into the shared code.
  */
 export interface Grid {
   /** Hex size across the flats: the length a straight track crosses. */

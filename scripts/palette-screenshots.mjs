@@ -13,7 +13,7 @@ const MODES = { drafting: 'light', 'drafting-dark': 'dark' };
 const tile = (id, typeId, q, r, rotation = 0, level = 0) => ({ id, typeId, q, r, rotation, level });
 
 /**
- * A KATO N layout that shows every colour: both levels, a steep ramp (60 mm over four tiles is 6%, above the 5% limit),
+ * A Hex TRAK layout that shows every colour: both levels, a steep ramp (60 mm over four tiles is 6%, above the 5% limit),
  * curves, turnouts, a crossover, open ends, a mismatch (the offset straight beside the curve) and a selected tile.
  */
 const LAYOUT = {
@@ -40,7 +40,7 @@ const LAYOUT = {
   gradeLimit: 5,
 };
 
-/** Click the centre of hex (q, r) of a KATO N layout: 248 mm across, pointy-top (see e2e/helpers.ts). */
+/** Click the centre of hex (q, r) of a Hex TRAK layout: 248 mm across, pointy-top (see e2e/helpers.ts). */
 async function clickHex(page, q, r) {
   const mm = { x: 248 * (q + r / 2), y: ((248 * Math.sqrt(3)) / 2) * r };
   const p = await page.evaluate(({ x, y }) => {
@@ -57,9 +57,9 @@ async function clickHex(page, q, r) {
  */
 async function pdfDrawings(server, browser) {
   const { layoutSvg } = await server.ssrLoadModule('/src/export/drawing.ts');
-  const { findTrackSystem } = await server.ssrLoadModule('/src/systems/index.ts');
+  const { findSystem } = await server.ssrLoadModule('/src/systems/index.ts');
   const labels = new Map(LAYOUT.ramps[0].tileIds.map((id, i) => [id, `A${i + 1}`]));
-  const { svg } = layoutSvg(findTrackSystem('kato-n'), LAYOUT.tiles, labels);
+  const { svg } = layoutSvg(findSystem('kato-n'), LAYOUT.tiles, labels);
   const sized = (text) => text.replace(/width="[\d.]+mm" height="[\d.]+mm"/, 'width="520"');
   const panel = (caption, text, grey) =>
     `<figure style="margin:0"><figcaption style="font:15px sans-serif;color:#333;margin-bottom:6px">${caption}</figcaption>` +

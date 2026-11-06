@@ -8,7 +8,7 @@ import { gridOf, KATO_N } from '../../testing/systems';
 const g = gridOf(KATO_N);
 const ports = (p: KatoPrimitive) => assemblyPorts(g, primitiveAssembly(p));
 
-describe('primitives, KATO N', () => {
+describe('primitives, Hex TRAK', () => {
   it('runs a straight across the hex, flipping the offset sign on the far edge', () => {
     expect(ports({ kind: 'straight', offset: 0 })).toEqual([
       { edge: 3, offset: 0 },

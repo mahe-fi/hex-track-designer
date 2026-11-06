@@ -5,7 +5,7 @@ track bed with steel-grey rails. It reads like a track plan on paper, the status
 white, and it prints well. A dark mode follows the system setting. The colours are the variables in `:root` of
 `src/index.css`; the PDF has its own, always light, in `src/export/drawing.ts`.
 
-The pictures show one KATO N layout with every colour the canvas uses: level 0 and level 1 tiles, a ramp marked steep
+The pictures show one Hex TRAK layout with every colour the canvas uses: level 0 and level 1 tiles, a ramp marked steep
 (6% against the 5% limit), open track ends (orange), mismatched ends (red), and a selected tile (blue outline).
 Regenerate them with `node scripts/palette-screenshots.mjs` (Playwright's Firefox; see "Tools" in the README).
 

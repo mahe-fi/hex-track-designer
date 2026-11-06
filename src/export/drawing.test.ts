@@ -9,7 +9,7 @@ const system = appSystem(KATO_N);
 const tile = (id: string, typeId: string, q: number, r: number, rotation = 0, level = 0) => ({ id, typeId, q, r, rotation, level });
 
 // Hex geometry: one hex is the across-flats wide and two edges (corner to corner) tall; each row down adds 1.5 edges
-// and shifts half a hex. For KATO N: 248 mm wide, 2 × 143.18 = 286.37 mm tall, rows 214.77 mm apart.
+// and shifts half a hex. For Hex TRAK: 248 mm wide, 2 × 143.18 = 286.37 mm tall, rows 214.77 mm apart.
 describe.each(TEST_SYSTEMS)('layout bounds, $name', (sys) => {
   const half = sys.acrossFlats / 2;
 
@@ -40,7 +40,7 @@ describe.each(TEST_SYSTEMS)('layout bounds, $name', (sys) => {
   });
 });
 
-describe('layout drawing, KATO N', () => {
+describe('layout drawing, Hex TRAK', () => {
   it('sizes the drawing to the tiles plus a 2 mm margin, in mm', () => {
     const drawing = layoutSvg(system, [tile('a', 'straight', 0, 0), tile('b', 'straight', 1, 0)])!;
     expect(drawing.width).toBeCloseTo(496 + 4, 6);
@@ -97,7 +97,7 @@ describe('layout drawing, KATO N', () => {
   });
 });
 
-describe('tile drawing, Rokuhan Z', () => {
+describe('tile drawing, Z Hex TRAK 220', () => {
   const rokuhan = appSystem(ROKUHAN_Z);
 
   it('marks the printed curves as flex track, and stock track not', () => {

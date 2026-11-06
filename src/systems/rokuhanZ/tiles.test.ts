@@ -22,7 +22,7 @@ const keys = (ports: Port[]) => ports.map(portKey).sort().join(' ');
 const hasPorts = (id: string, expected: Port[]) =>
   [0, 1, 2, 3, 4, 5].some((r) => keys(tilePorts(system, tileType(system, id)).map((p) => rotatePort(p, r))) === keys(expected));
 
-describe('tile catalog, Rokuhan Z', () => {
+describe('tile catalog, Z Hex TRAK 220', () => {
   // The catalog picked from the research with each
   // tile's ports as docs/research/rokuhan/tile-variants-3-lanes.md lists them. Where several research tiles share their
   // ports (a double straight and the double crossover), the one with the same trackwork is named.

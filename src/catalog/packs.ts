@@ -5,7 +5,7 @@ export interface Pack {
   contents: { code: string; qty: number }[];
 }
 
-/** A track system's packs by catalog number. */
+/** A layout system's packs by catalog number. */
 export type PackTable = Readonly<Record<string, Pack>>;
 
 /** A table of the given packs, by catalog number. */

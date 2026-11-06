@@ -4,7 +4,7 @@ Every outside source the planner relies on, with where it was downloaded from. T
 this repository; link to them instead. To read one locally, download it into this folder: `docs/background/*.pdf` is
 ignored by git.
 
-## HEX TRAK
+## Hex TRAK
 
 - **The HEX TRAK deck:** Terry Moore, *Hex-TRAK Introduction* ("HEX TRAK Expanded", 28 slides, scanned, no text layer).
   Published by NTRAK at
@@ -71,5 +71,5 @@ ignored by git.
 ## Made here
 
 Everything else in `docs/` and the repository is our own work: the research results in [`../research/`](../research/)
-(`pnpm research`), the figures in [`../rokuhan-z/`](../rokuhan-z/) (`scripts/rokuhan-figures.mjs`) and
+(`pnpm research`), the figures in [`../z-hex-trak/`](../z-hex-trak/) (`scripts/rokuhan-figures.mjs`) and
 [`../palette/`](../palette/) (`scripts/palette-screenshots.mjs`), the CAD models and the test-fit templates.

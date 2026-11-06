@@ -1,7 +1,7 @@
 import { canonicalRotation, mirrorAxis, mirroredTile, tileType } from '../catalog/tiles';
 import { DIRECTIONS, hexKey, hexToUnit, mirrorAcross, rotateAround, type Axial } from '../geometry/hex';
 import type { Layout, PlacedTile } from './layout';
-import type { TrackSystem } from '../systems/types';
+import type { LayoutSystem } from '../systems/types';
 
 // The selection is a connected group of tiles: each selected tile borders another selected tile (shares an edge, on any
 // level, or lies on the same hex), unless it's the only one. So a run of track that changes level, like a ramp being
@@ -83,7 +83,7 @@ export function groupPivot(tiles: PlacedTile[]): PlacedTile | undefined {
 }
 
 /** A tile's rotation after turning it `step` × 60° clockwise, in canonical form. */
-export function turnedRotation(system: TrackSystem, typeId: string, rotation: number, step: number): number {
+export function turnedRotation(system: LayoutSystem, typeId: string, rotation: number, step: number): number {
   return canonicalRotation(system, tileType(system, typeId), rotation + step);
 }
 
@@ -103,7 +103,7 @@ function moveGroup<L extends Layout>(layout: L, ids: string[], change: (t: Place
  * Turn the selected tiles together by one 60° step (1 clockwise, −1 anticlockwise) about the group's pivot:
  * each moves to its turned hex and turns with it. Tiles may end up on top of other tiles (see overlappingIds).
  */
-export function rotateGroup<L extends Layout>(system: TrackSystem, layout: L, ids: string[], step: 1 | -1): L {
+export function rotateGroup<L extends Layout>(system: LayoutSystem, layout: L, ids: string[], step: 1 | -1): L {
   const pivot = groupPivot(selected(layout, ids));
   if (!pivot) return layout;
   return moveGroup(layout, ids, (t) => ({
@@ -119,7 +119,7 @@ export function rotateGroup<L extends Layout>(system: TrackSystem, layout: L, id
  * that's its own mirror image, in place: a turnout swaps hands, a curve stays as it is.
  * Tiles may end up on top of other tiles (see overlappingIds).
  */
-export function mirrorGroup<L extends Layout>(system: TrackSystem, layout: L, ids: string[]): L {
+export function mirrorGroup<L extends Layout>(system: LayoutSystem, layout: L, ids: string[]): L {
   const pivot = groupPivot(selected(layout, ids));
   if (!pivot) return layout;
   const axis = mirrorAxis(system, pivot.typeId, pivot.rotation);

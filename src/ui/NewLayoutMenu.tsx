@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { useEditor } from '../state/editorStore';
-import { TRACK_SYSTEMS } from '../systems';
-import type { TrackSystem } from '../systems/types';
+import { SYSTEMS } from '../systems';
+import type { LayoutSystem } from '../systems/types';
 
 /**
- * The New button: a menu of the track systems to start an empty layout in. Asks first when the current layout has
+ * The New button: a menu of the layout systems (hex system and track) to start an empty layout in. Asks first when the current layout has
  * tiles. Closes on a choice, Escape or a click elsewhere.
  */
 export function NewLayoutMenu() {
@@ -28,7 +28,7 @@ export function NewLayoutMenu() {
     };
   }, [open]);
 
-  const start = (system: TrackSystem) => {
+  const start = (system: LayoutSystem) => {
     setOpen(false);
     if (count > 0 && !window.confirm('Start a new layout? The current tiles will be removed.')) return;
     useEditor.getState().newLayout(system);
@@ -41,10 +41,12 @@ export function NewLayoutMenu() {
       </button>
       {open && (
         <div className="context-menu new-layout-menu" role="menu" aria-label="New layout">
-          {TRACK_SYSTEMS.map((system) => (
+          {SYSTEMS.map((system) => (
             <button key={system.id} role="menuitem" onClick={() => start(system)}>
-              <span>{system.name}</span>
-              <span className="menu-note">{system.grid.acrossFlats} mm hex</span>
+              <span>{system.hex.name}</span>
+              <span className="menu-note">
+                {system.hex.scale} scale · {system.track.name}
+              </span>
             </button>
           ))}
         </div>

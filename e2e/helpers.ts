@@ -55,7 +55,7 @@ export interface SavedTile {
 export interface SavedLayout {
   format: string;
   version: number;
-  /** The track system (version 3 on); missing means KATO N. */
+  /** The layout system (version 3 on); missing means Hex TRAK. */
   system?: string;
   name: string;
   tiles: SavedTile[];
@@ -95,18 +95,18 @@ export async function savedTiles(page: Page): Promise<Omit<SavedTile, 'id'>[]> {
   return (await saved(page)).tiles.map(({ typeId, q, r, rotation }) => ({ typeId, q, r, rotation }));
 }
 
-/** Start a new, empty layout in a track system, by its name in the New menu ("KATO N", "Rokuhan Z"). */
+/** Start a new, empty layout in a layout system, by its hex system's name in the New menu ("Hex TRAK", "Z Hex TRAK 220"). */
 export async function newLayout(page: Page, systemName: string): Promise<void> {
   await page.getByRole('button', { name: 'New' }).click();
-  // The item's name is the system's name and its hex size, e.g. "Rokuhan Z 220 mm hex"; matched whole, so "Rokuhan Z"
-  // doesn't also pick "Rokuhan Z (L)".
+  // The item's name is the hex system's name, its scale and its track, e.g. "Z Hex TRAK 220 Z scale · Rokuhan"; the hex
+  // system's name is matched whole, so "Z Hex TRAK 220" doesn't also pick "Z Hex TRAK 275".
   const escaped = systemName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  await page.getByRole('menuitem', { name: new RegExp(`^${escaped}\\s*\\d+ mm hex$`) }).click();
+  await page.getByRole('menuitem', { name: new RegExp(`^${escaped}\\s*\\S+ scale · `) }).click();
 }
 
 /**
- * Screen position (CSS px) of a hex centre in a layout of track system `sys` (KATO N unless given), whose hexes are
- * D mm across the flats: for pointy-top hexes x = D (q + r/2), y = D · √3/2 · r (for KATO N's 248 mm, ≈ 214.8 r mm).
+ * Screen position (CSS px) of a hex centre in a layout of layout system `sys` (Hex TRAK unless given), whose hexes are
+ * D mm across the flats: for pointy-top hexes x = D (q + r/2), y = D · √3/2 · r (for Hex TRAK's 248 mm, ≈ 214.8 r mm).
  * The SVG's own transform maps mm to the screen.
  */
 export async function hexOnScreen(page: Page, q: number, r: number, sys: TestSystem = KATO_N): Promise<{ x: number; y: number }> {
@@ -128,7 +128,7 @@ async function dragMouse(page: Page, from: { x: number; y: number }, to: { x: nu
   await page.mouse.up();
 }
 
-/** Drag a tile from the palette (on its current tab) onto a hex, in a layout of track system `sys` (KATO N unless given). */
+/** Drag a tile from the palette (on its current tab) onto a hex, in a layout of layout system `sys` (Hex TRAK unless given). */
 export async function placeTile(page: Page, tileName: string, q: number, r: number, sys: TestSystem = KATO_N): Promise<void> {
   const box = (await page.getByRole('tabpanel').getByText(tileName, { exact: true }).boundingBox())!;
   await dragMouse(page, { x: box.x + box.width / 2, y: box.y + box.height / 2 }, await hexOnScreen(page, q, r, sys));

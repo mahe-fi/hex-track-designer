@@ -1,6 +1,7 @@
 import { readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { findTrackSystem } from '../../src/systems';
+import { findSystem } from '../../src/systems';
+import { systemName } from '../../src/systems/types';
 import { tileType } from '../../src/catalog/tiles';
 import { KITS, missText, sheetTracks } from '../../src/testfit/sheets';
 
@@ -26,7 +27,7 @@ export default {
   watch: ['../../test-fit/*/*'],
   load: () =>
     KITS.map((kit) => {
-      const system = findTrackSystem(kit.systemId)!;
+      const system = findSystem(kit.systemId)!;
       const files = readdirSync(join(KITS_DIR, kit.id))
         .filter((name) => /\.(pdf|stl)$/.test(name))
         .sort((a, b) => Number(a.endsWith('.stl')) - Number(b.endsWith('.stl')) || a.localeCompare(b))
@@ -38,7 +39,7 @@ export default {
         }));
       return {
         id: kit.id,
-        system: system.name,
+        system: systemName(system),
         sheets: kit.sheets.map((sheet) => ({
           id: sheet.id,
           tile: tileType(system, sheet.tileId).name,

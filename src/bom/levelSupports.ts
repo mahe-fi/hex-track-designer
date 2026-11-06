@@ -1,6 +1,6 @@
 import { overlappingIds, type PlacedTile } from '../state/layout';
 import type { Ramp } from '../state/ramps';
-import type { TrackSystem } from '../systems/types';
+import type { LayoutSystem } from '../systems/types';
 
 // Level supports (docs/multi-level.md §2.7): every tile above level 0 stands on six hexagonal posts of its own, one in
 // each corner, on the tile below it. There must always be a tile below: a scenery tile where nothing else goes there.
@@ -22,7 +22,7 @@ export interface LevelSupports {
  * The supports a layout's raised tiles need. Ramp tiles don't count (they stand on their base tile, with spacers), nor
  * do tiles parked on top of others (see overlappingIds); a tile under a raised one counts whatever it is.
  */
-export function levelSupports(system: TrackSystem, layout: { tiles: readonly PlacedTile[]; ramps: readonly Ramp[] }): LevelSupports {
+export function levelSupports(system: LayoutSystem, layout: { tiles: readonly PlacedTile[]; ramps: readonly Ramp[] }): LevelSupports {
   const { levelSpacing, tileThickness, postSide } = system.sizes;
   const parked = overlappingIds(layout.tiles);
   const rampTiles = new Set(layout.ramps.flatMap((r) => r.tileIds));

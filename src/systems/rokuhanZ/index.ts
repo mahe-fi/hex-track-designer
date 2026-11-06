@@ -1,16 +1,17 @@
 import { checkCatalog } from '../../catalog/tiles';
 import { ROKUHAN_PACKS } from '../rokuhan/packs';
 import { ROKUHAN_PIECES } from '../rokuhan/pieces';
-import { ROKUHAN_JOINTS, ROKUHAN_LOOK, ROKUHAN_SIZES, ROKUHAN_VENDOR } from '../rokuhan/track';
-import type { TrackSystem, TrackSystemParts } from '../types';
+import { ROKUHAN_JOINTS, ROKUHAN_LOOK, ROKUHAN_SIZES, ROKUHAN_TRACK, ROKUHAN_VENDOR } from '../rokuhan/track';
+import type { LayoutSystem, LayoutSystemParts } from '../types';
 import { ROKUHAN_Z_GRID } from './grid';
 import { ROKUHAN_Z_PRIMITIVES } from './primitives';
 import { ROKUHAN_Z_RECIPES } from './recipes';
 import tileData from './tiles.json';
 
-const parts: TrackSystemParts = {
+const parts: LayoutSystemParts = {
   id: 'rokuhan-z',
-  name: 'Rokuhan Z',
+  hex: { name: 'Z Hex TRAK 220', scale: 'Z' },
+  track: ROKUHAN_TRACK,
   grid: ROKUHAN_Z_GRID,
   pieces: ROKUHAN_PIECES,
   primitives: ROKUHAN_Z_PRIMITIVES,
@@ -22,5 +23,5 @@ const parts: TrackSystemParts = {
   joints: ROKUHAN_JOINTS,
 };
 
-/** Rokuhan Z track on a 220 mm hex (docs/rokuhan-z.md §4), with printed curves. */
-export const ROKUHAN_Z: TrackSystem = { ...parts, tiles: checkCatalog(parts, tileData) };
+/** Z Hex TRAK 220: a 220 mm hex with Rokuhan track, its curves bent from flex track (docs/z-hex-trak.md §4). */
+export const ROKUHAN_Z: LayoutSystem = { ...parts, tiles: checkCatalog(parts, tileData) };

@@ -1,6 +1,6 @@
 import { checkConnections } from '../state/connections';
 import { rampHeights, rampStates, type RampLayout } from '../state/ramps';
-import type { JointParts, TrackSystem } from '../systems/types';
+import type { JointParts, LayoutSystem } from '../systems/types';
 
 // Tile joints: where track on one tile meets track on the next. Some systems leave every tile edge bare and join the
 // track there with loose parts (see JointParts); the parts list counts the joints for them.
@@ -8,7 +8,7 @@ import type { JointParts, TrackSystem } from '../systems/types';
 export interface TileJoints {
   /** Places where two tiles' track meets. */
   joints: number;
-  /** What each joint takes, from the track system. */
+  /** What each joint takes, from the layout system. */
   parts: JointParts;
 }
 
@@ -16,7 +16,7 @@ export interface TileJoints {
  * The joints between tiles' track on a layout, for a system with loose joint parts; undefined for one without. A joint
  * is a pair of connected track ends (see checkConnections), ramps included; open and mismatched ends are no joint.
  */
-export function tileJoints(system: TrackSystem, layout: RampLayout): TileJoints | undefined {
+export function tileJoints(system: LayoutSystem, layout: RampLayout): TileJoints | undefined {
   if (!system.joints) return undefined;
   const ends = checkConnections(system, layout.tiles, rampHeights(system, layout, rampStates(system, layout)));
   return { joints: ends.filter((e) => e.status === 'connected').length / 2, parts: system.joints };

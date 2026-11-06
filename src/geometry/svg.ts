@@ -27,7 +27,7 @@ export function assemblyPaths(a: Assembly): string[] {
   return a.pieces.flatMap(piecePaths);
 }
 
-/** Rail joints between pieces (the white dots in the HEX TRAK drawings), excluding tile edges. */
+/** Rail joints between pieces (the white dots in the Hex TRAK drawings), excluding tile edges. */
 export function jointPoses(a: Assembly): Pose[] {
   const edge = (p: Pose) => a.endpoints.some((e) => Math.hypot(e.x - p.x, e.y - p.y) < 1);
   return a.pieces.map((p) => p.pose).filter((p) => !edge(p));

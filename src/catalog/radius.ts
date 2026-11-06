@@ -1,6 +1,6 @@
 import { pieceRoutes } from '../geometry/track';
 import { tileAssembly, tileType, type TileType } from './tiles';
-import type { TrackSystem } from '../systems/types';
+import type { LayoutSystem } from '../systems/types';
 
 // Tight-radius info (docs/design.md §1): the tightest curve a layout's trains run through, against the
 // radius the system's vehicles are sure to take (KATO: R249 for any vehicle that doesn't state its own minimum).
@@ -11,7 +11,7 @@ const tileCache = new WeakMap<TileType, number>();
  * The tightest curve radius on a tile, in mm, over every route of its track, turnouts' diverging routes and flex track
  * included. Infinity for a tile with straight track only, or none.
  */
-export function tileMinRadius(system: TrackSystem, t: TileType): number {
+export function tileMinRadius(system: LayoutSystem, t: TileType): number {
   let r = tileCache.get(t);
   if (r === undefined) {
     const radii = tileAssembly(system, t).pieces.flatMap((p) =>
@@ -35,7 +35,7 @@ export interface TightestCurve {
 }
 
 /** The tightest curve among `tiles` (by type id), or null when they have no curves. */
-export function tightestCurve(system: TrackSystem, tiles: readonly { typeId: string }[]): TightestCurve | null {
+export function tightestCurve(system: LayoutSystem, tiles: readonly { typeId: string }[]): TightestCurve | null {
   const radius = Math.min(Infinity, ...[...new Set(tiles.map((t) => t.typeId))].map((id) => tileMinRadius(system, tileType(system, id))));
   if (radius === Infinity) return null;
   const { safeRadius } = system.sizes;

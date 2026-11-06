@@ -1,6 +1,6 @@
 /**
- * Alternative ways to buy a piece: other pieces of the same system with the same geometry (a track system lists its
- * own, see TrackSystem.recipes). The drawing always shows the first option.
+ * Alternative ways to buy a piece: other pieces of the same system with the same geometry (a layout system lists its
+ * own, see LayoutSystem.recipes). The drawing always shows the first option.
  */
 
 export interface PartQty {

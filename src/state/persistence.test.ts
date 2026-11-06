@@ -89,30 +89,30 @@ describe('layout files', () => {
     expect(s().doc.tiles).toEqual([{ ...tiles[0], level: 0 }]);
   });
 
-  it('labels the file with its format, version and track system', () => {
+  it('labels the file with its format, version and layout system', () => {
     expect(JSON.parse(serializeDoc(doc))).toMatchObject({ format: FILE_FORMAT, version: 3, system: 'kato-n' });
   });
 
-  it('reads version 2 files, saved before track systems, as KATO N layouts', () => {
+  it('reads version 2 files, saved before layout systems, as Hex TRAK layouts', () => {
     const tiles = [{ id: 'a', typeId: 'curve-r216', q: 1, r: -1, rotation: 2, level: 0 }];
     const parsed = parseDocText(JSON.stringify({ format: FILE_FORMAT, version: 2, name: 'Old', tiles, bomPrefs: {} }));
     expect('data' in parsed && s().loadDoc(parsed.data)).toEqual([]);
     expect(s().doc).toMatchObject({ systemId: 'kato-n', name: 'Old', tiles });
   });
 
-  it('refuses a layout for a track system this version does not know', () => {
+  it('refuses a layout for a layout system this version does not know', () => {
     expect(parseDocText(JSON.stringify({ format: FILE_FORMAT, version: 3, system: 'marklin-z', tiles: [] }))).toEqual({
-      error: 'This layout is for a track system this version doesn\'t know ("marklin-z").',
+      error: 'This layout is for a system this version doesn\'t know ("marklin-z").',
     });
     expect(parseDocText(JSON.stringify({ format: FILE_FORMAT, version: 3, system: 7, tiles: [] }))).toEqual({
-      error: 'This layout is for a track system this version doesn\'t know ("7").',
+      error: 'This layout is for a system this version doesn\'t know ("7").',
     });
   });
 
   it('refuses text that is not a layout this version can read', () => {
     expect(parseDocText('{ tiles: [')).toEqual({ error: "This file isn't a layout file (it isn't valid JSON)." });
-    expect(parseDocText('{"tiles": []}')).toEqual({ error: "This file isn't a HEX TRAK layout." });
-    expect(parseDocText('null')).toEqual({ error: "This file isn't a HEX TRAK layout." });
+    expect(parseDocText('{"tiles": []}')).toEqual({ error: "This file isn't a Hex TRAK layout." });
+    expect(parseDocText('null')).toEqual({ error: "This file isn't a Hex TRAK layout." });
     expect(parseDocText(JSON.stringify({ format: FILE_FORMAT, version: 4, tiles: [] }))).toEqual({
       error: 'This layout was saved by a newer version of the planner.',
     });
@@ -127,9 +127,9 @@ describe('layout files', () => {
     expect(parseDocText(padded.trimEnd())).toHaveProperty('data');
   });
 
-  it('quotes at most 40 characters of an unknown track system', () => {
+  it('quotes at most 40 characters of an unknown layout system', () => {
     expect(parseDocText(JSON.stringify({ format: FILE_FORMAT, version: 3, system: 'z'.repeat(500), tiles: [] }))).toEqual({
-      error: `This layout is for a track system this version doesn't know ("${'z'.repeat(40)}…").`,
+      error: `This layout is for a system this version doesn't know ("${'z'.repeat(40)}…").`,
     });
   });
 });
@@ -245,12 +245,12 @@ describe('importing a file', () => {
     const before = s().doc;
     expect(importLayout('{"format": "something-else"}', s(), () => true)).toBe(false);
     expect(s().doc).toBe(before);
-    expect(s().notice).toEqual({ title: "This file couldn't be imported", lines: ["This file isn't a HEX TRAK layout."] });
+    expect(s().notice).toEqual({ title: "This file couldn't be imported", lines: ["This file isn't a Hex TRAK layout."] });
   });
 });
 
 describe('new layout', () => {
-  it('clears the tiles, ramps and name but keeps the track system, build options, grade limit and palette filters', () => {
+  it('clears the tiles, ramps and name but keeps the layout system, build options, grade limit and palette filters', () => {
     dropNew('straight', 0, 0);
     useEditor.setState({ doc: { ...s().doc, ramps: [{ id: 'r', tileIds: [s().doc.tiles[0].id] }] } });
     s().setBomPref('S248', '2xS124');

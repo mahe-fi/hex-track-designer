@@ -43,7 +43,7 @@ export interface Rules {
 }
 
 /**
- * Option B, Rokuhan Z (docs/rokuhan-z.md §4): 220 mm hex, five lanes. Separate tracks keep 22 mm apart, 3 mm less than the
+ * Option B, Rokuhan Z (docs/z-hex-trak.md §4): 220 mm hex, five lanes. Separate tracks keep 22 mm apart, 3 mm less than the
  * lane spacing, as HEX TRAK's 30 mm is 3 mm less than its 33 mm. Rokuhan's roadbed is 16 mm wide, so the track centre
  * keeps 8 mm from the hex edge. 290 mm of centreline covers a 60° curve on the outermost lane (R240.5: 252 mm).
  */
@@ -63,7 +63,7 @@ export const OPTION_B_RULES: Rules = {
 export const OPTION_B_THREE_LANE_RULES: Rules = { ...OPTION_B_RULES, grid: { ...ROKUHAN_B_GRID, maxOffset: 1 } };
 
 /**
- * Option A, Rokuhan Z (L) (docs/rokuhan-z.md §3): 275 mm hex, stock track only, five lanes. Clearance and roadbed as option B.
+ * Option A, Rokuhan Z (L) (docs/z-hex-trak.md §3): 275 mm hex, stock track only, five lanes. Clearance and roadbed as option B.
  * 360 mm of centreline covers a 60° curve on the outermost lane (S25 + R245-60 + S25: 307 mm) and a turnout with a
  * three-arc continuation, in the same proportion to the hex as option B's 290 mm.
  */

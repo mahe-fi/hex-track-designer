@@ -1,13 +1,14 @@
 <script setup lang="ts">
 import type { SystemFacts } from '../../../../src/site/catalog';
 
-/** A track system's main figures as a table (src/site/catalog.ts). */
+/** A hex system's main figures, with its track as a table (src/site/catalog.ts). */
 defineProps<{ facts: SystemFacts }>();
 </script>
 
 <template>
   <table>
     <tbody>
+      <tr><th>Scale and track</th><td>{{ facts.scale }} scale, {{ facts.trackName }}</td></tr>
       <tr><th>Hex</th><td>{{ facts.acrossFlats }} mm across the flats, edges {{ facts.hexEdge.toFixed(1) }} mm</td></tr>
       <tr><th>Lanes</th><td>{{ facts.lanes }} per edge, {{ facts.laneSpacing }} mm apart</td></tr>
       <tr><th>Tile thickness</th><td>{{ facts.tileThickness }} mm</td></tr>
