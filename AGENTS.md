@@ -103,6 +103,8 @@
   history of decisions, no dates of when something was decided, no milestone numbers. Plans and open questions go in
   the issues; history is in git. When a change lands, update the documents it makes wrong, in the same pull request.
   A short *why* for how things are is fine.
+- **The site's pages (`site/`) are for people building layouts,** not developers: short, plain facts, sizes and how-to
+  steps, with no reasoning about the design (that belongs in `docs/`) and none of the above history either.
 - Background material is in `docs/background/`, research results in `docs/research/` (regenerate with `pnpm research`,
   and `pnpm research:rokuhan` for Rokuhan Z).
 - **Don't commit third-party documents** (PDFs, scans, catalog pages). Link to where they are published and list them,
