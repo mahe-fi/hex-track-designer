@@ -7,16 +7,27 @@ import { KATO_N, type TestSystem } from '../src/testing/systems';
  */
 export const test = base.extend<{ pageErrors: string[] }>({
   pageErrors: [
-    async ({ page }, use) => {
+    async ({ page, browserName }, use) => {
       const errors: string[] = [];
+      const webkit = browserName === 'webkit';
       await page.exposeFunction('reportCspViolation', (text: string) => errors.push(`blocked by the CSP: ${text}`));
-      await page.addInitScript(() =>
-        document.addEventListener('securitypolicyviolation', (e) =>
-          (window as unknown as { reportCspViolation(text: string): void }).reportCspViolation(`${e.violatedDirective} ${e.blockedURI}`),
-        ),
+      await page.addInitScript((webkit) =>
+        document.addEventListener('securitypolicyviolation', (e) => {
+          // WebKit reports the styles of its own drop-down lists (a <select>'s style attribute, and an inline style
+          // sheet with no source file) as blocked, though they still apply: the list looks the same with and without
+          // the policy. Anything the app itself does has a source file.
+          const ownStyles =
+            (e.violatedDirective === 'style-src-attr' && (e.target as Element | null)?.tagName === 'SELECT') ||
+            (e.violatedDirective === 'style-src-elem' && !e.sourceFile);
+          if (webkit && ownStyles) return;
+          (window as unknown as { reportCspViolation(text: string): void }).reportCspViolation(`${e.violatedDirective} ${e.blockedURI}`);
+        }),
+        webkit,
       );
       page.on('console', (msg) => {
         // Only the app's own errors: Firefox also logs Playwright's failed lookups, which the test reports anyway.
+        // WebKit logs every policy violation, its own drop-down styles too; the listener above reports the rest.
+        if (webkit && msg.text().startsWith('Refused to ') && msg.text().includes('Content Security Policy')) return;
         if (msg.type() === 'error' && msg.location().url.startsWith('http')) errors.push(`console error: ${msg.text()}`);
       });
       page.on('pageerror', (err) => errors.push(`uncaught: ${err.message}`));

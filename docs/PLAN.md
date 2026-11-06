@@ -248,7 +248,7 @@ Client-only single-page app with no backend.
 | UI | React 19 | widely used |
 | Rendering | SVG | layouts have hundreds of tiles at most; SVG gives exact arcs, hit-testing, crisp zoom and easy export |
 | State | Zustand (no immer) | small; every document change goes through one `commit()`, which records the undo step |
-| Tests | Vitest; Playwright smoke tests in Firefox (`e2e/`, `pnpm test:e2e`) | the logic is pure functions; the UI is checked in a real browser |
+| Tests | Vitest; Playwright smoke tests in Firefox, Chromium and WebKit (`e2e/`, `pnpm test:e2e`) | the logic is pure functions; the UI is checked in a real browser |
 | PDF | jsPDF + svg2pdf.js, loaded on first use | client-side vector PDF, nothing sent to a server |
 
 ```
@@ -499,7 +499,7 @@ model is also published on Printables with default STLs and a link back. The pla
 
 *Fitting the customizer plan to this repository* (these override the plan document where they differ):
 
-- pnpm, not npm (`pnpm smoke`, `pnpm dev`), Node from `.nvmrc`, and Playwright in Firefox, as everywhere else here
+- pnpm, not npm (`pnpm smoke`, `pnpm dev`), Node from `.nvmrc`, and Playwright's browsers, as everywhere else here
   (AGENTS.md).
 - The designer app already sits at the repo root with its own Vite config, `e2e/` and `ci.yml`. The customizer goes in
   its own folder (`app/`, as the plan says) with its own Vite config and tests, and the existing CI is extended, not
