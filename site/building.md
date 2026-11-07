@@ -51,6 +51,17 @@ every spacer with its heights.
 Plan ramps at the grade limit or below (5% for Hex TRAK, 4% for both Z Hex Track systems). Curves pull like extra grade, and
 the designer includes that. A straight ramp needs 5 tiles in Hex TRAK, 6 in Z Hex Track 220 and 5 in Z Hex Track 275.
 
+## Train Trax UK's MDF modules (Hex TRAK)
+
+[Train Trax UK](https://traintrax.co.uk/hex-trak) sell Hex TRAK modules in laser-cut MDF, 12 mm thick like the printed
+tiles, so the two can stand side by side. The designer's parts list gives the modules to buy instead of printing:
+
+- **Standard Modules,** in packs of 3: one per tile on level 0 that has no raised tile over it.
+- **Double-Height Modules:** one per raised tile, with its own lower deck in place of the tile under it, and supports in
+  its corners. Track on the lower deck runs through the middle of the edges. No posts needed.
+- **Embankment Modules:** a single track's deck on supports, for a raised tile with one straight or R216 curve.
+- **Ramps:** there is no MDF ramp. A ramp tile is a Standard Module with the printed spacers on it.
+
 ## Printed curve guides (Z Hex Track 220)
 
 Z Hex Track 220's curves are flex track bent on a printed guide: a base plate with a wall either side of the roadbed. Bend the

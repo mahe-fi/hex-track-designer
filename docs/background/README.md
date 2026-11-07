@@ -25,6 +25,13 @@ ignored by git.
   upper part removable, described on [traintrax.co.uk/hex-trak](https://traintrax.co.uk/hex-trak); the
   [Embankment module](https://traintrax.co.uk/embankment-hex-trak-module), single track, 60 mm between levels. No ramp or
   incline module is sold.
+- **How they are built** (product photos, read 2026-11-07): a Standard Module is a 6 mm plate on six small hexagonal
+  6 mm feet near its corners; a feeder wire goes down through a hole in the plate. The
+  [Double-Height Module](https://traintrax.co.uk/double-height-hex-trak-module) (sold singly) holds its upper deck on six
+  box-shaped supports, one at each corner, slotted into both decks; the lower deck takes track "on each of the 2 levels",
+  through the opening in the middle of each edge, and the upper deck lifts off. The Embankment Module (sold singly) is a
+  straight or curved single-track deck on walls over a full lower hex, with room for track, a road or a river under it.
+  Modules can be ordered with straights or R216 curves fitted.
 - **Train Trax UK's partial modules** (read 2026-11-06), for squaring off a layout's edges, both 12 mm thick, from 6 mm
   MDF, in pairs. No corner piece is sold.
   - [Half Hex-TRAK modules](https://traintrax.co.uk/half-hex-trak-modules-pack-2): "124mm (across the flat edges) by

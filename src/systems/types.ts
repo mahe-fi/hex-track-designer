@@ -77,6 +77,26 @@ export interface JointParts {
 }
 
 /**
+ * A maker's ready-made modules for the hex system, offered in the parts list instead of printed tiles (Train Trax UK's
+ * MDF modules for Hex TRAK). They are as thick as the printed tiles, so the layout is the same either way.
+ */
+export interface ModuleRange {
+  /** Who sells them, e.g. "Train Trax UK". */
+  maker: string;
+  /** What they are made of, e.g. "MDF". */
+  material: string;
+  /** The plain module, for every tile on level 0 and for ramp tiles (with the printed spacers on it). */
+  standard: { name: string; perPack: number };
+  /** A lower and an upper deck on supports of their own, sold singly: one per raised tile, with the tile under it. */
+  doubleHeight: { name: string };
+  /**
+   * A single track's deck on supports over a lower deck, sold singly: it can stand in for a Double-Height Module under
+   * a raised tile of one of these types.
+   */
+  embankment: { name: string; tileTypes: readonly string[] };
+}
+
+/**
  * A hex system: the module standard a layout's tiles are built to, one hex size in one scale (Hex TRAK, Z Hex Track 220,
  * Z Hex Track 275).
  */
@@ -113,6 +133,8 @@ export interface LayoutSystemParts {
   look: TrackLook;
   /** Loose parts at each tile joint, if the system needs them. */
   joints?: JointParts;
+  /** Ready-made modules to buy instead of printing the tiles, if a maker sells them. */
+  modules?: ModuleRange;
 }
 
 /**

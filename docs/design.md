@@ -175,6 +175,13 @@ Layout tiles → primitives → pieces → added up by piece → rounded up to p
 - **More than track:** ramp base tiles and spacers (tile by tile, see [`multi-level.md`](multi-level.md) §4), support
   posts under raised tiles, the tile joints and their loose joiners (Rokuhan), flex track and printed curve guides
   (Z Hex Track 220), and the tightest curve.
+- **Ready-made modules instead of printed tiles** (Hex TRAK: Train Trax UK's MDF modules, `src/bom/modules.ts`, the
+  system's `modules`). The modules are as thick as the printed tiles, so the layout is the same either way and the
+  modules are only an alternative in the list, not a setting. Every level 0 tile is a Standard Module (packs of 3),
+  unless a raised tile stands over it; every raised tile is a Double-Height Module, whose lower deck takes the place of
+  the tile under it; every ramp tile is a Standard Module with the printed spacers on it (no MDF ramp is sold). Raised
+  tiles with a single centre straight or R216 curve could be Embankment Modules instead, and the list says how many.
+  Nothing checks the track under a Double-Height Module against its corner supports.
 - **Output:** the parts panel (part number, description, quantity, grouped), its copied text, and the PDF.
 
 ## 6. User interface

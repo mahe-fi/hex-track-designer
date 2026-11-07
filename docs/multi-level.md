@@ -206,6 +206,9 @@ How a level 1 tile is held up, with track free to run under it:
   C… in the order they were made; tiles are numbered from the low end (A1, A2…), and the numbers appear on the canvas for
   a selected ramp and on every ramp tile in the PDF drawing.
 - **Track pieces** for ramp tiles are counted in the normal list, as they are bought the same way.
+- **Ready-made modules** (Hex TRAK): the list also gives Train Trax UK's MDF modules to buy instead of printing the
+  tiles ([`design.md`](design.md) §5). A raised tile and the tile under it are one Double-Height Module, which needs no
+  posts; a ramp tile is a Standard Module with the printed spacers on it, at the same heights, as both are 12 mm thick.
 - **PDF:** the drawing shows both levels with the same tints and the ramp tile numbers; the Ramp parts list follows the
   track pieces, and the copied text includes it too.
 
