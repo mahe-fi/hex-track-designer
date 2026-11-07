@@ -238,3 +238,13 @@ describe('bill of materials, Z Hex Track 275', () => {
     expect(packs(shorts)).toEqual([['R024', 13]]);
   });
 });
+
+describe('joints to check in the copied parts list', () => {
+  it('lists the joints after the pieces, under their own heading', () => {
+    const system = appSystem(KATO_N);
+    const tiles = [{ id: 'a', typeId: 'straight', q: 0, r: 0, rotation: 0, level: 0 }];
+    const text = bomText(billOfMaterials(system, tiles), { jointsOff: ['1 joint has track ends more than 2 mm apart.', 'A and B: 2.3 mm'] });
+    expect(text).toContain('\n\nJoints to check:\n1 joint has track ends more than 2 mm apart.\nA and B: 2.3 mm');
+    expect(bomText(billOfMaterials(system, tiles))).not.toContain('Joints to check');
+  });
+});

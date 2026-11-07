@@ -19,6 +19,14 @@ own sections.
   is exactly at the tile edge.
 - **Every tile has the same base,** scenery tiles included, so any tile can sit next to, under or above any other.
 
+## Where the track sits
+
+Some tiles' track doesn't fit the hex exactly: built from one edge, its other ends miss their ports, most by about 1 and
+the #6 turnout's diverging route by 2.3 (the research's fits). The track is placed so the misfit is **spread evenly over
+its ends**: each separate track moved by the centre of the smallest circle round its ends' misfits, which leaves every
+end at most that circle's radius from its port (the #6 turnout: 1.14 at each of its three ends; R216 curves 0.61). The
+planner's joint check assumes this placement, and any track locating features on the printed tile follow it.
+
 ## Wire notches at the ports
 
 At **every port position on every edge** (3 lanes × 6 edges = 18 per tile) there is a small notch in the tile's edge for

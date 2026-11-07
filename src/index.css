@@ -26,6 +26,7 @@
   --steep: #8f6c00;
   --end-open: #e8790c;
   --end-mismatch: #d11;
+  --joint-off: #8a3fc4;
   --notice: #fff8e6;
   --notice-border: #e8b04a;
   --text: #1b2026;
@@ -61,6 +62,7 @@
     --steep: #e0b43c;
     --end-open: #ff9a2e;
     --end-mismatch: #ff4d4d;
+    --joint-off: #c891ff;
     --notice: #3a3320;
     --notice-border: #8a6d2a;
     --text: #e6ebf0;
@@ -658,7 +660,8 @@ body {
 }
 
 .end-open,
-.end-mismatch {
+.end-mismatch,
+.joint-off {
   stroke-width: 4;
   stroke-linecap: round;
   vector-effect: non-scaling-stroke;
@@ -672,8 +675,17 @@ body {
   stroke: var(--end-mismatch);
 }
 
+.joint-off {
+  stroke: var(--joint-off);
+  pointer-events: visibleStroke;
+}
+
 .status-open {
   color: var(--end-open);
+}
+
+.status-joint {
+  color: var(--joint-off);
 }
 
 .status-mismatch {

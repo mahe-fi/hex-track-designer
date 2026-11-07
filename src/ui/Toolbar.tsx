@@ -1,5 +1,6 @@
 import { useMemo, useRef, useState } from 'react';
 import { checkConnections, countEnds } from '../state/connections';
+import { jointText, offJoints } from '../state/jointFit';
 import { useEditor } from '../state/editorStore';
 import { LEVELS } from '../state/layout';
 import { conflictIds, rampHeights, rampStates } from '../state/ramps';
@@ -20,7 +21,9 @@ export function Toolbar() {
   const system = useEditor((s) => systemOf(s.doc));
   const count = doc.tiles.length;
   const ramps = useMemo(() => rampStates(system, doc), [system, doc]);
-  const ends = useMemo(() => countEnds(checkConnections(system, doc.tiles, rampHeights(system, doc, ramps))), [system, doc, ramps]);
+  const heights = useMemo(() => rampHeights(system, doc, ramps), [system, doc, ramps]);
+  const ends = useMemo(() => countEnds(checkConnections(system, doc.tiles, heights)), [system, doc.tiles, heights]);
+  const jointsOff = useMemo(() => offJoints(system, doc.tiles, heights), [system, doc.tiles, heights]);
   const overlapping = useMemo(() => conflictIds(doc).size, [doc]);
   const rampTiles = ramps.flatMap((r) => r.tiles);
   const steep = rampTiles.filter((t) => t.steep);
@@ -194,6 +197,18 @@ export function Toolbar() {
           <span className="status-overlap" title={broken.map((r) => `Ramp ${r.letter}: ${r.problem}`).join('\n')}>
             {' · '}
             {broken.length} broken {broken.length === 1 ? 'ramp' : 'ramps'}
+          </span>
+        )}
+        {jointsOff.length > 0 && (
+          <span
+            className="status-joint"
+            title={[
+              `Where two tiles meet, their track ends are more than ${system.sizes.jointTolerance} mm apart (purple marks): check they join.`,
+              ...jointsOff.map((j) => jointText(system, doc.tiles, j)),
+            ].join('\n')}
+          >
+            {' · '}
+            {jointsOff.length} {jointsOff.length === 1 ? 'joint' : 'joints'} off
           </span>
         )}
         {ends.mismatch > 0 && (

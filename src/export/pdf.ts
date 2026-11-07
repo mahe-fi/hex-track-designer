@@ -5,7 +5,8 @@ import { tileJoints } from '../bom/joints';
 import { levelSupports } from '../bom/levelSupports';
 import { moduleCount } from '../bom/modules';
 import { rampParts } from '../bom/rampParts';
-import { rampStates } from '../state/ramps';
+import { rampHeights, rampStates } from '../state/ramps';
+import { jointLines, offJoints } from '../state/jointFit';
 import { localDate } from '../state/persistence';
 import type { LayoutDoc } from '../state/document';
 import { layoutBounds, layoutSvg } from './drawing';
@@ -83,6 +84,7 @@ export async function layoutPdf(system: LayoutSystem, doc: LayoutDoc, date: Date
     supports: levelSupports(system, doc),
     joints: tileJoints(system, doc),
     modules: moduleCount(system, doc),
+    jointsOff: jointLines(system, doc.tiles, offJoints(system, doc.tiles, rampHeights(system, doc, ramps))),
   };
   const pages = paginate(partsRows(bom, doc.bomPrefs, others), perPage);
   pages.forEach((rows, i) => {

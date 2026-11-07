@@ -19,8 +19,18 @@ const parts: LayoutSystemParts = {
   primitives: KATO_N_PRIMITIVES,
   // docs/background/clearances.md and docs/multi-level.md: levels 60 mm apart, 12 mm tiles (as Train Trax UK's MDF
   // modules), 8 mm posts; NMRA's modern N scale clearance outline is 34 mm wide (17 mm each side); curve drag is an
-  // N scale rule of thumb; 5% decided 2026-10-23.
-  sizes: { levelSpacing: 60, tileThickness: 12, postSide: 8, trackHalfWidth: 17, curveDrag: 4.445, defaultGradeLimit: 5, safeRadius: 249 },
+  // N scale rule of thumb; 5% decided 2026-10-23. Joints more than 2 mm off are pointed out until test fits show what
+  // a Unijoiner takes (issues #45, #62).
+  sizes: {
+    levelSpacing: 60,
+    tileThickness: 12,
+    postSide: 8,
+    trackHalfWidth: 17,
+    curveDrag: 4.445,
+    defaultGradeLimit: 5,
+    safeRadius: 249,
+    jointTolerance: 2,
+  },
   recipes: KATO_N_RECIPES,
   vendor: 'KATO',
   packs: KATO_N_PACKS,
