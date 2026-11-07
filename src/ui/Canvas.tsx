@@ -5,6 +5,7 @@ import type { Point } from '../geometry/pose';
 import { portPose } from '../geometry/ports';
 import { gridPath, hexOutlinePath, jointTick } from '../geometry/svg';
 import { checkConnections } from '../state/connections';
+import { jointText, offJoints } from '../state/jointFit';
 import { dropOverlaps, landing, movingIds } from '../state/drag';
 import { picksForFits } from '../state/fitsHere';
 import { useEditor } from '../state/editorStore';
@@ -207,6 +208,12 @@ export function Canvas() {
     [system, layout.tiles, moving, heights],
   );
 
+  // Joints whose two track ends meet further apart than the system allows, judged like the loose ends.
+  const jointsOff = useMemo(() => {
+    const tiles = layout.tiles.filter((t) => !moving.has(t.id));
+    return offJoints(system, tiles, heights).map((j) => ({ ...j, text: jointText(system, tiles, j) }));
+  }, [system, layout.tiles, moving, heights]);
+
   // Tiles lying on other tiles, or above or below a ramp, are drawn red, judged without the tiles being dragged away.
   const overlapping = useMemo(
     () => conflictIds({ ...layout, tiles: layout.tiles.filter((t) => !moving.has(t.id)) }),
@@ -295,6 +302,18 @@ export function Canvas() {
                 className={`end-${e.status}`}
                 d={jointTick({ ...p, x: p.x + c.x, y: p.y + c.y }, 16)}
               />
+            );
+          })}
+        </g>
+        {/* Off joints show what's wrong on hover, so they take the pointer (only on their stroke). */}
+        <g>
+          {jointsOff.map((j) => {
+            const c = hexToPixel(hexGrid, j.hex);
+            const p = portPose(hexGrid, j.port);
+            return (
+              <path key={`${j.a}:${j.b}:${j.port.edge}:${j.port.offset}`} className="joint-off" d={jointTick({ ...p, x: p.x + c.x, y: p.y + c.y }, 20)}>
+                <title>{j.text}</title>
+              </path>
             );
           })}
         </g>

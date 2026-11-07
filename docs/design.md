@@ -175,6 +175,13 @@ Layout tiles → primitives → pieces → added up by piece → rounded up to p
 - **More than track:** ramp base tiles and spacers (tile by tile, see [`multi-level.md`](multi-level.md) §4), support
   posts under raised tiles, the tile joints and their loose joiners (Rokuhan), flex track and printed curve guides
   (Z Hex Track 220), and the tightest curve.
+- **Ready-made modules instead of printed tiles** (Hex TRAK: Train Trax UK's MDF modules, `src/bom/modules.ts`, the
+  system's `modules`). The modules are as thick as the printed tiles, so the layout is the same either way and the
+  modules are only an alternative in the list, not a setting. Every level 0 tile is a Standard Module (packs of 3),
+  unless a raised tile stands over it; every raised tile is a Double-Height Module, whose lower deck takes the place of
+  the tile under it; every ramp tile is a Standard Module with the printed spacers on it (no MDF ramp is sold). Raised
+  tiles with a single centre straight or R216 curve could be Embankment Modules instead, and the list says how many.
+  Nothing checks the track under a Double-Height Module against its corner supports.
 - **Output:** the parts panel (part number, description, quantity, grouped), its copied text, and the PDF.
 
 ## 6. User interface
@@ -222,6 +229,13 @@ Layout tiles → primitives → pieces → added up by piece → rounded up to p
 - **Connection check:** after each change, track ends are marked orange (open: no tile beyond) or red (mismatch: the
   next tile's track is missing, in another lane or at another height), with counts in the toolbar. Advice only, as open
   ends are normal for sidings.
+- **Joint check** (`state/jointFit.ts`): where two tiles' track connects, the two track ends' actual positions are
+  compared, each tile's track taken as placed to spread its misfit evenly over its ends (`catalog/endFit.ts`: each
+  separate track moved by the centre of the smallest circle round its ends' misfits). Joints further apart than the
+  system's `sizes.jointTolerance` (2 mm in every system, until test fits measure what the joiners take) get a purple
+  mark with both tiles in its tooltip, a count in the status line, and a "Joints to check" note in the parts list,
+  copied text and PDF. In Hex TRAK only joints with a #6 turnout reach it (up to 2.3 mm, two #6 tiles side by side);
+  the worst without one is two compact turnouts at 2.0 mm, and curves meet 1.1–1.2 mm apart.
 - **Status:** the tightest curve, steep ramp tiles, broken ramps, raised tiles with nothing under them, overlaps.
 - **Files:** autosave to localStorage; New (which asks for the hex system), Import and Export of versioned JSON
   (`format: "hex-trak-layout"`, version 3; older versions load). Damaged or foreign files load what they can or are
@@ -256,17 +270,20 @@ src/
   geometry/  grid.ts (a system's hex size, lane spacing, lane limit, snap tolerance), hex.ts (axial coordinates, pixel
              <-> hex, rotation about a hex, bounds), pose.ts (poses, line/arc/shift segments), ports.ts (edge + lane
              offset), track.ts (turtle builder from a piece table, sampling), primitives.ts (placements, mirroring, start
-             pose, matching ends to ports), svg.ts (path data), supports.ts (level support posts in the tile corners)
+             pose, matching ends to ports), svg.ts (path data), supports.ts (level support posts in the tile corners),
+             circle.ts (smallest circle round a set of points)
   catalog/   pieces.ts, packs.ts (types and lookups), tiles.ts (checking a catalog, rotations, mirror images, tracks
-             and junctions through a tile), palette.ts (tabs, filters, order), radius.ts (tightest curve)
+             and junctions through a tile), palette.ts (tabs, filters, order), radius.ts (tightest curve), endFit.ts
+             (track ends against their ports, placed evenly)
   bom/       recipes.ts, aggregate.ts (parts list, plain text), packs.ts (packs and spares), rampParts.ts (ramp base
-             tiles and spacers), levelSupports.ts (posts), joints.ts (tile joints and their loose joiners)
+             tiles and spacers), levelSupports.ts (posts), joints.ts (tile joints and their loose joiners), modules.ts
+             (ready-made modules instead of printed tiles)
   state/     layout.ts (placed tiles, levels, overlap, drawing order), document.ts (LayoutDoc, readDoc),
              editorStore.ts (Zustand store: doc via commit(), undo history, selection, drag, view, notices),
              history.ts, selection.ts (connected selection, group rotate/mirror/delete), drag.ts, ramps.ts (ramp checks,
              heights, grades, conflicts), contextMenu.ts, view.ts (pan/zoom), wheel.ts, shortcuts.ts,
-             connections.ts (open and mismatched track ends), persistence.ts (file format, autosave, import),
-             fitsHere.ts
+             connections.ts (open and mismatched track ends), jointFit.ts (joints further off than the tolerance),
+             persistence.ts (file format, autosave, import), fitsHere.ts
   export/    drawing.ts (print SVG, layout bounds), pages.ts (scale, page plan, parts rows), pdf.ts (jsPDF glue)
   research/  tile searches: kato/ (behind docs/research, `pnpm research`), rokuhan/ (behind docs/research/rokuhan,
              `pnpm research:rokuhan`), shared/; tested by `pnpm test:research`

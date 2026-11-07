@@ -2,6 +2,7 @@ import { guidesText, type Bom, type OtherParts } from '../bom/aggregate';
 import { tightestCurveText } from '../catalog/radius';
 import { jointsLines } from '../bom/joints';
 import { levelSupportsLines } from '../bom/levelSupports';
+import { moduleHeading, moduleLines } from '../bom/modules';
 import { contentsText, sparesText } from '../bom/packs';
 import { formatGrade, rampTileText } from '../bom/rampParts';
 import type { BomPrefs } from '../bom/recipes';
@@ -73,9 +74,10 @@ export type PartsRow =
 /**
  * The printed parts list: the packs to buy and the spare pieces they leave, the pieces used by group, pieces that come
  * in other packs, the build options in use (the recipe option chosen for each piece that has alternatives), and the
- * printed bending guides, the tightest curve, tile joints, ramp parts and level supports when the layout has them.
+ * printed bending guides, the tightest curve, joints to check, tile joints, ramp parts, level supports and the
+ * ready-made modules to use instead when the layout has them.
  */
-export function partsRows(bom: Bom, prefs: BomPrefs, { ramps, supports, joints }: OtherParts = {}): PartsRow[] {
+export function partsRows(bom: Bom, prefs: BomPrefs, { ramps, supports, joints, modules, jointsOff = [] }: OtherParts = {}): PartsRow[] {
   const rows: PartsRow[] = [{ kind: 'heading', text: 'Packs to buy' }];
   for (const p of bom.packs) rows.push({ kind: 'pack', qty: p.packs, item: p.item, name: p.name, contents: contentsText(p.contents) });
   if (bom.packs.length === 0) rows.push({ kind: 'note', text: 'No track.' });
@@ -114,6 +116,11 @@ export function partsRows(bom: Bom, prefs: BomPrefs, { ramps, supports, joints }
     rows.push({ kind: 'note', text: tightestCurveText(bom.tightest) });
   }
 
+  if (jointsOff.length > 0) {
+    rows.push({ kind: 'heading', text: 'Joints to check' });
+    for (const text of jointsOff) rows.push({ kind: 'note', text });
+  }
+
   const jointLines = joints ? jointsLines(joints) : [];
   if (jointLines.length > 0) {
     rows.push({ kind: 'heading', text: 'Tile joints' });
@@ -138,6 +145,11 @@ export function partsRows(bom: Bom, prefs: BomPrefs, { ramps, supports, joints }
   if (supportLines.length > 0) {
     rows.push({ kind: 'heading', text: 'Level supports' });
     for (const text of supportLines) rows.push({ kind: 'note', text });
+  }
+
+  if (modules) {
+    rows.push({ kind: 'heading', text: moduleHeading(modules) });
+    for (const text of moduleLines(modules)) rows.push({ kind: 'note', text });
   }
   return rows;
 }

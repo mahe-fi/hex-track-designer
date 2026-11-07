@@ -4,8 +4,9 @@ How the designer handles two levels and the ramps between them. Figures are Hex 
 each system's sizes are in `src/systems/` (Rokuhan: [`z-hex-track.md`](z-hex-track.md) §8). Background figures are in
 [`background/clearances.md`](background/clearances.md).
 
-**Levels are 60 mm apart** (tile top to tile top) and **tiles are 10 mm thick**, which leaves about 44 mm above the lower
-rail: enough for NEM with overhead wire (41 mm), NMRA Classic (42 mm) and, just, NMRA Modern (44 mm).
+**Levels are 60 mm apart** (tile top to tile top) and **tiles are 12 mm thick**, as Train Trax UK's MDF modules, which
+leaves about 42 mm above the lower rail: enough for NEM with overhead wire (41 mm) and, just, NMRA Classic (42 mm), but
+not NMRA Modern (44 mm).
 
 ## 1. Levels
 
@@ -164,7 +165,7 @@ How a level 1 tile is held up, with track free to run under it:
 - **Six hexagonal posts per raised tile, one in each corner, not shared.** A hexagon's corners are 120°, like a hex
   tile's, so each post sits with one corner in the tile's corner and two sides along its edges, held in **sockets** in
   the corners of the tiles above and below.
-- **Size:** 50 mm visible height (60 mm between levels less the 10 mm tile), sides of 8 mm (16 mm corner to corner,
+- **Size:** 48 mm visible height (60 mm between levels less the 12 mm tile), sides of 8 mm (16 mm corner to corner,
   13.9 mm across the flats).
 - **Why corners:** track crosses an edge only near its middle (lanes at −33, 0 and +33 mm on a 143.2 mm edge), so the
   corners are always free. Over the whole Hex TRAK catalog, no track centreline comes within 37.9 mm of a corner (the wide
@@ -205,6 +206,9 @@ How a level 1 tile is held up, with track free to run under it:
   C… in the order they were made; tiles are numbered from the low end (A1, A2…), and the numbers appear on the canvas for
   a selected ramp and on every ramp tile in the PDF drawing.
 - **Track pieces** for ramp tiles are counted in the normal list, as they are bought the same way.
+- **Ready-made modules** (Hex TRAK): the list also gives Train Trax UK's MDF modules to buy instead of printing the
+  tiles ([`design.md`](design.md) §5). A raised tile and the tile under it are one Double-Height Module, which needs no
+  posts; a ramp tile is a Standard Module with the printed spacers on it, at the same heights, as both are 12 mm thick.
 - **PDF:** the drawing shows both levels with the same tints and the ramp tile numbers; the Ramp parts list follows the
   track pieces, and the copied text includes it too.
 

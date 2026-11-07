@@ -6,10 +6,10 @@ What a tile needs, for 3D printing or any other way of making it. Sizes in mm.
 |---|---|---|---|
 | Across the flats | 248 | 220 | 275 |
 | Edge length (also centre to corner) | 143.2 | 127.0 | 158.8 |
-| Thickness | 10 | 10 | 10 |
+| Thickness | 12 | 10 | 10 |
 | Lanes | 3, 33 apart | 3, 25 apart | 3, 25 apart |
 | Levels apart (tile top to tile top) | 60 | 50 | 50 |
-| Post height between tiles | 50 | 40 | 40 |
+| Post height between tiles | 48 | 40 | 40 |
 
 ## The base tile
 
@@ -18,6 +18,19 @@ What a tile needs, for 3D printing or any other way of making it. Sizes in mm.
   at the tile edge.
 - **Wire notches:** a small notch in the edge at every lane position (18 per tile), half on each tile, for feeder wires
   from both rails. Power can then be fed or carried on at any joint.
+
+## Fit between tiles
+
+Don't expect the tiles to meet seamlessly. Some pieces of track don't fit the hex exactly, so their ends stop a little
+short of the tile edge or reach a little past it. How much the track's joiners take is still to be measured.
+
+- **Leave 2–3 mm of play between tiles** in every direction, along the edges and across them, until you have laid the
+  tiles together with their track.
+- **Spread any overshoot evenly.** Where a tile's track reaches past its edges, fix it so the difference is shared
+  between its ends, if possible, rather than leaving one end exact and the other far out. The #6 turnout is the largest:
+  2.3 mm on its diverging route, so about 1.1 mm at each end when spread.
+- **The designer marks joints** where two tiles' track ends meet more than 2 mm apart, even with the track spread
+  evenly: check those first.
 
 ## Joining tiles
 
@@ -50,6 +63,17 @@ every spacer with its heights.
 
 Plan ramps at the grade limit or below (5% for Hex TRAK, 4% for both Z Hex Track systems). Curves pull like extra grade, and
 the designer includes that. A straight ramp needs 5 tiles in Hex TRAK, 6 in Z Hex Track 220 and 5 in Z Hex Track 275.
+
+## Train Trax UK's MDF modules (Hex TRAK)
+
+[Train Trax UK](https://traintrax.co.uk/hex-trak) sell Hex TRAK modules in laser-cut MDF, 12 mm thick like the printed
+tiles, so the two can stand side by side. The designer's parts list gives the modules to buy instead of printing:
+
+- **Standard Modules,** in packs of 3: one per tile on level 0 that has no raised tile over it.
+- **Double-Height Modules:** one per raised tile, with its own lower deck in place of the tile under it, and supports in
+  its corners. Track on the lower deck runs through the middle of the edges. No posts needed.
+- **Embankment Modules:** a single track's deck on supports, for a raised tile with one straight or R216 curve.
+- **Ramps:** there is no MDF ramp. A ramp tile is a Standard Module with the printed spacers on it.
 
 ## Printed curve guides (Z Hex Track 220)
 

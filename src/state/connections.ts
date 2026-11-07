@@ -20,6 +20,8 @@ export interface TrackEnd {
   /** The port on that tile, with the tile's rotation applied. */
   port: Port;
   status: EndStatus;
+  /** For a connected end, the tile whose track it meets (the first, if more than one could). */
+  meets?: string;
 }
 
 const portsCache = new Map<string, Port[]>();
@@ -78,10 +80,11 @@ export function checkConnections(system: LayoutSystem, tiles: readonly PlacedTil
       const facing = oppositeEdge(port.edge);
       const others = byHex.get(hexKey(neighbor(t, port.edge))) ?? [];
       const wanted = portKey(matingPort(port));
-      const meets = others.some((o) => portsOf(system, o).some((p) => portKey(p) === wanted && near(portHeight(system, o, p, ramps))));
+      const meets = others.find((o) => portsOf(system, o).some((p) => portKey(p) === wanted && near(portHeight(system, o, p, ramps))));
       const blocked = others.some((o) => heightsAt(system, o, facing, ramps).some(near));
       const status: EndStatus = meets ? 'connected' : blocked ? 'mismatch' : 'open';
-      return { tileId: t.id, hex: { q: t.q, r: t.r }, port, status };
+      const end: TrackEnd = { tileId: t.id, hex: { q: t.q, r: t.r }, port, status };
+      return meets ? { ...end, meets: meets.id } : end;
     }),
   );
 }

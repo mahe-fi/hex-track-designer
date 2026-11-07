@@ -4,10 +4,12 @@ import { jointsLines, tileJoints } from '../bom/joints';
 import { tightestCurveText } from '../catalog/radius';
 import { contentsText, sparesText } from '../bom/packs';
 import { levelSupports, levelSupportsLines, type LevelSupports } from '../bom/levelSupports';
+import { moduleCount, moduleHeading, moduleLines, type ModuleCount } from '../bom/modules';
 import { formatGrade, formatMm, rampParts, type RampParts } from '../bom/rampParts';
 import { MAX_GRADE_LIMIT } from '../state/document';
 import { useEditor } from '../state/editorStore';
-import { rampStates } from '../state/ramps';
+import { rampHeights, rampStates } from '../state/ramps';
+import { jointLines, offJoints } from '../state/jointFit';
 import { systemOf } from '../state/document';
 
 /**
@@ -103,7 +105,24 @@ function LevelSupportsList({ supports }: { supports: LevelSupports }) {
   );
 }
 
-/** Live list of the layout system's pieces to buy for the current layout, and the parts to make for its ramps and raised tiles. */
+/** The maker's ready-made modules to buy instead of printing the tiles. */
+function ModuleList({ count }: { count: ModuleCount }) {
+  return (
+    <section className="ramp-parts modules">
+      <h3>{moduleHeading(count)}</h3>
+      {moduleLines(count).map((line) => (
+        <p key={line} className="parts-note">
+          {line}
+        </p>
+      ))}
+    </section>
+  );
+}
+
+/**
+ * Live list of the layout system's pieces to buy for the current layout, the parts to make for its ramps and raised tiles,
+ * and the ready-made modules to buy instead of printing the tiles, where a maker sells them.
+ */
 export function BomPanel() {
   const doc = useEditor((s) => s.doc);
   const system = useEditor((s) => systemOf(s.doc));
@@ -115,12 +134,17 @@ export function BomPanel() {
   const ramps = useMemo(() => rampParts(rampStates(system, doc)), [system, doc]);
   const supports = useMemo(() => levelSupports(system, doc), [system, doc]);
   const joints = useMemo(() => tileJoints(system, doc), [system, doc]);
+  const modules = useMemo(() => moduleCount(system, doc), [system, doc]);
+  const jointsOff = useMemo(() => {
+    const states = rampStates(system, doc);
+    return jointLines(system, doc.tiles, offJoints(system, doc.tiles, rampHeights(system, doc, states)));
+  }, [system, doc]);
   const [jointsLine] = joints ? jointsLines(joints) : [];
   const [copied, setCopied] = useState<'ok' | 'failed' | null>(null);
 
   const copy = async () => {
     try {
-      await navigator.clipboard.writeText(bomText(bom, { ramps, supports, joints }));
+      await navigator.clipboard.writeText(bomText(bom, { ramps, supports, joints, modules, jointsOff }));
       setCopied('ok');
     } catch {
       setCopied('failed');
@@ -233,6 +257,18 @@ export function BomPanel() {
               <p className={bom.tightest.belowSafe ? 'parts-note parts-caution' : 'parts-note'}>{tightestCurveText(bom.tightest)}</p>
             </section>
           )}
+          {jointsOff.length > 0 && (
+            <section className="ramp-parts">
+              <h3>Joints to check</h3>
+              <p className="parts-note parts-caution">{jointsOff[0]}</p>
+              {jointsOff.slice(1).map((line, i) => (
+                // Two joints can read the same.
+                <p key={i} className="parts-note">
+                  {line}
+                </p>
+              ))}
+            </section>
+          )}
           {jointsLine && (
             <section className="ramp-parts">
               <h3>Tile joints</h3>
@@ -248,6 +284,7 @@ export function BomPanel() {
 
       {ramps.ramps.length > 0 && <RampPartsList parts={ramps} />}
       {supports.posts > 0 && <LevelSupportsList supports={supports} />}
+      {modules && <ModuleList count={modules} />}
 
       {bom.recipes.length > 0 && (
         <section className="recipes">

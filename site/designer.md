@@ -31,6 +31,8 @@ The designer runs in your browser; nothing is installed or sent anywhere. [Open 
 
 - **Orange marks** are track ends with no tile beyond them.
 - **Red marks** are track that doesn't line up with the next tile.
+- **Purple marks** are joints where two tiles' track ends meet more than 2 mm apart. Point at one to see the two tiles.
+  Check that joint on real track before fixing anything down (see [Building the tiles](/building#fit-between-tiles)).
 - **Red tiles** lie on top of another tile, or above or below a ramp: move them to a free hex.
 - The status line counts each of these, and shows the tightest curve in the layout.
 
@@ -52,6 +54,8 @@ The designer runs in your browser; nothing is installed or sent anywhere. [Open 
 - **Packs to buy:** the pieces rounded up to the maker's packs, with the spare pieces left over.
 - **Pieces used:** every track piece, by kind.
 - **Ramp parts and level supports:** the spacers with their heights, and the posts.
+- **Joints to check:** the joints with the purple marks, naming both tiles.
+- **Train Trax UK MDF modules** (Hex TRAK): the modules to buy instead of printing the tiles.
 - **Build options:** other pieces that lay the same track (for example 2 × 124 mm instead of one 248 mm straight).
 - **Ramps:** the grade limit, when the layout has ramps.
 

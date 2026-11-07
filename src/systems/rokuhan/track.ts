@@ -9,7 +9,8 @@ export const ROKUHAN_TRACK: TrackSystem = { name: 'Rokuhan' };
 /**
  * docs/background/clearances-z.md: levels 50 mm apart and 10 mm tiles leave at least 34 mm over the
  * lower rail; NMRA Modern's Z clearance outline is 24 mm wide (12 mm each side); curve drag is N's rule scaled by gauge;
- * 4% for short trains; R195 as the safe radius. Hex TRAK's 8 mm posts.
+ * 4% for short trains; R195 as the safe radius. Hex TRAK's 8 mm posts. Joints more than 2 mm off are pointed out, as
+ * for Hex TRAK, until test fits give a figure (issue #62).
  */
 export const ROKUHAN_SIZES: Sizes = {
   levelSpacing: 50,
@@ -19,6 +20,7 @@ export const ROKUHAN_SIZES: Sizes = {
   curveDrag: 3.2,
   defaultGradeLimit: 4,
   safeRadius: 195,
+  jointTolerance: 2,
 };
 
 /** Hex TRAK's drawing widths scaled from its 25 mm roadbed to Rokuhan's 16 mm. */
