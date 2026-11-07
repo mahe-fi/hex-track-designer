@@ -2,7 +2,7 @@ import { create } from 'zustand';
 import { hexSize } from '../geometry/grid';
 import { hexToPixel, type Axial } from '../geometry/hex';
 import { KATO_N } from '../systems/katoN';
-import type { TrackSystem } from '../systems/types';
+import type { LayoutSystem } from '../systems/types';
 import type { TrackFilter } from '../catalog/palette';
 import { hexNeeds, type Fit } from './fitsHere';
 import type { Point } from '../geometry/pose';
@@ -146,7 +146,7 @@ export interface EditorState {
    * keeps the build options and grade limit (they're preferences rather than part of a design); another system starts
    * with its own defaults.
    */
-  newLayout(system?: TrackSystem): void;
+  newLayout(system?: LayoutSystem): void;
   /** Go back to the document before the last change (cancels a drag in progress). */
   undo(): void;
   /** Bring back the change that was last undone. */
@@ -177,7 +177,7 @@ export const useEditor = create<EditorState>((set, get) => {
   };
 
   return {
-    // The app opens on KATO N (HEX TRAK) until a layout is restored or another system is chosen.
+    // The app opens on Hex TRAK until a layout is restored or another system is chosen.
     doc: emptyDoc(KATO_N),
     history: emptyHistory(),
     selectedIds: [],

@@ -12,6 +12,7 @@ body:
     attributes:
       label: Kit
       options:
+        - KATO N
         - Rokuhan Z (L)
         - Rokuhan Z
     validations:
@@ -40,7 +41,7 @@ body:
     id: track
     attributes:
       label: Your track
-      description: Classic or PC track, how old, and anything unusual (cut pieces, other joiners).
+      description: Rokuhan Classic or PC track, or KATO Unitrack; how old, and anything unusual (cut pieces, other joiners).
     validations:
       required: true
   - type: textarea

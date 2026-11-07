@@ -40,7 +40,7 @@ jobs:
       - run: pnpm build
 
   e2e:
-    name: Browser tests (Firefox)
+    name: Browser tests (Firefox, Chromium)
     if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository
     runs-on: ubuntu-latest
     steps:
@@ -51,13 +51,47 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm exec playwright install --with-deps firefox
-      - run: pnpm test:e2e
+      # The browsers only: the runner image already has the system libraries they need. --with-deps added fonts and
+      # codecs from Ubuntu's mirror, which at times took up to 20 minutes.
+      - run: pnpm exec playwright install firefox chromium
+        timeout-minutes: 5
+      - run: pnpm test:e2e --project firefox --project chromium
       # Again against the production build, as the site serves it: with its Content Security Policy.
-      - run: pnpm test:e2e:built
+      - run: pnpm test:e2e:built --project firefox --project chromium
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
         with:
           name: playwright-traces
+          path: test-results/
+          retention-days: 7
+
+  e2e-webkit:
+    name: Browser tests (WebKit)
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-latest
+    # WebKit needs many system libraries the runner lacks (GStreamer, GTK…), and installing them from Ubuntu's mirror
+    # took over 10 minutes. Playwright's image has them. Its version must be the one in pnpm-lock.yaml (checked below).
+    container: mcr.microsoft.com/playwright:v1.64.1-noble
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Check the image matches the Playwright version
+        run: |
+          version=$(node -p "require('@playwright/test/package.json').version")
+          grep -q "playwright:v$version-" .github/workflows/ci.yml || {
+            echo "::error::Playwright is $version: change the container image in .github/workflows/ci.yml to v$version"
+            exit 1
+          }
+      - run: pnpm test:e2e --project webkit
+      - run: pnpm test:e2e:built --project webkit
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: playwright-traces-webkit
           path: test-results/
           retention-days: 7

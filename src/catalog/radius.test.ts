@@ -22,7 +22,7 @@ describe.each(TEST_SYSTEMS)('tight-radius info, $name', (sys) => {
   });
 });
 
-describe('tight-radius info, KATO N', () => {
+describe('tight-radius info, Hex TRAK', () => {
   const kato = appSystem(KATO_N);
   const min = (id: string) => tileMinRadius(kato, tileType(kato, id));
 
@@ -30,10 +30,10 @@ describe('tight-radius info, KATO N', () => {
     expect(min('curve-r216')).toBe(216);
     expect(min('curve-r249')).toBe(249);
     expect(min('turnout4-L')).toBe(481); // #4 turnout: R481 15°
-    expect(min('turnout-compact-L')).toBe(150); // compact turnout: R150 45° then R315 15° (deck; PLAN.md §1)
+    expect(min('turnout-compact-L')).toBe(150); // compact turnout: R150 45° then R315 15° (deck; docs/design.md §2)
   });
 
-  it('takes the tightest over the layout, and flags HEX TRAK\'s R216 as tighter than KATO\'s R249', () => {
+  it('takes the tightest over the layout, and flags Hex TRAK\'s R216 as tighter than KATO\'s R249', () => {
     expect(tightestCurve(kato, placed('straight', 'curve-r249'))).toEqual({ radius: 249, safeRadius: 249, belowSafe: false });
     expect(tightestCurve(kato, placed('curve-r249', 'curve-r216', 'curve-r249'))).toEqual({ radius: 216, safeRadius: 249, belowSafe: true });
   });
@@ -47,7 +47,7 @@ describe('tight-radius info, KATO N', () => {
   });
 });
 
-describe('tight-radius info, Rokuhan Z', () => {
+describe('tight-radius info, Z Hex Track 220', () => {
   const rokuhan = appSystem(ROKUHAN_Z);
 
   it('counts the printed curves, the inner R165.5 the tightest of the catalog', () => {

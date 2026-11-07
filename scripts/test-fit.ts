@@ -1,5 +1,5 @@
 /**
- * Makes the test-fit kits in test-fit/<system>/ (docs/rokuhan-z-l.md, milestone ZL.5): full-size sheets with a catalog
+ * Makes the test-fit kits in test-fit/<system>/ (test-fit/README.md): full-size sheets with a catalog
  * tile's track drawn on them, as A3 and as A4 halves, their previews, and for systems with printed curves the bending
  * guides from the OpenSCAD model's presets. The figures come from the app's systems (src/testfit/). Run with
  * `pnpm test-fit`; the previews need Playwright's Firefox (see "Tools" in README.md). Units are mm.
@@ -7,13 +7,15 @@
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { jsPDF } from 'jspdf';
-import { findTrackSystem } from '../src/systems';
+import { findSystem } from '../src/systems';
+import { systemName } from '../src/systems/types';
 import { A3, sheetShapes, sheetSvg, type Shape } from '../src/testfit/drawing';
 import { guideFileName, guideMesh, meshStl, parsePresets, scadDefaults } from '../src/testfit/guides';
 import { KITS } from '../src/testfit/sheets';
 
 const ROOT = join(import.meta.dirname, '..');
 const MODEL = join(ROOT, 'models/curve-guide');
+const FIXED_DATE = new Date('2026-11-04T00:00:00Z');
 
 /** The PDF's built-in fonts show Latin-1 only (see export/pages.test.ts): replace the few other characters used. */
 const latin1 = (s: string) => s.replace(/−/g, '-').replace(/×/g, 'x').replace(/·/g, '|').replace(/°/g, ' deg').replace(/→/g, '->');
@@ -66,15 +68,20 @@ function a4Halves(pdf: jsPDF, shapes: Shape[], sheetId: string, first: boolean) 
 async function main() {
   const previews: [string, string][] = [];
   for (const kit of KITS) {
-    const system = findTrackSystem(kit.systemId)!;
+    const system = findSystem(kit.systemId)!;
     const out = join(ROOT, 'test-fit', kit.id);
     rmSync(join(out, 'previews'), { recursive: true, force: true });
     mkdirSync(join(out, 'previews'), { recursive: true });
 
     const a3 = new jsPDF({ unit: 'mm', format: 'a3', orientation: 'portrait' });
-    a3.setProperties({ title: `Test fit, ${system.name}: sheets (A3)`, creator: 'HEX TRAK Designer' });
+    a3.setProperties({ title: `Test fit, ${systemName(system)}: sheets (A3)`, creator: 'Hex Track Designer' });
     const a4 = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'landscape' });
-    a4.setProperties({ title: `Test fit, ${system.name}: sheets (A4, two pages per sheet)`, creator: 'HEX TRAK Designer' });
+    a4.setProperties({ title: `Test fit, ${systemName(system)}: sheets (A4, two pages per sheet)`, creator: 'Hex Track Designer' });
+    // A fixed date and file id, so regenerating a kit whose sheets haven't changed leaves its files as they are.
+    for (const pdf of [a3, a4]) {
+      pdf.setCreationDate(FIXED_DATE);
+      pdf.setFileId('00000000000000000000000000000000');
+    }
     kit.sheets.forEach((sheet, i) => {
       const shapes = sheetShapes(system, kit, sheet);
       if (i > 0) a3.addPage('a3', 'portrait');

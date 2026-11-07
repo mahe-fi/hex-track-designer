@@ -4,9 +4,9 @@ import { matingPort, portKey, type Port } from '../geometry/ports';
 import { checkConnections, heightsAt, portHeight } from './connections';
 import { overlappingIds } from './layout';
 import { HEIGHT_TOLERANCE, rampHeights, rampStates, type RampLayout } from './ramps';
-import type { TrackSystem } from '../systems/types';
+import type { LayoutSystem } from '../systems/types';
 
-// "Fits here" (milestone Z.6 of docs/rokuhan-z-scale.md): for an empty hex next to open track ends, the tiles that
+// "Fits here" (docs/design.md §6): for an empty hex next to open track ends, the tiles that
 // connect to them. Plain logic on ports, from the connection check (state/connections.ts).
 
 /** A tile type and the rotation it fits in. */
@@ -28,7 +28,7 @@ export interface HexNeeds {
  * the edges where it has a neighbour at that level's height (a ramp counts at its height on that edge). Tiles lying on
  * others are left out, as in the connection check.
  */
-export function hexNeeds(system: TrackSystem, layout: RampLayout, hex: Axial, level: number): HexNeeds {
+export function hexNeeds(system: LayoutSystem, layout: RampLayout, hex: Axial, level: number): HexNeeds {
   const ramps = rampHeights(system, layout, rampStates(system, layout));
   const height = level * system.sizes.levelSpacing;
   const atHeight = (h: number) => Math.abs(h - height) < HEIGHT_TOLERANCE;
@@ -48,6 +48,16 @@ export function hexNeeds(system: TrackSystem, layout: RampLayout, hex: Axial, le
   return { required, closedEdges };
 }
 
+/**
+ * Whether a click on `hex` picks it for "fits here" on `level`: it has no tile on that level (a tile on another level
+ * doesn't count), and open track ends on that level face it. When true, the click picks the hex rather than selecting a
+ * tile on another level there.
+ */
+export function picksForFits(system: LayoutSystem, layout: RampLayout, hex: Axial, level: number): boolean {
+  if (layout.tiles.some((t) => t.q === hex.q && t.r === hex.r && t.level === level)) return false;
+  return hexNeeds(system, layout, hex, level).required.length > 0;
+}
+
 /** Whether a tile with `ports` meets every required port, and puts no others on a closed edge. */
 function fits(ports: readonly Port[], needs: HexNeeds): boolean {
   const keys = new Set(ports.map(portKey));
@@ -60,7 +70,7 @@ function fits(ports: readonly Port[], needs: HexNeeds): boolean {
  * The tiles of `candidates` that fit a hex with these needs, in every rotation that looks different, and both hands
  * (a mirror image is a tile of its own). None when no open end faces the hex: then nothing needs fitting.
  */
-export function fitsFor(system: TrackSystem, needs: HexNeeds, candidates: readonly TileType[] = system.tiles): Fit[] {
+export function fitsFor(system: LayoutSystem, needs: HexNeeds, candidates: readonly TileType[] = system.tiles): Fit[] {
   if (needs.required.length === 0) return [];
   return candidates.flatMap((t) =>
     distinctRotations(system, t)

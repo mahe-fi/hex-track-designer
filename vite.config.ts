@@ -30,7 +30,10 @@ function contentSecurityPolicy(): Plugin {
   }
 }
 
-/** The site's path: /hex-trak-designer/ on GitHub Pages (pnpm build:site sets it), unset everywhere else. */
+/**
+ * The site's path: /hex-track-designer/ on GitHub Pages (pnpm build:site sets it unless SITE_BASE is already set, as
+ * the preview's is), unset everywhere else.
+ */
 const siteBase = process.env.SITE_BASE
 
 // https://vite.dev/config/

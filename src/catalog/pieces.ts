@@ -19,7 +19,7 @@ export interface PieceDef {
   includedWith?: string;
 }
 
-/** A track system's pieces by code. */
+/** A layout system's pieces by code. */
 export type PieceTable = Readonly<Record<string, PieceDef>>;
 
 /** A table of the given pieces, by code. */

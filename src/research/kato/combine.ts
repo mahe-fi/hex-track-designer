@@ -1,5 +1,5 @@
 /**
- * Milestone 1.4, step 2: combine connections that don't conflict into tiles, merge rotations, and pair mirror images.
+ * The KATO search, step 2: combine connections that don't conflict into tiles, merge rotations, and pair mirror images.
  */
 import { deg, rotatePoint, type Point } from '../../geometry/pose';
 import { portKey, type Port } from '../../geometry/ports';

@@ -10,7 +10,7 @@ const system = appSystem(KATO_N);
 const tiles = (...typeIds: string[]) => typeIds.map((typeId) => ({ typeId }));
 const qty = (bom: ReturnType<typeof billOfMaterials>) => Object.fromEntries(bom.lines.map((l) => [l.code, l.qty]));
 
-describe('recipes, KATO N', () => {
+describe('recipes, Hex TRAK', () => {
   it('only offers pieces that exist, with the laid piece itself as the default', () => {
     for (const r of system.recipes) {
       expect(r.options[0].parts).toEqual([{ code: r.code, qty: 1 }]);
@@ -34,7 +34,7 @@ describe('recipes, KATO N', () => {
   });
 });
 
-describe('bill of materials, KATO N', () => {
+describe('bill of materials, Hex TRAK', () => {
   it('counts individual KATO pieces, grouped and sorted by catalog number', () => {
     const bom = billOfMaterials(system, tiles('straight', 'straight-double', 'curve-double', 'turnout-compact-L'));
     expect(bom.hexes).toBe(4);
@@ -72,13 +72,13 @@ describe('bill of materials, KATO N', () => {
   });
 
   it('is empty for an empty layout', () => {
-    expect(billOfMaterials(system, [])).toEqual({ hexes: 0, lines: [], guides: [], included: [], recipes: [], vendor: 'KATO', packs: [], spares: [], tightest: null });
+    expect(billOfMaterials(system, [])).toEqual({ hexSystem: 'Hex TRAK', hexes: 0, lines: [], guides: [], included: [], recipes: [], vendor: 'KATO', packs: [], spares: [], tightest: null });
   });
 
   it('formats a plain-text list', () => {
     expect(bomText(billOfMaterials(system, tiles('straight', 's-track-L')))).toBe(
       [
-        'HEX TRAK layout: 2 hexes',
+        'Hex TRAK layout: 2 hexes',
         '',
         'Packs to buy:',
         '1 × KATO 20-000  Straight 248 mm (4 × S248)',
@@ -130,13 +130,13 @@ describe('bill of materials, KATO N', () => {
   });
 });
 
-describe('bill of materials, Rokuhan Z', () => {
+describe('bill of materials, Z Hex Track 220', () => {
   const rokuhan = appSystem(ROKUHAN_Z);
   const bom = (...typeIds: string[]) => billOfMaterials(rokuhan, tiles(...typeIds));
   const rqty = (b: ReturnType<typeof billOfMaterials>) => Object.fromEntries(b.lines.map((l) => [l.code, l.qty]));
 
   it('lays each printed curve from one R016 flex track, and counts the flex tracks bent on each guide shape', () => {
-    // Triple curve: three printed curves (study §4), R165.5, R190.5 and R215.5; plus a plain R190.5 curve.
+    // Triple curve: three printed curves (docs/z-hex-track.md §4), R165.5, R190.5 and R215.5; plus a plain R190.5 curve.
     const b = bom('curve-triple', 'curve-r190');
     expect(rqty(b)).toEqual({ R016: 4 });
     expect(b.guides).toEqual([
@@ -184,7 +184,7 @@ describe('bill of materials, Rokuhan Z', () => {
   });
 });
 
-describe('bill of materials, Rokuhan Z (L)', () => {
+describe('bill of materials, Z Hex Track 275', () => {
   const zl = appSystem(ROKUHAN_Z_L);
   const rqty = (b: ReturnType<typeof billOfMaterials>) => Object.fromEntries(b.lines.map((l) => [l.code, l.qty]));
   const packs = (b: ReturnType<typeof billOfMaterials>) => b.packs.map((p) => [p.item, p.packs]);

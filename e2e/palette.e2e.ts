@@ -2,7 +2,7 @@ import { expect, newLayout, openApp, saved, test } from './helpers';
 
 test('filters the palette by tracks and flex track, and saves both with the layout', async ({ page }) => {
   await openApp(page);
-  await newLayout(page, 'Rokuhan Z');
+  await newLayout(page, 'Z Hex Track 220');
   const palette = page.getByRole('navigation', { name: 'Tile palette' });
   const tabs = palette.getByRole('tab');
   await expect(tabs).toHaveText([/^Straight/, /^Curve/, /^Lane change/, /^Turnout/, /^Crossing/, /^Scenery/]);
@@ -26,7 +26,7 @@ test('filters the palette by tracks and flex track, and saves both with the layo
 
 test('shows a left/right pair once, the mirror image a press of F away', async ({ page }) => {
   await openApp(page);
-  await newLayout(page, 'Rokuhan Z');
+  await newLayout(page, 'Z Hex Track 220');
   const palette = page.getByRole('navigation', { name: 'Tile palette' });
   await palette.getByRole('tab', { name: /Turnout/ }).click();
   await expect(palette.getByText('Turnout left', { exact: true })).toBeVisible();

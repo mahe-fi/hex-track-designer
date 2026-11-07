@@ -16,7 +16,7 @@ describe.each(TEST_SYSTEMS)('level support posts, $name', (sys) => {
   });
 });
 
-describe('level support posts, KATO N', () => {
+describe('level support posts, Hex TRAK', () => {
   const g = gridOf(KATO_N);
   it('stand 135.18 mm out from the centre', () => {
     // Corner to centre is 248 / √3 = 143.18 mm; a post with 8 mm sides is centred 8 mm in from the corner.

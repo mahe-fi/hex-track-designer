@@ -6,7 +6,7 @@ import { levelSupportsText, type LevelSupports } from './levelSupports';
 import { contentsText, packsToBuy, sparesText, type PackLine, type Spare } from './packs';
 import { rampPartsText, type RampParts } from './rampParts';
 import { expandPiece, recipeFor, type BomPrefs, type Recipe } from './recipes';
-import type { TrackSystem } from '../systems/types';
+import type { LayoutSystem } from '../systems/types';
 
 export type BomGroup = 'Straight track' | 'Curved track' | 'Turnouts';
 
@@ -29,6 +29,8 @@ export interface GuideLine {
 }
 
 export interface Bom {
+  /** The layout's hex system, e.g. "Hex TRAK". */
+  hexSystem: string;
   hexes: number;
   lines: BomLine[];
   /** The printed guides the layout's flex track is bent on, by name. */
@@ -37,12 +39,12 @@ export interface Bom {
   included: (BomLine & { includedWith: string })[];
   /** Recipes that apply to pieces in this layout, in recipe order. */
   recipes: Recipe[];
-  /** The maker of the pieces, shown before their catalog numbers (the track system's vendor). */
+  /** The maker of the pieces, shown before their catalog numbers (the layout system's vendor). */
   vendor: string;
   /** The packs to buy for all those pieces (included ones too), and the pieces they leave over (see packsToBuy). */
   packs: PackLine[];
   spares: Spare[];
-  /** The tightest curve the layout's trains run through (milestone 4.2), or null with no curves. */
+  /** The tightest curve the layout's trains run through (docs/design.md §1), or null with no curves. */
   tightest: TightestCurve | null;
 }
 
@@ -59,7 +61,7 @@ const piecesCache = new Map<string, { pieces: Map<string, number>; guides: Map<s
 const add = (counts: Map<string, number>, key: string, n: number) => counts.set(key, (counts.get(key) ?? 0) + n);
 
 /** Pieces one tile of this type lays, by code, and the printed guides its flex track needs (independent of rotation). */
-function tilePieces(system: TrackSystem, typeId: string): { pieces: Map<string, number>; guides: Map<string, number> } {
+function tilePieces(system: LayoutSystem, typeId: string): { pieces: Map<string, number>; guides: Map<string, number> } {
   const key = `${system.id}:${typeId}`;
   let counts = piecesCache.get(key);
   if (!counts) {
@@ -74,7 +76,7 @@ function tilePieces(system: TrackSystem, typeId: string): { pieces: Map<string, 
 }
 
 /** The pieces for a set of placed tiles, as individual pieces, and the packs to buy them in. */
-export function billOfMaterials(system: TrackSystem, tiles: readonly { typeId: string }[], prefs: BomPrefs = {}): Bom {
+export function billOfMaterials(system: LayoutSystem, tiles: readonly { typeId: string }[], prefs: BomPrefs = {}): Bom {
   const laid = new Map<string, number>();
   const guideCounts = new Map<string, number>();
   for (const t of tiles) {
@@ -107,7 +109,7 @@ export function billOfMaterials(system: TrackSystem, tiles: readonly { typeId: s
   const recipes = [...laid.keys()].map((code) => recipeFor(system.recipes, code)).filter((r): r is Recipe => !!r);
   const { packs, spares } = packsToBuy(system, totals);
   const tightest = tightestCurve(system, tiles);
-  return { hexes: tiles.length, lines, guides, included, recipes, vendor: system.vendor, packs, spares, tightest };
+  return { hexSystem: system.hex.name, hexes: tiles.length, lines, guides, included, recipes, vendor: system.vendor, packs, spares, tightest };
 }
 
 /** Parts beyond the track pieces that the parts list can include. */
@@ -136,7 +138,7 @@ export function bomText(bom: Bom, { ramps, supports, joints }: OtherParts = {}):
     ...section(ramps ? rampPartsText(ramps) : []),
     ...section(supports ? levelSupportsText(supports) : []),
   ];
-  if (bom.lines.length === 0) return [`HEX TRAK layout: ${bom.hexes} hexes, no track.`, ...otherSections].join('\n');
+  if (bom.lines.length === 0) return [`${bom.hexSystem} layout: ${bom.hexes} hexes, no track.`, ...otherSections].join('\n');
   const width = Math.max(...bom.lines.map((l) => String(l.qty).length));
   const rows = bom.lines.map(
     (l) => `${String(l.qty).padStart(width)} × ${l.code.padEnd(10)} ${bom.vendor} ${l.item.padEnd(7)} ${l.description}`,
@@ -147,7 +149,7 @@ export function bomText(bom: Bom, { ramps, supports, joints }: OtherParts = {}):
     (p) => `${String(p.packs).padStart(packWidth)} × ${bom.vendor} ${p.item.padEnd(7)} ${p.name} (${contentsText(p.contents)})`,
   );
   return [
-    `HEX TRAK layout: ${bom.hexes} ${bom.hexes === 1 ? 'hex' : 'hexes'}`,
+    `${bom.hexSystem} layout: ${bom.hexes} ${bom.hexes === 1 ? 'hex' : 'hexes'}`,
     '',
     'Packs to buy:',
     ...packs,

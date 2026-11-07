@@ -8,7 +8,7 @@ const system = appSystem(KATO_N);
 const tile = (over: Record<string, unknown> = {}) => ({ id: 'a', typeId: 'straight', q: 0, r: 0, rotation: 0, level: 0, ...over });
 
 describe('reading a layout document', () => {
-  it('keeps a valid document as it is, with the track system the file names', () => {
+  it('keeps a valid document as it is, with the layout system the file names', () => {
     const layout = {
       name: 'Kitchen loop',
       tiles: [tile(), tile({ id: 'b', typeId: 'curve-r216', q: 1, r: -1, rotation: 4, level: 1 })],
@@ -28,14 +28,14 @@ describe('reading a layout document', () => {
     expect(dropped).toEqual([]);
   });
 
-  it('reads a document without a track system (saved before there were any) as KATO N', () => {
+  it('reads a document without a layout system (saved before there were any) as Hex TRAK', () => {
     expect(readDoc({ name: '', tiles: [tile()] }).doc.systemId).toBe('kato-n');
   });
 
-  it('leaves nothing of a document for an unknown track system, saying why', () => {
+  it('leaves nothing of a document for an unknown layout system, saying why', () => {
     const { doc, dropped } = readDoc({ system: 'marklin-z', name: 'Z', tiles: [tile()] });
     expect(doc.tiles).toEqual([]);
-    expect(dropped).toEqual(['unknown track system "marklin-z"']);
+    expect(dropped).toEqual(['unknown layout system "marklin-z"']);
   });
 
   it('turns anything that is not a document into an empty one', () => {

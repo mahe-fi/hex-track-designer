@@ -160,7 +160,7 @@ test('climbs the straight of a straight + curve tile while its curve stays level
   await expect(table.locator('tbody tr').first()).toHaveText(/A1\s*Straight 248 mm\s*0 mm\s*60 mm/);
 });
 
-test('makes the way back down a U-turn a second ramp over the double track the first one starts on (Rokuhan Z)', async ({ page }) => {
+test('makes the way back down a U-turn a second ramp over the double track the first one starts on (Z Hex Track 220)', async ({ page }) => {
   // The user's layout of 2026-11-01: ramp A climbs the lower lane to a level 1 U-turn; the upper lane comes back down.
   const t = (id: string, typeId: string, q: number, r: number, rotation: number, level: number) => ({ id, typeId, q, r, rotation, level });
   await openWithLayout(page, {
@@ -206,4 +206,75 @@ test('makes the way back down a U-turn a second ramp over the double track the f
   const panel = page.getByRole('complementary', { name: 'Parts list' });
   await expect(panel).toContainText('8 base tiles (scenery tiles) and 10 spacers');
   await expect(panel.getByRole('table', { name: /Ramp B/ })).toContainText('B1 (on A1)');
+});
+
+test('makes a ramp over a turnout + curve tile, climbing the curve and keeping the turnout level', async ({ page }) => {
+  // The user's layout of 2026-11-05: a level 0 double S-track, then a #4 turnout + curve tile whose curve climbs on
+  // through two R216 curves to a level 1 straight; the turnout stays on level 0.
+  const tile = (id: string, typeId: string, q: number, r: number, rotation: number, level = 0) => ({ id, typeId, q, r, rotation, level });
+  await openWithLayout(page, {
+    tiles: [
+      tile('west', 's-track-double-R', -2, -2, 0),
+      tile('x', 'turnout4-curve-L', -1, -2, 2),
+      tile('c1', 'curve-r216', 0, -3, 3),
+      tile('c2', 'curve-r216', 1, -3, 4),
+      tile('upper', 'straight', 1, -2, 1, 1),
+    ],
+  });
+  await page.getByRole('button', { name: 'Fit' }).click(); // the tiles lie north of the hex the view starts on
+  await clickHex(page, -1, -2);
+  await page.keyboard.down('Shift');
+  await clickHex(page, 0, -3);
+  await clickHex(page, 1, -3);
+  await page.keyboard.up('Shift');
+  const p = await hexOnScreen(page, 0, -3);
+  await page.mouse.click(p.x, p.y, { button: 'right' });
+  await page.getByRole('menuitem', { name: /^Make ramp/ }).click();
+
+  expect((await saved(page)).ramps).toEqual([{ id: expect.any(String), tileIds: ['x', 'c1', 'c2'] }]);
+  await expect(page.getByText('A 0 mm')).toBeVisible();
+  await expect(page.getByText('A 60 mm')).toBeVisible();
+  await page.screenshot({ path: 'test-results/ramp-turnout.png' });
+});
+
+test('makes a way back down over the double curve another ramp starts on, climbing its other lane (Hex TRAK)', async ({ page }) => {
+  // The user's layout of 2026-11-05: ramp A climbs the outer lane of the double curve at (−4,−1) east to level 1; ramp B
+  // comes back down from level 1 over three double straights and the double curve at (−4,0) to the inner lane of A's
+  // first tile, where it runs on into A's level lane.
+  const tile = (id: string, typeId: string, q: number, r: number, rotation: number, level = 0) => ({ id, typeId, q, r, rotation, level });
+  await openWithLayout(page, {
+    tiles: [
+      tile('d1', 'curve-double', -4, 0, 1),
+      tile('a1', 'curve-double', -4, -1, 2),
+      tile('a2', 'curve-double', -3, -2, 3),
+      tile('a3', 's-track-double-R', -2, -2, 0),
+      tile('a4', 'turnout4-curve-L', -1, -2, 2),
+      tile('a5', 'curve-r216', 0, -3, 3),
+      tile('a6', 'curve-r216', 1, -3, 4),
+      tile('top', 'straight', 1, -2, 1, 1),
+      tile('top2', 'curve-r216', 1, -1, 5, 1),
+      tile('top3', 'curve-r216', 0, 0, 0, 1),
+      tile('d2', 'straight-double', -3, 0, 3),
+      tile('d3', 'straight-double', -2, 0, 3),
+      tile('d4', 'straight-double', -1, 0, 3),
+      tile('low', 'straight-offset', 0, 0, 3),
+    ],
+    ramps: [{ id: 'a', tileIds: ['a1', 'a2', 'a3', 'a4', 'a5', 'a6'] }],
+  });
+  await page.getByRole('button', { name: 'Fit' }).click();
+  await clickHex(page, -4, -1);
+  await page.keyboard.down('Shift');
+  for (const [q, r] of [[-4, 0], [-3, 0], [-2, 0], [-1, 0]]) await clickHex(page, q, r);
+  await page.keyboard.up('Shift');
+  const p = await hexOnScreen(page, -2, 0);
+  await page.mouse.click(p.x, p.y, { button: 'right' });
+  await page.getByRole('menuitem', { name: /^Make ramp/ }).click();
+
+  expect((await saved(page)).ramps).toEqual([
+    { id: 'a', tileIds: ['a1', 'a2', 'a3', 'a4', 'a5', 'a6'] },
+    { id: expect.any(String), tileIds: ['a1', 'd1', 'd2', 'd3', 'd4'] },
+  ]);
+  await expect(page.getByText('B 0 mm')).toBeVisible();
+  await expect(page.getByText('B 60 mm')).toBeVisible();
+  await page.screenshot({ path: 'test-results/ramp-back-down.png' });
 });

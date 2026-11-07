@@ -1,5 +1,5 @@
 /**
- * The documentation pages of the site (milestones 6.6 and 6.7), built with VitePress into dist, the site's front page;
+ * The documentation pages of the site (docs/site.md), built with VitePress into dist, the site's front page;
  * the app goes in dist/app. `pnpm build:site` builds both for GitHub Pages (the pages first, as VitePress empties dist);
  * `pnpm docs:dev` serves the pages alone while writing them.
  *
@@ -14,12 +14,12 @@ import { thirdPartyNotices } from '../../scripts/thirdPartyNotices';
 // that Vite's newer config loader warns about. They load fine; keep the warnings out of the build's output.
 process.env.VITE_CONFIG_NATIVE_IGNORE_WARNING ??= 'true';
 
-/** The site's path, as for the app (vite.config.ts): /hex-trak-designer/ on GitHub Pages, / otherwise. */
+/** The site's path, as for the app (vite.config.ts): /hex-track-designer/ on GitHub Pages, / otherwise. */
 const siteBase = process.env.SITE_BASE ?? '/';
 
 export default defineConfig({
-  title: 'HEX TRAK Designer',
-  description: 'Plan HEX TRAK model railway layouts, and build the tiles: track systems, parts and printed pieces.',
+  title: 'Hex Track Designer',
+  description: 'Plan model railway layouts of hexagonal track tiles (Hex TRAK in N scale, Z Hex Track in Z scale), and build the tiles: hex systems, track, parts and printed pieces.',
   lang: 'en',
   base: siteBase,
   outDir: '../dist',
@@ -41,10 +41,10 @@ export default defineConfig({
     // The app is outside VitePress: _self makes it a full page load rather than a route inside the pages.
     nav: [{ text: 'Open the designer', link: '/app/', target: '_self' }],
     sidebar: [
-      { text: 'What HEX TRAK is', link: '/hex-trak' },
-      { text: 'KATO N', link: '/kato-n' },
-      { text: 'Rokuhan Z', link: '/rokuhan-z' },
-      { text: 'Rokuhan Z (L)', link: '/rokuhan-z-l' },
+      { text: 'What Hex Track is', link: '/hex-track' },
+      { text: 'Hex TRAK', link: '/hex-trak' },
+      { text: 'Z Hex Track 220', link: '/z-hex-track-220' },
+      { text: 'Z Hex Track 275', link: '/z-hex-track-275' },
       { text: 'Building the tiles', link: '/building' },
       { text: 'Using the designer', link: '/designer' },
       { text: 'Test fit', link: '/test-fit' },
@@ -52,11 +52,11 @@ export default defineConfig({
       { text: 'Reporting a problem', link: '/report' },
     ],
     outline: [2, 3],
-    socialLinks: [{ icon: 'github', link: 'https://github.com/mahe-fi/hex-trak-designer' }],
+    socialLinks: [{ icon: 'github', link: 'https://github.com/mahe-fi/hex-track-designer' }],
     footer: {
       message:
         `Code under the MIT licence, printable models under CC BY-NC-SA 4.0. <a href="${siteBase}third-party-notices.txt" target="_self">Third-party notices</a>`,
-      copyright: '© 2026 Markus Heikkilä. HEX TRAK, KATO, Unitrack, Rokuhan and Märklin are their owners\' names; this project is not affiliated with any of them.',
+      copyright: '© 2026 Markus Heikkilä. Hex TRAK, KATO, Unitrack, Rokuhan and Märklin are their owners\' names; this project is not affiliated with any of them.',
     },
   },
 });

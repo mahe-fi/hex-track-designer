@@ -1,7 +1,7 @@
 import { useRef } from 'react';
 
 /** Where the source code is published. */
-const REPOSITORY = 'https://github.com/mahe-fi/hex-trak-designer';
+const REPOSITORY = 'https://github.com/mahe-fi/hex-track-designer';
 
 /**
  * The documentation pages: the site's front page, one folder up from the app on the published site (built by
@@ -22,15 +22,15 @@ function OutLink({ href, children }: { href: string; children: React.ReactNode }
 }
 
 /**
- * The About button and its dialog: what the app is, credit to HEX TRAK's creators, the trademark disclaimer, privacy,
- * and the licences with a link to the third-party notices (milestone 6.3). The credit's wording waits for HEX TRAK's
- * creators' answer (publication.md, 6.1).
+ * The About button and its dialog: what the app is, credit to Hex TRAK's creators, the trademark disclaimer, privacy,
+ * and the licences with a link to the third-party notices (docs/design.md §8). The credit's wording is a first one, until
+ * Hex TRAK's creators answer (issue #25).
  */
 export function About() {
   const dialog = useRef<HTMLDialogElement>(null);
   return (
     <>
-      <button className="about-button" onClick={() => dialog.current?.showModal()} title="About HEX TRAK Designer" aria-label="About">
+      <button className="about-button" onClick={() => dialog.current?.showModal()} title="About Hex Track Designer" aria-label="About">
         ?
       </button>
       <dialog
@@ -41,20 +41,21 @@ export function About() {
         onClick={(e) => e.target === dialog.current && dialog.current.close()}
       >
         <div className="about-content">
-          <h2 id="about-title">HEX TRAK Designer</h2>
-          <p>A free, open-source planner for HEX TRAK layouts: place the hexagonal tiles, build levels and ramps, and get the list of track pieces and printed parts to buy or make.</p>
+          <h2 id="about-title">Hex Track Designer</h2>
+          <p>A free, open-source planner for model railway layouts of hexagonal track tiles, in Hex TRAK (N scale) and Z Hex Track (Z scale): place the tiles, build levels and ramps, and get the list of track pieces and printed parts to buy or make.</p>
           <p>
-            <a href={DOCS}>Documentation</a>: the track systems, building the tiles and using the designer.{' '}
+            <a href={DOCS}>Documentation</a>: the hex systems, building the tiles and using the designer.{' '}
             <a href={`${DOCS}report.html`}>Report a problem</a>, with the exported layout attached.
           </p>
           <p>
-            HEX TRAK was originated by Justin (TableTopRailroad) and developed with{' '}
+            Hex Track Designer is inspired by and expands the original Hex TRAK, which was originated by Justin
+            (TableTopRailroad) and developed with{' '}
             <OutLink href="https://traintrax.co.uk/hex-trak">Train Trax UK</OutLink>. The tiles and their geometry follow
             Terry Moore's <OutLink href="https://ntrak.org/Mini-Modules#hex">Hex-TRAK Introduction</OutLink>, published by
             NTRAK.
           </p>
           <p>
-            HEX TRAK, KATO, Unitrack, Rokuhan and Märklin are their owners' names. This project is not affiliated with any of
+            Hex TRAK, KATO, Unitrack, Rokuhan and Märklin are their owners' names. This project is not affiliated with any of
             them; piece sizes come from their published catalogs.
           </p>
           <p>

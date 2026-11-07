@@ -15,7 +15,7 @@ import {
   routesFrom,
 } from './search';
 
-// Reference figures for option B, from docs/rokuhan-z-scale.md §4 and the Rokuhan lineup, not from the code:
+// Reference figures for option B, from docs/z-hex-track.md §4 and the Rokuhan lineup, not from the code:
 // a 220 mm hex, lanes 25 mm apart, five lanes.
 const GRID = { acrossFlats: 220, laneSpacing: 25, maxOffset: 2, snapTolerance: 1 };
 const fromWest = (offset: number) => ({ ...portPose(GRID, { edge: 3, offset }), heading: 0 });
@@ -188,7 +188,7 @@ describe('three lanes, Rokuhan Z, option B', () => {
   });
 });
 
-// Reference figures for option A, from docs/rokuhan-z-scale.md §3: a 275 mm hex (apothem 137.5 mm), stock track only.
+// Reference figures for option A, from docs/z-hex-track.md §3: a 275 mm hex (apothem 137.5 mm), stock track only.
 const GRID_A = { acrossFlats: 275, laneSpacing: 25, maxOffset: 2, snapTolerance: 1 };
 const fromWestA = (offset: number) => ({ ...portPose(GRID_A, { edge: 3, offset }), heading: 0 });
 

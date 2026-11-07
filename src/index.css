@@ -1,5 +1,5 @@
 :root {
-  /* Drafting sheet palette (docs/palette.md, chosen 2026-11-01): near-white tiles on a cool grey ground, slate track. */
+  /* Drafting sheet palette (docs/palette.md): near-white tiles on a cool grey ground, slate track. */
   color-scheme: light dark;
   --bg: #dfe4e8;
   --panel: #f7f8f9;
@@ -931,7 +931,7 @@ body {
 .track-bed {
   fill: none;
   stroke: var(--bed);
-  /* Set from the track system (TrackSystem.look) on the app root. */
+  /* Set from the layout's system (LayoutSystem.look) on the app root. */
   stroke-width: var(--bed-width);
 }
 

@@ -1,5 +1,5 @@
 /**
- * Milestone 1.4, step 1: find every way KATO pieces can join two ports of a hex.
+ * The KATO search, step 1: find every way KATO pieces can join two ports of a hex.
  *
  * A route is: straight run, then up to `maxArcs` arcs (consecutive pieces of one radius and direction merged into one
  * arc) with straight gaps between them, then a closing straight run. For a given start pose and middle part, the two
@@ -21,7 +21,7 @@ import { nearestRun, nearRuns, runTable, type RunOption } from '../shared/runs';
 export const SAMPLE_STEP = 4;
 
 export interface Rules {
-  /** Pieces left out, e.g. R183-45 in phase 1. */
+  /** Pieces left out, e.g. R183-45. */
   excluded: string[];
   /** Max distance (mm) between a route's end and the port. */
   tolerance: number;

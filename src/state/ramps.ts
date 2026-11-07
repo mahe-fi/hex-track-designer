@@ -1,9 +1,9 @@
-import { tilePorts, tileTracks, tileType, type TileTrack } from '../catalog/tiles';
+import { tileJunctions, tilePorts, tileTracks, tileType, type TileTrack } from '../catalog/tiles';
 import { EDGES, hexKey, neighbor, type Edge } from '../geometry/hex';
 import type { Point } from '../geometry/pose';
 import { matingPort, portKey, type Port } from '../geometry/ports';
 import { newTileId, overlappingIds, type PlacedTile } from './layout';
-import type { TrackSystem } from '../systems/types';
+import type { LayoutSystem } from '../systems/types';
 
 // Ramps join track on one level to track on another over a chain of tiles (docs/multi-level.md §2). A ramp is stored as
 // its tile ids in chain order and has no direction of its own: which end is low comes from the tiles its track runs
@@ -28,10 +28,10 @@ export interface RampLayout {
 export const HEIGHT_TOLERANCE = 0.5;
 
 /**
- * How much a curve of `radius` mm pulls, as extra grade (a fraction): the system's curve drag ÷ radius (for KATO N,
+ * How much a curve of `radius` mm pulls, as extra grade (a fraction): the system's curve drag ÷ radius (for Hex TRAK,
  * 4.445 ÷ R, an N scale modellers' rule of thumb: R249 adds 1.8%, R216 2.1%). Straight track (Infinity): nothing.
  */
-export function curveDrag(system: TrackSystem, radius: number): number {
+export function curveDrag(system: LayoutSystem, radius: number): number {
   return Number.isFinite(radius) ? system.sizes.curveDrag / radius : 0;
 }
 
@@ -74,7 +74,7 @@ export interface RampTile {
   /** For a tile that an earlier ramp lists too: its number there (e.g. "A1"), where its base tile is counted. */
   sharedWith?: string;
   /**
-   * Height of the ends of the level tracks, by port key (see portKey); climbing track ends go by entry and exit. Tracks
+   * Height of the ends of the level tracks and junctions, by port key (see portKey); climbing track ends go by entry and exit. Tracks
    * that climb in another ramp sharing the tile aren't here.
    */
   levelPorts: ReadonlyMap<string, number>;
@@ -99,7 +99,7 @@ export interface RampState {
   ramp: Ramp;
   /** A, B, C… in the order the ramps were made. */
   letter: string;
-  /** Why the ramp doesn't work (see chainRuns and rampShape), or null when it does. */
+  /** Why the ramp doesn't work (see chainRuns and rampShapes), or null when it does. */
   problem: string | null;
   /** The ramp's grade along its track, the same on every tile (0 for a broken ramp). */
   grade: number;
@@ -112,7 +112,7 @@ export function rampLetter(index: number): string {
   return index < 26 ? String.fromCharCode(65 + index) : String(index + 1);
 }
 
-const tileName = (system: TrackSystem, tiles: PlacedTile[], i: number) => `tile ${i + 1} (${tileType(system, tiles[i].typeId).name})`;
+const tileName = (system: LayoutSystem, tiles: PlacedTile[], i: number) => `tile ${i + 1} (${tileType(system, tiles[i].typeId).name})`;
 
 const sameHex = (a: PlacedTile, b: PlacedTile) => a.q === b.q && a.r === b.r;
 
@@ -138,17 +138,19 @@ export type Run = RunPart[];
 /** A chain's tracks per tile and the runs they form. */
 export interface ChainRuns {
   tracks: TileTrack[][];
+  /** Per tile, the ends of its junctions (turnouts, crossovers, wyes), which stay level (see rampShapes). */
+  junctionEnds: Port[][];
   runs: Run[];
 }
 
 /**
  * Check tiles in chain order (§2.2) and follow their track from tile to tile: no two tiles on the same hex; each sharing
- * an edge with the next; no junctions; some track on every tile. Tracks that meet across the edge between two chain
- * tiles belong to one run. Which runs climb is decided by where they lead (see rampShape). The tiles' levels don't
+ * an edge with the next; some plain track on every tile. Junctions don't take part in runs: they can't climb. Tracks that meet across the edge between two chain
+ * tiles belong to one run. Which runs climb is decided by where they lead (see rampShapes). The tiles' levels don't
  * matter. Other tiles may border the chain anywhere, including other tiles of the chain where no track runs between
  * them (a ramp curling round a hex). Returns the runs, or the first problem found, worded for the user.
  */
-export function chainRuns(system: TrackSystem, tiles: PlacedTile[]): ChainRuns | { problem: string } {
+export function chainRuns(system: LayoutSystem, tiles: PlacedTile[]): ChainRuns | { problem: string } {
   const n = tiles.length;
   if (n === 0) return { problem: 'Select the tiles of the ramp first.' };
 
@@ -165,12 +167,21 @@ export function chainRuns(system: TrackSystem, tiles: PlacedTile[]): ChainRuns |
   }
 
   const tracks: TileTrack[][] = [];
+  const junctionEnds: Port[][] = [];
   for (let i = 0; i < n; i++) {
     const t = tiles[i];
     const found = tileTracks(system, tileType(system, t.typeId), t.rotation);
-    if (!found) return { problem: `${tileName(system, tiles, i)} has a turnout, crossover or wye; ramps can't.` };
-    if (found.length === 0) return { problem: `${tileName(system, tiles, i)} has no track.` };
+    const junctions = tileJunctions(system, tileType(system, t.typeId), t.rotation);
+    if (found.length === 0) {
+      return {
+        problem:
+          junctions.length > 0
+            ? `${tileName(system, tiles, i)} has only a turnout, crossover or wye, and those can't climb.`
+            : `${tileName(system, tiles, i)} has no track.`,
+      };
+    }
     tracks.push(found);
+    junctionEnds.push(junctions.flat());
   }
 
   // The track of tile i + 1 that continues track k of tile i across their shared edge, and the end it comes in by.
@@ -213,7 +224,7 @@ export function chainRuns(system: TrackSystem, tiles: PlacedTile[]): ChainRuns |
       runs.push(run);
     }
   }
-  return { tracks, runs };
+  return { tracks, junctionEnds, runs };
 }
 
 /** How the track runs through one tile of a ramp, low end first. */
@@ -226,6 +237,8 @@ export interface RampTileShape {
   rising: boolean[];
   /** Per track: the level a level track lies on; null for a climbing one. */
   levels: (number | null)[];
+  /** The ends of the tile's junctions, which lie on the ramp's low level. */
+  junctionEnds: Port[];
 }
 
 /** A chain that works as a ramp: which end is low, the levels it joins, and each tile's shape in chain order. */
@@ -237,90 +250,189 @@ export interface RampShape {
   tiles: RampTileShape[];
 }
 
+/** One plain track of a ramp tile, as "tile id:track index". */
+const trackKey = (tileId: string, track: number) => `${tileId}:${track}`;
+
+/** Where a track end leads: the ramp tiles' tracks it runs on through, in order, and the levels of the track it ends on. */
+interface Reach {
+  tracks: string[];
+  levels: Set<number>;
+}
+
 /**
- * Which of a chain's tracks climb, and where (§2.1, §2.2). A run climbs when its two ends run into tiles on different
- * levels (tiles the track lines up with, not ramp tiles or tiles lying on top of others; `skip` holds the chain and
- * other ramps). Every climbing run must go through the whole chain, all of them the same way between the same edges.
- * Every other run is level track, on the level its ends meet, or the ramp's low level when they meet none. There must
- * be at least one climbing run. Returns the shape, or why the chain isn't a ramp.
+ * Functions finding where a track end (`end` of tile `t`) leads. `follow` follows the track through ramp tiles, which
+ * have no level of their own, to where it ends: a tile that isn't a ramp tile (its level), a junction on a ramp tile
+ * (which lies on the tile's level, the ramp's low level), or nothing; `seen` holds tracks already followed. `meets`
+ * gives the levels of the tiles beyond the end that aren't ramp tiles. Tiles lying on top of others don't count.
  */
-export function rampShape(
-  system: TrackSystem,
-  layout: RampLayout,
-  tiles: PlacedTile[],
-  chain: ChainRuns,
-  skip: ReadonlySet<string>,
-): RampShape | { problem: string } {
-  const n = tiles.length;
+function trackFollower(system: LayoutSystem, layout: RampLayout, rampIds: ReadonlySet<string>) {
   const over = overlappingIds(layout.tiles);
-  // The levels of the tiles this track end runs into: their track continues it exactly.
-  const levelsAt = (t: PlacedTile, end: Port) => {
-    const wanted = portKey(matingPort(end));
-    return new Set(
-      layout.tiles
-        .filter((o) => !skip.has(o.id) && !over.has(o.id) && hexKey(o) === hexKey(neighbor(t, end.edge)))
-        .filter((o) => tilePorts(system, tileType(system, o.typeId), o.rotation).some((p) => portKey(p) === wanted))
-        .map((o) => o.level),
-    );
+  const byHex = new Map<string, PlacedTile[]>();
+  for (const t of layout.tiles) if (!over.has(t.id)) byHex.set(hexKey(t), [...(byHex.get(hexKey(t)) ?? []), t]);
+  const portKeys = new Map<string, Set<string>>();
+  const portsOf = (t: PlacedTile) => {
+    if (!portKeys.has(t.id)) portKeys.set(t.id, new Set(tilePorts(system, tileType(system, t.typeId), t.rotation).map(portKey)));
+    return portKeys.get(t.id)!;
   };
-  const full = (run: Run) => run.length === n;
-  const ends = chain.runs.map((run) => {
-    const [first, last] = [run[0], run[run.length - 1]];
-    const start = levelsAt(tiles[first.tile], first.from);
-    const end = levelsAt(tiles[last.tile], last.to);
-    const pairs = [...start].flatMap((a) => [...end].filter((b) => b !== a).map((b) => [a, b] as const));
-    return { start, end, pairs };
-  });
-
-  const rising = chain.runs.flatMap((_, r) => (ends[r].pairs.length > 0 ? [r] : []));
-  if (rising.length === 0) return { problem: noClimb(system, tiles, chain, ends) };
-  for (const r of rising) {
-    if (ends[r].pairs.length > 1) return { problem: 'Each end meets track on both levels, so it isn\'t clear which end is low.' };
-    if (!full(chain.runs[r])) {
-      const tile = chain.runs[r][0].tile;
-      return { problem: `Track on ${tileName(system, tiles, tile)} joins both levels but doesn't run through the whole ramp.` };
+  const beyond = (t: PlacedTile, end: Port) =>
+    (byHex.get(hexKey(neighbor(t, end.edge))) ?? []).filter((o) => portsOf(o).has(portKey(matingPort(end))));
+  const meets = (t: PlacedTile, end: Port) => new Set(beyond(t, end).filter((o) => !rampIds.has(o.id)).map((o) => o.level));
+  const follow = (t: PlacedTile, end: Port, seen: Set<string>): Reach => {
+    const wanted = portKey(matingPort(end));
+    const there = beyond(t, end);
+    const ramp = there.find((o) => rampIds.has(o.id));
+    if (!ramp) return { tracks: [], levels: new Set(there.map((o) => o.level)) };
+    const type = tileType(system, ramp.typeId);
+    if (tileJunctions(system, type, ramp.rotation).some((ends) => ends.some((p) => portKey(p) === wanted))) {
+      return { tracks: [], levels: new Set([ramp.level]) };
     }
-  }
-  const [a, b] = ends[rising[0]].pairs[0];
-  if (rising.some((r) => ends[r].pairs[0][0] !== a || ends[r].pairs[0][1] !== b)) {
-    return { problem: "The ramp's tracks climb different ways." };
-  }
-  const lowFirst = a < b;
-  const [lowLevel, highLevel] = [Math.min(a, b), Math.max(a, b)];
+    const tracks = tileTracks(system, type, ramp.rotation);
+    const k = tracks.findIndex((tr) => tr.ends.some((p) => portKey(p) === wanted));
+    const key = trackKey(ramp.id, k);
+    if (k < 0 || seen.has(key)) return { tracks: [], levels: new Set() };
+    seen.add(key);
+    const [a, b] = tracks[k].ends;
+    const rest = follow(ramp, portKey(a) === wanted ? b : a, seen);
+    return { tracks: [key, ...rest.tracks], levels: rest.levels };
+  };
+  return { follow, meets };
+}
 
-  const shapes: RampTileShape[] = [];
-  for (let i = 0; i < n; i++) {
-    const parts = rising.map((r) => chain.runs[r][i]);
-    const [entry, exit] = [parts[0].from.edge, parts[0].to.edge];
-    if (parts.some((p) => p.from.edge !== entry || p.to.edge !== exit)) {
-      return { problem: `The climbing tracks on ${tileName(system, tiles, i)} run between different edges.` };
+/** A ramp's chain, checked (see chainRuns), with its tiles in chain order. */
+type CheckedChain = { tiles: PlacedTile[]; chain: ChainRuns } | { problem: string };
+
+/**
+ * Which of each ramp's tracks climb, and where (§2.1, §2.2). Track is followed from tile to tile, through the tiles of
+ * any ramp, to where it ends on a tile that isn't a ramp tile (tiles lying on top of others don't count). A track whose
+ * two ends meet different levels climbs in one ramp only: the first, in ramp order, that it runs through from end to end
+ * (all its tiles). Every climbing track of a ramp must go through the whole chain, all of them the same way between the
+ * same edges. Every other track is level: on the level its end meets on its side of the climb, when it climbs in
+ * another ramp; else on the level its ends meet, or the ramp's low level when they meet none. Junctions stay level too,
+ * on the low level only: there is no spacer to raise them. A ramp needs at least one climbing track. Returns each
+ * ramp's shape, or why it isn't a ramp.
+ */
+function rampShapes(system: LayoutSystem, layout: RampLayout, chains: CheckedChain[]): (RampShape | { problem: string })[] {
+  const rampIds = new Set(layout.ramps.flatMap((r) => r.tileIds));
+  const { follow, meets } = trackFollower(system, layout, rampIds);
+  // Every run of every chain with the whole line of track it lies on: the tracks in order, and the levels at each end.
+  const lines = chains.map((c) =>
+    'problem' in c
+      ? []
+      : c.chain.runs.map((run) => {
+          const own = run.map((p) => trackKey(c.tiles[p.tile].id, p.track));
+          const [first, last] = [run[0], run[run.length - 1]];
+          const before = follow(c.tiles[first.tile], first.from, new Set(own));
+          const after = follow(c.tiles[last.tile], last.to, new Set([...own, ...before.tracks]));
+          const tracks = [...[...before.tracks].reverse(), ...own, ...after.tracks];
+          const pairs = [...before.levels].flatMap((a) => [...after.levels].filter((b) => b !== a).map((b) => [a, b] as const));
+          return { own, tracks, start: before.levels, end: after.levels, pairs };
+        }),
+  );
+  // The runs that go through a whole chain, by ramp.
+  const fullRuns = chains.map((c, i) => ('problem' in c ? [] : lines[i].filter((_, r) => c.chain.runs[r].length === c.tiles.length)));
+  // The ramp a line climbs in, and its tracks there: the first ramp with a whole run on it.
+  const climberOf = (line: (typeof lines)[number][number]) => {
+    if (line.pairs.length === 0) return null;
+    const on = new Set(line.tracks);
+    for (const [q, runs] of fullRuns.entries()) {
+      const run = runs.find((l) => l.own.every((key) => on.has(key)));
+      if (run) return { ramp: q, tracks: new Set(run.own) };
     }
-    shapes.push({
-      entryEdge: lowFirst ? entry : exit,
-      exitEdge: lowFirst ? exit : entry,
-      tracks: chain.tracks[i],
-      rising: chain.tracks[i].map(() => false),
-      levels: chain.tracks[i].map(() => lowLevel),
+    return null;
+  };
+
+  return chains.map((c, i): RampShape | { problem: string } => {
+    if ('problem' in c) return c;
+    const { tiles, chain } = c;
+    const n = tiles.length;
+    const climbers = lines[i].map(climberOf);
+    const rising = chain.runs.flatMap((_, r) => (climbers[r]?.ramp === i && climbers[r]!.tracks.has(lines[i][r].own[0]) ? [r] : []));
+    for (const [r, line] of lines[i].entries()) {
+      if (line.pairs.length > 0 && !climbers[r]) {
+        const tile = chain.runs[r][0].tile;
+        return { problem: `Track on ${tileName(system, tiles, tile)} joins both levels but doesn't run through the whole ramp.` };
+      }
+    }
+    if (rising.length === 0) {
+      const r = lines[i].findIndex((_, r) => climbers[r] && chain.runs[r].length === n);
+      if (r >= 0) {
+        const { ramp, tracks } = climbers[r]!;
+        const j = chain.runs[r].find((p) => tracks.has(trackKey(tiles[p.tile].id, p.track)))?.tile ?? 0;
+        return { problem: `Track on ${tileName(system, tiles, j)} already climbs in ramp ${rampLetter(ramp)}.` };
+      }
+      return { problem: noClimb(system, tiles, chain, lines[i]) };
+    }
+    for (const r of rising) {
+      if (lines[i][r].pairs.length > 1) return { problem: 'Each end meets track on both levels, so it isn\'t clear which end is low.' };
+    }
+    const [a, b] = lines[i][rising[0]].pairs[0];
+    if (rising.some((r) => lines[i][r].pairs[0][0] !== a || lines[i][r].pairs[0][1] !== b)) {
+      return { problem: "The ramp's tracks climb different ways." };
+    }
+    const lowFirst = a < b;
+    const [lowLevel, highLevel] = [Math.min(a, b), Math.max(a, b)];
+
+    const shapes: RampTileShape[] = [];
+    for (let t = 0; t < n; t++) {
+      const parts = rising.map((r) => chain.runs[r][t]);
+      const [entry, exit] = [parts[0].from.edge, parts[0].to.edge];
+      if (parts.some((p) => p.from.edge !== entry || p.to.edge !== exit)) {
+        return { problem: `The climbing tracks on ${tileName(system, tiles, t)} run between different edges.` };
+      }
+      shapes.push({
+        entryEdge: lowFirst ? entry : exit,
+        exitEdge: lowFirst ? exit : entry,
+        tracks: chain.tracks[t],
+        rising: chain.tracks[t].map(() => false),
+        levels: chain.tracks[t].map(() => lowLevel),
+        junctionEnds: chain.junctionEnds[t],
+      });
+    }
+    chain.runs.forEach((run, r) => {
+      const line = lines[i][r];
+      const climber = climbers[r];
+      const climbs = rising.includes(r);
+      // Where the line climbs in another ramp, track before the climb is on the start's level, track after on the end's.
+      const at = climber ? line.tracks.map((key) => climber.tracks.has(key)) : [];
+      const [lo, hi] = [at.indexOf(true), at.lastIndexOf(true)];
+      const met = [...new Set([...line.start, ...line.end])];
+      for (const part of run) {
+        const x = line.tracks.indexOf(trackKey(tiles[part.tile].id, part.track));
+        const side = !climber ? met : x < lo ? [...line.start] : x > hi ? [...line.end] : null;
+        shapes[part.tile].rising[part.track] = climbs;
+        // Null for track that climbs, here or in another ramp.
+        shapes[part.tile].levels[part.track] = climbs || !side ? null : side.length === 1 ? side[0] : lowLevel;
+      }
     });
-  }
-  chain.runs.forEach((run, r) => {
-    const climbs = rising.includes(r);
-    const met = [...new Set([...ends[r].start, ...ends[r].end])];
-    for (const part of run) {
-      shapes[part.tile].rising[part.track] = climbs;
-      shapes[part.tile].levels[part.track] = climbs ? null : met.length === 1 ? met[0] : lowLevel;
+    const below = shapes.findIndex((sh) => sh.levels.some((l) => l !== null && l < lowLevel));
+    if (below >= 0) return { problem: `Level track on ${tileName(system, tiles, below)} would lie below the ramp's base.` };
+    const offBase = chain.junctionEnds.findIndex((ends, t) =>
+      ends.some((p) => [...meets(tiles[t], p)].some((l) => l !== lowLevel)),
+    );
+    if (offBase >= 0) {
+      return { problem: `The junction on ${tileName(system, tiles, offBase)} meets track on another level; on a ramp tile it must stay on the ramp's low level.` };
     }
+    return { lowFirst, lowLevel, highLevel, tiles: shapes };
   });
-  const below = shapes.findIndex((sh) => sh.levels.some((l) => l !== null && l < lowLevel));
-  if (below >= 0) return { problem: `Level track on ${tileName(system, tiles, below)} would lie below the ramp's base.` };
-  return { lowFirst, lowLevel, highLevel, tiles: shapes };
+}
+
+/** Each ramp's tiles in chain order and its runs (see chainRuns), or why they don't form a chain. */
+function checkedChains(system: LayoutSystem, layout: RampLayout): CheckedChain[] {
+  const byId = new Map(layout.tiles.map((t) => [t.id, t]));
+  return layout.ramps.map((ramp) => {
+    const found = ramp.tileIds.map((id) => byId.get(id));
+    if (found.some((t) => !t)) return { problem: 'A tile of the ramp was deleted.' };
+    const tiles = found as PlacedTile[];
+    const chain = chainRuns(system, tiles);
+    return 'problem' in chain ? chain : { tiles, chain };
+  });
 }
 
 const RAMP_RULE = 'A ramp joins track on one level to track on another.';
 
 /** Why no track of a chain climbs, worded as for a single run of track (the common case). */
 function noClimb(
-  system: TrackSystem,
+  system: LayoutSystem,
   tiles: PlacedTile[],
   chain: ChainRuns,
   ends: { start: Set<number>; end: Set<number> }[],
@@ -353,13 +465,13 @@ function noClimb(
 }
 
 /** True when track on `a` leaving through edge `e` lines up with track on `b`, whatever their levels. */
-function tracksMeet(system: TrackSystem, a: PlacedTile, e: Edge, b: PlacedTile): boolean {
+function tracksMeet(system: LayoutSystem, a: PlacedTile, e: Edge, b: PlacedTile): boolean {
   const into = new Set(tilePorts(system, tileType(system, b.typeId), b.rotation).map(portKey));
   return tilePorts(system, tileType(system, a.typeId), a.rotation).some((p) => p.edge === e && into.has(portKey(matingPort(p))));
 }
 
 /** True when track runs from `a` into `b`: neighbours, on any levels, with track meeting at the edge between them. */
-function trackJoins(system: TrackSystem, a: PlacedTile, b: PlacedTile): boolean {
+function trackJoins(system: LayoutSystem, a: PlacedTile, b: PlacedTile): boolean {
   const e = edgeTowards(a, b);
   return e !== null && tracksMeet(system, a, e, b);
 }
@@ -370,7 +482,7 @@ function trackJoins(system: TrackSystem, a: PlacedTile, b: PlacedTile): boolean 
  * them, don't count, so a chain may curl round a hex. Null when the tiles don't form such a chain, or the track closes
  * into a loop.
  */
-export function chainOrder(system: TrackSystem, tiles: PlacedTile[]): PlacedTile[] | null {
+export function chainOrder(system: LayoutSystem, tiles: PlacedTile[]): PlacedTile[] | null {
   if (tiles.length <= 1) return [...tiles];
   const neighbours = tiles.map((a) => tiles.filter((b) => b !== a && trackJoins(system, a, b)));
   if (neighbours.some((ns) => ns.length > 2)) return null;
@@ -410,12 +522,12 @@ export function rampOf(layout: RampLayout, tileId: string): Ramp | undefined {
 
 /**
  * Make the selected tiles a ramp (§2.1). They must form one continuous run of track (see chainOrder and chainRuns), and
- * some track must run into a tile on one level at one end and on another level at the other (see rampShape). Tiles may
+ * some track must run into a tile on one level at one end and on another level at the other (see rampShapes). Tiles may
  * belong to other ramps too, as where two ramps leave the same double track (§2.2), as long as no track climbs in
  * two ramps and no other ramp breaks. The tiles move to the lower of the two levels, so a ramp sits on one level whichever its tiles
  * were placed on; its heights come from its ends. Returns the new layout, or the problem.
  */
-export function makeRamp<L extends RampLayout>(system: TrackSystem, layout: L, selectedIds: string[]): { layout: L } | { problem: string } {
+export function makeRamp<L extends RampLayout>(system: LayoutSystem, layout: L, selectedIds: string[]): { layout: L } | { problem: string } {
   const selected = layout.tiles.filter((t) => selectedIds.includes(t.id));
   const order = chainOrder(system, selected);
   if (!order || order.length !== selected.length) {
@@ -424,14 +536,14 @@ export function makeRamp<L extends RampLayout>(system: TrackSystem, layout: L, s
   if (layout.ramps.some((r) => r.tileIds.length === order.length && r.tileIds.every((id) => selectedIds.includes(id)))) {
     return { problem: 'These tiles are a ramp already.' };
   }
-  const checked = chainRuns(system, order);
-  if ('problem' in checked) return checked;
-  const skip = new Set([...selectedIds, ...layout.ramps.flatMap((r) => r.tileIds)]);
-  const ends = rampShape(system, layout, order, checked, skip);
+  // Its shape alongside the other ramps, whose tiles its track may run on through.
+  const id = newRampId();
+  const trial = { ...layout, ramps: [...layout.ramps, { id, tileIds: order.map((t) => t.id) }] };
+  const ends = rampShapes(system, trial, checkedChains(system, trial))[layout.ramps.length];
   if ('problem' in ends) return ends;
   const ids = (ends.lowFirst ? order : [...order].reverse()).map((t) => t.id);
   const tiles = layout.tiles.map((t) => (selectedIds.includes(t.id) ? { ...t, level: ends.lowLevel } : t));
-  const made = { ...layout, tiles, ramps: [...layout.ramps, { id: newRampId(), tileIds: ids }] };
+  const made = { ...layout, tiles, ramps: [...layout.ramps, { id, tileIds: ids }] };
   // With the other ramps: its climbing tracks mustn't climb in one of them already, nor may it break one.
   const before = rampStates(system, layout);
   const after = rampStates(system, made);
@@ -472,24 +584,18 @@ function handOf(path: readonly Point[]): 'left' | 'right' | null {
 
 /**
  * Every ramp as it stands: its tiles' edges, heights, spacers and grades, or why it doesn't work (§2.3, §2.5).
- * Which tracks climb, and which end is low, is found from where the track leads (see rampShape). The ramp rises from its low level to its high level
+ * Which tracks climb, and which end is low, is found from where the track leads (see rampShapes). The ramp rises from its low level to its high level
  * at an even grade along the track: each tile rises in proportion to its track length (the mean of its climbing tracks,
  * which share its edge heights), so a longer curve climbs more than a straight. Each track's own grade is the tile's rise
  * over its length, and its effective grade adds its curve drag.
  */
-export function rampStates(system: TrackSystem, layout: RampLayout): RampState[] {
-  const byId = new Map(layout.tiles.map((t) => [t.id, t]));
+export function rampStates(system: LayoutSystem, layout: RampLayout): RampState[] {
   const limit = layout.gradeLimit / 100;
-  const rampIds = new Set(layout.ramps.flatMap((r) => r.tileIds));
-  // First each ramp's shape on its own, then the climbing tracks claimed in ramp order: a track climbs in one ramp only.
-  const shapes = layout.ramps.map((ramp): { tiles: PlacedTile[]; shape: RampShape } | { problem: string } => {
-    const found = ramp.tileIds.map((id) => byId.get(id));
-    if (found.some((t) => !t)) return { problem: 'A tile of the ramp was deleted.' };
-    const tiles = found as PlacedTile[];
-    const checked = chainRuns(system, tiles);
-    if ('problem' in checked) return checked;
-    const shape = rampShape(system, layout, tiles, checked, rampIds);
-    return 'problem' in shape ? shape : { tiles, shape };
+  // Every ramp's shape, then the climbing tracks claimed in ramp order: a track climbs in one ramp only.
+  const chains = checkedChains(system, layout);
+  const shapes = rampShapes(system, layout, chains).map((shape, i): { tiles: PlacedTile[]; shape: RampShape } | { problem: string } => {
+    const c = chains[i];
+    return 'problem' in shape ? shape : { tiles: (c as { tiles: PlacedTile[] }).tiles, shape };
   });
   const climbs = new Map<string, string>(); // "tile id:track index" of climbing tracks → the ramp's letter
   const claim = (tiles: PlacedTile[], shape: RampShape) =>
@@ -557,6 +663,7 @@ export function rampStates(system: TrackSystem, layout: RampLayout): RampState[]
             },
           ];
         });
+        for (const p of c.junctionEnds) levelPorts.set(portKey(p), base);
         const grades = climbing(c).map((tr) => rise / tr.length);
         const effectiveGrade = Math.max(...climbing(c).map((tr) => rise / tr.length + curveDrag(system, tr.minRadius)));
         return {
@@ -617,13 +724,13 @@ export interface TileHeights {
  * The heights of every working ramp tile's track ends, by tile id, for the connection check: climbing tracks at the
  * height of their ramp at each end, level tracks at their level. A tile in two ramps gets each ramp's climbing track.
  */
-export function rampHeights(system: TrackSystem, layout: RampLayout, states: readonly RampState[]): Map<string, TileHeights> {
+export function rampHeights(system: LayoutSystem, layout: RampLayout, states: readonly RampState[]): Map<string, TileHeights> {
   const byId = new Map(layout.tiles.map((t) => [t.id, t]));
   const result = new Map<string, { ports: Map<string, number>; rough: number }>();
   for (const rt of states.flatMap((s) => s.tiles)) {
     const t = byId.get(rt.tileId)!;
     const entry = result.get(rt.tileId) ?? { ports: new Map<string, number>(), rough: (rt.entryHeight + rt.exitHeight) / 2 };
-    const tracks = tileTracks(system, tileType(system, t.typeId), t.rotation) ?? [];
+    const tracks = tileTracks(system, tileType(system, t.typeId), t.rotation);
     tracks.forEach((tr, k) => {
       if (!rt.rising[k]) return;
       for (const p of tr.ends) entry.ports.set(portKey(p), p.edge === rt.entryEdge ? rt.entryHeight : rt.exitHeight);

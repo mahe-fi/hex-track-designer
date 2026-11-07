@@ -4,9 +4,9 @@ import { checkCatalog } from '../catalog/tiles';
 import { startPose, type Primitive } from '../geometry/primitives';
 import type { Segment } from '../geometry/pose';
 import { buildAssembly } from '../geometry/track';
-import type { TrackSystem, TrackSystemParts } from '../systems/types';
+import type { LayoutSystem, LayoutSystemParts } from '../systems/types';
 
-// A track system that exists only in the tests, with every size different from KATO N's, so the rules that hold for
+// A layout system that exists only in the tests, with every size different from Hex TRAK's, so the rules that hold for
 // any system show that no KATO figure is left in the shared code. Its reference figures are in systems.ts (MADE_UP).
 //
 // Hand calculations: the hex is 200 mm across the flats, so a 60° curve between edge midpoints is a pure arc of
@@ -30,9 +30,10 @@ const grid = { acrossFlats: 200, laneSpacing: LANE, maxOffset: 1, snapTolerance:
 /** A curve turning left has its +1 lane on the inside. */
 const curveCode = (dir: 'L' | 'R', offset: number) => ({ [-1]: 'R148', 0: 'R173', 1: 'R198' })[offset * (dir === 'L' ? -1 : 1)]!;
 
-const parts: TrackSystemParts = {
+const parts: LayoutSystemParts = {
   id: 'made-up',
-  name: 'Made-up test system',
+  hex: { name: 'made-up system', scale: 'X' },
+  track: { name: 'made-up track' },
   grid,
   pieces,
   primitives: {
@@ -81,4 +82,4 @@ const tiles = [
   { id: 'scenery', name: 'Scenery', primitives: [] },
 ];
 
-export const MADE_UP_SYSTEM: TrackSystem = { ...parts, tiles: checkCatalog(parts, tiles) };
+export const MADE_UP_SYSTEM: LayoutSystem = { ...parts, tiles: checkCatalog(parts, tiles) };

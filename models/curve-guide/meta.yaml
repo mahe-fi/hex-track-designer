@@ -1,10 +1,10 @@
 title: Flex track curve guide
-summary: Bends flex track to a curve of any radius, to pin onto a hex tile; presets for Rokuhan Z on the 220 mm hex
+summary: Bends flex track to a curve of any radius, to pin onto a hex tile; presets for Z Hex Track 220 on the 220 mm hex
 license: CC-BY-NC-SA-4.0
 libs: []
 render_timeout_s: 60
 presets:
-  # The guides the Rokuhan Z catalog needs (milestone Z.4; the parts list names them the same way).
+  # The guides the Z Hex Track 220 catalog needs (the parts list names them the same way).
   - name: R190.5 60°
     params: { radius: 190.5 }
   - name: R165.5 60°

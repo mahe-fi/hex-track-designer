@@ -1,6 +1,6 @@
 import { packIn, type Pack } from '../catalog/packs';
 import { pieceIn } from '../catalog/pieces';
-import type { TrackSystemParts } from '../systems/types';
+import type { LayoutSystemParts } from '../systems/types';
 
 /** Packs of one item to buy. */
 export interface PackLine {
@@ -26,7 +26,7 @@ export interface Spare {
  * rather than a reason to buy a right turnout. Packs come in item order.
  */
 export function packsToBuy(
-  system: Pick<TrackSystemParts, 'pieces' | 'packs'>,
+  system: Pick<LayoutSystemParts, 'pieces' | 'packs'>,
   needed: ReadonlyMap<string, number>,
 ): { packs: PackLine[]; spares: Spare[] } {
   const pack = (item: string) => packIn(system.packs, item);

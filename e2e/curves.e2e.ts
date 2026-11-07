@@ -10,7 +10,7 @@ test("shows the layout's tightest curve, plainly when it is as wide as KATO's R2
   await expect(parts.locator('.parts-caution')).toHaveCount(0);
 });
 
-test('advises checking the models when the tightest curve is below R249, as HEX TRAK\'s R216 is', async ({ page }) => {
+test('advises checking the models when the tightest curve is below R249, as Hex TRAK\'s R216 is', async ({ page }) => {
   await openWithLayout(page, { tiles: [tile('a', 'straight', 0), tile('b', 'curve-r216', 1)] });
   await expect(page.locator('.status')).toContainText('tightest curve R216');
   const parts = page.getByRole('complementary', { name: 'Parts list' });

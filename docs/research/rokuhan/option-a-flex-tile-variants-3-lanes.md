@@ -7,7 +7,7 @@ recommendations are in [README.md](README.md).
 
 | Rule | Value |
 |---|---|
-| Hex | 275 mm across the flats (option A of [rokuhan-z-scale.md](../../rokuhan-z-scale.md)) |
+| Hex | 275 mm across the flats (option A; see [z-hex-track.md](../../z-hex-track.md)) |
 | Pieces | Rokuhan lineup in `src/research/rokuhan/lineup.ts` (from [rokuhan-track-lineup.md](../../background/rokuhan-track-lineup.md)), stock curves R145 and up |
 | Printed curves | R016 flex track (330 mm) on a printed guide: one arc of any radius from R145, with a straight on one side if needed, at most one per track between stock pieces |
 | Ports | tracks cross edges at right angles, at offsets −1, 0, +1 (25 mm apart) |
@@ -98,7 +98,7 @@ Best variant per junction and port pattern (up to 3 variants kept per pattern fo
 
 ## Step 2: tiles
 
-Grouped as the planner's palette will be (milestone Z.6 of [rokuhan-z-scale.md](../../rokuhan-z-scale.md)): by the tile's main feature, the
+Grouped as the planner's palette groups them: by the tile's main feature, the
 strongest of its tracks (crossing > turnout > lane change > curve > straight; lane change means S-tracks and curves that
 change lane), then by number of tracks, simplest first. A tile and its mirror image are next to each other.
 

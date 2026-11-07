@@ -3,20 +3,20 @@
  * Codes name the geometry (S110 = 110 mm straight, R195-30 = R195 30° curve, EP490-13L = turnout with an R490 13°
  * diverging route to the left); items are Rokuhan's Classic Track numbers. PC Track has the same geometry.
  *
- * This is milestone Z.3's own lineup, separate from the KATO research in src/research/kato/: the app has no Rokuhan system
- * yet (that is Z.4).
+ * The search's own lineup, separate from the KATO research in src/research/kato/ and from the app's Rokuhan systems in
+ * src/systems/.
  */
 import type { Grid } from '../../geometry/grid';
 
 /**
- * Option B of docs/rokuhan-z-scale.md: a 220 mm hex (one S220 across the flats), lanes at Rokuhan's 25 mm double-track
+ * Option B, Rokuhan Z (docs/z-hex-track.md §4): a 220 mm hex (one S220 across the flats), lanes at Rokuhan's 25 mm double-track
  * spacing. Five lanes fit the 127 mm edge (−2 to +2). Rokuhan joiners have little play, so a track end may miss its port
  * by at most 1 mm; the hand calculations expect 0.5 mm or less.
  */
 export const ROKUHAN_B_GRID: Grid = { acrossFlats: 220, laneSpacing: 25, maxOffset: 2, snapTolerance: 1 };
 
 /**
- * Option A of docs/rokuhan-z-scale.md: a 275 mm hex (S220 + S55 across the flats), the smallest size where stock
+ * Option A, Rokuhan Z (L) (docs/z-hex-track.md §3): a 275 mm hex (S220 + S55 across the flats), the smallest size where stock
  * curves, S-tracks and turnouts all fit. Same lanes and tolerance as option B; five lanes fit the 158.8 mm edge.
  */
 export const ROKUHAN_A_GRID: Grid = { acrossFlats: 275, laneSpacing: 25, maxOffset: 2, snapTolerance: 1 };
@@ -89,7 +89,7 @@ export const CROSSINGS: readonly CrossingDef[] = [
   { name: '90° crossing', code: 'X90', item: 'R025', length: 25, angle: 90 },
 ];
 
-/** R078 double crossover: two tracks 220 mm long. Spacing not published; taken as 25 mm, to confirm (§9 of the study). */
+/** R078 double crossover: two tracks 220 mm long. Spacing not published; taken as 25 mm, to confirm (docs/z-hex-track.md §9). */
 export const DOUBLE_CROSSOVER = { name: 'double crossover', code: 'DX220', item: 'R078', length: 220 } as const;
 
 /**

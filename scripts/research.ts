@@ -1,5 +1,5 @@
 /**
- * Milestone 1.4: search the KATO lineup for every tile buildable under the phase 1 rules and write the review files.
+ * Search the KATO lineup for every tile buildable under the catalog's rules (docs/research/README.md) and write the review files.
  * Run with `pnpm research`.
  */
 import { mkdirSync, writeFileSync } from 'node:fs';

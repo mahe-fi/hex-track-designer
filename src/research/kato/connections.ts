@@ -1,5 +1,5 @@
 /**
- * Milestone 1.4, step 1 (continued): connections. A connection is one piece of trackwork inside a tile, normalised to
+ * The KATO search, step 1 (continued): connections. A connection is one piece of trackwork inside a tile, normalised to
  * start at the west edge (edge 3): a plain route, or a route through one turnout, wye, crossing or crossover with
  * every branch continued on to a port.
  */

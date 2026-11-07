@@ -3,15 +3,15 @@ import { TRACK_FILTERS, type TrackFilter } from '../catalog/palette';
 import { canonicalRotation, findTileType } from '../catalog/tiles';
 import { LEVELS, type PlacedTile } from './layout';
 import type { Ramp } from './ramps';
-import { findTrackSystem } from '../systems';
-import type { TrackSystem } from '../systems/types';
+import { findSystem } from '../systems';
+import type { LayoutSystem } from '../systems/types';
 
 /**
- * Everything the user has made, and what gets saved: the track system, the name, the tiles, the ramps, the parts-list
+ * Everything the user has made, and what gets saved: the layout system, the name, the tiles, the ramps, the parts-list
  * build options, the ramp grade limit and the palette's filters.
  */
 export interface LayoutDoc {
-  /** The id of the track system the layout is built from (see systemOf). */
+  /** The id of the layout system the layout is built from (see systemOf). */
   systemId: string;
   /** The user's name for the layout; empty when it has none. */
   name: string;
@@ -27,8 +27,8 @@ export interface LayoutDoc {
   flexTrack: boolean;
 }
 
-/** A new, empty layout for a track system: no name, no tiles, the system's default grade limit, every tile shown. */
-export function emptyDoc(system: TrackSystem): LayoutDoc {
+/** A new, empty layout for a layout system: no name, no tiles, the system's default grade limit, every tile shown. */
+export function emptyDoc(system: LayoutSystem): LayoutDoc {
   return {
     systemId: system.id,
     name: '',
@@ -41,13 +41,13 @@ export function emptyDoc(system: TrackSystem): LayoutDoc {
   };
 }
 
-/** Layouts saved before track systems existed (file versions 1 and 2) are HEX TRAK layouts, in KATO N. */
+/** Layouts saved before layout systems existed (file versions 1 and 2) are Hex TRAK layouts with KATO Unitrack. */
 export const LEGACY_SYSTEM_ID = 'kato-n';
 
-/** The track system a layout is built from. Throws for an unknown id, which readDoc never lets into a layout. */
-export function systemOf(doc: Pick<LayoutDoc, 'systemId'>): TrackSystem {
-  const system = findTrackSystem(doc.systemId);
-  if (!system) throw new Error(`Unknown track system ${doc.systemId}`);
+/** The layout system a layout is built from. Throws for an unknown id, which readDoc never lets into a layout. */
+export function systemOf(doc: Pick<LayoutDoc, 'systemId'>): LayoutSystem {
+  const system = findSystem(doc.systemId);
+  if (!system) throw new Error(`Unknown layout system ${doc.systemId}`);
   return system;
 }
 
@@ -62,7 +62,7 @@ export function cleanName(name: string): string {
   return name.replace(/\s+/g, ' ').trim().slice(0, NAME_MAX).trim();
 }
 
-/** Most tiles read from a file; more are dropped. Far beyond any real layout (a 5,000-tile HEX TRAK layout covers about 300 m²). */
+/** Most tiles read from a file; more are dropped. Far beyond any real layout (a 5,000-tile Hex TRAK layout covers about 300 m²). */
 export const MAX_TILES = 5000;
 
 /** Largest hex coordinate read from a file, either way from the origin: far beyond any real layout, small enough for exact maths. */
@@ -96,8 +96,8 @@ const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'obj
  * grade limit, and ramps none of whose tiles are in the layout. Tiles on the same hex are kept, in file order (see
  * overlappingIds), and so are ramps with some tiles missing or that no longer form a ramp: they show as broken. A missing name (files from before names existed) is an empty
  * one, a missing level (files from before levels) is level 0, and missing ramps or grade limit are none and the default.
- * The track system comes from `system`; files from before systems are KATO N (LEGACY_SYSTEM_ID). An unknown system
- * leaves nothing usable, so the result is an empty KATO N layout (parseDocText refuses such files first).
+ * The layout system comes from `system`; files from before systems are Hex TRAK (LEGACY_SYSTEM_ID). An unknown system
+ * leaves nothing usable, so the result is an empty Hex TRAK layout (parseDocText refuses such files first).
  * At most MAX_NOTES notes are listed; one last note counts the rest.
  */
 export function readDoc(data: unknown): { doc: LayoutDoc; dropped: string[] } {
@@ -105,8 +105,8 @@ export function readDoc(data: unknown): { doc: LayoutDoc; dropped: string[] } {
   const legacy = systemOf({ systemId: LEGACY_SYSTEM_ID });
   if (!isRecord(data)) return { doc: emptyDoc(legacy), dropped: ['not a layout document'] };
   const systemId = typeof data.system === 'string' ? data.system : LEGACY_SYSTEM_ID;
-  const system = findTrackSystem(systemId);
-  if (!system) return { doc: emptyDoc(legacy), dropped: [`unknown track system ${quote(systemId)}`] };
+  const system = findSystem(systemId);
+  if (!system) return { doc: emptyDoc(legacy), dropped: [`unknown layout system ${quote(systemId)}`] };
 
   const doc: LayoutDoc = { ...emptyDoc(system), name: typeof data.name === 'string' ? cleanName(data.name) : '', tiles: [], ramps: [], bomPrefs: {} };
   const tiles = Array.isArray(data.tiles) ? data.tiles : [];
@@ -159,7 +159,7 @@ export function readDoc(data: unknown): { doc: LayoutDoc; dropped: string[] } {
     else dropped.push(`grade limit ${quote(limit)} isn't a usable percentage; using ${system.sizes.defaultGradeLimit}%`);
   }
 
-  // Palette filters (added in Z.6; earlier files show every tile). Not worth a note when unusable: they only filter.
+  // Palette filters (files without them show every tile). Not worth a note when unusable: they only filter.
   if (TRACK_FILTERS.includes(data.trackFilter as TrackFilter)) doc.trackFilter = data.trackFilter as TrackFilter;
   if (typeof data.flexTrack === 'boolean') doc.flexTrack = data.flexTrack;
 

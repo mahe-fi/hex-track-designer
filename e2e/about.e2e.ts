@@ -1,12 +1,12 @@
 import { clickHex, expect, openApp, openWithLayout, saved, test } from './helpers';
 
-// The About dialog (milestone 6.3): credit, trademarks, privacy and licences, with the third-party notices the build
+// The About dialog: credit, trademarks, privacy and licences, with the third-party notices the build
 // writes beside the app.
 
 test('opens About from the toolbar with the credit, disclaimer and licences, and closes it', async ({ page }) => {
   await openApp(page);
   await page.getByRole('button', { name: 'About' }).click();
-  const about = page.getByRole('dialog', { name: 'HEX TRAK Designer' });
+  const about = page.getByRole('dialog', { name: 'Hex Track Designer' });
   await expect(about).toBeVisible();
   await expect(about).toContainText('Train Trax UK');
   await expect(about).toContainText('not affiliated');
@@ -35,13 +35,13 @@ test('links the app and the documentation pages both ways, on the built site und
   await openApp(page);
   await page.getByRole('button', { name: 'About' }).click();
   await page.getByRole('link', { name: 'Documentation' }).click();
-  await expect(page).toHaveURL(/\/hex-trak-designer\/$/);
-  await expect(page.getByRole('heading', { name: 'HEX TRAK Designer', level: 1 })).toBeVisible();
+  await expect(page).toHaveURL(/\/hex-track-designer\/$/);
+  await expect(page.getByRole('heading', { name: 'Hex Track Designer', level: 1 })).toBeVisible();
   // The pages' own notices, at the site root (a relative request would resolve against the app's base URL).
   const docsNotices = await page.request.get(new URL('third-party-notices.txt', page.url()).href);
   expect(await docsNotices.text()).toMatch(/^vitepress \d/m);
   await page.getByRole('link', { name: 'Open the designer' }).first().click();
-  await expect(page).toHaveURL(/\/hex-trak-designer\/app\/$/);
+  await expect(page).toHaveURL(/\/hex-track-designer\/app\/$/);
   await expect(page.getByRole('button', { name: 'About' })).toBeVisible();
 });
 
@@ -50,6 +50,6 @@ test('serves the third-party notices with the built app', async ({ page }) => {
   const response = await page.request.get('./third-party-notices.txt');
   expect(response.ok()).toBe(true);
   const text = await response.text();
-  expect(text).toMatch(/^HEX TRAK Designer: third-party notices/);
+  expect(text).toMatch(/^Hex Track Designer: third-party notices/);
   for (const name of ['react', 'zustand', 'jspdf']) expect(text).toMatch(new RegExp(`^${name} \\d`, 'm'));
 });

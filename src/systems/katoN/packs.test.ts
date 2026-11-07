@@ -4,7 +4,7 @@ import { packIn } from '../../catalog/packs';
 
 const pack = (item: string) => packIn(KATO_N_PACKS, item);
 
-describe('KATO N packs', () => {
+describe('Hex TRAK packs', () => {
   it('matches the KATO lineup for the packs that are not plain packs of 4', () => {
     // From docs/background/kato-unitrack-lineup.md.
     expect(pack('20-091').contents).toEqual([

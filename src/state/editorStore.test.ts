@@ -24,7 +24,7 @@ describe('editor store', () => {
   beforeEach(() => useEditor.setState({ doc: emptyDoc(system), selectedIds: [], clipboard: null, menu: null, drag: null, view: DEFAULT_VIEW, canvasSize: { width: 800, height: 600 }, history: emptyHistory(), notice: null, activeLevel: 0, targetHex: null }));
 
   describe('new layout', () => {
-    it('keeps the build options and grade limit in the same track system', () => {
+    it('keeps the build options and grade limit in the same layout system', () => {
       dropNew('straight', 0, 0);
       s().setName('Loop');
       s().setBomPref('S248', '4xS62');
@@ -34,7 +34,7 @@ describe('editor store', () => {
       expect(s().selectedIds).toEqual([]);
     });
 
-    it('starts another track system with its own defaults, as one undo step', () => {
+    it('starts another layout system with its own defaults, as one undo step', () => {
       const rokuhan = appSystem(ROKUHAN_Z);
       dropNew('straight', 0, 0);
       s().setBomPref('S248', '4xS62');
@@ -230,7 +230,7 @@ describe('editor store', () => {
     });
     expect(dropped).toEqual(['tile 2: unknown tile type "nope"']);
     expect(s().doc).toEqual({
-      systemId: 'kato-n', // a document without a system is a KATO N layout
+      systemId: 'kato-n', // a document without a system is a Hex TRAK layout
       name: '',
       tiles: [{ id: 'x', typeId: 'curve-r216', q: 2, r: 0, rotation: 1, level: 0 }],
       ramps: [],

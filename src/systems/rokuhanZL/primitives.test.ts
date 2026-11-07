@@ -15,7 +15,7 @@ const misses = (p: RokuhanPrimitive) => {
   return assemblyPorts(g, a).map((port, i) => distance(a.endpoints[i], portPose(g, port)));
 };
 
-describe('primitives, Rokuhan Z (L)', () => {
+describe('primitives, Z Hex Track 275', () => {
   it('runs a straight across the 275 mm hex as S220 + S55, exactly', () => {
     expect(codes({ kind: 'straight', offset: 1 })).toEqual(['S220', 'S55']);
     expect(ports({ kind: 'straight', offset: 1 })).toEqual([

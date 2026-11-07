@@ -1,11 +1,12 @@
 # Want to help?
 
-HEX TRAK Designer is a free, open project. These help it most:
+Hex Track Designer is a free, open project. These help it most:
 
-## Test-fit the Z scale tiles
+## Test-fit the tiles
 
-The Rokuhan tiles are planned from published figures and need checking with real track. If you have Rokuhan track, a
-printer and an hour, print a sheet, lay the track on it and tell us what you measured. See [Test fit](/test-fit).
+Many tiles are planned from the makers' published figures and need checking with real track: the Rokuhan tiles, and
+Hex TRAK tiles such as the #6 turnout. If you have the track, a printer and an hour, print a sheet, lay the track on it
+and tell us what you measured. See [Test fit](/test-fit).
 
 ## Report what doesn't work
 
@@ -15,9 +16,9 @@ A tile that doesn't fit, a parts list that's wrong, a designer that misbehaves: 
 ## Build tiles and share them
 
 Photos of tiles you've built, and what you'd change, help the next builder. Open an
-[issue](https://github.com/mahe-fi/hex-trak-designer/issues) on GitHub.
+[issue](https://github.com/mahe-fi/hex-track-designer/issues) on GitHub.
 
 ## Contribute code or models
 
 Pull requests are welcome: see
-[CONTRIBUTING.md](https://github.com/mahe-fi/hex-trak-designer/blob/main/CONTRIBUTING.md).
+[CONTRIBUTING.md](https://github.com/mahe-fi/hex-track-designer/blob/main/CONTRIBUTING.md).

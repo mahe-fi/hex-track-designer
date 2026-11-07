@@ -22,8 +22,8 @@ const keys = (ports: Port[]) => ports.map(portKey).sort().join(' ');
 const hasPorts = (id: string, expected: Port[]) =>
   [0, 1, 2, 3, 4, 5].some((r) => keys(tilePorts(system, tileType(system, id)).map((p) => rotatePort(p, r))) === keys(expected));
 
-describe('tile catalog, Rokuhan Z', () => {
-  // The catalog picked from the research (milestone Z.4, 2026-11-01; widened to KATO's combinations in Z.5), with each
+describe('tile catalog, Z Hex Track 220', () => {
+  // The catalog picked from the research with each
   // tile's ports as docs/research/rokuhan/tile-variants-3-lanes.md lists them. Where several research tiles share their
   // ports (a double straight and the double crossover), the one with the same trackwork is named.
   it.each([
@@ -83,7 +83,7 @@ describe('tile catalog, Rokuhan Z', () => {
     expect(hasPorts(id, research(ports))).toBe(true);
   });
 
-  // The rest of the research's three-lane tiles, taken in whole in Z.6: their ids are the research's (z014 for Z014),
+  // The rest of the research's three-lane tiles, taken in whole: their ids are the research's (z014 for Z014),
   // and their ports are read from the research data file.
   const researchPorts = new Map(
     [...researchData.matchAll(/^\| (Z\d{3}) \| ([^|]+) \|/gm)].map(

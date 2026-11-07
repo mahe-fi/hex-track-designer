@@ -5,25 +5,26 @@ import { data as kits } from './data/test-fit.data';
 
 # Test fit
 
-The Rokuhan tiles are worked out from Rokuhan's published figures; they haven't been laid with real track yet. A test
+Many tiles in the designer are worked out from the track makers' published figures and have never been laid with real
+track: all the Rokuhan tiles, and the Hex TRAK tiles the designer adds to the deck's own, such as the #6 turnout. A test
 fit checks them on paper before anyone prints a tile: full-size sheets with a tile's track drawn on them, to lay real
-Rokuhan track on.
+track on.
 
 ## What a test fit checks
 
 - **Do the track ends meet the tile edges?** Each sheet is one tile from the designer's catalog at full size. Laid on
-  it, the track should end on the tick marks at the edges, where the next tile's track begins. Rokuhan's joiners have
-  little play, so the designer allows a track end to miss by at most 1 mm; the sheet says how much each track is
-  expected to miss.
-- **Do the pieces measure what Rokuhan publishes?** Curves and turnouts that come out longer or shorter show up as a
+  it, the track should end on the tick marks at the edges, where the next tile's track begins. The designer allows a
+  track end to miss by up to 3 mm for KATO, whose Unijoiners take some play, and 1 mm for Rokuhan, whose joiners have
+  little; the sheet says how much each track is expected to miss.
+- **Do the pieces measure what the maker publishes?** Curves and turnouts that come out longer or shorter show up as a
   larger miss.
-- **Is the double crossover's track spacing 25 mm?** Rokuhan doesn't publish it.
+- **Is Rokuhan's double crossover track spacing 25 mm?** Rokuhan doesn't publish it.
 - **Do your trains run through?** Try your longest models through the tightest curve and the turnouts.
 
 ## The kits
 
-One kit per track system. Rokuhan Z (L) is paper only; Rokuhan Z adds the printed guides its flex-track curves are
-bent on.
+One kit per hex system. Hex TRAK's and Z Hex Track 275's are paper only; Z Hex Track 220 adds the printed guides its
+flex-track curves are bent on.
 
 <div v-for="kit in kits" :key="kit.id">
   <h3 :id="kit.id">{{ kit.system }}</h3>
@@ -58,9 +59,9 @@ bent on.
   isn't 100 mm, the printer scaled the sheet and it can't check fits.
 - **On A4:** each sheet is two landscape pages that overlap by 25 mm. Lay the bottom page over the top one so the dashed
   lines meet, and tape them.
-- **Guides (Rokuhan Z):** print flat side down, without supports; they are 4.1 mm tall. The channel is 16.4 mm wide, for
+- **Guides (Z Hex Track 220):** print flat side down, without supports; they are 4.1 mm tall. The channel is 16.4 mm wide, for
   Rokuhan's 16 mm roadbed. Measure the flex track's roadbed pieces first; for another width, make the guide from the
-  [OpenSCAD model](https://github.com/mahe-fi/hex-trak-designer/tree/main/models/curve-guide) (its `roadbed` and `play`
+  [OpenSCAD model](https://github.com/mahe-fi/hex-track-designer/tree/main/models/curve-guide) (its `roadbed` and `play`
   settings).
 
 ## Laying the track
@@ -75,7 +76,7 @@ bent on.
 ## Sending your results
 
 Every result helps, a perfect fit as much as a miss. Open a
-[test fit report](https://github.com/mahe-fi/hex-trak-designer/issues/new?template=test_fit.yml) on GitHub (a free
+[test fit report](https://github.com/mahe-fi/hex-track-designer/issues/new?template=test_fit.yml) on GitHub (a free
 account is needed) and fill in the form: the kit and sheets, what you measured, and photos if you can.
 
 Results are checked and written into the kit's results table. Where a track misses by more than the designer allows, the

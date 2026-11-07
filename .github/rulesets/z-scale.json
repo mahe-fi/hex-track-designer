@@ -27,7 +27,8 @@
         "do_not_enforce_on_create": false,
         "required_status_checks": [
           { "context": "Lint, test, build", "integration_id": 15368 },
-          { "context": "Browser tests (Firefox)", "integration_id": 15368 }
+          { "context": "Browser tests (Firefox, Chromium)", "integration_id": 15368 },
+          { "context": "Browser tests (WebKit)", "integration_id": 15368 }
         ]
       }
     }

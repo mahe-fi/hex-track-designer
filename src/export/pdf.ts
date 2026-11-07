@@ -8,7 +8,7 @@ import { rampStates } from '../state/ramps';
 import { localDate } from '../state/persistence';
 import type { LayoutDoc } from '../state/document';
 import { layoutBounds, layoutSvg } from './drawing';
-import type { TrackSystem } from '../systems/types';
+import { systemName, type LayoutSystem } from '../systems/types';
 import {
   A4,
   chooseScale,
@@ -26,19 +26,17 @@ import { radiusLabel } from '../catalog/radius';
 
 // Browser-only: draws with jsPDF and svg2pdf.js (which needs the DOM). The layout decisions are in pages.ts.
 
-/** The title of a layout without a name. */
-const DEFAULT_TITLE = 'HEX TRAK layout';
 /** Height of one parts-list row, in mm. */
 const ROW = 7;
 /** Parts-list columns: right edge of the quantity, then the left edges of part, catalog number and description (mm). */
 const COLUMNS = { qty: MARGIN + 10, code: MARGIN + 15, item: MARGIN + 42, description: MARGIN + 68 };
 
 /**
- * The layout as a PDF, titled with the layout's name: a page with the drawing at a standard scale (with footprint,
+ * The layout as a PDF, titled with the layout's name (or its hex system's): a page with the drawing at a standard scale (with footprint,
  * hex count and scale bar, and ramp tiles numbered A1, A2…), then the parts list, with the ramp parts and level
  * supports, on A4 portrait pages. The layout must have at least one tile.
  */
-export async function layoutPdf(system: TrackSystem, doc: LayoutDoc, date: Date): Promise<Blob> {
+export async function layoutPdf(system: LayoutSystem, doc: LayoutDoc, date: Date): Promise<Blob> {
   const ramps = rampStates(system, doc);
   // A tile two ramps share carries both numbers, e.g. "A1 B1".
   const numbers = new Map<string, string>();
@@ -50,20 +48,21 @@ export async function layoutPdf(system: TrackSystem, doc: LayoutDoc, date: Date)
   const bom = billOfMaterials(system, doc.tiles, doc.bomPrefs);
   const hexes = `${bom.hexes} ${bom.hexes === 1 ? 'hex' : 'hexes'}`;
   const dated = localDate(date);
-  const title = doc.name || DEFAULT_TITLE;
+  // A layout without a name is titled by its hex system, e.g. "Z Hex Track 220 layout".
+  const title = doc.name || `${system.hex.name} layout`;
 
   // Page 1: the drawing.
   const { orientation, page, area } = drawingPage(drawing);
   const scale = chooseScale(drawing, area);
   const pdf = new jsPDF({ orientation, unit: 'mm', format: 'a4' });
-  pdf.setProperties({ title: `${title} ${dated}`, creator: 'HEX TRAK Designer' });
+  pdf.setProperties({ title: `${title} ${dated}`, creator: 'Hex Track Designer' });
 
   // The title stops short of the scale bar.
   const titleWidth = page.width - MARGIN - scaleBarLength(scale) / scale - 8 - MARGIN;
   pdf.setFont('helvetica', 'bold').setFontSize(16).text(fitText(pdf, title, titleWidth), MARGIN, MARGIN + 6);
   pdf.setFont('helvetica', 'normal').setFontSize(10);
   const curve = bom.tightest ? ` · tightest curve ${radiusLabel(bom.tightest.radius)}` : '';
-  pdf.text(`${dated} · ${hexes}${curve} · footprint ${footprint} · scale 1:${scale} on A4 at 100%`, MARGIN, MARGIN + 13);
+  pdf.text(`${dated} · ${systemName(system)} · ${hexes}${curve} · footprint ${footprint} · scale 1:${scale} on A4 at 100%`, MARGIN, MARGIN + 13);
   drawScaleBar(pdf, scale, page.width - MARGIN, MARGIN + 6);
 
   const width = drawing.width / scale;

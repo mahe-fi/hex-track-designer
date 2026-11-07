@@ -1,5 +1,5 @@
 /**
- * Milestone Z.3, step 3: the data document and gallery for the Rokuhan search.
+ * The Rokuhan search, step 3: the data document and gallery for the Rokuhan search.
  */
 import { hexSize } from '../../geometry/grid';
 import { hexCorners } from '../../geometry/hex';
@@ -118,7 +118,7 @@ export function gallerySvg(rules: Rules, tiles: Numbered[], columns = 8): string
 // Markdown
 
 // ---------------------------------------------------------------------------------------------------------------
-// Grouping: by main feature, then by number of tracks (as the planner's palette, milestone Z.6 of docs/rokuhan-z-scale.md)
+// Grouping: by main feature, then by number of tracks, as the planner's palette (src/catalog/palette.ts)
 
 /** What a tile is mainly for, strongest first: a tile with several kinds of track goes under the first that it has. */
 export const FEATURES = [
@@ -274,7 +274,7 @@ recommendations are in [README.md](README.md).
 
 | Rule | Value |
 |---|---|
-| Hex | ${grid.acrossFlats} mm across the flats (option ${rules.option} of [rokuhan-z-scale.md](../../rokuhan-z-scale.md)) |
+| Hex | ${grid.acrossFlats} mm across the flats (option ${rules.option}; see [z-hex-track.md](../../z-hex-track.md)) |
 | Pieces | Rokuhan lineup in \`src/research/rokuhan/lineup.ts\` (from [rokuhan-track-lineup.md](../../background/rokuhan-track-lineup.md)), stock curves R${FLEX.minRadius} and up |
 | Printed curves | ${rules.printed ? `R016 flex track (${FLEX.length} mm) on a printed guide: one arc of any radius from R${FLEX.minRadius}, with a straight on one side if needed, at most one per track between stock pieces` : 'none: stock track only'} |
 | Ports | tracks cross edges at right angles, at offsets ${lanes.join(', ')} (${grid.laneSpacing} mm apart) |
@@ -323,7 +323,7 @@ ${connectionTable(connections.junctions, connections.junctions)}
 
 ## Step 2: tiles
 
-Grouped as the planner's palette will be (milestone Z.6 of [rokuhan-z-scale.md](../../rokuhan-z-scale.md)): by the tile's main feature, the
+Grouped as the planner's palette groups them: by the tile's main feature, the
 strongest of its tracks (crossing > turnout > lane change > curve > straight; lane change means S-tracks and curves that
 change lane), then by number of tracks, simplest first. A tile and its mirror image are next to each other.
 

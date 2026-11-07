@@ -2,9 +2,9 @@ import { deg, type Point, type Segment } from '../geometry/pose';
 import { portKey, rotatePort, type Port } from '../geometry/ports';
 import { assemblyPorts, mirrorPlacement, type Placement } from '../geometry/primitives';
 import { mergeAssemblies, pieceRoutes, rotateAssembly, sampleRoute, type Assembly } from '../geometry/track';
-import type { TrackSystem, TrackSystemParts } from '../systems/types';
+import type { LayoutSystem, LayoutSystemParts } from '../systems/types';
 
-// A track system's tile catalog: checking it, finding tiles, their track, ports, rotations and mirror images.
+// A layout system's tile catalog: checking it, finding tiles, their track, ports, rotations and mirror images.
 // Every function takes the system the tiles belong to.
 
 export interface TileType {
@@ -23,7 +23,7 @@ const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'obj
 const isStep = (v: unknown, min: number, max: number) => Number.isInteger(v) && (v as number) >= min && (v as number) <= max;
 
 /** Problems with one primitive placement, described for an error message. */
-function primitiveProblems(parts: TrackSystemParts, placement: unknown): string[] {
+function primitiveProblems(parts: LayoutSystemParts, placement: unknown): string[] {
   if (!isRecord(placement) || !isRecord(placement.prim)) return ['a primitive entry is not { prim, rotation }'];
   const { prim, rotation } = placement;
   const problems: string[] = [];
@@ -44,7 +44,7 @@ function primitiveProblems(parts: TrackSystemParts, placement: unknown): string[
  * Throws one error listing every problem, so a broken catalog fails at startup with a clear message.
  * Track geometry (ports, clearance) is checked by the catalog tests instead.
  */
-export function checkCatalog(parts: TrackSystemParts, data: unknown): TileType[] {
+export function checkCatalog(parts: LayoutSystemParts, data: unknown): TileType[] {
   if (!Array.isArray(data)) throw new Error('Tile catalog must be an array');
   const problems: string[] = [];
   const ids = new Map<string, Record<string, unknown>>();
@@ -86,10 +86,10 @@ export function checkCatalog(parts: TrackSystemParts, data: unknown): TileType[]
   });
 }
 
-const byIdCache = new WeakMap<TrackSystem, Map<string, TileType>>();
+const byIdCache = new WeakMap<LayoutSystem, Map<string, TileType>>();
 
 /** The system's tile type with this id, or undefined (for checking data from outside the app). */
-export function findTileType(system: TrackSystem, id: string): TileType | undefined {
+export function findTileType(system: LayoutSystem, id: string): TileType | undefined {
   let byId = byIdCache.get(system);
   if (!byId) {
     byId = new Map(system.tiles.map((t) => [t.id, t]));
@@ -99,21 +99,21 @@ export function findTileType(system: TrackSystem, id: string): TileType | undefi
 }
 
 /** The system's tile type with this id; throws if there is none. */
-export function tileType(system: TrackSystem, id: string): TileType {
+export function tileType(system: LayoutSystem, id: string): TileType {
   const t = findTileType(system, id);
   if (!t) throw new Error(`Unknown tile type ${id}`);
   return t;
 }
 
 /** All track on a tile, turned by `rotation` (0..5). */
-export function tileAssembly(system: TrackSystem, t: TileType, rotation = 0): Assembly {
+export function tileAssembly(system: LayoutSystem, t: TileType, rotation = 0): Assembly {
   return mergeAssemblies(
     t.primitives.map(({ prim, rotation: r }) => rotateAssembly(system.primitives.assembly(prim), deg(60 * (r + rotation)))),
   );
 }
 
 /** The ports a tile's track ends on, turned by `rotation`. */
-export function tilePorts(system: TrackSystem, t: TileType, rotation = 0): Port[] {
+export function tilePorts(system: LayoutSystem, t: TileType, rotation = 0): Port[] {
   return assemblyPorts(system.grid, tileAssembly(system, t)).map((p) => rotatePort(p, rotation));
 }
 
@@ -133,13 +133,15 @@ export interface TileTrack {
 
 const segmentLength = (s: Segment) => (s.kind === 'line' ? s.length : s.kind === 'arc' ? (s.radius * Math.abs(s.angle) * Math.PI) / 180 : 0);
 
+const isPlain = (system: LayoutSystem, { prim }: Placement) => system.primitives.plainTrack.includes(prim.kind);
+
 /**
- * The tracks on a tile turned by `rotation`, one per primitive, or null when the tile has a junction (a turnout,
- * crossover or wye), whose tracks don't each run on their own from one edge to another.
+ * The plain tracks on a tile turned by `rotation`, one per plain-track primitive in the tile's order. Junctions (turnouts,
+ * crossovers, wyes) are left out, as their tracks don't each run on their own from one edge to another; see
+ * tileJunctions.
  */
-export function tileTracks(system: TrackSystem, t: TileType, rotation = 0): TileTrack[] | null {
-  if (!t.primitives.every(({ prim }) => system.primitives.plainTrack.includes(prim.kind))) return null;
-  return t.primitives.map(({ prim, rotation: r }) => {
+export function tileTracks(system: LayoutSystem, t: TileType, rotation = 0): TileTrack[] {
+  return t.primitives.filter((p) => isPlain(system, p)).map(({ prim, rotation: r }) => {
     const asm = rotateAssembly(system.primitives.assembly(prim), deg(60 * (r + rotation)));
     const [start, end] = assemblyPorts(system.grid, asm);
     const segments = asm.pieces.flatMap((p) => pieceRoutes(p)[0]);
@@ -154,11 +156,18 @@ export function tileTracks(system: TrackSystem, t: TileType, rotation = 0): Tile
   });
 }
 
+/** The ports of each junction (turnout, crossover, wye) on a tile turned by `rotation`, in the tile's order. */
+export function tileJunctions(system: LayoutSystem, t: TileType, rotation = 0): Port[][] {
+  return t.primitives
+    .filter((p) => !isPlain(system, p))
+    .map(({ prim, rotation: r }) => assemblyPorts(system.grid, rotateAssembly(system.primitives.assembly(prim), deg(60 * (r + rotation)))));
+}
+
 /**
  * Identifies how a set of primitive placements looks when turned by `rotation`: for each primitive, the ports it connects.
  * Two arrangements with the same signature are indistinguishable on the layout.
  */
-function signature(system: TrackSystem, primitives: Placement[], rotation: number): string {
+function signature(system: LayoutSystem, primitives: Placement[], rotation: number): string {
   return primitives
     .map(({ prim, rotation: r }) =>
       assemblyPorts(system.grid, system.primitives.assembly(prim))
@@ -170,7 +179,7 @@ function signature(system: TrackSystem, primitives: Placement[], rotation: numbe
     .join(' | ');
 }
 
-function rotationSignature(system: TrackSystem, t: TileType, rotation: number): string {
+function rotationSignature(system: LayoutSystem, t: TileType, rotation: number): string {
   return signature(system, t.primitives, rotation);
 }
 
@@ -178,7 +187,7 @@ function rotationSignature(system: TrackSystem, t: TileType, rotation: number): 
 const distinctCache = new WeakMap<TileType, number[]>();
 
 /** The rotations (0..5) that look different, e.g. [0, 1, 2] for a straight. */
-export function distinctRotations(system: TrackSystem, t: TileType): number[] {
+export function distinctRotations(system: LayoutSystem, t: TileType): number[] {
   let result = distinctCache.get(t);
   if (!result) {
     const seen = new Set<string>();
@@ -196,7 +205,7 @@ export function distinctRotations(system: TrackSystem, t: TileType): number[] {
 }
 
 /** The distinct rotation that looks the same as `rotation`. */
-export function canonicalRotation(system: TrackSystem, t: TileType, rotation: number): number {
+export function canonicalRotation(system: LayoutSystem, t: TileType, rotation: number): number {
   const r = ((rotation % 6) + 6) % 6;
   const target = rotationSignature(system, t, r);
   return distinctRotations(system, t).find((d) => rotationSignature(system, t, d) === target) ?? r;
@@ -209,7 +218,7 @@ const mirrorCache = new WeakMap<TileType, { typeId: string; turn: number }>();
  * if it has one, or else the tile itself, turned by `turn` 60° steps. A curve, for example, is its own mirror
  * image turned. Throws if the catalog has neither, which the catalog tests rule out.
  */
-export function mirrorImage(system: TrackSystem, t: TileType): { typeId: string; turn: number } {
+export function mirrorImage(system: LayoutSystem, t: TileType): { typeId: string; turn: number } {
   let result = mirrorCache.get(t);
   if (!result) {
     const target = signature(system, t.primitives.map(mirrorPlacement), 0);
@@ -228,7 +237,7 @@ export function mirrorImage(system: TrackSystem, t: TileType): { typeId: string;
  * With `axis` equal to the tile's own rotation this is the tile's own mirror image, in place.
  */
 export function mirroredTile(
-  system: TrackSystem,
+  system: LayoutSystem,
   typeId: string,
   rotation: number,
   axis: number,
@@ -247,7 +256,7 @@ export function mirroredTile(
  * A tile that's its own mirror image turned by `turn` steps lands at rotation 2k − t + turn; that names the same line
  * when k ≡ t − 2·turn (mod 3). A curve (turn 4), for example, is mirrored across the line it's symmetric about.
  */
-export function mirrorAxis(system: TrackSystem, typeId: string, rotation: number): number {
+export function mirrorAxis(system: LayoutSystem, typeId: string, rotation: number): number {
   const { turn } = mirrorImage(system, tileType(system, typeId));
   return (((rotation - 2 * turn) % 3) + 3) % 3;
 }

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { appSystem } from '../testing/appSystems';
 import { gridOf, TEST_SYSTEMS } from '../testing/systems';
 
-describe.each(TEST_SYSTEMS)('track system, $name', (sys) => {
+describe.each(TEST_SYSTEMS)('layout system, $name', (sys) => {
   const system = appSystem(sys);
 
   it('has the reference grid and sizes', () => {

@@ -2,9 +2,9 @@ import { tileType } from '../catalog/tiles';
 import { advance, advanceAll, deg, distance, type Point, type Pose, type Segment } from '../geometry/pose';
 import { portPose, snapToPort, type Port } from '../geometry/ports';
 import { pieceRoutes, rotateAssembly, sampleRoute } from '../geometry/track';
-import type { TrackSystem } from '../systems/types';
+import type { LayoutSystem } from '../systems/types';
 
-// The test-fit kits (docs/rokuhan-z-l.md, milestone ZL.5): full-size sheets to lay real track on, one kit per track
+// The test-fit kits (test-fit/README.md): full-size sheets to lay real track on, one kit per track
 // system. Each sheet shows one tile of the system's catalog, its track drawn from the system's own pieces, so a kit
 // follows its catalog. Coordinates are mm about the hex centre, y down (south), as in the rest of the app.
 
@@ -18,25 +18,31 @@ export interface KitSheet {
   checks: string;
 }
 
-/** A kit: the sheets for one track system, and whether it has bending guides for flex track. */
+/** A kit: the sheets for one layout system, and whether it has bending guides for flex track. */
 export interface Kit {
   /** Folder name under test-fit/, the system's id. */
   id: string;
   systemId: string;
+  /** Width of the track's roadbed in mm, drawn as a band either side of the centreline. */
+  roadbed: number;
   sheets: readonly KitSheet[];
   /** True for a system with printed curves: the kit includes the curve guides (see guides.ts). */
   guides: boolean;
 }
 
 /**
- * The kits. Rokuhan Z (L)'s sheets cover every stock shape of its catalog: the straight and the turnout's two routes,
- * the S-track and the lane-change curve, the double curve, the double crossover. Rokuhan Z's are the study's B sheets
- * with the lane-change curve added, for its guide.
+ * The kits. Z Hex Track 275's sheets cover every stock shape of its catalog: the straight and the turnout's two routes,
+ * the S-track and the lane-change curve, the double curve, the double crossover. Z Hex Track 220's are its B sheets
+ * with the lane-change curve added, for its guide. Hex TRAK's are the tiles Hex TRAK's deck doesn't have and the
+ * research found, with the largest misses: the #6 turnout (2.28 mm, which docs/research says to check on real track
+ * first), the compact turnout (1.99 mm) and the wide S (1.23 mm). Rokuhan's roadbed is 16 mm wide
+ * (docs/background/rokuhan-track-lineup.md); KATO's is taken as 25 mm, still to measure (docs/tile-design.md).
  */
 export const KITS: readonly Kit[] = [
   {
-    id: 'rokuhan-z-l',
+    id: 'z-hex-track-275',
     systemId: 'rokuhan-z-l',
+    roadbed: 16,
     guides: false,
     sheets: [
       { id: 'L1', tileId: 'turnout-parallel-L', checks: 'straight and turnout' },
@@ -46,13 +52,26 @@ export const KITS: readonly Kit[] = [
     ],
   },
   {
-    id: 'rokuhan-z',
+    id: 'z-hex-track-220',
     systemId: 'rokuhan-z',
+    roadbed: 16,
     guides: true,
     sheets: [
       { id: 'B1', tileId: 'turnout-parallel-L', checks: 'straight and turnout' },
       { id: 'B2', tileId: 'curve-triple', checks: 'printed curves R165.5, R190.5, R215.5' },
       { id: 'B3', tileId: 'lane-curve-L', checks: 'printed lane-change curve' },
+    ],
+  },
+  {
+    id: 'hex-trak',
+    systemId: 'kato-n',
+    roadbed: 25,
+    guides: false,
+    sheets: [
+      { id: 'K1', tileId: 'turnout6-parallel-L', checks: '#6 turnout' },
+      { id: 'K2', tileId: 'turnout-compact-L-parallel', checks: 'compact turnout' },
+      { id: 'K3', tileId: 's-track-wide-curve-L', checks: 'wide S-track and curve' },
+      { id: 'K4', tileId: 'turnout6-facing-4-L', checks: '#6 turnout facing a #4' },
     ],
   },
 ];
@@ -86,6 +105,13 @@ const KIND_NAMES: Record<string, string> = {
   sTrack: 'S-track',
   turnout: 'Turnout',
   doubleCrossover: 'Double crossover',
+  compactTurnout: 'Compact turnout',
+  wideS: 'Wide S-track',
+  turnout4: '#4 turnout',
+  turnout6: '#6 turnout',
+  wye: 'Wye',
+  wyeLadder: 'Wye with #4 turnouts',
+  crossover: 'Crossover',
 };
 
 /** Polylines along a route from `pose`: a sideways shift (a double-track piece's second track) starts a new one. */
@@ -112,7 +138,7 @@ function routeLines(pose: Pose, segs: Segment[]): Point[][] {
 const pieceLabel = (code: string, guide?: string) => (guide ? `${code} on guide ${guide}` : code);
 
 /** The tracks of a kit sheet: each primitive of its tile, laid from the system's pieces as the tile places it. */
-export function sheetTracks(system: TrackSystem, sheet: KitSheet): SheetTrack[] {
+export function sheetTracks(system: LayoutSystem, sheet: KitSheet): SheetTrack[] {
   const tile = tileType(system, sheet.tileId);
   return tile.primitives.map(({ prim, rotation }) => {
     const asm = rotateAssembly(system.primitives.assembly(prim), deg(60 * rotation));

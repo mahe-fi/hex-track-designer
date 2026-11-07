@@ -4,8 +4,8 @@ import type { Pose } from './pose';
 import type { Assembly } from './track';
 
 /**
- * One piece of trackwork inside a tile, in the tile's own frame (before rotation): a kind from the track system's
- * primitive set (see TrackSystem), and the fields it uses. Every primitive starts at the west edge (edge 3) and heads
+ * One piece of trackwork inside a tile, in the tile's own frame (before rotation): a kind from the layout system's
+ * primitive set (see LayoutSystem), and the fields it uses. Every primitive starts at the west edge (edge 3) and heads
  * east. `dir` and `hand` say which way it turns or diverges (L = north); `offset` is the lane it starts on, in lane
  * spacings from the edge midpoint, positive clockwise along the start edge (north for edge 3).
  */

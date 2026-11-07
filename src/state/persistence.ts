@@ -1,12 +1,15 @@
 import { quote, type LayoutDoc } from './document';
-import { findTrackSystem } from '../systems';
+import { findSystem } from '../systems';
 import type { EditorState, Notice } from './editorStore';
 import { conflictIds } from './ramps';
 
-/** What a layout file says it is. Files from other apps, or from newer versions of this one, are refused. */
+/**
+ * What a layout file says it is. Files from other apps, or from newer versions of this one, are refused. It keeps the app's
+ * former name, as the autosave key does, so earlier files and saved layouts still open.
+ */
 export const FILE_FORMAT = 'hex-trak-layout';
 /**
- * Version 3 added the track system; versions 1 and 2 are KATO N layouts. The palette filters (trackFilter, flexTrack)
+ * Version 3 added the layout system; versions 1 and 2 are Hex TRAK layouts. The palette filters (trackFilter, flexTrack)
  * came later in version 3; files without them show every tile. Version 2 added tile levels, ramps and the
  * grade limit; version 1 files load with every tile on level 0.
  */
@@ -17,7 +20,7 @@ export const FILE_VERSION = 3;
  */
 export const MAX_FILE_LENGTH = 5_000_000;
 
-/** Where autosave keeps the current layout in the browser. */
+/** Where autosave keeps the current layout in the browser (the former name, as FILE_FORMAT). */
 export const STORAGE_KEY = 'hex-trak-designer/layout';
 
 /** The parts of the Web Storage API persistence uses; tests pass an in-memory version. */
@@ -45,7 +48,7 @@ export function fileSizeError(bytes: number): string | null {
 
 /**
  * Read layout file text. Returns the parsed data for the editor's loadDoc (which keeps what's usable),
- * or an error when the text isn't a HEX TRAK layout this version can read, or is too long to be one (MAX_FILE_LENGTH).
+ * or an error when the text isn't a Hex TRAK layout this version can read, or is too long to be one (MAX_FILE_LENGTH).
  */
 export function parseDocText(text: string): { data: unknown } | { error: string } {
   if (text.length > MAX_FILE_LENGTH) return { error: tooLarge };
@@ -56,12 +59,12 @@ export function parseDocText(text: string): { data: unknown } | { error: string 
     return { error: "This file isn't a layout file (it isn't valid JSON)." };
   }
   const meta = (typeof data === 'object' && data !== null ? data : {}) as { format?: unknown; version?: unknown; system?: unknown };
-  if (meta.format !== FILE_FORMAT) return { error: "This file isn't a HEX TRAK layout." };
+  if (meta.format !== FILE_FORMAT) return { error: "This file isn't a Hex TRAK layout." };
   if (typeof meta.version !== 'number' || meta.version > FILE_VERSION) {
     return { error: 'This layout was saved by a newer version of the planner.' };
   }
-  if (meta.system !== undefined && (typeof meta.system !== 'string' || !findTrackSystem(meta.system))) {
-    return { error: `This layout is for a track system this version doesn't know (${quote(meta.system)}).` };
+  if (meta.system !== undefined && (typeof meta.system !== 'string' || !findSystem(meta.system))) {
+    return { error: `This layout is for a system this version doesn't know (${quote(meta.system)}).` };
   }
   return { data };
 }
@@ -93,12 +96,12 @@ export function localDate(date: Date): string {
 }
 
 /** The default file name stem, for layouts without a name. */
-const DEFAULT_STEM = 'hex-trak-layout';
+const DEFAULT_STEM = 'hex-track-layout';
 
 /**
  * File name for an exported layout or PDF, dated with the local date. Named layouts use their name, lower-cased with
  * anything but letters and digits turned into dashes ("Kitchen Loop" → kitchen-loop-2026-10-21.json); others are
- * called hex-trak-layout-2026-10-21.json.
+ * called hex-track-layout-2026-10-21.json.
  */
 export function layoutFileName(date: Date, extension: 'json' | 'pdf' = 'json', name = ''): string {
   const stem = name
