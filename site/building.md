@@ -6,10 +6,10 @@ What a tile needs, for 3D printing or any other way of making it. Sizes in mm.
 |---|---|---|---|
 | Across the flats | 248 | 220 | 275 |
 | Edge length (also centre to corner) | 143.2 | 127.0 | 158.8 |
-| Thickness | 10 | 10 | 10 |
+| Thickness | 12 | 10 | 10 |
 | Lanes | 3, 33 apart | 3, 25 apart | 3, 25 apart |
 | Levels apart (tile top to tile top) | 60 | 50 | 50 |
-| Post height between tiles | 50 | 40 | 40 |
+| Post height between tiles | 48 | 40 | 40 |
 
 ## The base tile
 

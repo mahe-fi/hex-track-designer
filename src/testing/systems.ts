@@ -46,7 +46,7 @@ export interface TestSystem {
 /**
  * KATO Unitrack, N scale (Hex TRAK). Sources: the Hex TRAK deck (248 mm module, 33 mm track spacing, three tracks),
  * docs/research (3 mm fit, 30 mm between tracks), docs/background/clearances.md (34 mm clearance outline, 60 mm levels,
- * 10 mm tiles, curve drag 4.445 ÷ R), docs/multi-level.md (8 mm posts, 5% grade limit).
+ * 12 mm tiles, curve drag 4.445 ÷ R), docs/multi-level.md (8 mm posts, 5% grade limit).
  */
 export const KATO_N: TestSystem = {
   id: 'kato-n',
@@ -62,7 +62,7 @@ export const KATO_N: TestSystem = {
   trackHalfWidth: 17,
   postSide: 8,
   levelSpacing: 60,
-  tileThickness: 10,
+  tileThickness: 12, // Train Trax UK's MDF modules: "Overall thickness is 12mm" (issue #59)
   defaultGradeLimit: 5,
   curveDrag: 4.445,
   safeRadius: 249, // KATO's catalog: R249 unless a vehicle states its own minimum (docs/background/kato-unitrack-lineup.md)

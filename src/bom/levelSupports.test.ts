@@ -24,10 +24,10 @@ describe('level supports', () => {
 });
 
 describe('level supports, Hex TRAK', () => {
-  it('counts six posts, 50 mm high, for every raised tile', () => {
-    // Levels are 60 mm apart and tiles 10 mm thick: 60 − 10 = 50 mm between them.
+  it('counts six posts, 48 mm high, for every raised tile', () => {
+    // Levels are 60 mm apart and tiles 12 mm thick: 60 − 12 = 48 mm between them.
     const s = levelSupports(system, { tiles: [tile('a', 0), tile('b', 1), tile('up', 0, 1), tile('up2', 1, 1)], ramps: [] });
-    expect(s).toEqual({ posts: 12, postHeight: 50, postSide: 8, unsupported: [] });
+    expect(s).toEqual({ posts: 12, postHeight: 48, postSide: 8, unsupported: [] });
   });
 
   it('adds the supports to the copied parts list and the printed one', () => {
@@ -35,18 +35,18 @@ describe('level supports, Hex TRAK', () => {
     const bom = billOfMaterials(system, [tile('a', 0), tile('up', 0, 1)]);
     expect(bomText(bom, { supports }).split('\n').slice(-2)).toEqual([
       '',
-      'Level supports: 6 hexagonal posts, 50 mm high with 8 mm sides (6 per raised tile, in its corner sockets)',
+      'Level supports: 6 hexagonal posts, 48 mm high with 8 mm sides (6 per raised tile, in its corner sockets)',
     ]);
     expect(partsRows(bom, {}, { supports }).slice(-2)).toEqual([
       { kind: 'heading', text: 'Level supports' },
-      { kind: 'note', text: '6 hexagonal posts, 50 mm high with 8 mm sides (6 per raised tile, in its corner sockets)' },
+      { kind: 'note', text: '6 hexagonal posts, 48 mm high with 8 mm sides (6 per raised tile, in its corner sockets)' },
     ]);
   });
 
   it('writes the supports as text, with a line about tiles that need one under them', () => {
     expect(levelSupportsText(levelSupports(system, { tiles: [tile('a', 0)], ramps: [] }))).toEqual([]);
     expect(levelSupportsText(levelSupports(system, { tiles: [tile('up', 0, 1)], ramps: [] }))).toEqual([
-      'Level supports: 6 hexagonal posts, 50 mm high with 8 mm sides (6 per raised tile, in its corner sockets)',
+      'Level supports: 6 hexagonal posts, 48 mm high with 8 mm sides (6 per raised tile, in its corner sockets)',
       '1 raised tile has no tile under it: put one there (a scenery tile if nothing else).',
     ]);
   });
