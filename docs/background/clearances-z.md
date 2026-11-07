@@ -66,7 +66,7 @@ on the Märklin users' forum):
 
 ## Used in the designer
 
-- **Levels are 50 mm apart** (tile top to tile top), with **10 mm tiles** as in N. With Rokuhan track at most 6 mm tall,
+- **Levels are 50 mm apart** (tile top to tile top), with **10 mm tiles**. With Rokuhan track at most 6 mm tall,
   that leaves **≥ 34 mm above the lower rail**: more than NEM with overhead wire (27 mm, a 30 mm tunnel) and NMRA Modern
   (32 mm), as Hex TRAK's 60 mm does in N.
 - **Default grade limit 4%**, for short trains; layouts with longer trains can set less. At 4% a ramp climbs one level in

@@ -62,8 +62,8 @@ No NMRA or NEM limit was found; these are rules of thumb from experienced N scal
 
 ## Used in the designer (Hex TRAK)
 
-- **Levels 60 mm apart** (tile top to tile top) with **10 mm tiles**, so the upper tile's underside is 50 mm above the
-  lower tile's top. With Unitrack about 6 mm tall (a retailer figure, not yet measured) that leaves **≈ 44 mm above the
-  lower rail**: enough for NEM with overhead wire (41 mm), NMRA Classic (42 mm) and, just, NMRA Modern (44 mm).
+- **Levels 60 mm apart** (tile top to tile top) with **12 mm tiles**, so the upper tile's underside is 48 mm above the
+  lower tile's top. With Unitrack about 6 mm tall (a retailer figure, not yet measured) that leaves **≈ 42 mm above the
+  lower rail**: enough for NEM with overhead wire (41 mm) and, just, NMRA Classic (42 mm), not NMRA Modern (44 mm).
 - **Grade limit 5% by default**, compared with the effective grade (grade + curve drag, 4.445 mm ÷ radius).
 - **Train half-width 17 mm** (half NMRA Modern's 34 mm width), for keeping track clear of the level support posts.

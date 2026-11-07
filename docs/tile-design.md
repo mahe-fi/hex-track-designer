@@ -12,7 +12,8 @@ own sections.
 
 - **Shape:** a pointy-top hexagon, **248 across the flats** (the length of a KATO S248 straight), so the edges are
   **143.2** long and the corners 143.2 from the centre.
-- **Thickness:** **10**.
+- **Thickness:** **12**, as Train Trax UK's MDF modules (6 mm plate on 6 mm feet), so printed and MDF tiles can stand
+  side by side with their track at the same height.
 - **Track positions (ports):** track crosses an edge at right angles, at the edge midpoint or **33** either side of it
   (KATO double-track spacing): three lanes, offsets −1, 0 and +1. The rail joint, where one tile's track meets the next,
   is exactly at the tile edge.
@@ -37,12 +38,12 @@ can be wired down through the notch, and power can be fed or carried on between 
 As in [`multi-level.md`](multi-level.md) §2.7. A tile on level 1 stands on six **hexagonal posts** of its own, one in each
 corner, on a tile below.
 
-- **Post:** a regular hexagon with **8** sides (16 corner to corner, 13.9 across the flats), **50** visible height
-  (levels are 60 apart, tile top to tile top, less the 10 tile).
+- **Post:** a regular hexagon with **8** sides (16 corner to corner, 13.9 across the flats), **48** visible height
+  (levels are 60 apart, tile top to tile top, less the 12 tile).
 - **Socket:** in each of the six corners of every tile, top and underside, a hexagonal recess for the post, with one
   corner of the hexagon in the tile's corner and two sides along its edges (both are 120° corners).
-- *Draft:* sockets **4 deep**, top and underside, leaving a 2 web, with **0.15 clearance** per side. The tiles rest on
-  the post ends, so the printed post length (50 + 2 × 4 = 58) sets the level spacing exactly.
+- *Draft:* sockets **4 deep**, top and underside, leaving a 4 web, with **0.15 clearance** per side. The tiles rest on
+  the post ends, so the printed post length (48 + 2 × 4 = 56) sets the level spacing exactly.
 - Track never comes within 34 of a post's centre; the planner's catalog test keeps it at more than 25 (post 8 + half the
   34 wide clearance outline).
 
@@ -59,8 +60,9 @@ Tiles on one level are held together by **disc magnets just inside their edges**
   A neighbour's edge runs the other way, so N always meets S: any two tiles attract at any rotation. One magnet the
   wrong way round makes that edge repel, which is what the alignment tool (below) prevents.
 - **Slot** (*draft sizes*): 6.2 along the edge, 3.2 deep, behind a **0.6 wall** at the edge face, **open at the tile's
-  underside** (the top is for scenery) and closed 1.9 below the top. The magnet is pushed up into it after printing,
-  standing on edge, until it stops at the roof, which centres it at mid-height. Two vertical **crush ribs** on the
+  underside** (the top is for scenery) and closed 0.1 above the magnet's top edge (2.9 below the top of a 12 tile). The
+  magnet is pushed up into it after printing, standing on edge, until it stops at the roof, which centres it at
+  mid-height. Two vertical **crush ribs** on the
   slot's inner wall stand 0.3 into it, a 0.1 press fit, so the magnet stays in, also on a raised tile standing on posts.
   The neighbour's pull goes through the wall, pressing the magnet against plastic, never out of the slot. To take one
   out, pull it down with pliers or a stronger magnet.
@@ -120,8 +122,10 @@ The planner lists every spacer with its heights.
 
 ## Printing the tile
 
-A solid tile is about 520 cm³ of plastic and 286 corner to corner, so it needs a print bed of 300 or more. The design
-assumes Unitrack is about 6 tall, deck to rail top, which sets the clearance under level 1 (about 44).
+The tile is 286 corner to corner, so it needs a print bed of 300 or more. Solid, it would be about 640 cm³ of plastic;
+printed with **no bottom shells and sparse infill**, it takes a fraction of that. The underside is then open infill;
+the magnet slots and post sockets keep their walls. The design assumes Unitrack is about 6 tall, deck to rail top,
+which sets the clearance under level 1 (about 42).
 
 ## Z Hex Track 220 tiles
 
@@ -130,7 +134,7 @@ The same design as Hex TRAK's on the 220 mm hex of [`z-hex-track.md`](z-hex-trac
 
 - **Shape:** a pointy-top hexagon, **220 across the flats** (one Rokuhan S220 straight), so the edges are **127.0** long
   and the corners 127.0 from the centre.
-- **Thickness:** **10**, as Hex TRAK.
+- **Thickness:** **10**. Train Trax UK make no Z scale modules to match.
 - **Ports:** track crosses an edge at right angles, at the edge midpoint or **25** either side of it (Rokuhan's
   double-track spacing): three lanes, offsets −1, 0 and +1. The rail joint is at the tile edge. A track end may miss its
   port by at most 1 (Rokuhan joiners have little play); the catalog's worst is 0.47.
