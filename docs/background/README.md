@@ -46,6 +46,16 @@ ignored by git.
     (stated 499), its depth 71.6 + 2 × 214.8 + 71.6 = 572.8 (stated 575); the oval adds one edge module above and one
     below, 248 wider. Half modules square off the sides a layout's rows step out at, edge modules its top and bottom.
 
+### Asked about this project
+
+The planner's name, the credit, the use of the deck and the Z scale variants were put to HEX TRAK's creators by email on
+2026-11-03. Answers, as of 2026-11-06:
+
+- **Train Trax UK:** the scales are to be kept apart: the Z scale variants are to be called **Z Hex TRAK**, clearly. The
+  spelling of the name (HEX TRAK, Hex TRAK, Hex-TRAK…) is asked and not yet answered.
+- **Terry Moore** (the deck): praised the work and asked for no changes.
+- **Justin** (TableTopRailroad): no answer.
+
 ## Track systems
 
 - **KATO Unitrack (N):** [`kato-unitrack-lineup.md`](kato-unitrack-lineup.md), compiled from
