@@ -1,6 +1,6 @@
 # Security
 
-HEX TRAK Designer runs entirely in your browser. It has no server and no accounts, and it sends nothing anywhere: layouts
+Hex Track Designer runs entirely in your browser. It has no server and no accounts, and it sends nothing anywhere: layouts
 stay in the browser's own storage until you export them as files.
 
 ## Reporting a vulnerability

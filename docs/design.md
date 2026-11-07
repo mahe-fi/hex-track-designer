@@ -1,10 +1,11 @@
-# Hex TRAK Designer: how it works
+# Hex Track Designer: how it works
 
-A browser app for designing Hex TRAK layouts: drag tiles from a palette onto a hex grid, rotate and mirror them, and
-get a live parts list of the track pieces and printed parts to buy or make. This page describes the app as it is: its
+A browser app for designing Hex Track layouts, model railways of hexagonal track tiles: drag tiles from a palette onto a
+hex grid, rotate and mirror them, and get a live parts list of the track pieces and printed parts to buy or make. This
+page describes the app as it is: its
 scope, the geometry it rests on, the domain model, the user interface and the code. Levels and ramps have their own
-page, [`multi-level.md`](multi-level.md); the printed tiles [`tile-design.md`](tile-design.md); the Z Hex TRAK systems
-[`z-hex-trak.md`](z-hex-trak.md); the site and its deployment [`site.md`](site.md). Work still to do is in the GitHub
+page, [`multi-level.md`](multi-level.md); the printed tiles [`tile-design.md`](tile-design.md); the Z Hex Track systems
+[`z-hex-track.md`](z-hex-track.md); the site and its deployment [`site.md`](site.md). Work still to do is in the GitHub
 issues.
 
 Source: the Hex TRAK deck, Terry Moore's *Hex-TRAK Introduction* ("HEX TRAK Expanded", 28 slides, scanned, no text
@@ -18,14 +19,14 @@ code and tests refer to it. All outside sources are listed in [`background/READM
 |---|---|
 | Editing | Place, move, copy, rotate, mirror and delete tiles and connected groups; undo and redo; layout names |
 | Levels | Two levels, joined by ramps (see [`multi-level.md`](multi-level.md)) |
-| Systems | Three hex systems, each with its track system: Hex TRAK (N scale, 248 mm hex) with KATO Unitrack; Z Hex TRAK 220 (Z scale, 220 mm hex, flex-track curves) and Z Hex TRAK 275 (Z scale, 275 mm hex, stock track only) with Rokuhan |
+| Systems | Three hex systems, each with its track system: Hex TRAK (N scale, 248 mm hex) with KATO Unitrack; Z Hex Track 220 (Z scale, 220 mm hex, flex-track curves) and Z Hex Track 275 (Z scale, 275 mm hex, stock track only) with Rokuhan |
 | Parts list | Pieces rounded up to the maker's packs, with the spares they leave; ramp parts; support posts; printed parts and tile joints where a system has them. No prices or shop links |
 | Storage | Local only: autosave in the browser, and layout files to import and export. No accounts, no sharing tools |
 | Export | PDF: the drawing at a standard scale and the parts list. No image export |
 | Lanes | At most three parallel tracks per tile edge (port offsets −1, 0, +1), in every system |
 
 **Three lanes:** at KATO's 33 mm spacing, two lanes either side of the middle would put a track 5.6 mm from the corner
-of the 143.2 mm edge, where half the 25 mm roadbed needs 12 mm. For Z Hex TRAK 220 five lanes would fit, but they multiply the
+of the 143.2 mm edge, where half the 25 mm roadbed needs 12 mm. For Z Hex Track 220 five lanes would fit, but they multiply the
 tiles far beyond a catalog anyone can review; the five-lane research stays in [`research/rokuhan/`](research/rokuhan/).
 
 **No R183 curves (Hex TRAK):** with offsets limited to −1…+1, the only 60° curve radii are R183, R216 and R249. Leaving out
@@ -106,10 +107,12 @@ So tile geometry is **generated from a few primitives** instead of drawn by hand
 
 ### Hex systems, track systems and layout systems
 
-A **hex system** is a module standard: one hex size in one scale (Hex TRAK, Z Hex TRAK 220, Z Hex TRAK 275). A **track
-system** is a maker's sectional track (KATO Unitrack, Rokuhan). A layout is built with a **layout system**
-(`LayoutSystem`, `src/systems/types.ts`): one hex system with one track system laid on it, named for the user as both
-("Z Hex TRAK 220 · Rokuhan", `systemName`). It holds everything that differs between the three: the
+**Hex Track** is the app's general name for model railways of hexagonal track tiles. The app is inspired by and
+expands the original Hex TRAK, and keeps a little apart from that name, which stays Hex TRAK's own: only the N scale
+system is called Hex TRAK. A **hex system** is a module standard: one hex size in one scale (Hex TRAK, Z Hex Track 220,
+Z Hex Track 275). A **track system** is a maker's sectional track (KATO Unitrack, Rokuhan). A layout is built with a
+**layout system** (`LayoutSystem`, `src/systems/types.ts`): one hex system with one track system laid on it, named for
+the user as both ("Z Hex Track 220 · Rokuhan", `systemName`). It holds everything that differs between the three: the
 grid (hex size, lane spacing, lane limit, snap tolerance), the pieces and packs, the primitive kinds and how pieces
 build them, the physical sizes (level spacing, tile thickness, posts, clearance, curve drag, default grade limit, safe
 radius), the build options, the vendor's wording, the track's look, the tile joints, and the tile catalog. Shared code
@@ -157,7 +160,7 @@ every tile that fits ([`research/README.md`](research/README.md)): straights on 
 R249 and the double curve; compact, #4 and #6 turnouts, alone and with parallel or crossing track; S-tracks and the wide
 S; crossovers; the wye, and the deck's wye + 2× #4 ladder (slide 12), which the search doesn't cover; mixed tiles; and a
 scenery tile. Every tile but the ladder matches a research tile exactly, and a test checks it. Rokuhan's catalogs are in
-[`z-hex-trak.md`](z-hex-trak.md).
+[`z-hex-track.md`](z-hex-track.md).
 
 ## 5. Parts list
 
@@ -171,7 +174,7 @@ Layout tiles → primitives → pieces → added up by piece → rounded up to p
   for first, so track that comes with another pack (the S64s and S60s in #4 turnout packs) isn't bought twice.
 - **More than track:** ramp base tiles and spacers (tile by tile, see [`multi-level.md`](multi-level.md) §4), support
   posts under raised tiles, the tile joints and their loose joiners (Rokuhan), flex track and printed curve guides
-  (Z Hex TRAK 220), and the tightest curve.
+  (Z Hex Track 220), and the tightest curve.
 - **Output:** the parts panel (part number, description, quantity, grouped), its copied text, and the PDF.
 
 ## 6. User interface
@@ -215,7 +218,7 @@ Layout tiles → primitives → pieces → added up by piece → rounded up to p
   connected, move up or down a level, make or remove a ramp, delete; on empty space: paste.
 - **Layout name:** edited in the toolbar, stored when the field loses focus or on Enter (Escape cancels). Saved in the
   file, used as the PDF title and in file names (`kitchen-loop-2026-10-21.json`; unnamed layouts are
-  `hex-trak-layout-…`).
+  `hex-track-layout-…`).
 - **Connection check:** after each change, track ends are marked orange (open: no tile beyond) or red (mismatch: the
   next tile's track is missing, in another lane or at another height), with counts in the toolbar. Advice only, as open
   ends are normal for sidings.
@@ -248,8 +251,8 @@ src/
   systems/   types.ts (TrackSystem), index.ts (every system, by id),
              katoN/ (Hex TRAK: grid, pieces, packs, primitives, recipes, tiles.json),
              rokuhan/ (what the Rokuhan systems share: pieces, packs, sizes, track look, tile joints, primitive kinds),
-             rokuhanZ/ (Z Hex TRAK 220, 220 mm hex: grid, primitives, recipes, flex-track curves on named guides, tiles.json),
-             rokuhanZL/ (Z Hex TRAK 275, 275 mm hex from stock track: grid, primitives, recipes, tiles.json)
+             rokuhanZ/ (Z Hex Track 220, 220 mm hex: grid, primitives, recipes, flex-track curves on named guides, tiles.json),
+             rokuhanZL/ (Z Hex Track 275, 275 mm hex from stock track: grid, primitives, recipes, tiles.json)
   geometry/  grid.ts (a system's hex size, lane spacing, lane limit, snap tolerance), hex.ts (axial coordinates, pixel
              <-> hex, rotation about a hex, bounds), pose.ts (poses, line/arc/shift segments), ports.ts (edge + lane
              offset), track.ts (turtle builder from a piece table, sampling), primitives.ts (placements, mirroring, start
@@ -277,7 +280,7 @@ src/
 scripts/     research.ts, research-rokuhan.ts, test-fit.ts (`pnpm test-fit`), rokuhan-figures.mjs,
              palette-screenshots.mjs, site-screenshots.mjs, thirdPartyNotices.ts, previewSetup.mts
 e2e/         Playwright browser tests (*.e2e.ts) and helpers
-models/      OpenSCAD models for printed parts (CC BY-NC-SA 4.0): curve-guide/ (Z Hex TRAK 220's bending guides)
+models/      OpenSCAD models for printed parts (CC BY-NC-SA 4.0): curve-guide/ (Z Hex Track 220's bending guides)
 site/        the documentation pages (VitePress)
 test-fit/    the test-fit kits: sheets and guides to print, per hex system
 ```

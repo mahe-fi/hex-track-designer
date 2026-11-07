@@ -69,8 +69,8 @@ describe('layout files', () => {
   });
 
   it('names exported files by local date', () => {
-    expect(layoutFileName(new Date(2026, 0, 5, 23, 59))).toBe('hex-trak-layout-2026-01-05.json');
-    expect(layoutFileName(new Date(2026, 11, 31, 0, 0), 'pdf')).toBe('hex-trak-layout-2026-12-31.pdf');
+    expect(layoutFileName(new Date(2026, 0, 5, 23, 59))).toBe('hex-track-layout-2026-01-05.json');
+    expect(layoutFileName(new Date(2026, 11, 31, 0, 0), 'pdf')).toBe('hex-track-layout-2026-12-31.pdf');
   });
 
   it('names files after the layout name, keeping only letters and digits', () => {
@@ -78,7 +78,7 @@ describe('layout files', () => {
     expect(layoutFileName(date, 'json', 'Kitchen Loop')).toBe('kitchen-loop-2026-10-21.json');
     expect(layoutFileName(date, 'pdf', '  Shelf / Yard #2: v3. ')).toBe('shelf-yard-2-v3-2026-10-21.pdf');
     expect(layoutFileName(date, 'json', 'Pääradan Länsi')).toBe('pääradan-länsi-2026-10-21.json');
-    expect(layoutFileName(date, 'json', '***')).toBe('hex-trak-layout-2026-10-21.json');
+    expect(layoutFileName(date, 'json', '***')).toBe('hex-track-layout-2026-10-21.json');
   });
 
   it('reads version 1 files, saved before names and levels, as unnamed with every tile on level 0', () => {

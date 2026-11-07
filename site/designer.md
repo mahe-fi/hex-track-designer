@@ -4,8 +4,8 @@ The designer runs in your browser; nothing is installed or sent anywhere. [Open 
 
 ## Start a layout
 
-- **New** starts an empty layout in a hex system, each with its track: Hex TRAK (KATO Unitrack), Z Hex TRAK 220 or
-  Z Hex TRAK 275 (Rokuhan).
+- **New** starts an empty layout in a hex system, each with its track: Hex TRAK (KATO Unitrack), Z Hex Track 220 or
+  Z Hex Track 275 (Rokuhan).
 - Your layout is saved in the browser as you work, and is there when you come back.
 - Give it a name in the toolbar; it is used for the file and the PDF.
 

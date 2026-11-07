@@ -76,6 +76,6 @@ test('falls back to the default file name for an unnamed layout', async ({ page 
   await openWithLayout(page, { tiles: [straight] });
   const download = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Export' }).click();
-  expect((await download).suggestedFilename()).toBe(`hex-trak-layout-${today()}.json`);
+  expect((await download).suggestedFilename()).toBe(`hex-track-layout-${today()}.json`);
   expect(await savedTiles(page)).toHaveLength(1);
 });

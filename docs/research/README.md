@@ -1,6 +1,6 @@
 # Tile variant research
 
-Hex TRAK, with KATO Unitrack. For Z Hex TRAK, with Rokuhan, see [`rokuhan/README.md`](rokuhan/README.md). Flex track on KATO tiles is ruled out by hand in
+Hex TRAK, with KATO Unitrack. For Z Hex Track, with Rokuhan, see [`rokuhan/README.md`](rokuhan/README.md). Flex track on KATO tiles is ruled out by hand in
 [`kato-flex.md`](kato-flex.md).
 
 Which Hex TRAK tiles can be built from the KATO Unitrack lineup, instead of relying on the deck's examples ("many (NOT all!!)")?

@@ -1,6 +1,6 @@
 # Want to help?
 
-Hex TRAK Designer is a free, open project. These help it most:
+Hex Track Designer is a free, open project. These help it most:
 
 ## Test-fit the tiles
 
@@ -16,9 +16,9 @@ A tile that doesn't fit, a parts list that's wrong, a designer that misbehaves: 
 ## Build tiles and share them
 
 Photos of tiles you've built, and what you'd change, help the next builder. Open an
-[issue](https://github.com/mahe-fi/hex-trak-designer/issues) on GitHub.
+[issue](https://github.com/mahe-fi/hex-track-designer/issues) on GitHub.
 
 ## Contribute code or models
 
 Pull requests are welcome: see
-[CONTRIBUTING.md](https://github.com/mahe-fi/hex-trak-designer/blob/main/CONTRIBUTING.md).
+[CONTRIBUTING.md](https://github.com/mahe-fi/hex-track-designer/blob/main/CONTRIBUTING.md).

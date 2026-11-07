@@ -1,14 +1,14 @@
 import { expect, newLayout, openApp, placeTile, saved, test } from './helpers';
 import { ROKUHAN_Z_L } from '../src/testing/systems';
 
-test('starts a Z Hex TRAK 275 layout, places a curve and lists its stock pieces and tile joints', async ({ page }) => {
+test('starts a Z Hex Track 275 layout, places a curve and lists its stock pieces and tile joints', async ({ page }) => {
   await openApp(page);
   await page.getByRole('button', { name: 'New' }).click();
-  await expect(page.getByRole('menuitem', { name: /Z Hex TRAK 275/ })).toContainText('Z scale · Rokuhan');
+  await expect(page.getByRole('menuitem', { name: /Z Hex Track 275/ })).toContainText('Z scale · Rokuhan');
   await page.getByRole('button', { name: 'New' }).click();
 
-  await newLayout(page, 'Z Hex TRAK 275');
-  await expect(page.getByTitle(/this layout is built with/)).toHaveText('Z Hex TRAK 275 · Rokuhan');
+  await newLayout(page, 'Z Hex Track 275');
+  await expect(page.getByTitle(/this layout is built with/)).toHaveText('Z Hex Track 275 · Rokuhan');
   expect((await saved(page)).system).toBe('rokuhan-z-l');
   // Stock track only: no flex tiles, so no switch for them.
   await expect(page.getByRole('navigation', { name: 'Tile palette' }).getByText('Flex track')).toHaveCount(0);
@@ -32,5 +32,5 @@ test('starts a Z Hex TRAK 275 layout, places a curve and lists its stock pieces 
   await expect(packs.getByRole('row')).toHaveCount(5); // the header and four packs
   await expect(parts.getByText(/bend the flex track/)).toHaveCount(0);
   await expect(parts.getByText(/^1 joint between tiles/)).toBeVisible();
-  await page.screenshot({ path: 'test-results/z-hex-trak-275-layout.png' });
+  await page.screenshot({ path: 'test-results/z-hex-track-275-layout.png' });
 });

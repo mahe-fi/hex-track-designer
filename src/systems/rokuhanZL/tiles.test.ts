@@ -44,7 +44,7 @@ function pieceCounts(id: string): Record<string, number> {
   return counts;
 }
 
-describe('tile catalog, Z Hex TRAK 275', () => {
+describe('tile catalog, Z Hex Track 275', () => {
   // The catalog is the research's 54 three-lane tiles generated once from the research data
   // and kept by hand: each tile with the research tile it was made from.
   const tiles: [string, string][] = [

@@ -16,8 +16,8 @@ const misses = (k: Kit, sheetId: string) => sheetTracks(systemOf(k), k.sheets.fi
 describe('test-fit kits', () => {
   it('has one kit per hex system, in a folder named after the hex system', () => {
     expect(KITS.map((k) => [k.id, k.systemId])).toEqual([
-      ['z-hex-trak-275', ROKUHAN_Z_L.id],
-      ['z-hex-trak-220', ROKUHAN_Z.id],
+      ['z-hex-track-275', ROKUHAN_Z_L.id],
+      ['z-hex-track-220', ROKUHAN_Z.id],
       ['hex-trak', KATO_N.id],
     ]);
   });
@@ -40,9 +40,9 @@ describe('test-fit kits', () => {
     }
   });
 
-  it('expects the Z Hex TRAK 275 fits of docs/z-hex-trak.md §3: straights exact, curves 0.14 mm, S-track and turnout 0.47 mm', () => {
+  it('expects the Z Hex Track 275 fits of docs/z-hex-track.md §3: straights exact, curves 0.14 mm, S-track and turnout 0.47 mm', () => {
     // docs/research/rokuhan, findings for option A, and the hand calculations in systems/rokuhanZL/primitives.test.ts.
-    const zl = kit('z-hex-trak-275');
+    const zl = kit('z-hex-track-275');
     const round = (xs: number[]) => xs.map((x) => Math.round(x * 100) / 100);
     expect(round(misses(zl, 'L1'))).toEqual([0, 0.47]); // straight, turnout
     expect(round(misses(zl, 'L2'))).toEqual([0.47, 0.14]); // S-track, lane-change curve
@@ -50,8 +50,8 @@ describe('test-fit kits', () => {
     expect(round(misses(zl, 'L4'))).toEqual([0]); // double crossover
   });
 
-  it('covers every kind of track in the Z Hex TRAK 275 catalog, and both curve pieces', () => {
-    const zl = kit('z-hex-trak-275');
+  it('covers every kind of track in the Z Hex Track 275 catalog, and both curve pieces', () => {
+    const zl = kit('z-hex-track-275');
     const system = systemOf(zl);
     const kinds = (tileIds: string[]) => new Set(tileIds.flatMap((id) => system.tiles.find((t) => t.id === id)!.primitives.map((p) => p.prim.kind)));
     expect(kinds(zl.sheets.map((s) => s.tileId))).toEqual(kinds(system.tiles.map((t) => t.id)));
@@ -61,11 +61,11 @@ describe('test-fit kits', () => {
   });
 
   it('writes each track with its ports, pieces in laying order and expected fit', () => {
-    const [straight, turnout] = sheetTracks(systemOf(kit('z-hex-trak-275')), kit('z-hex-trak-275').sheets[0]);
+    const [straight, turnout] = sheetTracks(systemOf(kit('z-hex-track-275')), kit('z-hex-track-275').sheets[0]);
     expect(straight.label).toBe('Straight, W−1 → E+1: S220 + S55');
     expect(turnout.label).toBe('Turnout left, W0, E0, E−1: S55 + EP490-13L + R490-13 + S110C');
     expect([missText(straight.miss), missText(turnout.miss)]).toEqual(['exact', '0.47 mm']);
-    const [flex] = sheetTracks(systemOf(kit('z-hex-trak-220')), kit('z-hex-trak-220').sheets[2]);
+    const [flex] = sheetTracks(systemOf(kit('z-hex-track-220')), kit('z-hex-track-220').sheets[2]);
     expect(flex.label).toBe('Lane-change curve left, W0 → NE+1: R016 on guide S43.3 + R165.5 60°, left');
   });
 
@@ -87,10 +87,10 @@ describe('test-fit kits', () => {
   });
 });
 
-describe('bending guides, Z Hex TRAK 220 kit', () => {
+describe('bending guides, Z Hex Track 220 kit', () => {
   const presets = parsePresets(metaYaml);
   const defaults = scadDefaults(modelScad);
-  const system = systemOf(kit('z-hex-trak-220'));
+  const system = systemOf(kit('z-hex-track-220'));
   /** Every guide the Rokuhan Z catalog bends flex track on, with the track it is bent to. */
   const catalogGuides = new Map(
     system.tiles.flatMap((t) => tileAssembly(system, t).pieces.flatMap((p) => (p.guide ? [[p.guide, p.routes[0]] as const] : []))),

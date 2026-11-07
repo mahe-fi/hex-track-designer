@@ -420,7 +420,7 @@ describe('ramp heights and grades, Hex TRAK', () => {
   });
 });
 
-describe('ramp heights and grades, Z Hex TRAK 220', () => {
+describe('ramp heights and grades, Z Hex Track 220', () => {
   const rokuhan = appSystem(ROKUHAN_Z);
   const zLayout = (tiles: PlacedTile[], ramps: RampLayout['ramps']) => ({ tiles, ramps, gradeLimit: ROKUHAN_Z.defaultGradeLimit });
 
@@ -448,7 +448,7 @@ describe('ramp heights and grades, Z Hex TRAK 220', () => {
   });
 });
 
-describe('ramp heights and grades, Z Hex TRAK 275', () => {
+describe('ramp heights and grades, Z Hex Track 275', () => {
   const zl = appSystem(ROKUHAN_Z_L);
   const zlLayout = (tiles: PlacedTile[], ramps: RampLayout['ramps']) => ({ tiles, ramps, gradeLimit: ROKUHAN_Z_L.defaultGradeLimit });
 
@@ -723,7 +723,7 @@ describe('a ramp whose track runs on through another ramp, Hex TRAK', () => {
   });
 });
 
-describe('two ramps sharing tiles, Z Hex TRAK 220', () => {
+describe('two ramps sharing tiles, Z Hex Track 220', () => {
   const rokuhan = appSystem(ROKUHAN_Z);
   // The user's layout of 2026-11-01, a U-turn whose bottom is on level 1: double track on the outer lanes runs east
   // from a level 0 straight at (−3,0) over a straight at (−2,0) to a tile at (−1,0) where its lanes part (two R165.5

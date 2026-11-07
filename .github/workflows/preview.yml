@@ -1,5 +1,6 @@
-# Deploys a private preview of the site to Cloudflare Pages, built as for GitHub Pages and served under the same
-# /hex-trak-designer/ path; Cloudflare Access lets in only the people listed (docs/site.md, "Private preview").
+# Deploys a private preview of the site to Cloudflare Pages, built as for GitHub Pages but under /hex-trak-designer/,
+# the path the invited people have links to; Cloudflare Access lets in only the people listed (docs/site.md, "Private
+# preview").
 # - While the repository is private, main is deployed after CI has passed on it, to
 #   https://hex-trak-designer-preview.pages.dev/hex-trak-designer/.
 # - Any branch can be deployed by hand (Actions → Preview → Run workflow, or gh workflow run preview.yml --ref <branch>),
@@ -45,7 +46,9 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm build:site
-      # The site under /hex-trak-designer/ as on GitHub Pages, the root redirecting there, and no search indexing.
+        env:
+          SITE_BASE: /hex-trak-designer/
+      # The site under /hex-trak-designer/, the root redirecting there, and no search indexing.
       - run: |
           mkdir preview
           mv dist preview/hex-trak-designer

@@ -5,8 +5,8 @@ test('starts a Rokuhan Z layout and lists its flex track, bending guides and til
   await openApp(page);
   await expect(page.getByTitle(/this layout is built with/)).toHaveText('Hex TRAK · KATO Unitrack');
 
-  await newLayout(page, 'Z Hex TRAK 220');
-  await expect(page.getByTitle(/this layout is built with/)).toHaveText('Z Hex TRAK 220 · Rokuhan');
+  await newLayout(page, 'Z Hex Track 220');
+  await expect(page.getByTitle(/this layout is built with/)).toHaveText('Z Hex Track 220 · Rokuhan');
   expect((await saved(page)).system).toBe('rokuhan-z');
 
   // A straight and a curve, side by side: the curve's west end meets the straight's east end.
@@ -31,7 +31,7 @@ test('asks before replacing a layout with tiles by a new one, and keeps it when 
   await openApp(page);
   await placeTile(page, 'Straight', 0, 0);
   page.once('dialog', (d) => d.dismiss());
-  await newLayout(page, 'Z Hex TRAK 220');
+  await newLayout(page, 'Z Hex Track 220');
   await expect(page.getByTitle(/this layout is built with/)).toHaveText('Hex TRAK · KATO Unitrack');
   expect((await saved(page)).tiles).toHaveLength(1);
   await expect(page.getByRole('menu', { name: 'New layout' })).toBeHidden();

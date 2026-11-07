@@ -97,7 +97,7 @@ describe('layout drawing, Hex TRAK', () => {
   });
 });
 
-describe('tile drawing, Z Hex TRAK 220', () => {
+describe('tile drawing, Z Hex Track 220', () => {
   const rokuhan = appSystem(ROKUHAN_Z);
 
   it('marks the printed curves as flex track, and stock track not', () => {

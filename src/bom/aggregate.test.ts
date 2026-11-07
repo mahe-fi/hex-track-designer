@@ -130,13 +130,13 @@ describe('bill of materials, Hex TRAK', () => {
   });
 });
 
-describe('bill of materials, Z Hex TRAK 220', () => {
+describe('bill of materials, Z Hex Track 220', () => {
   const rokuhan = appSystem(ROKUHAN_Z);
   const bom = (...typeIds: string[]) => billOfMaterials(rokuhan, tiles(...typeIds));
   const rqty = (b: ReturnType<typeof billOfMaterials>) => Object.fromEntries(b.lines.map((l) => [l.code, l.qty]));
 
   it('lays each printed curve from one R016 flex track, and counts the flex tracks bent on each guide shape', () => {
-    // Triple curve: three printed curves (docs/z-hex-trak.md §4), R165.5, R190.5 and R215.5; plus a plain R190.5 curve.
+    // Triple curve: three printed curves (docs/z-hex-track.md §4), R165.5, R190.5 and R215.5; plus a plain R190.5 curve.
     const b = bom('curve-triple', 'curve-r190');
     expect(rqty(b)).toEqual({ R016: 4 });
     expect(b.guides).toEqual([
@@ -184,7 +184,7 @@ describe('bill of materials, Z Hex TRAK 220', () => {
   });
 });
 
-describe('bill of materials, Z Hex TRAK 275', () => {
+describe('bill of materials, Z Hex Track 275', () => {
   const zl = appSystem(ROKUHAN_Z_L);
   const rqty = (b: ReturnType<typeof billOfMaterials>) => Object.fromEntries(b.lines.map((l) => [l.code, l.qty]));
   const packs = (b: ReturnType<typeof billOfMaterials>) => b.packs.map((p) => [p.item, p.packs]);

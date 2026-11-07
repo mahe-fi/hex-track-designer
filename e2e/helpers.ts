@@ -95,11 +95,11 @@ export async function savedTiles(page: Page): Promise<Omit<SavedTile, 'id'>[]> {
   return (await saved(page)).tiles.map(({ typeId, q, r, rotation }) => ({ typeId, q, r, rotation }));
 }
 
-/** Start a new, empty layout in a layout system, by its hex system's name in the New menu ("Hex TRAK", "Z Hex TRAK 220"). */
+/** Start a new, empty layout in a layout system, by its hex system's name in the New menu ("Hex TRAK", "Z Hex Track 220"). */
 export async function newLayout(page: Page, systemName: string): Promise<void> {
   await page.getByRole('button', { name: 'New' }).click();
-  // The item's name is the hex system's name, its scale and its track, e.g. "Z Hex TRAK 220 Z scale · Rokuhan"; the hex
-  // system's name is matched whole, so "Z Hex TRAK 220" doesn't also pick "Z Hex TRAK 275".
+  // The item's name is the hex system's name, its scale and its track, e.g. "Z Hex Track 220 Z scale · Rokuhan"; the hex
+  // system's name is matched whole, so "Z Hex Track 220" doesn't also pick "Z Hex Track 275".
   const escaped = systemName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   await page.getByRole('menuitem', { name: new RegExp(`^${escaped}\\s*\\S+ scale · `) }).click();
 }

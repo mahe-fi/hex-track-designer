@@ -1,10 +1,10 @@
-# Z Hex TRAK: Z scale with Rokuhan track
+# Z Hex Track: Z scale with Rokuhan track
 
-Hex TRAK builds hexagonal modules from KATO Unitrack (N scale). Z Hex TRAK is its Z scale (1:220) counterpart, in two hex
-sizes, Z Hex TRAK 220 and Z Hex TRAK 275, both with Rokuhan track, the Z sectional system closest to Unitrack. Both use lanes **25 mm** apart (Rokuhan's
+Hex TRAK builds hexagonal modules from KATO Unitrack (N scale). Z Hex Track is its Z scale (1:220) counterpart, in two hex
+sizes, Z Hex Track 220 and Z Hex Track 275, both with Rokuhan track, the Z sectional system closest to Unitrack. Both use lanes **25 mm** apart (Rokuhan's
 double-track spacing), three lanes per edge as Hex TRAK.
 
-| | Z Hex TRAK 275 (`rokuhan-z-l`) | Z Hex TRAK 220 (`rokuhan-z`) |
+| | Z Hex Track 275 (`rokuhan-z-l`) | Z Hex Track 220 (`rokuhan-z`) |
 |---|---|---|
 | Hex across the flats | 275 mm (S220 + S55) | **220 mm** (S220) |
 | Edge (centre to corner) | 158.8 mm | 127.0 mm |
@@ -20,8 +20,8 @@ double-track spacing), three lanes per edge as Hex TRAK.
 | Area per hex (Hex TRAK = 100%) | 0.066 m² (123%) | 0.042 m² (79%) |
 | Smallest loop (Hex TRAK: 744 × 716 mm) | 825 × 794 mm | 660 × 635 mm |
 
-**Z Hex TRAK 275** needs no printed track and no bending: every curve is Rokuhan's own R195 or R220 30° pieces, so
-nothing is below R195. Its hex is larger than Hex TRAK's, and its catalog smaller. **Z Hex TRAK 220** bends its curves from
+**Z Hex Track 275** needs no printed track and no bending: every curve is Rokuhan's own R195 or R220 30° pieces, so
+nothing is below R195. Its hex is larger than Hex TRAK's, and its catalog smaller. **Z Hex Track 220** bends its curves from
 flex track on printed guides and keeps everything else stock, for a hex smaller than Hex TRAK's. A layout is one or the
 other.
 
@@ -54,7 +54,7 @@ For a hex with across-flats distance D and apothem a = D / 2:
 - **Turnout:** 110 mm long, diverging R490 at 13°. Followed by an R490-13° curve it gives 25 mm spacing, the same S as above.
 - **Double crossover:** 220 mm long; its track spacing isn't published and is taken as 25 mm.
 - **Track numbers:** the parts list uses Rokuhan's Classic Track numbers. The PC Track line has the same geometry but
-  lacks some short pieces (no S25, which Z Hex TRAK 275's curves need).
+  lacks some short pieces (no S25, which Z Hex Track 275's curves need).
 
 **Minimum radius.** Rokuhan doesn't publish one; its curve pages give only each curve's radius. The only statement found
 is on the 55 mm turnout's page: models that can't take R127 can't use that turnout. Märklin's tightest curve is R145, and
@@ -66,7 +66,7 @@ safe radius for both systems: below it, the parts list advises checking the mode
 single stock curve reaches a 60° edge inside the hex, and the 55 mm turnout doesn't reach either. Branches go through a
 turnout tile (to the next lane) and then a junction tile (a straight on that lane plus a 60° curve turning away from it).
 
-## 3. Z Hex TRAK 275: the 275 mm hex
+## 3. Z Hex Track 275: the 275 mm hex
 
 ### Why 275 mm
 
@@ -110,9 +110,9 @@ research row. No curve fits on the inside lane: it would need R170 in 30° piece
 straight has Rokuhan's power feed point. The four pieces only this system uses: S25 (R030, 4 per pack), S55 (R024, 2),
 R195-30° (R032, 6) and R220-30° (R033, 6).
 
-![Z Hex TRAK 275 tiles](z-hex-trak/tiles-275.png)
+![Z Hex Track 275 tiles](z-hex-track/tiles-275.png)
 
-## 4. Z Hex TRAK 220: the 220 mm hex
+## 4. Z Hex Track 220: the 220 mm hex
 
 ### Why 220 mm
 
@@ -148,7 +148,7 @@ switch hides the tiles that use it. The turnout pack's 110 mm cut straight goes 
 list counts it as included, not bought. Concentric curves could run from R165.5 to R240.5 (two lanes out) on five lanes;
 with three, R165.5 to R215.5.
 
-![Z Hex TRAK 220 tiles](z-hex-trak/tiles-220.png)
+![Z Hex Track 220 tiles](z-hex-track/tiles-220.png)
 
 ## 5. Other Z track
 
@@ -156,7 +156,7 @@ Micro-Trains' Micro-Track has roadbed but only 110 and 220 mm straights and few 
 it is out of stock. Märklin's track has Rokuhan's geometry but no roadbed, so tile joints would rest on rail joiners
 alone. Atlas and Peco make flex track only. So both systems use Rokuhan.
 
-## 6. Flex-track curves (Z Hex TRAK 220)
+## 6. Flex-track curves (Z Hex Track 220)
 
 - **Flex track: Rokuhan's own R016** (330 mm). It comes with a proper Rokuhan end section for each end and loose roadbed
   pieces that thread onto the rail. Per its manual, you fit one end to the track, bend the flex, mark the rail against
@@ -189,7 +189,7 @@ joint. The parts list counts the joints and what each takes: 2 metal rail joiner
 A rule with no loose parts would be a metal joiner on one rail only, the same one at every port (say the right-hand rail,
 looking out of the tile): the neighbour sees the joint from the other side, so every joint meets one joiner and one bare
 rail, as KATO's Unijoiners do. Whether stock pieces can carry a joiner on one rail, and where the roadbed joiner would sit,
-is part of the test fit ([#41](https://github.com/mahe-fi/hex-trak-designer/issues/41)).
+is part of the test fit ([#41](https://github.com/mahe-fi/hex-track-designer/issues/41)).
 
 ## 8. Levels, ramps and clearances
 
@@ -197,26 +197,26 @@ From [`background/clearances-z.md`](background/clearances-z.md), the same for bo
 
 - **Levels 50 mm apart**, tile top to tile top, with **10 mm tiles**: at least 34 mm above the lower rail with Rokuhan track
   at most 6 mm tall, more than NEM with overhead wire (27 mm) and NMRA Modern (32 mm).
-- **Default grade limit 4%**, for short trains: one level takes 1250 mm of track (Z Hex TRAK 220: about 6 straight tiles;
-  Z Hex TRAK 275: 5, at 50 ÷ 1375 = 3.6%).
+- **Default grade limit 4%**, for short trains: one level takes 1250 mm of track (Z Hex Track 220: about 6 straight tiles;
+  Z Hex Track 275: 5, at 50 ÷ 1375 = 3.6%).
 - **Curve drag 3.2 mm ÷ radius**, N's rule scaled to Z by the gauges (R165.5: +1.9%, R195: +1.6%).
 - **Posts:** 8 mm sides, 40 mm visible height; track keeps more than post side + 12 mm (half NMRA Modern's 24 mm width)
   from a post centre.
-- **Ramp spacers** come per system ([`tile-design.md`](tile-design.md)): Z Hex TRAK 275's follow the stock track, lead-ins
+- **Ramp spacers** come per system ([`tile-design.md`](tile-design.md)): Z Hex Track 275's follow the stock track, lead-ins
   included, and its lane-change curve is named by its tightest radius, R195.
 
 ## 9. Not yet checked on real track
 
-The tiles come from Rokuhan's published figures. The test fits ([#41](https://github.com/mahe-fi/hex-trak-designer/issues/41)
-for Z Hex TRAK 220, [#42](https://github.com/mahe-fi/hex-trak-designer/issues/42) for Z Hex TRAK 275), with the kits in
+The tiles come from Rokuhan's published figures. The test fits ([#41](https://github.com/mahe-fi/hex-track-designer/issues/41)
+for Z Hex Track 220, [#42](https://github.com/mahe-fi/hex-track-designer/issues/42) for Z Hex Track 275), with the kits in
 [`test-fit/`](../test-fit/README.md), check:
 
-1. Z Hex TRAK 275: a 275 mm straight and the R195 curve tile on a printed hex.
-2. Both: turnout + R490-13° on the 25 mm lane (with S55 in Z Hex TRAK 275), and the S-track likewise.
-3. Z Hex TRAK 220: R016 bent to R190.5 in a printed guide, joined to stock track at both ends, and whether it keeps the
+1. Z Hex Track 275: a 275 mm straight and the R195 curve tile on a printed hex.
+2. Both: turnout + R490-13° on the 25 mm lane (with S55 in Z Hex Track 275), and the S-track likewise.
+3. Z Hex Track 220: R016 bent to R190.5 in a printed guide, joined to stock track at both ends, and whether it keeps the
    curve once pinned to the tile with the guide off.
 4. The double crossover's track spacing, and where the curved turnout's inner route ends (whether it fits a double-curve
-   tile in Z Hex TRAK 275).
+   tile in Z Hex Track 275).
 5. The joint rule (§7).
 6. Which Z models run reliably through R165.5, R190.5 and R195 and the R490 turnouts, and whether long coaches on
    neighbouring tracks clear each other at 25 mm.
@@ -227,22 +227,22 @@ for Z Hex TRAK 220, [#42](https://github.com/mahe-fi/hex-trak-designer/issues/42
 
 **Smallest closed loops** (six curve tiles round one hex), at the same scale:
 
-![Smallest loops](z-hex-trak/smallest-loops.png)
+![Smallest loops](z-hex-track/smallest-loops.png)
 
 | | Smallest loop | Oval sides apart (centre to centre) | Per extra straight |
 |---|---|---|---|
-| Hex TRAK, Hex TRAK, hex 248 mm | 744 × 716 mm | 430 mm | + 248 mm |
-| Z Hex TRAK 275, hex 275 mm | 825 × 794 mm | 476 mm | + 275 mm |
-| Z Hex TRAK 220, hex 220 mm | 660 × 635 mm | 381 mm | + 220 mm |
+| Hex TRAK, hex 248 mm | 744 × 716 mm | 430 mm | + 248 mm |
+| Z Hex Track 275, hex 275 mm | 825 × 794 mm | 476 mm | + 275 mm |
+| Z Hex Track 220, hex 220 mm | 660 × 635 mm | 381 mm | + 220 mm |
 
-**An oval with a passing loop and a branch to a siding** (turnout tile, then a junction tile). Z Hex TRAK 220, 1320 × 826 mm
+**An oval with a passing loop and a branch to a siding** (turnout tile, then a junction tile). Z Hex Track 220, 1320 × 826 mm
 of tiles:
 
-![Example layout, Z Hex TRAK 220](z-hex-trak/layout-220.png)
+![Example layout, Z Hex Track 220](z-hex-track/layout-220.png)
 
-Z Hex TRAK 275, 1650 × 1032 mm:
+Z Hex Track 275, 1650 × 1032 mm:
 
-![Example layout, Z Hex TRAK 275](z-hex-trak/layout-275.png)
+![Example layout, Z Hex Track 275](z-hex-track/layout-275.png)
 
 ## 11. Figures
 

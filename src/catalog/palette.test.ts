@@ -99,7 +99,7 @@ describe('palette, Hex TRAK', () => {
   });
 });
 
-describe('palette, Z Hex TRAK 220', () => {
+describe('palette, Z Hex Track 220', () => {
   const rokuhan = appSystem(ROKUHAN_Z);
 
   it("shows 97 entries for its 154 tiles: the research's 39 symmetric tiles and 57 left/right pairs, and scenery", () => {
@@ -123,7 +123,7 @@ describe('palette, Z Hex TRAK 220', () => {
   });
 });
 
-describe('palette, Z Hex TRAK 275', () => {
+describe('palette, Z Hex Track 275', () => {
   const zl = appSystem(ROKUHAN_Z_L);
 
   it("files its 54 tiles as the research does: 5 straight, 7 curve, 12 lane change, 8 turnout and 2 crossing entries", () => {

@@ -1,7 +1,7 @@
 # Rokuhan Z gauge track lineup
 
 Rokuhan (Tochigi, Japan) makes a sectional track system for Z gauge (1:220), the Z-scale counterpart of KATO Unitrack.
-This file lists the pieces relevant to a hexagonal module system, for the Rokuhan Z systems in [`../z-hex-trak.md`](../z-hex-trak.md).
+This file lists the pieces relevant to a hexagonal module system, for the Rokuhan Z systems in [`../z-hex-track.md`](../z-hex-track.md).
 
 **Sources**, retrieved 2026-10-29:
 

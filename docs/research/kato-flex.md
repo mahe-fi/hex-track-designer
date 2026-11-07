@@ -2,7 +2,7 @@
 
 Can N-scale flex track, joined to Unitrack through KATO's conversion piece, build Hex TRAK tiles the stock lineup can't?
 **No.** No tile with a 60° flex curve fits the 248 mm hex, worked out by hand below; no search was written. So Hex TRAK
-has no flex tiles. Flex track on printed guides is used for Z Hex TRAK 220 ([`rokuhan/README.md`](rokuhan/README.md)).
+has no flex tiles. Flex track on printed guides is used for Z Hex Track 220 ([`rokuhan/README.md`](rokuhan/README.md)).
 
 ## The conversion piece
 

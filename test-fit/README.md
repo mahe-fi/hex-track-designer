@@ -4,8 +4,8 @@ Full-size paper sheets for trying a hex system's tiles on real track before prin
 
 | Kit | System | Has |
 |---|---|---|
-| [`z-hex-trak-275/`](z-hex-trak-275/README.md) | Z Hex TRAK 275, the 275 mm hex from stock track | 4 sheets |
-| [`z-hex-trak-220/`](z-hex-trak-220/README.md) | Z Hex TRAK 220, the 220 mm hex with printed curves | 3 sheets and 5 bending guides |
+| [`z-hex-track-275/`](z-hex-track-275/README.md) | Z Hex Track 275, the 275 mm hex from stock track | 4 sheets |
+| [`z-hex-track-220/`](z-hex-track-220/README.md) | Z Hex Track 220, the 220 mm hex with printed curves | 3 sheets and 5 bending guides |
 | [`hex-trak/`](hex-trak/README.md) | Hex TRAK, the 248 mm hex: the research's tiles with the largest misses | 4 sheets |
 
 Each sheet shows one tile of the system's catalog, its track drawn from the planner's own pieces, so a kit always
@@ -36,4 +36,4 @@ pieces in the order they are laid, and how far its far end is expected to miss i
 2. At the far end, measure how far the track end is from its port tick, along the track and across it. The planner
    allows up to 3 mm for KATO and 1 mm for Rokuhan; the legend gives what the geometry expects.
 3. Write it in the kit's results table. For Rokuhan, copy the results into
-   [`docs/z-hex-trak.md`](../docs/z-hex-trak.md) §9 when done.
+   [`docs/z-hex-track.md`](../docs/z-hex-track.md) §9 when done.

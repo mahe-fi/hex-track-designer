@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { ROKUHAN_Z } from '.';
 import { ROKUHAN_Z as REFERENCE } from '../../testing/systems';
 
-describe('Z Hex TRAK 220 layout system', () => {
+describe('Z Hex Track 220 layout system', () => {
   it('has the reference id, hex system and track system', () => {
     expect(ROKUHAN_Z.id).toBe(REFERENCE.id);
     expect(ROKUHAN_Z.hex.name).toBe(REFERENCE.name);

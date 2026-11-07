@@ -1,6 +1,6 @@
 # Z scale clearances and grades, for multi-level layouts
 
-Collected 2026-11-01 for the Z Hex TRAK systems ([`../z-hex-trak.md`](../z-hex-trak.md)), the Z counterpart of
+Collected 2026-11-01 for the Z Hex Track systems ([`../z-hex-track.md`](../z-hex-track.md)), the Z counterpart of
 [`clearances.md`](clearances.md) (N scale). What the designer takes from it is at the end. All heights are measured from the
 **top of the rail** of the lower track. Z scale gauge G = 6.5 mm.
 

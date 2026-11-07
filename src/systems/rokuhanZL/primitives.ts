@@ -3,7 +3,7 @@ import { ROKUHAN_PIECES } from '../rokuhan/pieces';
 import { rokuhanAssembly, rokuhanPrimitiveSet, type RokuhanBuilders, type RokuhanPrimitive } from '../rokuhan/primitives';
 import { ROKUHAN_Z_L_GRID } from './grid';
 
-// Z Hex TRAK 275's primitives, all from stock pieces, as the tile research found them (docs/research/rokuhan, findings
+// Z Hex Track 275's primitives, all from stock pieces, as the tile research found them (docs/research/rokuhan, findings
 // for option A). The 275 mm hex is S220 + S55 across; the 30° curves need an S25 at each end to meet the edges.
 
 /**
@@ -15,7 +15,7 @@ export function curvePiece(dir: 'L' | 'R', offset: number): 'R195-30' | 'R220-30
   const outwards = -offset * (dir === 'L' ? 1 : -1);
   if (outwards === 0) return 'R195-30';
   if (outwards === 1) return 'R220-30';
-  throw new Error(`Z Hex TRAK 275 has no stock curve for the inside lane (curve ${dir}, offset ${offset})`);
+  throw new Error(`Z Hex Track 275 has no stock curve for the inside lane (curve ${dir}, offset ${offset})`);
 }
 
 const builders: RokuhanBuilders = {
@@ -42,10 +42,10 @@ const builders: RokuhanBuilders = {
   doubleCrossover: (_p, t) => t.doubleTrack('DX220', (second) => second.straight('S55')).straight('S55'),
 };
 
-/** Z Hex TRAK 275 track laid for one primitive, starting on the west edge. */
+/** Z Hex Track 275 track laid for one primitive, starting on the west edge. */
 export function primitiveAssembly(p: RokuhanPrimitive): Assembly {
   return rokuhanAssembly(ROKUHAN_PIECES, ROKUHAN_Z_L_GRID, builders, p);
 }
 
-/** Z Hex TRAK 275's primitive set: Rokuhan's kinds, built from stock pieces. */
+/** Z Hex Track 275's primitive set: Rokuhan's kinds, built from stock pieces. */
 export const ROKUHAN_Z_L_PRIMITIVES = rokuhanPrimitiveSet(ROKUHAN_PIECES, ROKUHAN_Z_L_GRID, builders);

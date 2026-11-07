@@ -1,5 +1,5 @@
 {
-  "name": "hex-trak-designer",
+  "name": "hex-track-designer",
   "private": true,
   "license": "MIT",
   "version": "0.0.0",
@@ -7,10 +7,10 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
-    "build:site": "SITE_BASE=/hex-trak-designer/ vitepress build site && SITE_BASE=/hex-trak-designer/ pnpm build",
+    "build:site": "SITE_BASE=${SITE_BASE:-/hex-track-designer/} vitepress build site && SITE_BASE=${SITE_BASE:-/hex-track-designer/} pnpm build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "preview:site": "vite preview --outDir dist --base /hex-trak-designer/",
+    "preview:site": "vite preview --outDir dist --base /hex-track-designer/",
     "docs:dev": "vitepress dev site",
     "test": "vitest run --exclude 'src/research/kato/**'",
     "test:watch": "vitest --exclude 'src/research/kato/**'",

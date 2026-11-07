@@ -91,7 +91,7 @@ describe('fits here, palette entries, Hex TRAK', () => {
   });
 });
 
-describe('fits here, Z Hex TRAK 220', () => {
+describe('fits here, Z Hex Track 220', () => {
   const rokuhan = appSystem(ROKUHAN_Z);
 
   it('offers the lane-change curves for an end on an outer lane', () => {

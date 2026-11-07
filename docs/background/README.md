@@ -81,5 +81,5 @@ The planner's name, the credit, the use of the deck and the Z scale variants wer
 ## Made here
 
 Everything else in `docs/` and the repository is our own work: the research results in [`../research/`](../research/)
-(`pnpm research`), the figures in [`../z-hex-trak/`](../z-hex-trak/) (`scripts/rokuhan-figures.mjs`) and
+(`pnpm research`), the figures in [`../z-hex-track/`](../z-hex-track/) (`scripts/rokuhan-figures.mjs`) and
 [`../palette/`](../palette/) (`scripts/palette-screenshots.mjs`), the CAD models and the test-fit templates.

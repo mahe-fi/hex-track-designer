@@ -93,7 +93,7 @@ export const MADE_UP: TestSystem = {
 };
 
 /**
- * Z Hex TRAK 220 (docs/z-hex-trak.md §4): a 220 mm hex, edge 220 ÷ √3 = 127.02 mm (§4),
+ * Z Hex Track 220 (docs/z-hex-track.md §4): a 220 mm hex, edge 220 ÷ √3 = 127.02 mm (§4),
  * Rokuhan's 25 mm double-track spacing, three lanes. From the tile research
  * (docs/research/rokuhan): ends within 1 mm of their port, tracks 22 mm apart. docs/background/clearances-z.md: train
  * half-width 12 mm (NMRA Modern's 24 mm outline), levels 50 mm apart, 10 mm tiles, curve drag 3.2 ÷ R, 4% grade limit;
@@ -101,7 +101,7 @@ export const MADE_UP: TestSystem = {
  */
 export const ROKUHAN_Z: TestSystem = {
   id: 'rokuhan-z',
-  name: 'Z Hex TRAK 220',
+  name: 'Z Hex Track 220',
   track: 'Rokuhan',
   scale: 'Z',
   acrossFlats: 220,
@@ -116,18 +116,18 @@ export const ROKUHAN_Z: TestSystem = {
   tileThickness: 10,
   defaultGradeLimit: 4,
   curveDrag: 3.2,
-  // Rokuhan publishes no minimum; R195 is what Märklin users treat as safe for long coaches (docs/z-hex-trak.md §2).
+  // Rokuhan publishes no minimum; R195 is what Märklin users treat as safe for long coaches (docs/z-hex-track.md §2).
   safeRadius: 195,
 };
 
 /**
- * Z Hex TRAK 275 (docs/z-hex-trak.md §3): a 275 mm hex from stock track only, S220 + S55 across the
- * flats; edge 275 ÷ √3 = 158.77 mm. Lanes, fit, clearances and sizes as Z Hex TRAK 220 (docs/z-hex-trak.md §8): the same scale
+ * Z Hex Track 275 (docs/z-hex-track.md §3): a 275 mm hex from stock track only, S220 + S55 across the
+ * flats; edge 275 ÷ √3 = 158.77 mm. Lanes, fit, clearances and sizes as Z Hex Track 220 (docs/z-hex-track.md §8): the same scale
  * and track. The research (docs/research/rokuhan, option A) uses the same 1 mm fit and 22 mm between tracks.
  */
 export const ROKUHAN_Z_L: TestSystem = {
   id: 'rokuhan-z-l',
-  name: 'Z Hex TRAK 275',
+  name: 'Z Hex Track 275',
   track: 'Rokuhan',
   scale: 'Z',
   acrossFlats: 275,
@@ -142,7 +142,7 @@ export const ROKUHAN_Z_L: TestSystem = {
   tileThickness: 10,
   defaultGradeLimit: 4,
   curveDrag: 3.2,
-  // As Z Hex TRAK 220; here R195 is also the tightest curve the catalog has.
+  // As Z Hex Track 220; here R195 is also the tightest curve the catalog has.
   safeRadius: 195,
 };
 

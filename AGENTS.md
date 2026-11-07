@@ -2,11 +2,11 @@
 
 ## Git workflow
 
-- The repository is on GitHub: https://github.com/mahe-fi/hex-trak-designer (remote `origin`). The default branch is
+- The repository is on GitHub: https://github.com/mahe-fi/hex-track-designer (remote `origin`). The default branch is
   **`main`** (renamed from `master` on 2026-10-22).
 - **Work on a branch, never directly on `main`.** Name it after the work, e.g. `m6-persistence`.
 - **Give each branch its own worktree**, outside the main checkout. Where worktrees live depends on the developer's
-  setup; a sibling directory works, e.g. `git worktree add -b m6-persistence ../hex-trak-designer-worktrees/m6-persistence
+  setup; a sibling directory works, e.g. `git worktree add -b m6-persistence ../hex-track-designer-worktrees/m6-persistence
   main`. The main checkout stays on `main` for the user. Run `pnpm install` in a new worktree before testing. After the
   branch is merged, remove it with `git worktree remove <path>`, delete the local branch and run `git fetch --prune`;
   GitHub deletes the merged branch itself. Never delete `z-scale`: until its ruleset is in place, GitHub deletes it too
@@ -106,6 +106,6 @@
 - **The site's pages (`site/`) are for people building layouts,** not developers: short, plain facts, sizes and how-to
   steps, with no reasoning about the design (that belongs in `docs/`) and none of the above history either.
 - Background material is in `docs/background/`, research results in `docs/research/` (regenerate with `pnpm research`,
-  and `pnpm research:rokuhan` for Z Hex TRAK 220).
+  and `pnpm research:rokuhan` for Z Hex Track 220).
 - **Don't commit third-party documents** (PDFs, scans, catalog pages). Link to where they are published and list them,
   with the download location, in `docs/background/README.md`.

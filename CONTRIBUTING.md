@@ -6,14 +6,14 @@ Issues and pull requests are both welcome.
 
 Open an issue with the **Report a problem** form, and attach the layout that shows the problem: **Export** in the
 designer saves it as a `.json` file. The steps are on the site's
-[Reporting a problem](https://mahe-fi.github.io/hex-trak-designer/report.html) page. Security problems go privately,
+[Reporting a problem](https://mahe-fi.github.io/hex-track-designer/report.html) page. Security problems go privately,
 as [SECURITY.md](SECURITY.md) describes.
 
 ## Ideas and the roadmap
 
 For a new feature, a new tile, a new hex system or a new track system, open an issue first, so we can agree on it before you build it.
 
-The roadmap lives in the [issues](https://github.com/mahe-fi/hex-trak-designer/issues), not in the repository's
+The roadmap lives in the [issues](https://github.com/mahe-fi/hex-track-designer/issues), not in the repository's
 documents: those describe the project as it is now ([docs/README.md](docs/README.md)). An issue holds the whole design of
 its piece of work: the goal, what is settled, the open questions, a task list, and what it waits for.
 

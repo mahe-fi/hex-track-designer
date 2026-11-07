@@ -1,10 +1,10 @@
 <script setup>
-import { data } from './data/z-hex-trak-220.data';
+import { data } from './data/z-hex-track-220.data';
 import SystemFacts from './.vitepress/theme/components/SystemFacts.vue';
 import TileCatalog from './.vitepress/theme/components/TileCatalog.vue';
 </script>
 
-# Z Hex TRAK 220
+# Z Hex Track 220
 
 Hex TRAK in Z scale, with Rokuhan track on a smaller 220 mm hex. Choose it under **New** in the designer.
 
