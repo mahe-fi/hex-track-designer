@@ -3,6 +3,7 @@ import { tightestCurve, tightestCurveText, type TightestCurve } from '../catalog
 import { tileAssembly, tileType } from '../catalog/tiles';
 import { jointsText, type TileJoints } from './joints';
 import { levelSupportsText, type LevelSupports } from './levelSupports';
+import { moduleText, type ModuleCount } from './modules';
 import { contentsText, packsToBuy, sparesText, type PackLine, type Spare } from './packs';
 import { rampPartsText, type RampParts } from './rampParts';
 import { expandPiece, recipeFor, type BomPrefs, type Recipe } from './recipes';
@@ -117,6 +118,7 @@ export interface OtherParts {
   ramps?: RampParts;
   supports?: LevelSupports;
   joints?: TileJoints;
+  modules?: ModuleCount | null;
 }
 
 /**
@@ -129,14 +131,15 @@ export function guidesText(guides: readonly GuideLine[]): string {
 
 /**
  * Plain-text parts list for pasting into a message or shopping note, with the printed bending guides, the tightest
- * curve, tile joints, ramp parts and level supports when the layout has them.
+ * curve, tile joints, ramp parts, level supports and the ready-made modules to use instead when the layout has them.
  */
-export function bomText(bom: Bom, { ramps, supports, joints }: OtherParts = {}): string {
+export function bomText(bom: Bom, { ramps, supports, joints, modules }: OtherParts = {}): string {
   const section = (lines: string[]) => (lines.length ? ['', ...lines] : []);
   const otherSections = [
     ...section(joints ? jointsText(joints) : []),
     ...section(ramps ? rampPartsText(ramps) : []),
     ...section(supports ? levelSupportsText(supports) : []),
+    ...section(moduleText(modules ?? null)),
   ];
   if (bom.lines.length === 0) return [`${bom.hexSystem} layout: ${bom.hexes} hexes, no track.`, ...otherSections].join('\n');
   const width = Math.max(...bom.lines.map((l) => String(l.qty).length));

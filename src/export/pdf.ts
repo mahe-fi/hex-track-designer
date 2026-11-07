@@ -3,6 +3,7 @@ import { svg2pdf } from 'svg2pdf.js';
 import { billOfMaterials } from '../bom/aggregate';
 import { tileJoints } from '../bom/joints';
 import { levelSupports } from '../bom/levelSupports';
+import { moduleCount } from '../bom/modules';
 import { rampParts } from '../bom/rampParts';
 import { rampStates } from '../state/ramps';
 import { localDate } from '../state/persistence';
@@ -77,7 +78,12 @@ export async function layoutPdf(system: LayoutSystem, doc: LayoutDoc, date: Date
 
   // Then the parts list.
   const perPage = Math.floor((A4.height - 2 * MARGIN - HEADER) / ROW);
-  const others = { ramps: rampParts(ramps), supports: levelSupports(system, doc), joints: tileJoints(system, doc) };
+  const others = {
+    ramps: rampParts(ramps),
+    supports: levelSupports(system, doc),
+    joints: tileJoints(system, doc),
+    modules: moduleCount(system, doc),
+  };
   const pages = paginate(partsRows(bom, doc.bomPrefs, others), perPage);
   pages.forEach((rows, i) => {
     pdf.addPage('a4', 'portrait');

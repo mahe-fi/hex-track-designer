@@ -4,6 +4,7 @@ import { jointsLines, tileJoints } from '../bom/joints';
 import { tightestCurveText } from '../catalog/radius';
 import { contentsText, sparesText } from '../bom/packs';
 import { levelSupports, levelSupportsLines, type LevelSupports } from '../bom/levelSupports';
+import { moduleCount, moduleHeading, moduleLines, type ModuleCount } from '../bom/modules';
 import { formatGrade, formatMm, rampParts, type RampParts } from '../bom/rampParts';
 import { MAX_GRADE_LIMIT } from '../state/document';
 import { useEditor } from '../state/editorStore';
@@ -103,7 +104,24 @@ function LevelSupportsList({ supports }: { supports: LevelSupports }) {
   );
 }
 
-/** Live list of the layout system's pieces to buy for the current layout, and the parts to make for its ramps and raised tiles. */
+/** The maker's ready-made modules to buy instead of printing the tiles. */
+function ModuleList({ count }: { count: ModuleCount }) {
+  return (
+    <section className="ramp-parts modules">
+      <h3>{moduleHeading(count)}</h3>
+      {moduleLines(count).map((line) => (
+        <p key={line} className="parts-note">
+          {line}
+        </p>
+      ))}
+    </section>
+  );
+}
+
+/**
+ * Live list of the layout system's pieces to buy for the current layout, the parts to make for its ramps and raised tiles,
+ * and the ready-made modules to buy instead of printing the tiles, where a maker sells them.
+ */
 export function BomPanel() {
   const doc = useEditor((s) => s.doc);
   const system = useEditor((s) => systemOf(s.doc));
@@ -115,12 +133,13 @@ export function BomPanel() {
   const ramps = useMemo(() => rampParts(rampStates(system, doc)), [system, doc]);
   const supports = useMemo(() => levelSupports(system, doc), [system, doc]);
   const joints = useMemo(() => tileJoints(system, doc), [system, doc]);
+  const modules = useMemo(() => moduleCount(system, doc), [system, doc]);
   const [jointsLine] = joints ? jointsLines(joints) : [];
   const [copied, setCopied] = useState<'ok' | 'failed' | null>(null);
 
   const copy = async () => {
     try {
-      await navigator.clipboard.writeText(bomText(bom, { ramps, supports, joints }));
+      await navigator.clipboard.writeText(bomText(bom, { ramps, supports, joints, modules }));
       setCopied('ok');
     } catch {
       setCopied('failed');
@@ -248,6 +267,7 @@ export function BomPanel() {
 
       {ramps.ramps.length > 0 && <RampPartsList parts={ramps} />}
       {supports.posts > 0 && <LevelSupportsList supports={supports} />}
+      {modules && <ModuleList count={modules} />}
 
       {bom.recipes.length > 0 && (
         <section className="recipes">

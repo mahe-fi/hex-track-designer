@@ -73,3 +73,15 @@ test('counts the posts raised tiles stand on, and flags one with nothing under i
   await expect(page.locator('.status')).toContainText('1 raised with nothing under');
   await panel.screenshot({ path: 'test-results/level-supports.png' });
 });
+
+test("offers Train Trax UK's MDF modules instead of printed tiles, a raised tile as a Double-Height Module", async ({ page }) => {
+  // a lies under up; b and c stand alone: 2 Standard Modules (1 pack of 3, 1 spare) and 1 Double-Height Module.
+  await openWithLayout(page, { tiles: [straight('a', 0, 0), straight('b', 1, 0), straight('c', 2, 0), straight('up', 0, 0, 1)] });
+  const section = page.getByRole('complementary', { name: 'Parts list' }).locator('section', {
+    has: page.getByRole('heading', { name: 'Train Trax UK MDF modules, instead of printed tiles' }),
+  });
+  await expect(section).toContainText('Standard Modules: 1 pack of 3 for 2, 1 spare.');
+  await expect(section).toContainText('Double-Height Modules: 1, one per raised tile');
+  await expect(section).toContainText('could be an Embankment Module instead');
+  await section.screenshot({ path: 'test-results/modules.png' });
+});

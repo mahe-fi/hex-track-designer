@@ -1,6 +1,7 @@
 import { checkCatalog } from '../../catalog/tiles';
 import type { LayoutSystem, LayoutSystemParts } from '../types';
 import { KATO_N_GRID } from './grid';
+import { TRAIN_TRAX_MODULES } from './modules';
 import { KATO_N_PACKS } from './packs';
 import { KATO_N_PIECES } from './pieces';
 import { KATO_N_PRIMITIVES } from './primitives';
@@ -25,6 +26,7 @@ const parts: LayoutSystemParts = {
   packs: KATO_N_PACKS,
   // As in the Hex TRAK deck's drawings.
   look: { bedWidth: 12, railWidth: 7 },
+  modules: TRAIN_TRAX_MODULES,
 };
 
 /** Hex TRAK, the original N scale hex system, with KATO Unitrack. */

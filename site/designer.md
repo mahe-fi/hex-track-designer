@@ -52,6 +52,7 @@ The designer runs in your browser; nothing is installed or sent anywhere. [Open 
 - **Packs to buy:** the pieces rounded up to the maker's packs, with the spare pieces left over.
 - **Pieces used:** every track piece, by kind.
 - **Ramp parts and level supports:** the spacers with their heights, and the posts.
+- **Train Trax UK MDF modules** (Hex TRAK): the modules to buy instead of printing the tiles.
 - **Build options:** other pieces that lay the same track (for example 2 × 124 mm instead of one 248 mm straight).
 - **Ramps:** the grade limit, when the layout has ramps.
 
