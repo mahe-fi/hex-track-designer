@@ -160,7 +160,7 @@ test('climbs the straight of a straight + curve tile while its curve stays level
   await expect(table.locator('tbody tr').first()).toHaveText(/A1\s*Straight 248 mm\s*0 mm\s*60 mm/);
 });
 
-test('makes the way back down a U-turn a second ramp over the double track the first one starts on (Z Hex TRAK 220)', async ({ page }) => {
+test('makes the way back down a U-turn a second ramp over the double track the first one starts on (Z Hex Track 220)', async ({ page }) => {
   // The user's layout of 2026-11-01: ramp A climbs the lower lane to a level 1 U-turn; the upper lane comes back down.
   const t = (id: string, typeId: string, q: number, r: number, rotation: number, level: number) => ({ id, typeId, q, r, rotation, level });
   await openWithLayout(page, {

@@ -1,13 +1,13 @@
-// Draws the figures for docs/z-hex-trak.md: hex tiles of Z Hex TRAK 275 (275 mm hex, stock track) and Z Hex TRAK 220 (220 mm
+// Draws the figures for docs/z-hex-track.md: hex tiles of Z Hex Track 275 (275 mm hex, stock track) and Z Hex Track 220 (220 mm
 // hex, flex-track curves), an example layout of each, and smallest loops compared with Hex TRAK. Run with
 // `node scripts/rokuhan-figures.mjs` (Playwright's Firefox renders them; see "Tools" in README.md); writes PNGs to
-// docs/z-hex-trak/.
+// docs/z-hex-track/.
 // Units are mm and degrees. Geometry uses y up; the SVG flips it. Every track end that doesn't meet another end within
 // 3 mm is marked red on the drawing and listed on the console, so a drawn layout is also a fit check.
 import { mkdirSync } from 'node:fs';
 import { firefox } from '@playwright/test';
 
-const OUT = new URL('../docs/z-hex-trak/', import.meta.url);
+const OUT = new URL('../docs/z-hex-track/', import.meta.url);
 const SNAP = 3;
 const rad = (d) => (d * Math.PI) / 180;
 const u = (deg) => [Math.cos(rad(deg)), Math.sin(rad(deg))];
@@ -30,7 +30,7 @@ const stockCurve = (set, lane, dir) => {
 const customCurve = (set, lane, dir) => [custom(arc(set.curveR + (dir === 'L' ? -1 : 1) * lane * set.sys.lane, 60, dir))];
 
 const HEX275 = {
-  name: 'Z Hex TRAK 275, hex 275 mm, stock track', D: 275, sys: Z,
+  name: 'Z Hex Track 275, hex 275 mm, stock track', D: 275, sys: Z,
   straight: s(220, 55),
   curveR: 195, curveT: s(25), curve: stockCurve, curveLabel: '60° curve: S25 + 2 × R195-30° + S25',
   sTrack: [arc(490, 13), arc(490, 13, 'R'), ...s(55)], sLabel: 'S-track: 2 × R490-13° + S55',
@@ -38,7 +38,7 @@ const HEX275 = {
   turnoutLabel: '110 mm turnout + R490-13° + S55',
 };
 const HEX220 = {
-  name: 'Z Hex TRAK 220, hex 220 mm, flex-track curves', D: 220, sys: Z,
+  name: 'Z Hex Track 220, hex 220 mm, flex-track curves', D: 220, sys: Z,
   straight: s(220),
   curveR: 220 * Math.sqrt(3) / 2, curve: customCurve, curveLabel: '60° curve: flex track R190.5',
   sTrack: [arc(490, 13), arc(490, 13, 'R')], sLabel: 'S-track: 2 × R490-13°',
@@ -278,8 +278,8 @@ async function main() {
 
   const loops = [
     ['Hex TRAK<br>hex 248 mm, R216<br>744 × 716 mm', KATO248],
-    ['Z Hex TRAK 275, stock track<br>hex 275 mm, R195<br>825 × 794 mm', HEX275],
-    ['Z Hex TRAK 220, flex-track curves<br>hex 220 mm, R190.5<br>660 × 635 mm', HEX220],
+    ['Z Hex Track 275, stock track<br>hex 275 mm, R195<br>825 × 794 mm', HEX275],
+    ['Z Hex Track 220, flex-track curves<br>hex 220 mm, R190.5<br>660 × 635 mm', HEX220],
   ].map(([caption, set]) => {
     const dr = ring(set);
     report(`ring ${caption.replaceAll('<br>', ', ')}`, dr);

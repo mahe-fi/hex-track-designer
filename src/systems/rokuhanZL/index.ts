@@ -8,10 +8,10 @@ import { ROKUHAN_Z_L_PRIMITIVES } from './primitives';
 import { ROKUHAN_Z_L_RECIPES } from './recipes';
 import tileData from './tiles.json';
 
-// The same scale and track as Z Hex TRAK 220, so the same sizes, look and joints (docs/z-hex-trak.md §8).
+// The same scale and track as Z Hex Track 220, so the same sizes, look and joints (docs/z-hex-track.md §8).
 const parts: LayoutSystemParts = {
   id: 'rokuhan-z-l',
-  hex: { name: 'Z Hex TRAK 275', scale: 'Z' },
+  hex: { name: 'Z Hex Track 275', scale: 'Z' },
   track: ROKUHAN_TRACK,
   grid: ROKUHAN_Z_L_GRID,
   pieces: ROKUHAN_PIECES,
@@ -24,5 +24,5 @@ const parts: LayoutSystemParts = {
   joints: ROKUHAN_JOINTS,
 };
 
-/** Z Hex TRAK 275: a 275 mm hex with Rokuhan track, stock pieces only (docs/z-hex-trak.md §3). */
+/** Z Hex Track 275: a 275 mm hex with Rokuhan track, stock pieces only (docs/z-hex-track.md §3). */
 export const ROKUHAN_Z_L: LayoutSystem = { ...parts, tiles: checkCatalog(parts, tileData) };

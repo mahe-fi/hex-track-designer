@@ -1,14 +1,15 @@
 # The site and how it is deployed
 
 The project's site is the documentation for people building layouts, with the designer app inside it. It is built from
-this repository and served by GitHub Pages at `https://mahe-fi.github.io/hex-trak-designer/` once the repository is
-public; until then, and for branches, a private preview on Cloudflare Pages shows the same build.
+this repository and served by GitHub Pages at `https://mahe-fi.github.io/hex-track-designer/` once the repository is
+public; until then, and for branches, a private preview on Cloudflare Pages shows the same build, under
+`/hex-trak-designer/`.
 
 ## What is where
 
 - `/`: the documentation pages (VitePress, sources in `site/`). The front page says what the designer does, with a
-  screenshot, an example layout to download and links to the designer and the guide. The other pages: What Hex TRAK
-  is (with the credit), Hex TRAK, Z Hex TRAK 220, Z Hex TRAK 275, Building the tiles, Using the designer, Test fit (the kits to
+  screenshot, an example layout to download and links to the designer and the guide. The other pages: What Hex Track
+  is (with the credit), Hex TRAK, Z Hex Track 220, Z Hex Track 275, Building the tiles, Using the designer, Test fit (the kits to
   download), Want to help? and Reporting a problem.
 - `/app/`: the designer.
 - `third-party-notices.txt` at the root (Vue and VitePress) and in `/app/` (the app's bundle).
@@ -31,10 +32,10 @@ header and front page link to the app through the site base, and its footer to i
 ## Build and checks
 
 - `pnpm build:site` builds the documentation pages into `dist`, then the app, with Vite's `base` set to
-  `/hex-trak-designer/app/`, into `dist/app` (VitePress empties `dist`, so it goes first). `pnpm preview:site` serves
+  `/hex-track-designer/app/`, into `dist/app` (VitePress empties `dist`, so it goes first). `pnpm preview:site` serves
   the whole of `dist` under the site path.
 - `pnpm test:e2e:built` builds the whole site and runs every browser test against it, the app under
-  `/hex-trak-designer/app/`, with the Content Security Policy, so a wrong `base` or a broken asset path fails CI, not the
+  `/hex-track-designer/app/`, with the Content Security Policy, so a wrong `base` or a broken asset path fails CI, not the
   live site. `e2e/site.e2e.ts` follows the links between the app and the documentation and opens the pages.
 
 ## GitHub Pages
@@ -46,8 +47,9 @@ private, and can also be started by hand.
 ## Private preview
 
 `.github/workflows/preview.yml` deploys the same build to Cloudflare Pages, where Cloudflare Access lets in only the email
-addresses on its list, who log in with a one-time code; the pages also ask search engines not to index them. The root of
-each address redirects to `/hex-trak-designer/`.
+addresses on its list, who log in with a one-time code; the pages also ask search engines not to index them. The site
+sits under `/hex-trak-designer/`, not GitHub Pages' path, because that is the address the invited people have: the
+workflow sets `SITE_BASE`, which `pnpm build:site` uses instead of its own. The root of each address redirects there.
 
 - **`main`, while the repository is private:** deployed after CI has passed on it, to
   `https://hex-trak-designer-preview.pages.dev/hex-trak-designer/`.

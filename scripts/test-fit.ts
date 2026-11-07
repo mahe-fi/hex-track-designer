@@ -74,9 +74,9 @@ async function main() {
     mkdirSync(join(out, 'previews'), { recursive: true });
 
     const a3 = new jsPDF({ unit: 'mm', format: 'a3', orientation: 'portrait' });
-    a3.setProperties({ title: `Test fit, ${systemName(system)}: sheets (A3)`, creator: 'Hex TRAK Designer' });
+    a3.setProperties({ title: `Test fit, ${systemName(system)}: sheets (A3)`, creator: 'Hex Track Designer' });
     const a4 = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'landscape' });
-    a4.setProperties({ title: `Test fit, ${systemName(system)}: sheets (A4, two pages per sheet)`, creator: 'Hex TRAK Designer' });
+    a4.setProperties({ title: `Test fit, ${systemName(system)}: sheets (A4, two pages per sheet)`, creator: 'Hex Track Designer' });
     // A fixed date and file id, so regenerating a kit whose sheets haven't changed leaves its files as they are.
     for (const pdf of [a3, a4]) {
       pdf.setCreationDate(FIXED_DATE);

@@ -1,6 +1,6 @@
 # KATO Unitrack lineup (N scale)
 
-Compiled 2026-10-20 for HEX TRAK Designer. Item numbers, names and pack sizes are copied from KATO's pages, not paraphrased.
+Compiled 2026-10-20 for Hex Track Designer. Item numbers, names and pack sizes are copied from KATO's pages, not paraphrased.
 
 **Sources**
 

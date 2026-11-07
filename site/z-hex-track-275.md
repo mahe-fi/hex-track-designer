@@ -1,13 +1,13 @@
 <script setup>
-import { data } from './data/z-hex-trak-275.data';
+import { data } from './data/z-hex-track-275.data';
 import SystemFacts from './.vitepress/theme/components/SystemFacts.vue';
 import TileCatalog from './.vitepress/theme/components/TileCatalog.vue';
 </script>
 
-# Z Hex TRAK 275
+# Z Hex Track 275
 
 Hex TRAK in Z scale with stock Rokuhan track only, on a 275 mm hex: nothing is bent or printed for the track. Choose
-it under **New** in the designer. It has fewer tiles than [Z Hex TRAK 220](/z-hex-trak-220), on a larger hex.
+it under **New** in the designer. It has fewer tiles than [Z Hex Track 220](/z-hex-track-220), on a larger hex.
 
 ::: warning Not yet tried on real track
 The tile sizes come from Rokuhan's published figures and still need a test fit with real track. You can help: see

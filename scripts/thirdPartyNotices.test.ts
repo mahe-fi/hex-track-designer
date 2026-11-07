@@ -66,7 +66,7 @@ describe('the notices file', () => {
       { name: 'zustand', version: '5.0.16', license: 'MIT', licenseText: 'MIT License\n\nCopyright (c) 2019 Paul Henschel\n' },
       { name: 'react', version: '19.1.0', license: 'MIT', licenseText: 'MIT License\n\nCopyright (c) Meta Platforms, Inc. and affiliates.' },
     ]);
-    expect(text).toMatch(/^Hex TRAK Designer: third-party notices\n/);
+    expect(text).toMatch(/^Hex Track Designer: third-party notices\n/);
     expect(text.indexOf('react 19.1.0')).toBeLessThan(text.indexOf('zustand 5.0.16'));
     expect(text).toContain('zustand 5.0.16\nLicence: MIT\n\nMIT License\n\nCopyright (c) 2019 Paul Henschel\n');
   });

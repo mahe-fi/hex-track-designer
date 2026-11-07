@@ -1,7 +1,7 @@
 # Multi-level layouts
 
 How the designer handles two levels and the ramps between them. Figures are Hex TRAK's unless a hex system is named;
-each system's sizes are in `src/systems/` (Rokuhan: [`z-hex-trak.md`](z-hex-trak.md) §8). Background figures are in
+each system's sizes are in `src/systems/` (Rokuhan: [`z-hex-track.md`](z-hex-track.md) §8). Background figures are in
 [`background/clearances.md`](background/clearances.md).
 
 **Levels are 60 mm apart** (tile top to tile top) and **tiles are 10 mm thick**, which leaves about 44 mm above the lower

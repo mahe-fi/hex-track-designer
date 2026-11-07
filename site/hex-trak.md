@@ -1,36 +1,33 @@
-# What Hex TRAK is
+<script setup>
+import { data } from './data/hex-trak.data';
+import SystemFacts from './.vitepress/theme/components/SystemFacts.vue';
+import TileCatalog from './.vitepress/theme/components/TileCatalog.vue';
+</script>
 
-Hex TRAK is a modular model railway system built from hexagonal tiles. Each tile carries a short piece of track, and the
-tiles fit together in any order and any of six rotations, so a layout can be rearranged at will.
+# Hex TRAK
 
-Hex TRAK was originated by Justin (TableTopRailroad on YouTube) and developed with
-[Train Trax UK](https://traintrax.co.uk/hex-trak), who sell the modules. The tiles and their geometry follow Terry
-Moore's [Hex-TRAK Introduction](https://ntrak.org/Mini-Modules#hex), published by NTRAK. Builders meet in
-[The Hex Trak Hive](https://www.facebook.com/groups/924449766015358/) on Facebook.
+The original Hex TRAK, in N scale with KATO Unitrack, as it was designed. Every tile is built from stock Unitrack pieces; nothing is cut.
 
-## The tile
+::: tip Some tiles still need a test fit
+The #6 turnout, the compact turnout and the wide S-track tiles are worked out from KATO's figures, not yet laid with
+real track. You can help: see [Test fit](/test-fit).
+:::
 
-- **A pointy-top hexagon,** as wide across the flats as one standard straight: 248 mm (a KATO S248) in Hex TRAK.
-- **Track crosses the edges at right angles,** at the edge's midpoint or one track spacing either side of it: three
-  lanes per edge. Where two tiles meet, their track meets.
-- **Stock sectional track** is laid on the tiles: straights, curves, turnouts, crossovers. Any set of pieces that
-  spans the tile and meets the lanes can make a tile, so there are many more tiles than the basic set.
-- **Left and right:** many tiles have a mirror image, a separate tile with its own pieces.
+<SystemFacts :facts="data.facts" />
 
-## Levels
+## Track
 
-Tiles can stand on a second level, on six posts in their corners. Ramps between the levels are tiles with a spacer under
-the track that climbs evenly from one level to the other. See [Building the tiles](/building).
+- **Straights:** the hex is one 248 mm straight (20-000) across. The parts list can lay it from 2 × 124, 186 + 62 or
+  4 × 62 instead (Build options).
+- **Curves:** a 60° curve joins two edges with one edge between them: R216 on the middle lane, R249 one lane out. Each
+  is a 45° and a 15° piece; the parts list can lay the 45° as 3 × 15° instead.
+- **Lane changes:** an S-track is two R481 15° curves; a wide S moves two lanes.
+- **Turnouts:** the compact turnout (R150), #4 and #6 turnouts, the #2 wye, and the double-track crossover.
+- **Power:** feeding power is up to the builder; KATO's terminal unijoiners (24-818) fit at any tile edge.
 
-## Track systems
+## Tiles
 
-Hex TRAK is N scale. Z Hex TRAK is its Z scale counterpart, in two hex sizes. The designer supports all three, each
-with its own track:
+Every tile the designer offers, grouped as in its palette. The pieces are those for one tile; the parts list adds them up
+for a layout and rounds them up to KATO's packs.
 
-- [Hex TRAK](/hex-trak-n): N scale, KATO Unitrack, the original.
-- [Z Hex TRAK 220](/z-hex-trak-220): Z scale, Rokuhan track, on a smaller 220 mm hex, with some curves bent from flex
-  track.
-- [Z Hex TRAK 275](/z-hex-trak-275): Z scale, Rokuhan track from stock pieces only, on a larger 275 mm hex, with fewer
-  tiles.
-
-Hex TRAK, KATO, Unitrack, Rokuhan and Märklin are their owners' names. This project is not affiliated with any of them.
+<TileCatalog :catalog="data.catalog" />

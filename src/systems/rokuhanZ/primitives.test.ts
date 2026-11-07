@@ -15,7 +15,7 @@ const misses = (p: RokuhanPrimitive) => {
   return assemblyPorts(g, a).map((port, i) => distance(a.endpoints[i], portPose(g, port)));
 };
 
-describe('primitives, Z Hex TRAK 220', () => {
+describe('primitives, Z Hex Track 220', () => {
   it('runs a straight across the hex on one S220', () => {
     const a = primitiveAssembly({ kind: 'straight', offset: 1 });
     expect(a.pieces.map((p) => p.code)).toEqual(['S220']);
@@ -65,7 +65,7 @@ describe('primitives, Z Hex TRAK 220', () => {
       { edge: 3, offset: 0 },
       { edge: 0, offset: -1 },
     ]);
-    // Hand calculation (docs/z-hex-trak.md §2): 2 · 490 · sin 13° = 220.46 mm long, 2 · 490 · (1 − cos 13°) = 25.12 mm across, so
+    // Hand calculation (docs/z-hex-track.md §2): 2 · 490 · sin 13° = 220.46 mm long, 2 · 490 · (1 − cos 13°) = 25.12 mm across, so
     // the end misses by √(0.46² + 0.12²) = 0.47 mm.
     expect(misses({ kind: 'sTrack', dir: 'L', offset: 0 })[1]).toBeCloseTo(0.47, 1);
   });

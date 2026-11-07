@@ -1,8 +1,8 @@
 ---
 layout: home
 hero:
-  name: Hex TRAK Designer
-  tagline: Plan Hex TRAK model railway layouts in your browser, and get the list of track pieces and printed parts to build them.
+  name: Hex Track Designer
+  tagline: Plan model railway layouts of hexagonal track tiles in your browser, and get the list of track pieces and printed parts to build them.
   actions:
     - theme: brand
       text: Open the designer
@@ -10,7 +10,7 @@ hero:
       target: _self
     - theme: alt
       text: Read the guide
-      link: /hex-trak
+      link: /hex-track
 ---
 
 <div class="front-screenshot">
@@ -19,5 +19,10 @@ hero:
 
 A figure eight in Hex TRAK (N scale, KATO Unitrack), with a bridge and a siding. [Download it](/examples/figure-eight.json){download} and open it in
 the designer with Import.
+
+Hex Track Designer is inspired by and expands the original [Hex TRAK](/hex-track#hex-trak-the-original), the N scale
+system originated by Justin (TableTopRailroad) and developed with Train Trax UK. The designer plans Hex TRAK layouts
+with KATO Unitrack, and Z scale layouts with Rokuhan track in two systems built on the same rules,
+[Z Hex Track 220](/z-hex-track-220) and [Z Hex Track 275](/z-hex-track-275).
 
 </div>

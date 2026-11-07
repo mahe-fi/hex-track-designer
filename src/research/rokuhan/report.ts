@@ -274,7 +274,7 @@ recommendations are in [README.md](README.md).
 
 | Rule | Value |
 |---|---|
-| Hex | ${grid.acrossFlats} mm across the flats (option ${rules.option}; see [z-hex-trak.md](../../z-hex-trak.md)) |
+| Hex | ${grid.acrossFlats} mm across the flats (option ${rules.option}; see [z-hex-track.md](../../z-hex-track.md)) |
 | Pieces | Rokuhan lineup in \`src/research/rokuhan/lineup.ts\` (from [rokuhan-track-lineup.md](../../background/rokuhan-track-lineup.md)), stock curves R${FLEX.minRadius} and up |
 | Printed curves | ${rules.printed ? `R016 flex track (${FLEX.length} mm) on a printed guide: one arc of any radius from R${FLEX.minRadius}, with a straight on one side if needed, at most one per track between stock pieces` : 'none: stock track only'} |
 | Ports | tracks cross edges at right angles, at offsets ${lanes.join(', ')} (${grid.laneSpacing} mm apart) |

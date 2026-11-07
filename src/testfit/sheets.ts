@@ -31,8 +31,8 @@ export interface Kit {
 }
 
 /**
- * The kits. Z Hex TRAK 275's sheets cover every stock shape of its catalog: the straight and the turnout's two routes,
- * the S-track and the lane-change curve, the double curve, the double crossover. Z Hex TRAK 220's are its B sheets
+ * The kits. Z Hex Track 275's sheets cover every stock shape of its catalog: the straight and the turnout's two routes,
+ * the S-track and the lane-change curve, the double curve, the double crossover. Z Hex Track 220's are its B sheets
  * with the lane-change curve added, for its guide. Hex TRAK's are the tiles Hex TRAK's deck doesn't have and the
  * research found, with the largest misses: the #6 turnout (2.28 mm, which docs/research says to check on real track
  * first), the compact turnout (1.99 mm) and the wide S (1.23 mm). Rokuhan's roadbed is 16 mm wide
@@ -40,7 +40,7 @@ export interface Kit {
  */
 export const KITS: readonly Kit[] = [
   {
-    id: 'z-hex-trak-275',
+    id: 'z-hex-track-275',
     systemId: 'rokuhan-z-l',
     roadbed: 16,
     guides: false,
@@ -52,7 +52,7 @@ export const KITS: readonly Kit[] = [
     ],
   },
   {
-    id: 'z-hex-trak-220',
+    id: 'z-hex-track-220',
     systemId: 'rokuhan-z',
     roadbed: 16,
     guides: true,

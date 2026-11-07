@@ -1,6 +1,6 @@
 import { part, type Recipe } from '../../bom/recipes';
 
-/** Other Rokuhan pieces that lay the same track (docs/z-hex-trak.md §4). */
+/** Other Rokuhan pieces that lay the same track (docs/z-hex-track.md §4). */
 export const ROKUHAN_Z_RECIPES: readonly Recipe[] = [
   {
     code: 'S220',

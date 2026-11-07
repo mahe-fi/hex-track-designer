@@ -1,10 +1,10 @@
-# Hex TRAK Designer
+# Hex Track Designer
 
-Plan [Hex TRAK](https://mahe-fi.github.io/hex-trak-designer/hex-trak.html) model railway layouts in your browser, and get
-the list of track pieces and printed parts to build them.
+Plan model railway layouts of [hexagonal track tiles](https://mahe-fi.github.io/hex-track-designer/hex-track.html) in your
+browser, and get the list of track pieces and printed parts to build them.
 
-**[Open the designer](https://mahe-fi.github.io/hex-trak-designer/app/)** ·
-**[Documentation](https://mahe-fi.github.io/hex-trak-designer/)**
+**[Open the designer](https://mahe-fi.github.io/hex-track-designer/app/)** ·
+**[Documentation](https://mahe-fi.github.io/hex-track-designer/)**
 
 ![The designer with a figure eight, a bridge and a siding, and its parts list](site/public/designer-light.png)
 
@@ -14,14 +14,14 @@ the list of track pieces and printed parts to build them.
   height and grade.
 - **Parts list:** the track pieces, rounded up to the maker's packs, plus ramp spacers, support posts and printed parts.
 - **Save and print:** layouts are kept in the browser, exported as files, and printed as a PDF with the parts list.
-- **Hex systems:** Hex TRAK in N scale with KATO Unitrack, the original, and Z Hex TRAK 220 and 275 in Z scale with
+- **Hex systems:** Hex TRAK in N scale with KATO Unitrack, the original, and Z Hex Track 220 and 275 in Z scale with
   Rokuhan track.
 
 It runs entirely in your browser: no account, no server, nothing sent anywhere.
 
-Hex TRAK was originated by Justin (TableTopRailroad) and developed with [Train Trax UK](https://traintrax.co.uk/hex-trak).
-The tiles and their geometry follow Terry Moore's [Hex-TRAK Introduction](https://ntrak.org/Mini-Modules#hex), published
-by NTRAK.
+Hex Track Designer is inspired by and expands the original Hex TRAK, which was originated by Justin (TableTopRailroad)
+and developed with [Train Trax UK](https://traintrax.co.uk/hex-trak). The tiles and their geometry follow Terry Moore's
+[Hex-TRAK Introduction](https://ntrak.org/Mini-Modules#hex), published by NTRAK.
 
 ## Contributing
 
@@ -46,15 +46,15 @@ them. Piece dimensions are facts taken from their published catalogs; their docu
 ## Development
 
 How the app works is in [docs/](docs/README.md); the roadmap is in the
-[issues](https://github.com/mahe-fi/hex-trak-designer/issues) (see [CONTRIBUTING.md](CONTRIBUTING.md)); the rules for
+[issues](https://github.com/mahe-fi/hex-track-designer/issues) (see [CONTRIBUTING.md](CONTRIBUTING.md)); the rules for
 working on the code, for people and AI agents alike, in [AGENTS.md](AGENTS.md). The default branch is `main`; work happens on topic branches
 merged into `main` by pull request.
 
 ### Getting started
 
 ```sh
-git clone https://github.com/mahe-fi/hex-trak-designer.git
-cd hex-trak-designer
+git clone https://github.com/mahe-fi/hex-track-designer.git
+cd hex-track-designer
 corepack enable pnpm   # once, if pnpm isn't installed yet
 pnpm install           # the packages, and Playwright's browsers for the browser tests
 pnpm dev               # the designer at http://localhost:5173/
@@ -132,10 +132,10 @@ pnpm research:rokuhan  # regenerate docs/research/rokuhan (the Rokuhan tile sear
 pnpm test-fit       # regenerate the test-fit kits in test-fit/
 pnpm build          # typecheck + production build of the app
 pnpm build:site     # the GitHub Pages site in dist: documentation pages at the root, the app in app/
-pnpm preview:site   # serve it at http://localhost:4173/hex-trak-designer/
+pnpm preview:site   # serve it at http://localhost:4173/hex-track-designer/
 pnpm docs:dev       # dev server for the documentation pages (site/)
 node scripts/site-screenshots.mjs     # the front page's screenshots of the example layout (site/public/)
 node scripts/palette-screenshots.mjs  # the screenshots in docs/palette/
-node scripts/rokuhan-figures.mjs      # the figures in docs/z-hex-trak/
+node scripts/rokuhan-figures.mjs      # the figures in docs/z-hex-track/
 pnpm lint
 ```

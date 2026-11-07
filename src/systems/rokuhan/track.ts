@@ -1,9 +1,9 @@
 import type { JointParts, Sizes, TrackLook, TrackSystem } from '../types';
 
-// What both Z Hex TRAK systems share: the same scale and the same track, so the same clearances, drawing and joints
-// (docs/z-hex-trak.md). Only the hex, and so the grid, pieces used and catalog, differ.
+// What both Z Hex Track systems share: the same scale and the same track, so the same clearances, drawing and joints
+// (docs/z-hex-track.md). Only the hex, and so the grid, pieces used and catalog, differ.
 
-/** Rokuhan's sectional track, laid on both Z Hex TRAK systems. */
+/** Rokuhan's sectional track, laid on both Z Hex Track systems. */
 export const ROKUHAN_TRACK: TrackSystem = { name: 'Rokuhan' };
 
 /**
@@ -25,7 +25,7 @@ export const ROKUHAN_SIZES: Sizes = {
 export const ROKUHAN_LOOK: TrackLook = { bedWidth: 8, railWidth: 4.5 };
 
 /**
- * The joint rule (docs/z-hex-trak.md §7): every port bare, loose joiners at each joint. Spares: docs/background/rokuhan-track-lineup.md.
+ * The joint rule (docs/z-hex-track.md §7): every port bare, loose joiners at each joint. Spares: docs/background/rokuhan-track-lineup.md.
  */
 export const ROKUHAN_JOINTS: JointParts = {
   perJoint: '2 metal rail joiners and 1 plastic roadbed joiner',

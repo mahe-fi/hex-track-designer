@@ -66,7 +66,7 @@ export interface TrackLook {
 }
 
 /**
- * Loose parts that join the track where two tiles meet, for systems whose tile edges are left bare (Rokuhan, docs/z-hex-trak.md §7).
+ * Loose parts that join the track where two tiles meet, for systems whose tile edges are left bare (Rokuhan, docs/z-hex-track.md §7).
  * Absent when the track's own joiners do it, as KATO's Unijoiners do.
  */
 export interface JointParts {
@@ -77,11 +77,11 @@ export interface JointParts {
 }
 
 /**
- * A hex system: the module standard a layout's tiles are built to, one hex size in one scale (Hex TRAK, Z Hex TRAK 220,
- * Z Hex TRAK 275).
+ * A hex system: the module standard a layout's tiles are built to, one hex size in one scale (Hex TRAK, Z Hex Track 220,
+ * Z Hex Track 275).
  */
 export interface HexSystem {
-  /** Shown to the user, e.g. "Z Hex TRAK 220". */
+  /** Shown to the user, e.g. "Z Hex Track 220". */
   name: string;
   /** The model railway scale, e.g. "N". */
   scale: string;
@@ -116,7 +116,7 @@ export interface LayoutSystemParts {
 }
 
 /**
- * A layout system: a hex system with one track system laid on it (Hex TRAK with KATO Unitrack, Z Hex TRAK 220 with
+ * A layout system: a hex system with one track system laid on it (Hex TRAK with KATO Unitrack, Z Hex Track 220 with
  * Rokuhan…), with everything the planner needs to know about the pair. A layout is built with one. Shared code takes a
  * system (or the part of it it needs) as a parameter.
  */
@@ -125,7 +125,7 @@ export interface LayoutSystem extends LayoutSystemParts {
   tiles: readonly TileType[];
 }
 
-/** A layout system's name for the user: its hex system and track system, e.g. "Z Hex TRAK 220 · Rokuhan". */
+/** A layout system's name for the user: its hex system and track system, e.g. "Z Hex Track 220 · Rokuhan". */
 export function systemName(system: Pick<LayoutSystemParts, 'hex' | 'track'>): string {
   return `${system.hex.name} · ${system.track.name}`;
 }

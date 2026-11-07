@@ -23,7 +23,7 @@ track on.
 
 ## The kits
 
-One kit per hex system. Hex TRAK's and Z Hex TRAK 275's are paper only; Z Hex TRAK 220 adds the printed guides its
+One kit per hex system. Hex TRAK's and Z Hex Track 275's are paper only; Z Hex Track 220 adds the printed guides its
 flex-track curves are bent on.
 
 <div v-for="kit in kits" :key="kit.id">
@@ -59,9 +59,9 @@ flex-track curves are bent on.
   isn't 100 mm, the printer scaled the sheet and it can't check fits.
 - **On A4:** each sheet is two landscape pages that overlap by 25 mm. Lay the bottom page over the top one so the dashed
   lines meet, and tape them.
-- **Guides (Z Hex TRAK 220):** print flat side down, without supports; they are 4.1 mm tall. The channel is 16.4 mm wide, for
+- **Guides (Z Hex Track 220):** print flat side down, without supports; they are 4.1 mm tall. The channel is 16.4 mm wide, for
   Rokuhan's 16 mm roadbed. Measure the flex track's roadbed pieces first; for another width, make the guide from the
-  [OpenSCAD model](https://github.com/mahe-fi/hex-trak-designer/tree/main/models/curve-guide) (its `roadbed` and `play`
+  [OpenSCAD model](https://github.com/mahe-fi/hex-track-designer/tree/main/models/curve-guide) (its `roadbed` and `play`
   settings).
 
 ## Laying the track
@@ -76,7 +76,7 @@ flex-track curves are bent on.
 ## Sending your results
 
 Every result helps, a perfect fit as much as a miss. Open a
-[test fit report](https://github.com/mahe-fi/hex-trak-designer/issues/new?template=test_fit.yml) on GitHub (a free
+[test fit report](https://github.com/mahe-fi/hex-track-designer/issues/new?template=test_fit.yml) on GitHub (a free
 account is needed) and fill in the form: the kit and sheets, what you measured, and photos if you can.
 
 Results are checked and written into the kit's results table. Where a track misses by more than the designer allows, the

@@ -4,11 +4,11 @@ import { ROKUHAN_PIECES } from '../rokuhan/pieces';
 import { rokuhanAssembly, rokuhanPrimitiveSet, type RokuhanBuilders, type RokuhanPrimitive } from '../rokuhan/primitives';
 import { ROKUHAN_Z_GRID } from './grid';
 
-// Z Hex TRAK 220's primitives and the pieces that build them, as found by the tile research (docs/research/rokuhan,
+// Z Hex Track 220's primitives and the pieces that build them, as found by the tile research (docs/research/rokuhan,
 // option B). Curves are printed: R016 flex track on a printed guide.
 
 /**
- * Radius of a printed 60° curve in mm: a pure arc of 110 · √3 = 190.53 mm on lane 0 (docs/z-hex-trak.md §4), 25 mm less or more a
+ * Radius of a printed 60° curve in mm: a pure arc of 110 · √3 = 190.53 mm on lane 0 (docs/z-hex-track.md §4), 25 mm less or more a
  * lane in or out, rounded to 0.1 mm as the research and the test-fit guides are. A curve turning left has offset +1
  * (north) on its inside.
  */
@@ -57,5 +57,5 @@ export function primitiveAssembly(p: RokuhanPrimitive): Assembly {
   return rokuhanAssembly(ROKUHAN_PIECES, ROKUHAN_Z_GRID, builders, p);
 }
 
-/** Z Hex TRAK 220's primitive set: every kind a tile may use, the plain-track ones, and how to build them. */
+/** Z Hex Track 220's primitive set: every kind a tile may use, the plain-track ones, and how to build them. */
 export const ROKUHAN_Z_PRIMITIVES = rokuhanPrimitiveSet(ROKUHAN_PIECES, ROKUHAN_Z_GRID, builders);

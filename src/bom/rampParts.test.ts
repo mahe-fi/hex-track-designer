@@ -35,7 +35,7 @@ describe('spacer names, Hex TRAK', () => {
   });
 });
 
-describe('spacer names, Z Hex TRAK 220', () => {
+describe('spacer names, Z Hex Track 220', () => {
   it('names a lane-change curve by its radius and which way it turns uphill', () => {
     expect(spacerName(spacer({ shape: 'lane-curve', radius: 165.5, hand: 'right', length: 216.6 }))).toBe(
       'Lane-change curve R165.5, turns right',

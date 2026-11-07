@@ -123,7 +123,7 @@ describe('printed parts list, Hex TRAK', () => {
   });
 });
 
-describe('printed parts list, Z Hex TRAK 220', () => {
+describe('printed parts list, Z Hex Track 220', () => {
   const rokuhan = appSystem(ROKUHAN_Z);
 
   it('ends with the printed bending guides, the tightest curve and the tile joints', () => {

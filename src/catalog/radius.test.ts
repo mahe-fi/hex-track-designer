@@ -47,7 +47,7 @@ describe('tight-radius info, Hex TRAK', () => {
   });
 });
 
-describe('tight-radius info, Z Hex TRAK 220', () => {
+describe('tight-radius info, Z Hex Track 220', () => {
   const rokuhan = appSystem(ROKUHAN_Z);
 
   it('counts the printed curves, the inner R165.5 the tightest of the catalog', () => {

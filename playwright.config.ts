@@ -7,7 +7,7 @@ import { defineConfig, devices } from '@playwright/test';
 // app with relative URLs ('./'), so they work under either path.
 const PORT = 5174;
 const built = Boolean(process.env.E2E_BUILT);
-const SITE_BASE = '/hex-trak-designer/';
+const SITE_BASE = '/hex-track-designer/';
 
 export default defineConfig({
   testDir: 'e2e',

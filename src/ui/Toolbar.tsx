@@ -77,7 +77,7 @@ export function Toolbar() {
 
   return (
     <header className="toolbar">
-      <h1>Hex TRAK Designer</h1>
+      <h1>Hex Track Designer</h1>
       <LayoutName />
       <span className="system-name" title="The hex system and track this layout is built with (choose under New)">
         {systemName(system)}

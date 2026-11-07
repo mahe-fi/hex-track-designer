@@ -48,14 +48,14 @@ export async function layoutPdf(system: LayoutSystem, doc: LayoutDoc, date: Date
   const bom = billOfMaterials(system, doc.tiles, doc.bomPrefs);
   const hexes = `${bom.hexes} ${bom.hexes === 1 ? 'hex' : 'hexes'}`;
   const dated = localDate(date);
-  // A layout without a name is titled by its hex system, e.g. "Z Hex TRAK 220 layout".
+  // A layout without a name is titled by its hex system, e.g. "Z Hex Track 220 layout".
   const title = doc.name || `${system.hex.name} layout`;
 
   // Page 1: the drawing.
   const { orientation, page, area } = drawingPage(drawing);
   const scale = chooseScale(drawing, area);
   const pdf = new jsPDF({ orientation, unit: 'mm', format: 'a4' });
-  pdf.setProperties({ title: `${title} ${dated}`, creator: 'Hex TRAK Designer' });
+  pdf.setProperties({ title: `${title} ${dated}`, creator: 'Hex Track Designer' });
 
   // The title stops short of the scale bar.
   const titleWidth = page.width - MARGIN - scaleBarLength(scale) / scale - 8 - MARGIN;
