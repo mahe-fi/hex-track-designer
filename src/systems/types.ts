@@ -51,6 +51,11 @@ export interface Sizes {
   /** The ramp grade limit a new layout starts with, in percent. */
   defaultGradeLimit: number;
   /**
+   * How far apart two tiles' track ends may be where they meet, each track placed to spread its misfit over its ends,
+   * before the designer points the joint out (state/jointFit.ts).
+   */
+  jointTolerance: number;
+  /**
    * The curve radius vehicles are sure to take when they don't state their own minimum; the planner points out curves
    * tighter than this.
    */

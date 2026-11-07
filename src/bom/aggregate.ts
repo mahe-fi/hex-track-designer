@@ -119,6 +119,8 @@ export interface OtherParts {
   supports?: LevelSupports;
   joints?: TileJoints;
   modules?: ModuleCount | null;
+  /** Joints to check, as lines of text (state/jointFit.ts jointLines); empty or absent when there are none. */
+  jointsOff?: readonly string[];
 }
 
 /**
@@ -131,11 +133,13 @@ export function guidesText(guides: readonly GuideLine[]): string {
 
 /**
  * Plain-text parts list for pasting into a message or shopping note, with the printed bending guides, the tightest
- * curve, tile joints, ramp parts, level supports and the ready-made modules to use instead when the layout has them.
+ * curve, joints to check, tile joints, ramp parts, level supports and the ready-made modules to use instead when the
+ * layout has them.
  */
-export function bomText(bom: Bom, { ramps, supports, joints, modules }: OtherParts = {}): string {
+export function bomText(bom: Bom, { ramps, supports, joints, modules, jointsOff = [] }: OtherParts = {}): string {
   const section = (lines: string[]) => (lines.length ? ['', ...lines] : []);
   const otherSections = [
+    ...section(jointsOff.length ? ['Joints to check:', ...jointsOff] : []),
     ...section(joints ? jointsText(joints) : []),
     ...section(ramps ? rampPartsText(ramps) : []),
     ...section(supports ? levelSupportsText(supports) : []),

@@ -15,6 +15,7 @@ describe.each(TEST_SYSTEMS)('layout system, $name', (sys) => {
       curveDrag: sys.curveDrag,
       defaultGradeLimit: sys.defaultGradeLimit,
       safeRadius: sys.safeRadius,
+      jointTolerance: sys.jointTolerance,
     });
   });
 

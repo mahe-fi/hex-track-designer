@@ -19,6 +19,19 @@ What a tile needs, for 3D printing or any other way of making it. Sizes in mm.
 - **Wire notches:** a small notch in the edge at every lane position (18 per tile), half on each tile, for feeder wires
   from both rails. Power can then be fed or carried on at any joint.
 
+## Fit between tiles
+
+Don't expect the tiles to meet seamlessly. Some pieces of track don't fit the hex exactly, so their ends stop a little
+short of the tile edge or reach a little past it. How much the track's joiners take is still to be measured.
+
+- **Leave 2–3 mm of play between tiles** in every direction, along the edges and across them, until you have laid the
+  tiles together with their track.
+- **Spread any overshoot evenly.** Where a tile's track reaches past its edges, fix it so the difference is shared
+  between its ends, if possible, rather than leaving one end exact and the other far out. The #6 turnout is the largest:
+  2.3 mm on its diverging route, so about 1.1 mm at each end when spread.
+- **The designer marks joints** where two tiles' track ends meet more than 2 mm apart, even with the track spread
+  evenly: check those first.
+
 ## Joining tiles
 
 Neighbouring tiles are held together by **disc magnets just inside their edges**: detachable, without glue, and a tile

@@ -25,6 +25,8 @@ export interface TestSystem {
   laneOffsets: readonly number[];
   /** How far a track end may miss its port and still count as on it. */
   snapTolerance: number;
+  /** How far apart two tiles' track ends may meet before the designer warns about the joint. */
+  jointTolerance: number;
   /** Separate tracks on one tile stay at least this far apart, centre to centre. */
   minClearance: number;
   /** Half the width a train needs beside its track centreline. */
@@ -58,6 +60,7 @@ export const KATO_N: TestSystem = {
   laneSpacing: 33,
   laneOffsets: [-1, 0, 1],
   snapTolerance: 3,
+  jointTolerance: 2, // issue #62: until test fits measure what a Unijoiner takes
   minClearance: 30,
   trackHalfWidth: 17,
   postSide: 8,
@@ -82,6 +85,7 @@ export const MADE_UP: TestSystem = {
   laneSpacing: 25,
   laneOffsets: [-1, 0, 1],
   snapTolerance: 2,
+  jointTolerance: 1.5,
   minClearance: 20,
   trackHalfWidth: 13,
   postSide: 6,
@@ -109,6 +113,7 @@ export const ROKUHAN_Z: TestSystem = {
   laneSpacing: 25,
   laneOffsets: [-1, 0, 1],
   snapTolerance: 1,
+  jointTolerance: 2, // issue #62
   minClearance: 22,
   trackHalfWidth: 12,
   postSide: 8,
@@ -135,6 +140,7 @@ export const ROKUHAN_Z_L: TestSystem = {
   laneSpacing: 25,
   laneOffsets: [-1, 0, 1],
   snapTolerance: 1,
+  jointTolerance: 2, // issue #62
   minClearance: 22,
   trackHalfWidth: 12,
   postSide: 8,
