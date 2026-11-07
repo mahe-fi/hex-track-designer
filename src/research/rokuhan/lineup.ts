@@ -9,14 +9,14 @@
 import type { Grid } from '../../geometry/grid';
 
 /**
- * Option B, Rokuhan Z (docs/rokuhan-z.md §4): a 220 mm hex (one S220 across the flats), lanes at Rokuhan's 25 mm double-track
+ * Option B, Rokuhan Z (docs/z-hex-trak.md §4): a 220 mm hex (one S220 across the flats), lanes at Rokuhan's 25 mm double-track
  * spacing. Five lanes fit the 127 mm edge (−2 to +2). Rokuhan joiners have little play, so a track end may miss its port
  * by at most 1 mm; the hand calculations expect 0.5 mm or less.
  */
 export const ROKUHAN_B_GRID: Grid = { acrossFlats: 220, laneSpacing: 25, maxOffset: 2, snapTolerance: 1 };
 
 /**
- * Option A, Rokuhan Z (L) (docs/rokuhan-z.md §3): a 275 mm hex (S220 + S55 across the flats), the smallest size where stock
+ * Option A, Rokuhan Z (L) (docs/z-hex-trak.md §3): a 275 mm hex (S220 + S55 across the flats), the smallest size where stock
  * curves, S-tracks and turnouts all fit. Same lanes and tolerance as option B; five lanes fit the 158.8 mm edge.
  */
 export const ROKUHAN_A_GRID: Grid = { acrossFlats: 275, laneSpacing: 25, maxOffset: 2, snapTolerance: 1 };
@@ -89,7 +89,7 @@ export const CROSSINGS: readonly CrossingDef[] = [
   { name: '90° crossing', code: 'X90', item: 'R025', length: 25, angle: 90 },
 ];
 
-/** R078 double crossover: two tracks 220 mm long. Spacing not published; taken as 25 mm, to confirm (docs/rokuhan-z.md §9). */
+/** R078 double crossover: two tracks 220 mm long. Spacing not published; taken as 25 mm, to confirm (docs/z-hex-trak.md §9). */
 export const DOUBLE_CROSSOVER = { name: 'double crossover', code: 'DX220', item: 'R078', length: 220 } as const;
 
 /**

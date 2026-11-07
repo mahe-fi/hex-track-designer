@@ -103,7 +103,7 @@ function LevelSupportsList({ supports }: { supports: LevelSupports }) {
   );
 }
 
-/** Live list of the track system's pieces to buy for the current layout, and the parts to make for its ramps and raised tiles. */
+/** Live list of the layout system's pieces to buy for the current layout, and the parts to make for its ramps and raised tiles. */
 export function BomPanel() {
   const doc = useEditor((s) => s.doc);
   const system = useEditor((s) => systemOf(s.doc));

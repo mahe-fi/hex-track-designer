@@ -51,12 +51,12 @@
   invalid input.
 - **Every test must run the real code.** Call the function under test and check its output. Never compute a
   result inside the test itself and assert on that, as if it tested the app. Expected values come from an
-  independent source: the HEX TRAK deck, KATO specifications, or a hand calculation written down in the test.
+  independent source: the Hex TRAK deck, KATO specifications, or a hand calculation written down in the test.
 - Name tests after the behaviour they check, so a failure explains itself.
-- **Track systems in tests:** reference figures for each track system (hex size, lane spacing, clearances and so on) live
+- **Systems in tests:** reference figures for each layout system (hex size, lane spacing, clearances and so on) live
   in `src/testing/systems.ts`, written down from the sources, never imported from the app code. Rules that hold for any
   system run once per system with `describe.each(TEST_SYSTEMS)`; tests of one system's pieces and values name the system
-  in their title (for example "bill of materials, KATO N"). `TEST_SYSTEMS` includes a made-up system
+  in their title (for example "bill of materials, Hex TRAK"). `TEST_SYSTEMS` includes a made-up system
   (`src/testing/madeUpSystem.ts`) with every figure different from KATO's, so a KATO number left in shared code fails a
   test. `appSystem(sys)` (`src/testing/appSystems.ts`) gives the system object to test; `systems.ts` imports no app code,
   so the e2e helpers can load it.
@@ -106,6 +106,6 @@
 - **The site's pages (`site/`) are for people building layouts,** not developers: short, plain facts, sizes and how-to
   steps, with no reasoning about the design (that belongs in `docs/`) and none of the above history either.
 - Background material is in `docs/background/`, research results in `docs/research/` (regenerate with `pnpm research`,
-  and `pnpm research:rokuhan` for Rokuhan Z).
+  and `pnpm research:rokuhan` for Z Hex TRAK 220).
 - **Don't commit third-party documents** (PDFs, scans, catalog pages). Link to where they are published and list them,
   with the download location, in `docs/background/README.md`.

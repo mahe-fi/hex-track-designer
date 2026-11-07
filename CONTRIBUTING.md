@@ -11,7 +11,7 @@ as [SECURITY.md](SECURITY.md) describes.
 
 ## Ideas and the roadmap
 
-For a new feature, a new tile or a new track system, open an issue first, so we can agree on it before you build it.
+For a new feature, a new tile, a new hex system or a new track system, open an issue first, so we can agree on it before you build it.
 
 The roadmap lives in the [issues](https://github.com/mahe-fi/hex-trak-designer/issues), not in the repository's
 documents: those describe the project as it is now ([docs/README.md](docs/README.md)). An issue holds the whole design of

@@ -6,7 +6,7 @@ import { data as kits } from './data/test-fit.data';
 # Test fit
 
 Many tiles in the designer are worked out from the track makers' published figures and have never been laid with real
-track: all the Rokuhan tiles, and the KATO N tiles the designer adds to HEX TRAK's own, such as the #6 turnout. A test
+track: all the Rokuhan tiles, and the Hex TRAK tiles the designer adds to the deck's own, such as the #6 turnout. A test
 fit checks them on paper before anyone prints a tile: full-size sheets with a tile's track drawn on them, to lay real
 track on.
 
@@ -23,7 +23,7 @@ track on.
 
 ## The kits
 
-One kit per track system. KATO N's and Rokuhan Z (L)'s are paper only; Rokuhan Z adds the printed guides its
+One kit per hex system. Hex TRAK's and Z Hex TRAK 275's are paper only; Z Hex TRAK 220 adds the printed guides its
 flex-track curves are bent on.
 
 <div v-for="kit in kits" :key="kit.id">
@@ -59,7 +59,7 @@ flex-track curves are bent on.
   isn't 100 mm, the printer scaled the sheet and it can't check fits.
 - **On A4:** each sheet is two landscape pages that overlap by 25 mm. Lay the bottom page over the top one so the dashed
   lines meet, and tape them.
-- **Guides (Rokuhan Z):** print flat side down, without supports; they are 4.1 mm tall. The channel is 16.4 mm wide, for
+- **Guides (Z Hex TRAK 220):** print flat side down, without supports; they are 4.1 mm tall. The channel is 16.4 mm wide, for
   Rokuhan's 16 mm roadbed. Measure the flex track's roadbed pieces first; for another width, make the guide from the
   [OpenSCAD model](https://github.com/mahe-fi/hex-trak-designer/tree/main/models/curve-guide) (its `roadbed` and `play`
   settings).

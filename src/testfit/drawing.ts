@@ -1,7 +1,7 @@
 import { EDGES } from '../geometry/hex';
 import { portPose } from '../geometry/ports';
 import type { Point } from '../geometry/pose';
-import type { TrackSystem } from '../systems/types';
+import { systemName, type LayoutSystem } from '../systems/types';
 import { missText, portName, sheetTracks, type Kit, type KitSheet } from './sheets';
 
 // A kit sheet as a list of shapes on an A3 portrait page, in page mm (y down), for the script to render as PDF and SVG.
@@ -34,7 +34,7 @@ function offsetLine(points: Point[], d: number): Point[] {
  * every edge, each track's centreline in colour with its roadbed as a dashed band and a tick at every joint, the ports
  * the tracks end on, a legend with each track's pieces and expected fit, and a 100 mm bar to check the print scale.
  */
-export function sheetShapes(system: TrackSystem, kit: Kit, sheet: KitSheet): Shape[] {
+export function sheetShapes(system: LayoutSystem, kit: Kit, sheet: KitSheet): Shape[] {
   const shapes: Shape[] = [];
   const g = system.grid;
   const edge = g.acrossFlats / Math.sqrt(3);
@@ -45,7 +45,7 @@ export function sheetShapes(system: TrackSystem, kit: Kit, sheet: KitSheet): Sha
   const text = (x: number, y: number, str: string, size = 3.4, extra: Partial<Extract<Shape, { kind: 'text' }>> = {}) =>
     shapes.push({ kind: 'text', x, y, str, size, ...extra });
 
-  text(14, 14, `Test fit · ${system.name} · sheet ${sheet.id}: ${sheet.checks}`, 5.2, { bold: true });
+  text(14, 14, `Test fit · ${systemName(system)} · sheet ${sheet.id}: ${sheet.checks}`, 5.2, { bold: true });
   text(14, 21, `Print at 100% (actual size) on A3 portrait, and check the 100 mm bar. Record the results in test-fit/${kit.id}/README.md.`, 3);
   text(
     14,

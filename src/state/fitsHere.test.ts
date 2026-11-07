@@ -11,7 +11,7 @@ const layout = (...tiles: PlacedTile[]) => ({ tiles, ramps: [], gradeLimit: 5 })
 // Edges are numbered clockwise from east: 0 E, 1 SE, 2 SW, 3 W, 4 NW, 5 NE. The hex east of (q, r) is (q + 1, r), the
 // one to its north-east (q + 1, r − 1).
 
-describe('fits here, KATO N', () => {
+describe('fits here, Hex TRAK', () => {
   // A straight at (0, 0) ends open on its east edge, lane 0, facing the empty hex (1, 0).
   const straight = tile('a', 'straight', 0, 0);
 
@@ -56,7 +56,7 @@ describe('fits here, KATO N', () => {
   });
 });
 
-describe('fits here on the active level, KATO N', () => {
+describe('fits here on the active level, Hex TRAK', () => {
   // A level 1 straight at (0, 0) ends open on its east edge; the hex east of it, (1, 0), has a level 0 straight only.
   const upper = tile('u', 'straight', 0, 0, 0, 1);
   const lower = tile('l', 'straight', 1, 0);
@@ -77,7 +77,7 @@ describe('fits here on the active level, KATO N', () => {
   });
 });
 
-describe('fits here, palette entries, KATO N', () => {
+describe('fits here, palette entries, Hex TRAK', () => {
   // The palette shows a left/right pair as its original; its entry uses whichever hand fits.
   const left = tileType(kato, 'turnout4-L');
   const right = tileType(kato, 'turnout4-R');
@@ -91,7 +91,7 @@ describe('fits here, palette entries, KATO N', () => {
   });
 });
 
-describe('fits here, Rokuhan Z', () => {
+describe('fits here, Z Hex TRAK 220', () => {
   const rokuhan = appSystem(ROKUHAN_Z);
 
   it('offers the lane-change curves for an end on an outer lane', () => {

@@ -77,7 +77,7 @@ describe('labels', () => {
   });
 });
 
-describe('printed parts list, KATO N', () => {
+describe('printed parts list, Hex TRAK', () => {
   it('lists the packs to buy and the spares, the pieces by group, pieces included in packs, then the build options', () => {
     // Two straights built as 2 × S124 each; each #4 turnout tile adds an S62 and its turnout,
     // whose pack also holds an R481-15 and an S60 (left or right).
@@ -123,7 +123,7 @@ describe('printed parts list, KATO N', () => {
   });
 });
 
-describe('printed parts list, Rokuhan Z', () => {
+describe('printed parts list, Z Hex TRAK 220', () => {
   const rokuhan = appSystem(ROKUHAN_Z);
 
   it('ends with the printed bending guides, the tightest curve and the tile joints', () => {

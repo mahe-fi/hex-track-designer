@@ -7,8 +7,10 @@ import { systemFacts, tileCatalog, tileSvg } from './catalog';
 describe.each(TEST_SYSTEMS)('documentation site data, $name', (sys) => {
   const system = appSystem(sys);
 
-  it('gives the system its figures from the sources', () => {
+  it('gives the system its names and figures from the sources', () => {
     const f = systemFacts(system);
+    expect(f.name).toBe(`${sys.name} · ${sys.track}`);
+    expect([f.hexName, f.scale, f.trackName]).toEqual([sys.name, sys.scale, sys.track]);
     expect(f.acrossFlats).toBe(sys.acrossFlats);
     expect(f.hexEdge).toBeCloseTo(sys.hexEdge, 2);
     expect(f.lanes).toBe(sys.laneOffsets.length);
@@ -42,11 +44,11 @@ describe.each(TEST_SYSTEMS)('documentation site data, $name', (sys) => {
   });
 });
 
-describe('documentation site data, KATO N', () => {
+describe('documentation site data, Hex TRAK', () => {
   const system = appSystem(KATO_N);
   const tile = (id: string) => tileCatalog(system).flatMap((g) => g.tiles).find((t) => t.id === id)!;
 
-  it('gives a straight tile one 248 mm straight (the HEX TRAK deck)', () => {
+  it('gives a straight tile one 248 mm straight (the Hex TRAK deck)', () => {
     expect(tile('straight').pieces).toEqual([{ item: '20-000', description: 'Straight 248 mm', qty: 1 }]);
   });
 

@@ -18,8 +18,8 @@ process.env.VITE_CONFIG_NATIVE_IGNORE_WARNING ??= 'true';
 const siteBase = process.env.SITE_BASE ?? '/';
 
 export default defineConfig({
-  title: 'HEX TRAK Designer',
-  description: 'Plan HEX TRAK model railway layouts, and build the tiles: track systems, parts and printed pieces.',
+  title: 'Hex TRAK Designer',
+  description: 'Plan Hex TRAK model railway layouts, and build the tiles: hex systems, track, parts and printed pieces.',
   lang: 'en',
   base: siteBase,
   outDir: '../dist',
@@ -41,10 +41,10 @@ export default defineConfig({
     // The app is outside VitePress: _self makes it a full page load rather than a route inside the pages.
     nav: [{ text: 'Open the designer', link: '/app/', target: '_self' }],
     sidebar: [
-      { text: 'What HEX TRAK is', link: '/hex-trak' },
-      { text: 'KATO N', link: '/kato-n' },
-      { text: 'Rokuhan Z', link: '/rokuhan-z' },
-      { text: 'Rokuhan Z (L)', link: '/rokuhan-z-l' },
+      { text: 'What Hex TRAK is', link: '/hex-trak' },
+      { text: 'Hex TRAK', link: '/hex-trak-n' },
+      { text: 'Z Hex TRAK 220', link: '/z-hex-trak-220' },
+      { text: 'Z Hex TRAK 275', link: '/z-hex-trak-275' },
       { text: 'Building the tiles', link: '/building' },
       { text: 'Using the designer', link: '/designer' },
       { text: 'Test fit', link: '/test-fit' },
@@ -56,7 +56,7 @@ export default defineConfig({
     footer: {
       message:
         `Code under the MIT licence, printable models under CC BY-NC-SA 4.0. <a href="${siteBase}third-party-notices.txt" target="_self">Third-party notices</a>`,
-      copyright: '© 2026 Markus Heikkilä. HEX TRAK, KATO, Unitrack, Rokuhan and Märklin are their owners\' names; this project is not affiliated with any of them.',
+      copyright: '© 2026 Markus Heikkilä. Hex TRAK, KATO, Unitrack, Rokuhan and Märklin are their owners\' names; this project is not affiliated with any of them.',
     },
   },
 });

@@ -1,12 +1,12 @@
 import { quote, type LayoutDoc } from './document';
-import { findTrackSystem } from '../systems';
+import { findSystem } from '../systems';
 import type { EditorState, Notice } from './editorStore';
 import { conflictIds } from './ramps';
 
 /** What a layout file says it is. Files from other apps, or from newer versions of this one, are refused. */
 export const FILE_FORMAT = 'hex-trak-layout';
 /**
- * Version 3 added the track system; versions 1 and 2 are KATO N layouts. The palette filters (trackFilter, flexTrack)
+ * Version 3 added the layout system; versions 1 and 2 are Hex TRAK layouts. The palette filters (trackFilter, flexTrack)
  * came later in version 3; files without them show every tile. Version 2 added tile levels, ramps and the
  * grade limit; version 1 files load with every tile on level 0.
  */
@@ -45,7 +45,7 @@ export function fileSizeError(bytes: number): string | null {
 
 /**
  * Read layout file text. Returns the parsed data for the editor's loadDoc (which keeps what's usable),
- * or an error when the text isn't a HEX TRAK layout this version can read, or is too long to be one (MAX_FILE_LENGTH).
+ * or an error when the text isn't a Hex TRAK layout this version can read, or is too long to be one (MAX_FILE_LENGTH).
  */
 export function parseDocText(text: string): { data: unknown } | { error: string } {
   if (text.length > MAX_FILE_LENGTH) return { error: tooLarge };
@@ -56,12 +56,12 @@ export function parseDocText(text: string): { data: unknown } | { error: string 
     return { error: "This file isn't a layout file (it isn't valid JSON)." };
   }
   const meta = (typeof data === 'object' && data !== null ? data : {}) as { format?: unknown; version?: unknown; system?: unknown };
-  if (meta.format !== FILE_FORMAT) return { error: "This file isn't a HEX TRAK layout." };
+  if (meta.format !== FILE_FORMAT) return { error: "This file isn't a Hex TRAK layout." };
   if (typeof meta.version !== 'number' || meta.version > FILE_VERSION) {
     return { error: 'This layout was saved by a newer version of the planner.' };
   }
-  if (meta.system !== undefined && (typeof meta.system !== 'string' || !findTrackSystem(meta.system))) {
-    return { error: `This layout is for a track system this version doesn't know (${quote(meta.system)}).` };
+  if (meta.system !== undefined && (typeof meta.system !== 'string' || !findSystem(meta.system))) {
+    return { error: `This layout is for a system this version doesn't know (${quote(meta.system)}).` };
   }
   return { data };
 }

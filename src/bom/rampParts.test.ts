@@ -26,7 +26,7 @@ const twoTileRamp = () => {
   return rampParts(rampStates(system, { tiles, ramps: [{ id: 'r', tileIds: ['a', 'b'] }], gradeLimit: 5 }));
 };
 
-describe('spacer names, KATO N', () => {
+describe('spacer names, Hex TRAK', () => {
   it('names the shape, size and, for curves and S-tracks, which way it goes uphill', () => {
     expect(spacerName(spacer({}))).toBe('Straight 248 mm');
     expect(spacerName(spacer({ shape: 'curve', radius: 249, hand: 'left' }))).toBe('Curve R249, turns left');
@@ -35,7 +35,7 @@ describe('spacer names, KATO N', () => {
   });
 });
 
-describe('spacer names, Rokuhan Z', () => {
+describe('spacer names, Z Hex TRAK 220', () => {
   it('names a lane-change curve by its radius and which way it turns uphill', () => {
     expect(spacerName(spacer({ shape: 'lane-curve', radius: 165.5, hand: 'right', length: 216.6 }))).toBe(
       'Lane-change curve R165.5, turns right',
@@ -43,7 +43,7 @@ describe('spacer names, Rokuhan Z', () => {
   });
 });
 
-describe('ramp parts, KATO N', () => {
+describe('ramp parts, Hex TRAK', () => {
   it('lists a base tile and a spacer for every ramp tile, low end first, with its heights', () => {
     // 60 mm over 2 × 248 mm: each straight rises 30 mm.
     const parts = twoTileRamp();
@@ -100,7 +100,7 @@ describe('ramp parts, KATO N', () => {
   });
 });
 
-describe('ramp parts with level track on the tile, KATO N', () => {
+describe('ramp parts with level track on the tile, Hex TRAK', () => {
   it('lists a flat spacer for level track on the upper level, and none for level track on the base', () => {
     // Double straight on one tile: lane 0 climbs from a level 0 straight to a level 1 double straight; lane +1 runs
     // from a level 1 offset straight to it, so it stays on level 1, 60 mm above the base.

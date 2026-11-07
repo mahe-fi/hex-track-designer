@@ -1,8 +1,8 @@
 ---
 layout: home
 hero:
-  name: HEX TRAK Designer
-  tagline: Plan HEX TRAK model railway layouts in your browser, and get the list of track pieces and printed parts to build them.
+  name: Hex TRAK Designer
+  tagline: Plan Hex TRAK model railway layouts in your browser, and get the list of track pieces and printed parts to build them.
   actions:
     - theme: brand
       text: Open the designer
@@ -17,7 +17,7 @@ hero:
   <img class="screenshot light-only" src="/designer-light.png" alt="The designer with a figure eight: the upper level crosses the lower track on a bridge, ramps on the outer lane climb through the curves, and a siding branches off the lower track, with the parts list beside it">
   <img class="screenshot dark-only" src="/designer-dark.png" alt="The same layout in dark mode">
 
-A figure eight in KATO N, with a bridge and a siding. [Download it](/examples/figure-eight.json){download} and open it in
+A figure eight in Hex TRAK (N scale, KATO Unitrack), with a bridge and a siding. [Download it](/examples/figure-eight.json){download} and open it in
 the designer with Import.
 
 </div>

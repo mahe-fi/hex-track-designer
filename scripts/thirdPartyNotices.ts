@@ -88,7 +88,7 @@ export function noticesText(packages: readonly BundledPackage[]): string {
   const sorted = [...packages].sort((a, b) => a.name.localeCompare(b.name) || a.version.localeCompare(b.version));
   const rule = '-'.repeat(80);
   const header = [
-    'HEX TRAK Designer: third-party notices',
+    'Hex TRAK Designer: third-party notices',
     '',
     'The app includes code from the open-source packages below. Each is listed with its version, its licence and its',
     "licence text as the package ships it. The app's own code is under the MIT licence (LICENSE in the repository).",

@@ -1,16 +1,20 @@
-// Reference figures for the track systems the tests check, in mm (grades in percent).
+// Reference figures for the layout systems the tests check, in mm (grades in percent).
 //
 // These are written down from the sources, never imported from the app code: a test that compared the app against its
-// own constants would pass whatever they were. Rules that hold for any track system run once per entry in
+// own constants would pass whatever they were. Rules that hold for any layout system run once per entry in
 // TEST_SYSTEMS (describe.each); tests of one system's pieces and values name that system in their title.
 
 import type { Grid } from '../geometry/grid';
 
 export interface TestSystem {
-  /** The app's id for the system (TrackSystem.id). */
+  /** The app's id for the system (LayoutSystem.id). */
   id: string;
-  /** Shown in test titles. */
+  /** The hex system's name (LayoutSystem.hex.name), also shown in test titles. */
   name: string;
+  /** The track system's name (LayoutSystem.track.name). */
+  track: string;
+  /** The model railway scale. */
+  scale: string;
   /** Hex size across the flats: the length a straight track crosses. */
   acrossFlats: number;
   /** Hex edge length, which is also the centre-to-corner distance: acrossFlats ÷ √3. */
@@ -40,13 +44,15 @@ export interface TestSystem {
 }
 
 /**
- * KATO Unitrack, N scale (HEX TRAK). Sources: the HEX TRAK deck (248 mm module, 33 mm track spacing, three tracks),
+ * KATO Unitrack, N scale (Hex TRAK). Sources: the Hex TRAK deck (248 mm module, 33 mm track spacing, three tracks),
  * docs/research (3 mm fit, 30 mm between tracks), docs/background/clearances.md (34 mm clearance outline, 60 mm levels,
  * 10 mm tiles, curve drag 4.445 ÷ R), docs/multi-level.md (8 mm posts, 5% grade limit).
  */
 export const KATO_N: TestSystem = {
   id: 'kato-n',
-  name: 'KATO N',
+  name: 'Hex TRAK',
+  track: 'KATO Unitrack',
+  scale: 'N',
   acrossFlats: 248,
   hexEdge: 143.18, // 248 ÷ √3 = 143.1830
   laneSpacing: 33,
@@ -63,12 +69,14 @@ export const KATO_N: TestSystem = {
 };
 
 /**
- * A system made up for the tests (src/testing/madeUpSystem.ts), with every figure different from KATO N's. The hex is
+ * A system made up for the tests (src/testing/madeUpSystem.ts), with every figure different from Hex TRAK's. The hex is
  * 200 mm across the flats; its edge is 200 ÷ √3 = 115.47 mm.
  */
 export const MADE_UP: TestSystem = {
   id: 'made-up',
   name: 'made-up system',
+  track: 'made-up track',
+  scale: 'X',
   acrossFlats: 200,
   hexEdge: 115.47,
   laneSpacing: 25,
@@ -85,7 +93,7 @@ export const MADE_UP: TestSystem = {
 };
 
 /**
- * Rokuhan Z (docs/rokuhan-z.md §4): a 220 mm hex, edge 220 ÷ √3 = 127.02 mm (§4),
+ * Z Hex TRAK 220 (docs/z-hex-trak.md §4): a 220 mm hex, edge 220 ÷ √3 = 127.02 mm (§4),
  * Rokuhan's 25 mm double-track spacing, three lanes. From the tile research
  * (docs/research/rokuhan): ends within 1 mm of their port, tracks 22 mm apart. docs/background/clearances-z.md: train
  * half-width 12 mm (NMRA Modern's 24 mm outline), levels 50 mm apart, 10 mm tiles, curve drag 3.2 ÷ R, 4% grade limit;
@@ -93,7 +101,9 @@ export const MADE_UP: TestSystem = {
  */
 export const ROKUHAN_Z: TestSystem = {
   id: 'rokuhan-z',
-  name: 'Rokuhan Z',
+  name: 'Z Hex TRAK 220',
+  track: 'Rokuhan',
+  scale: 'Z',
   acrossFlats: 220,
   hexEdge: 127.02,
   laneSpacing: 25,
@@ -106,18 +116,20 @@ export const ROKUHAN_Z: TestSystem = {
   tileThickness: 10,
   defaultGradeLimit: 4,
   curveDrag: 3.2,
-  // Rokuhan publishes no minimum; R195 is what Märklin users treat as safe for long coaches (docs/rokuhan-z.md §2).
+  // Rokuhan publishes no minimum; R195 is what Märklin users treat as safe for long coaches (docs/z-hex-trak.md §2).
   safeRadius: 195,
 };
 
 /**
- * Rokuhan Z (L) (docs/rokuhan-z.md §3): a 275 mm hex from stock track only, S220 + S55 across the
- * flats; edge 275 ÷ √3 = 158.77 mm. Lanes, fit, clearances and sizes as Rokuhan Z (docs/rokuhan-z.md §8): the same scale
+ * Z Hex TRAK 275 (docs/z-hex-trak.md §3): a 275 mm hex from stock track only, S220 + S55 across the
+ * flats; edge 275 ÷ √3 = 158.77 mm. Lanes, fit, clearances and sizes as Z Hex TRAK 220 (docs/z-hex-trak.md §8): the same scale
  * and track. The research (docs/research/rokuhan, option A) uses the same 1 mm fit and 22 mm between tracks.
  */
 export const ROKUHAN_Z_L: TestSystem = {
   id: 'rokuhan-z-l',
-  name: 'Rokuhan Z (L)',
+  name: 'Z Hex TRAK 275',
+  track: 'Rokuhan',
+  scale: 'Z',
   acrossFlats: 275,
   hexEdge: 158.77,
   laneSpacing: 25,
@@ -130,7 +142,7 @@ export const ROKUHAN_Z_L: TestSystem = {
   tileThickness: 10,
   defaultGradeLimit: 4,
   curveDrag: 3.2,
-  // As Rokuhan Z; here R195 is also the tightest curve the catalog has.
+  // As Z Hex TRAK 220; here R195 is also the tightest curve the catalog has.
   safeRadius: 195,
 };
 

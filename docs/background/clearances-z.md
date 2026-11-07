@@ -1,6 +1,6 @@
 # Z scale clearances and grades, for multi-level layouts
 
-Collected 2026-11-01 for the Rokuhan Z systems ([`../rokuhan-z.md`](../rokuhan-z.md)), the Z counterpart of
+Collected 2026-11-01 for the Z Hex TRAK systems ([`../z-hex-trak.md`](../z-hex-trak.md)), the Z counterpart of
 [`clearances.md`](clearances.md) (N scale). What the designer takes from it is at the end. All heights are measured from the
 **top of the rail** of the lower track. Z scale gauge G = 6.5 mm.
 
@@ -68,7 +68,7 @@ on the Märklin users' forum):
 
 - **Levels are 50 mm apart** (tile top to tile top), with **10 mm tiles** as in N. With Rokuhan track at most 6 mm tall,
   that leaves **≥ 34 mm above the lower rail**: more than NEM with overhead wire (27 mm, a 30 mm tunnel) and NMRA Modern
-  (32 mm), as HEX TRAK's 60 mm does in N.
+  (32 mm), as Hex TRAK's 60 mm does in N.
 - **Default grade limit 4%**, for short trains; layouts with longer trains can set less. At 4% a ramp climbs one level in
   1250 mm of track, about 6 straight tiles.
 - **Curve drag 3.2 mm ÷ radius**, N's rule scaled to Z (above).

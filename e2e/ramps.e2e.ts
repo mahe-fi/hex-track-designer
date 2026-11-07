@@ -160,7 +160,7 @@ test('climbs the straight of a straight + curve tile while its curve stays level
   await expect(table.locator('tbody tr').first()).toHaveText(/A1\s*Straight 248 mm\s*0 mm\s*60 mm/);
 });
 
-test('makes the way back down a U-turn a second ramp over the double track the first one starts on (Rokuhan Z)', async ({ page }) => {
+test('makes the way back down a U-turn a second ramp over the double track the first one starts on (Z Hex TRAK 220)', async ({ page }) => {
   // The user's layout of 2026-11-01: ramp A climbs the lower lane to a level 1 U-turn; the upper lane comes back down.
   const t = (id: string, typeId: string, q: number, r: number, rotation: number, level: number) => ({ id, typeId, q, r, rotation, level });
   await openWithLayout(page, {
@@ -237,7 +237,7 @@ test('makes a ramp over a turnout + curve tile, climbing the curve and keeping t
   await page.screenshot({ path: 'test-results/ramp-turnout.png' });
 });
 
-test('makes a way back down over the double curve another ramp starts on, climbing its other lane (KATO N)', async ({ page }) => {
+test('makes a way back down over the double curve another ramp starts on, climbing its other lane (Hex TRAK)', async ({ page }) => {
   // The user's layout of 2026-11-05: ramp A climbs the outer lane of the double curve at (−4,−1) east to level 1; ramp B
   // comes back down from level 1 over three double straights and the double curve at (−4,0) to the inner lane of A's
   // first tile, where it runs on into A's level lane.

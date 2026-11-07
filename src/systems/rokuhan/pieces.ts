@@ -36,7 +36,7 @@ const defs: PieceDef[] = [
   { code: 'EP490-13L', item: 'R039', group: 'turnout', description: '110 mm turnout left R490 13°', routes: [[line(110)], [arc(490, -13)]] },
   { code: 'EP490-13R', item: 'R040', group: 'turnout', description: '110 mm turnout right R490 13°', routes: [[line(110)], [arc(490, 13)]] },
   {
-    // 220 mm long; the track spacing isn't published and is taken as the standard 25 mm (to confirm, docs/rokuhan-z.md §9).
+    // 220 mm long; the track spacing isn't published and is taken as the standard 25 mm (to confirm, docs/z-hex-trak.md §9).
     // The diagonals are drawn only, as two R490-13° arcs: 2 · 490 · (1 − cos 13°) = 25.1 mm across.
     code: 'DX220',
     item: 'R078',

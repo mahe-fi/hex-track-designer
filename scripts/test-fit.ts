@@ -7,7 +7,8 @@
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { jsPDF } from 'jspdf';
-import { findTrackSystem } from '../src/systems';
+import { findSystem } from '../src/systems';
+import { systemName } from '../src/systems/types';
 import { A3, sheetShapes, sheetSvg, type Shape } from '../src/testfit/drawing';
 import { guideFileName, guideMesh, meshStl, parsePresets, scadDefaults } from '../src/testfit/guides';
 import { KITS } from '../src/testfit/sheets';
@@ -67,15 +68,15 @@ function a4Halves(pdf: jsPDF, shapes: Shape[], sheetId: string, first: boolean) 
 async function main() {
   const previews: [string, string][] = [];
   for (const kit of KITS) {
-    const system = findTrackSystem(kit.systemId)!;
+    const system = findSystem(kit.systemId)!;
     const out = join(ROOT, 'test-fit', kit.id);
     rmSync(join(out, 'previews'), { recursive: true, force: true });
     mkdirSync(join(out, 'previews'), { recursive: true });
 
     const a3 = new jsPDF({ unit: 'mm', format: 'a3', orientation: 'portrait' });
-    a3.setProperties({ title: `Test fit, ${system.name}: sheets (A3)`, creator: 'HEX TRAK Designer' });
+    a3.setProperties({ title: `Test fit, ${systemName(system)}: sheets (A3)`, creator: 'Hex TRAK Designer' });
     const a4 = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'landscape' });
-    a4.setProperties({ title: `Test fit, ${system.name}: sheets (A4, two pages per sheet)`, creator: 'HEX TRAK Designer' });
+    a4.setProperties({ title: `Test fit, ${systemName(system)}: sheets (A4, two pages per sheet)`, creator: 'Hex TRAK Designer' });
     // A fixed date and file id, so regenerating a kit whose sheets haven't changed leaves its files as they are.
     for (const pdf of [a3, a4]) {
       pdf.setCreationDate(FIXED_DATE);

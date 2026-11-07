@@ -1,9 +1,9 @@
 import { tileMinRadius } from './radius';
 import { tileAssembly, type TileType } from './tiles';
-import type { TileFeature, TrackSystem } from '../systems/types';
+import type { TileFeature, LayoutSystem } from '../systems/types';
 
 // The palette (docs/design.md §6): tabs worked out from each tile's tracks,
-// the same for every track system, one entry per left/right pair, simplest first, and filters for the number of tracks
+// the same for every layout system, one entry per left/right pair, simplest first, and filters for the number of tracks
 // and for flex track.
 
 /** A palette tab: a tile's strongest feature, or scenery for a tile with no track. */
@@ -62,7 +62,7 @@ interface TileFacts {
 
 const factsCache = new WeakMap<TileType, TileFacts>();
 
-function facts(system: TrackSystem, t: TileType): TileFacts {
+function facts(system: LayoutSystem, t: TileType): TileFacts {
   let f = factsCache.get(t);
   if (f) return f;
   const features = t.primitives.map(({ prim }) => system.primitives.features[prim.kind]);
@@ -81,7 +81,7 @@ function facts(system: TrackSystem, t: TileType): TileFacts {
 }
 
 /** The tab a tile goes under: its strongest kind of track (crossing > turnout > lane change > curve > straight). */
-export function tileTab(system: TrackSystem, t: TileType): PaletteTabId {
+export function tileTab(system: LayoutSystem, t: TileType): PaletteTabId {
   return facts(system, t).tab;
 }
 
@@ -89,17 +89,17 @@ export function tileTab(system: TrackSystem, t: TileType): PaletteTabId {
  * How many tracks a tile has: one per primitive, or more for those that carry several side by side (a crossover).
  * A turnout counts as one track that divides.
  */
-export function trackCount(system: TrackSystem, t: TileType): number {
+export function trackCount(system: LayoutSystem, t: TileType): number {
   return facts(system, t).tracks;
 }
 
 /** Whether any of a tile's track is flex track on a printed guide. */
-export function usesFlex(system: TrackSystem, t: TileType): boolean {
+export function usesFlex(system: LayoutSystem, t: TileType): boolean {
   return facts(system, t).flex;
 }
 
 /** Simplest first: fewer pieces, then a wider tightest curve (straight track first). Ties keep their order. */
-export function simplestFirst(system: TrackSystem, a: TileType, b: TileType): number {
+export function simplestFirst(system: LayoutSystem, a: TileType, b: TileType): number {
   const fa = facts(system, a);
   const fb = facts(system, b);
   if (fa.pieces !== fb.pieces) return fa.pieces - fb.pieces;
@@ -118,7 +118,7 @@ function passesTracks(tracks: number, filter: TrackFilter): boolean {
  * simplest come first: fewest pieces, then the widest tightest curve, then catalog order. With `only`, the tiles not
  * listed are hidden too, scenery included.
  */
-export function paletteTabs(system: TrackSystem, options: PaletteOptions): PaletteTab[] {
+export function paletteTabs(system: LayoutSystem, options: PaletteOptions): PaletteTab[] {
   const sectionOrder = system.primitives.sections ?? [];
   const shown = system.tiles
     .map((tile, index) => ({ tile, index, f: facts(system, tile) }))

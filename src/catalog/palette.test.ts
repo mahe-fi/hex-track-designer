@@ -49,7 +49,7 @@ describe.each(TEST_SYSTEMS)('palette, $name', (sys) => {
   });
 });
 
-describe('palette, KATO N', () => {
+describe('palette, Hex TRAK', () => {
   const kato = appSystem(KATO_N);
   const tabs = paletteTabs(kato, ALL);
   const tab = (label: string) => tabs.find((t) => t.label === label);
@@ -99,7 +99,7 @@ describe('palette, KATO N', () => {
   });
 });
 
-describe('palette, Rokuhan Z', () => {
+describe('palette, Z Hex TRAK 220', () => {
   const rokuhan = appSystem(ROKUHAN_Z);
 
   it("shows 97 entries for its 154 tiles: the research's 39 symmetric tiles and 57 left/right pairs, and scenery", () => {
@@ -123,7 +123,7 @@ describe('palette, Rokuhan Z', () => {
   });
 });
 
-describe('palette, Rokuhan Z (L)', () => {
+describe('palette, Z Hex TRAK 275', () => {
   const zl = appSystem(ROKUHAN_Z_L);
 
   it("files its 54 tiles as the research does: 5 straight, 7 curve, 12 lane change, 8 turnout and 2 crossing entries", () => {

@@ -1,13 +1,13 @@
-# HEX TRAK Designer: how it works
+# Hex TRAK Designer: how it works
 
-A browser app for designing HEX TRAK layouts: drag tiles from a palette onto a hex grid, rotate and mirror them, and
+A browser app for designing Hex TRAK layouts: drag tiles from a palette onto a hex grid, rotate and mirror them, and
 get a live parts list of the track pieces and printed parts to buy or make. This page describes the app as it is: its
 scope, the geometry it rests on, the domain model, the user interface and the code. Levels and ramps have their own
-page, [`multi-level.md`](multi-level.md); the printed tiles [`tile-design.md`](tile-design.md); the Rokuhan Z systems
-[`rokuhan-z.md`](rokuhan-z.md); the site and its deployment [`site.md`](site.md). Work still to do is in the GitHub
+page, [`multi-level.md`](multi-level.md); the printed tiles [`tile-design.md`](tile-design.md); the Z Hex TRAK systems
+[`z-hex-trak.md`](z-hex-trak.md); the site and its deployment [`site.md`](site.md). Work still to do is in the GitHub
 issues.
 
-Source: the HEX TRAK deck, Terry Moore's *Hex-TRAK Introduction* ("HEX TRAK Expanded", 28 slides, scanned, no text
+Source: the Hex TRAK deck, Terry Moore's *Hex-TRAK Introduction* ("HEX TRAK Expanded", 28 slides, scanned, no text
 layer), published by NTRAK as
 [HEX-TRAK_240903_095724.pdf](https://ntrak.org/resources/Documents/HEX-TRAK_240903_095724.pdf). Slide numbers in the
 code and tests refer to it. All outside sources are listed in [`background/README.md`](background/README.md).
@@ -18,33 +18,33 @@ code and tests refer to it. All outside sources are listed in [`background/READM
 |---|---|
 | Editing | Place, move, copy, rotate, mirror and delete tiles and connected groups; undo and redo; layout names |
 | Levels | Two levels, joined by ramps (see [`multi-level.md`](multi-level.md)) |
-| Track systems | KATO N (HEX TRAK's own 248 mm hex), Rokuhan Z (220 mm hex, flex-track curves) and Rokuhan Z (L) (275 mm hex, stock track only) |
+| Systems | Three hex systems, each with its track system: Hex TRAK (N scale, 248 mm hex) with KATO Unitrack; Z Hex TRAK 220 (Z scale, 220 mm hex, flex-track curves) and Z Hex TRAK 275 (Z scale, 275 mm hex, stock track only) with Rokuhan |
 | Parts list | Pieces rounded up to the maker's packs, with the spares they leave; ramp parts; support posts; printed parts and tile joints where a system has them. No prices or shop links |
 | Storage | Local only: autosave in the browser, and layout files to import and export. No accounts, no sharing tools |
 | Export | PDF: the drawing at a standard scale and the parts list. No image export |
-| Lanes | At most three parallel tracks per tile edge (port offsets −1, 0, +1), in every track system |
+| Lanes | At most three parallel tracks per tile edge (port offsets −1, 0, +1), in every system |
 
 **Three lanes:** at KATO's 33 mm spacing, two lanes either side of the middle would put a track 5.6 mm from the corner
-of the 143.2 mm edge, where half the 25 mm roadbed needs 12 mm. For Rokuhan Z five lanes would fit, but they multiply the
+of the 143.2 mm edge, where half the 25 mm roadbed needs 12 mm. For Z Hex TRAK 220 five lanes would fit, but they multiply the
 tiles far beyond a catalog anyone can review; the five-lane research stays in [`research/rokuhan/`](research/rokuhan/).
 
-**No R183 curves (KATO N):** with offsets limited to −1…+1, the only 60° curve radii are R183, R216 and R249. Leaving out
+**No R183 curves (Hex TRAK):** with offsets limited to −1…+1, the only 60° curve radii are R183, R216 and R249. Leaving out
 R183 leaves single curves (R216, or R249 at an offset) and the double curve R249 + R216. There are no triple-track
 curves: an S-track tile moves the outer track of a three-track section onto an inner lane before a curve, so
 three-track sections can still turn.
 
-**No flex track on KATO N tiles:** KATO makes none, and other makers' N flex track joins Unitrack only through the
+**No flex track on Hex TRAK tiles:** KATO makes none, and other makers' N flex track joins Unitrack only through the
 20-045 S62J conversion piece, one at each end. With those, no 60° curve fits the 248 mm hex at R216 or wider; without
 them, a flex curve reaches only the ports the stock R216 and R249 curves already reach. Worked out in
 [`research/kato-flex.md`](research/kato-flex.md).
 
 **Tight curves:** KATO says R249 is the minimum radius for any vehicle that doesn't state its own, and that Unitrack
-Compact (R150 compact turnouts, R183 and tighter curves) isn't for standard N vehicles. HEX TRAK's own R216 is below
+Compact (R150 compact turnouts, R183 and tighter curves) isn't for standard N vehicles. Hex TRAK's own R216 is below
 that, and the deck says so ("sharp curves will limit the locomotives and rolling stock"). The app shows the layout's
 tightest curve, turnouts' diverging routes and flex track included, and below the system's safe radius (KATO R249,
 Rokuhan R195) the parts list advises checking the models: advice, not an error (`src/catalog/radius.ts`).
 
-## 2. What the HEX TRAK deck establishes
+## 2. What the Hex TRAK deck establishes
 
 **The module.** A hexagonal base. Every track crosses the hex across its flats, so the across-flats distance is
 **248 mm**, the length of a KATO 20-000 straight. That makes the apothem 124 mm and the edge 143.2 mm. Tracks enter and
@@ -104,9 +104,12 @@ So tile geometry is **generated from a few primitives** instead of drawn by hand
   steps (0 E, 1 SE, 2 SW, 3 W, 4 NW, 5 NE). Geometry is in mm, with y pointing down.
 - The neighbour across edge `e` is `(q, r) + DIR[e]`; its matching edge is `(e + 3) % 6`.
 
-### Track systems
+### Hex systems, track systems and layout systems
 
-A track system (`src/systems/types.ts`) holds everything that differs between KATO N, Rokuhan Z and Rokuhan Z (L): the
+A **hex system** is a module standard: one hex size in one scale (Hex TRAK, Z Hex TRAK 220, Z Hex TRAK 275). A **track
+system** is a maker's sectional track (KATO Unitrack, Rokuhan). A layout is built with a **layout system**
+(`LayoutSystem`, `src/systems/types.ts`): one hex system with one track system laid on it, named for the user as both
+("Z Hex TRAK 220 · Rokuhan", `systemName`). It holds everything that differs between the three: the
 grid (hex size, lane spacing, lane limit, snap tolerance), the pieces and packs, the primitive kinds and how pieces
 build them, the physical sizes (level spacing, tile thickness, posts, clearance, curve drag, default grade limit, safe
 radius), the build options, the vendor's wording, the track's look, the tile joints, and the tile catalog. Shared code
@@ -122,7 +125,7 @@ port `(e+3, −o)` on the neighbour; the sign flips because the neighbour sees t
 ### Primitives
 
 A primitive is one piece of trackwork inside a tile, in the tile's own frame (before rotation):
-`{ kind, dir?, hand?, offset? }`. Each system defines its kinds and the pieces that build them; KATO N's are straight,
+`{ kind, dir?, hand?, offset? }`. Each system defines its kinds and the pieces that build them; Hex TRAK's are straight,
 curve60, sTrack, wideS, compactTurnout, turnout4, turnout6, crossover, wye and wyeLadder. Each kind gives:
 
 - the ports it connects, and which pairs are routes (a turnout has 3 ports and 2 routes);
@@ -144,31 +147,31 @@ A tile's ports, paths and parts all come from its primitives, so:
 - **mirroring** swaps L and R and negates offsets, so companions are generated (`mirrorOf` in `tiles.json`), not drawn;
 - mixed modules (a straight at offset +1 plus a curve between other edges) are several primitives on one tile.
 
-Each system's catalog is `src/systems/<system>/tiles.json`: adding a tile is adding data. KATO N has 68 tiles, a
+Each system's catalog is `src/systems/<system>/tiles.json`: adding a tile is adding data. Hex TRAK has 68 tiles, a
 trackless scenery tile included; the catalog loader rejects a tile with more than three lanes or an unknown primitive.
 
 ## 4. Catalog
 
-KATO N's catalog follows the deck's slides (2, 3, 6–8, 11–13, 19–25) and the research that searched the lineup for
+Hex TRAK's catalog follows the deck's slides (2, 3, 6–8, 11–13, 19–25) and the research that searched the lineup for
 every tile that fits ([`research/README.md`](research/README.md)): straights on any lane, double and triple; curves R216,
 R249 and the double curve; compact, #4 and #6 turnouts, alone and with parallel or crossing track; S-tracks and the wide
 S; crossovers; the wye, and the deck's wye + 2× #4 ladder (slide 12), which the search doesn't cover; mixed tiles; and a
 scenery tile. Every tile but the ladder matches a research tile exactly, and a test checks it. Rokuhan's catalogs are in
-[`rokuhan-z.md`](rokuhan-z.md).
+[`z-hex-trak.md`](z-hex-trak.md).
 
 ## 5. Parts list
 
 Layout tiles → primitives → pieces → added up by piece → rounded up to packs.
 
 - **Recipes with alternatives.** Some primitives can be built more than one way. A build option per recipe picks one,
-  set in the parts panel and saved with the layout (`bomPrefs`). KATO N: the 248 mm straight as `20-000`, `2× 20-020`,
+  set in the parts panel and saved with the layout (`bomPrefs`). Hex TRAK: the 248 mm straight as `20-000`, `2× 20-020`,
   `20-010 + 20-040` or `4× 20-040`; the R216 and R249 45° part as one 45° piece or three 15° pieces.
-- **Packs:** each piece's pack is part of its track system (KATO N's in `src/systems/katoN/packs.ts`). The list starts
+- **Packs:** each piece's pack is part of its layout system (Hex TRAK's in `src/systems/katoN/packs.ts`). The list starts
   with the packs to buy and the spare pieces they leave, then the pieces used. A pack is bought for the piece it's sold
   for first, so track that comes with another pack (the S64s and S60s in #4 turnout packs) isn't bought twice.
 - **More than track:** ramp base tiles and spacers (tile by tile, see [`multi-level.md`](multi-level.md) §4), support
   posts under raised tiles, the tile joints and their loose joiners (Rokuhan), flex track and printed curve guides
-  (Rokuhan Z), and the tightest curve.
+  (Z Hex TRAK 220), and the tightest curve.
 - **Output:** the parts panel (part number, description, quantity, grouped), its copied text, and the PDF.
 
 ## 6. User interface
@@ -217,13 +220,13 @@ Layout tiles → primitives → pieces → added up by piece → rounded up to p
   next tile's track is missing, in another lane or at another height), with counts in the toolbar. Advice only, as open
   ends are normal for sidings.
 - **Status:** the tightest curve, steep ramp tiles, broken ramps, raised tiles with nothing under them, overlaps.
-- **Files:** autosave to localStorage; New (which asks for the track system), Import and Export of versioned JSON
+- **Files:** autosave to localStorage; New (which asks for the hex system), Import and Export of versioned JSON
   (`format: "hex-trak-layout"`, version 3; older versions load). Damaged or foreign files load what they can or are
   refused, with a notice saying what happened.
 - **PDF:** the layout drawing (vector, at the largest standard scale from 1:5 to 1:200 that fits A4, landscape for wide
   layouts, with date, hex count, footprint, tightest curve and a scale bar), then the parts list on A4 portrait pages.
   Made in the browser with jsPDF and svg2pdf.js, loaded on first use, so the drawing stays vector and nothing is sent
-  to a server. Titled with the layout name ("HEX TRAK layout" when it has none).
+  to a server. Titled with the layout name ("Hex TRAK layout" when it has none).
 - **About** (the ? button): the credit, trademarks, privacy, licences and the third-party notices.
 
 ## 7. Architecture
@@ -243,10 +246,10 @@ A client-only single-page app with no backend.
 ```
 src/
   systems/   types.ts (TrackSystem), index.ts (every system, by id),
-             katoN/ (KATO N: grid, pieces, packs, primitives, recipes, tiles.json),
+             katoN/ (Hex TRAK: grid, pieces, packs, primitives, recipes, tiles.json),
              rokuhan/ (what the Rokuhan systems share: pieces, packs, sizes, track look, tile joints, primitive kinds),
-             rokuhanZ/ (Rokuhan Z, 220 mm hex: grid, primitives, recipes, flex-track curves on named guides, tiles.json),
-             rokuhanZL/ (Rokuhan Z (L), 275 mm hex from stock track: grid, primitives, recipes, tiles.json)
+             rokuhanZ/ (Z Hex TRAK 220, 220 mm hex: grid, primitives, recipes, flex-track curves on named guides, tiles.json),
+             rokuhanZL/ (Z Hex TRAK 275, 275 mm hex from stock track: grid, primitives, recipes, tiles.json)
   geometry/  grid.ts (a system's hex size, lane spacing, lane limit, snap tolerance), hex.ts (axial coordinates, pixel
              <-> hex, rotation about a hex, bounds), pose.ts (poses, line/arc/shift segments), ports.ts (edge + lane
              offset), track.ts (turtle builder from a piece table, sampling), primitives.ts (placements, mirroring, start
@@ -265,7 +268,7 @@ src/
   research/  tile searches: kato/ (behind docs/research, `pnpm research`), rokuhan/ (behind docs/research/rokuhan,
              `pnpm research:rokuhan`), shared/; tested by `pnpm test:research`
   site/      catalog.ts (each system's figures and tile catalog for the documentation pages)
-  testing/   reference figures per track system (systems.ts), the app's systems for them (appSystems.ts), and a
+  testing/   reference figures per layout system (systems.ts), the app's systems for them (appSystems.ts), and a
              made-up test system (madeUpSystem.ts)
   testfit/   the test-fit kits: sheets.ts (each kit's sheets, tiles laid by the system's primitives), drawing.ts,
              guides.ts (bending guides meshed from the OpenSCAD presets)
@@ -274,9 +277,9 @@ src/
 scripts/     research.ts, research-rokuhan.ts, test-fit.ts (`pnpm test-fit`), rokuhan-figures.mjs,
              palette-screenshots.mjs, site-screenshots.mjs, thirdPartyNotices.ts, previewSetup.mts
 e2e/         Playwright browser tests (*.e2e.ts) and helpers
-models/      OpenSCAD models for printed parts (CC BY-NC-SA 4.0): curve-guide/ (Rokuhan Z's bending guides)
+models/      OpenSCAD models for printed parts (CC BY-NC-SA 4.0): curve-guide/ (Z Hex TRAK 220's bending guides)
 site/        the documentation pages (VitePress)
-test-fit/    the test-fit kits: sheets and guides to print, per track system
+test-fit/    the test-fit kits: sheets and guides to print, per hex system
 ```
 
 Everything outside `ui/` (and `export/pdf.ts`) is plain TypeScript with no React or DOM dependency, with unit tests next

@@ -31,7 +31,7 @@ A rectangular tunnel (which also applies to bridge crossings) is the NEM 102 out
 | Width, double track | add the track spacing A (NEM 112) | 32 + 33 (KATO spacing) ≈ **65 mm** |
 
 On curves the width grows on both sides by E (NEM 103, which depends on radius and vehicle length). NEM 103
-wasn't available online; HEX TRAK's R216 curves are tight, so E will matter for tunnel portals on curves.
+wasn't available online; Hex TRAK's R216 curves are tight, so E will matter for tunnel portals on curves.
 
 ## North American: NMRA S-7
 
@@ -60,7 +60,7 @@ No NMRA or NEM limit was found; these are rules of thumb from experienced N scal
   ([Grades and level clearance help](https://forum.trains.com/t/grades-and-level-clearance-help/315257)):
   R249: 4.445 ÷ 249 ≈ +1.8%, R216: 4.445 ÷ 216 ≈ +2.1%.
 
-## Used in the designer (KATO N)
+## Used in the designer (Hex TRAK)
 
 - **Levels 60 mm apart** (tile top to tile top) with **10 mm tiles**, so the upper tile's underside is 50 mm above the
   lower tile's top. With Unitrack about 6 mm tall (a retailer figure, not yet measured) that leaves **≈ 44 mm above the

@@ -13,7 +13,7 @@ const bought = (counts: Record<string, number>, system = kato) => {
   };
 };
 
-describe('rounding up to packs, KATO N', () => {
+describe('rounding up to packs, Hex TRAK', () => {
   it('buys whole packs and counts what is left over', () => {
     expect(bought({ S248: 5 })).toEqual({ packs: { '20-000': 2 }, spares: { S248: 3 } }); // 2 × 4 = 8, 3 left
     expect(bought({ S248: 4 })).toEqual({ packs: { '20-000': 1 }, spares: {} });

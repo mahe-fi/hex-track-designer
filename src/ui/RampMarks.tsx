@@ -5,7 +5,7 @@ import type { Point } from '../geometry/pose';
 import { portPose } from '../geometry/ports';
 import { hexOutlinePath } from '../geometry/svg';
 import { useEditor } from '../state/editorStore';
-import type { TrackSystem } from '../systems/types';
+import type { LayoutSystem } from '../systems/types';
 import type { PlacedTile } from '../state/layout';
 import type { RampState, RampTile } from '../state/ramps';
 import { formatGrade, formatMm } from '../bom/rampParts';
@@ -47,7 +47,7 @@ function nearEdge(g: Grid, e: Edge, otherSide = false): Point {
 }
 
 /** Chevrons pointing uphill along each climbing track of a ramp tile, as path data in mm around the hex centre. */
-function chevrons(system: TrackSystem, tile: PlacedTile, ramp: RampTile): string {
+function chevrons(system: LayoutSystem, tile: PlacedTile, ramp: RampTile): string {
   const tracks = tileTracks(system, tileType(system, tile.typeId), tile.rotation);
   return tracks
     .filter((_, k) => ramp.rising[k])

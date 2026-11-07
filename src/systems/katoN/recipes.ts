@@ -1,6 +1,6 @@
 import { part, type Recipe } from '../../bom/recipes';
 
-/** Other KATO pieces that lay the same track, as the HEX TRAK deck lists them (slide 6). */
+/** Other KATO pieces that lay the same track, as the Hex TRAK deck lists them (slide 6). */
 export const KATO_N_RECIPES: readonly Recipe[] = [
   {
     code: 'S248',

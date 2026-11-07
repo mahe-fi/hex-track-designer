@@ -49,7 +49,7 @@ const made = (tiles: PlacedTile[], selected: string[], ramps: RampLayout['ramps'
 };
 const rampIds = (l: RampLayout | string) => (typeof l === 'string' ? l : l.ramps[l.ramps.length - 1].tileIds);
 
-describe('curve drag, KATO N', () => {
+describe('curve drag, Hex TRAK', () => {
   it('adds 4.445 mm ÷ radius: 1.8% on R249, 2.1% on R216, none on straight track', () => {
     // 4.445 / 249 = 0.01785; 4.445 / 216 = 0.02058.
     expect(curveDrag(system, 249)).toBeCloseTo(0.01785, 5);
@@ -290,7 +290,7 @@ describe('making a ramp', () => {
   });
 });
 
-describe('ramp heights and grades, KATO N', () => {
+describe('ramp heights and grades, Hex TRAK', () => {
   it('climbs 60 mm at an even grade: 6 straights rise 10 mm each, 60 ÷ (6 × 248) = 4.03%', () => {
     const [state] = rampStates(system, layout(joined(6), [{ id: 'r', tileIds: ids(row(6)) }]));
     expect(state.problem).toBeNull();
@@ -420,7 +420,7 @@ describe('ramp heights and grades, KATO N', () => {
   });
 });
 
-describe('ramp heights and grades, Rokuhan Z', () => {
+describe('ramp heights and grades, Z Hex TRAK 220', () => {
   const rokuhan = appSystem(ROKUHAN_Z);
   const zLayout = (tiles: PlacedTile[], ramps: RampLayout['ramps']) => ({ tiles, ramps, gradeLimit: ROKUHAN_Z.defaultGradeLimit });
 
@@ -448,7 +448,7 @@ describe('ramp heights and grades, Rokuhan Z', () => {
   });
 });
 
-describe('ramp heights and grades, Rokuhan Z (L)', () => {
+describe('ramp heights and grades, Z Hex TRAK 275', () => {
   const zl = appSystem(ROKUHAN_Z_L);
   const zlLayout = (tiles: PlacedTile[], ramps: RampLayout['ramps']) => ({ tiles, ramps, gradeLimit: ROKUHAN_Z_L.defaultGradeLimit });
 
@@ -504,7 +504,7 @@ describe('connections on ramps', () => {
   });
 });
 
-describe('ramp tiles with level track beside the climbing track, KATO N', () => {
+describe('ramp tiles with level track beside the climbing track, Hex TRAK', () => {
   const statusOf = (l: RampLayout, id: string, edge: number, offset: number) =>
     checkConnections(system, l.tiles, rampHeights(system, l, rampStates(system, l))).find(
       (e) => e.tileId === id && e.port.edge === edge && e.port.offset === offset,
@@ -664,7 +664,7 @@ describe('ramp tiles with level track beside the climbing track, KATO N', () => 
   });
 });
 
-describe('a ramp whose track runs on through another ramp, KATO N', () => {
+describe('a ramp whose track runs on through another ramp, Hex TRAK', () => {
   // The user's layout of 2026-11-05. Ramp A starts on a double curve at (−4,−1) and climbs its outer lane east, over a
   // second double curve, a double S-track, the curve of a #4 turnout + curve tile and two R216 curves, to a level 1
   // straight. Ramp B comes back down from level 1 to the same double curve: it climbs its inner lane the other way,
@@ -723,7 +723,7 @@ describe('a ramp whose track runs on through another ramp, KATO N', () => {
   });
 });
 
-describe('two ramps sharing tiles, Rokuhan Z', () => {
+describe('two ramps sharing tiles, Z Hex TRAK 220', () => {
   const rokuhan = appSystem(ROKUHAN_Z);
   // The user's layout of 2026-11-01, a U-turn whose bottom is on level 1: double track on the outer lanes runs east
   // from a level 0 straight at (−3,0) over a straight at (−2,0) to a tile at (−1,0) where its lanes part (two R165.5

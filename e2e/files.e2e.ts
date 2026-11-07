@@ -48,7 +48,7 @@ test('exports the layout as a file named after it, and imports it again', async 
 
   // Start again, then bring the file back.
   page.once('dialog', (d) => d.accept());
-  await newLayout(page, 'KATO N');
+  await newLayout(page, 'Hex TRAK');
   expect(await saved(page)).toMatchObject({ name: '', tiles: [] });
   await page.locator('input[type=file]').setInputFiles({ name: 'layout.json', mimeType: 'application/json', buffer: Buffer.from(text) });
   await expect(page.getByRole('textbox', { name: 'Layout name' })).toHaveValue('Kitchen loop');
@@ -58,7 +58,7 @@ test('exports the layout as a file named after it, and imports it again', async 
 test('refuses a file that is not a layout, with a notice', async ({ page }) => {
   await openApp(page);
   await page.locator('input[type=file]').setInputFiles({ name: 'x.json', mimeType: 'application/json', buffer: Buffer.from('{"a":1}') });
-  await expect(page.getByText("This file isn't a HEX TRAK layout.")).toBeVisible();
+  await expect(page.getByText("This file isn't a Hex TRAK layout.")).toBeVisible();
 });
 
 test('saves a PDF named after the layout', async ({ page }) => {

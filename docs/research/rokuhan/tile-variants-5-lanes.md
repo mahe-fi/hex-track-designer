@@ -7,7 +7,7 @@ recommendations are in [README.md](README.md).
 
 | Rule | Value |
 |---|---|
-| Hex | 220 mm across the flats (option B; see [rokuhan-z.md](../../rokuhan-z.md)) |
+| Hex | 220 mm across the flats (option B; see [z-hex-trak.md](../../z-hex-trak.md)) |
 | Pieces | Rokuhan lineup in `src/research/rokuhan/lineup.ts` (from [rokuhan-track-lineup.md](../../background/rokuhan-track-lineup.md)), stock curves R145 and up |
 | Printed curves | R016 flex track (330 mm) on a printed guide: one arc of any radius from R145, with a straight on one side if needed, at most one per track between stock pieces |
 | Ports | tracks cross edges at right angles, at offsets −2, −1, 0, +1, +2 (25 mm apart) |

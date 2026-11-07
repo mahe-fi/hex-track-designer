@@ -1,7 +1,7 @@
 # Multi-level layouts
 
-How the designer handles two levels and the ramps between them. Figures are KATO N's unless a track system is named;
-each system's sizes are in `src/systems/` (Rokuhan: [`rokuhan-z.md`](rokuhan-z.md) §8). Background figures are in
+How the designer handles two levels and the ramps between them. Figures are Hex TRAK's unless a hex system is named;
+each system's sizes are in `src/systems/` (Rokuhan: [`z-hex-trak.md`](z-hex-trak.md) §8). Background figures are in
 [`background/clearances.md`](background/clearances.md).
 
 **Levels are 60 mm apart** (tile top to tile top) and **tiles are 10 mm thick**, which leaves about 44 mm above the lower
@@ -148,7 +148,7 @@ Every ramp tile is:
 - **Level track** lies on the base tile when it is on the ramp's low level, with no spacer; on the upper level it sits
   on a **flat spacer** the full level height, listed as "flat, 60 mm".
 
-Spacer **shapes** follow the track: KATO N's straight (248 mm), curve R216 or R249 (60°), S-track (2 × R481 15°) and wide
+Spacer **shapes** follow the track: Hex TRAK's straight (248 mm), curve R216 or R249 (60°), S-track (2 × R481 15°) and wide
 S (4 × R249 15°); each system lists its own (`spacerShapes` in its primitive set). Curve spacers also differ by which way
 they turn going uphill, as a left-turning one is the mirror image of a right-turning one; an S-track turned end for end
 is the same shape, so it is named by which way it shifts. Each spacer is made to measure from a parametric model
@@ -167,11 +167,11 @@ How a level 1 tile is held up, with track free to run under it:
 - **Size:** 50 mm visible height (60 mm between levels less the 10 mm tile), sides of 8 mm (16 mm corner to corner,
   13.9 mm across the flats).
 - **Why corners:** track crosses an edge only near its middle (lanes at −33, 0 and +33 mm on a 143.2 mm edge), so the
-  corners are always free. Over the whole KATO N catalog, no track centreline comes within 37.9 mm of a corner (the wide
+  corners are always free. Over the whole Hex TRAK catalog, no track centreline comes within 37.9 mm of a corner (the wide
   S and the outer R249 curve come closest), or within 34 mm of a post's centre. With a post reaching 8 mm from its centre
   and a train needing 17 mm beside its centreline (NMRA's 34 mm wide outline), that leaves about 9 mm for curve widening
   and tolerances. A catalog test keeps it that way for every system: every tile's track stays more than post side + the
-  system's train half-width from every post centre (KATO N: 8 + 17 = 25 mm).
+  system's train half-width from every post centre (Hex TRAK: 8 + 17 = 25 mm).
 - **The planner counts, doesn't draw:** the parts list (panel, copied text, PDF) gives the number of posts (six per
   raised tile; ramp tiles and tiles parked on top of others don't count), and flags raised tiles with no tile under
   them, as does the status line ("1 raised with nothing under").

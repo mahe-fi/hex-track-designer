@@ -3,7 +3,7 @@ import { hexKey, neighbor, oppositeEdge, type Axial, type Edge } from '../geomet
 import { matingPort, portKey, type Port } from '../geometry/ports';
 import { overlappingIds, type PlacedTile } from './layout';
 import { HEIGHT_TOLERANCE, type TileHeights } from './ramps';
-import type { TrackSystem } from '../systems/types';
+import type { LayoutSystem } from '../systems/types';
 
 /**
  * How a track end at a tile edge meets the neighbouring tile:
@@ -25,7 +25,7 @@ export interface TrackEnd {
 const portsCache = new Map<string, Port[]>();
 
 /** A tile's ports at a rotation, cached per system, tile type and rotation. */
-function portsOf(system: TrackSystem, t: PlacedTile): Port[] {
+function portsOf(system: LayoutSystem, t: PlacedTile): Port[] {
   const key = `${system.id}:${t.typeId}:${t.rotation}`;
   let ports = portsCache.get(key);
   if (!ports) {
@@ -42,7 +42,7 @@ export type RampHeights = ReadonlyMap<string, TileHeights>;
  * Height of a track end of a tile, in mm above level 0: its level's height; on a ramp tile, the height its ramp gives
  * that end (climbing or level track).
  */
-export function portHeight(system: TrackSystem, t: PlacedTile, port: Port, ramps: RampHeights): number {
+export function portHeight(system: LayoutSystem, t: PlacedTile, port: Port, ramps: RampHeights): number {
   const r = ramps.get(t.id);
   if (!r) return t.level * system.sizes.levelSpacing;
   return r.ports.get(portKey(port)) ?? r.rough;
@@ -53,7 +53,7 @@ export function portHeight(system: TrackSystem, t: PlacedTile, port: Port, ramps
  * height where no track crosses (its level's, or halfway up a ramp). A ramp tile with level track beside the climbing
  * track, or in two ramps, has more than one.
  */
-export function heightsAt(system: TrackSystem, t: PlacedTile, e: Edge, ramps: RampHeights): number[] {
+export function heightsAt(system: LayoutSystem, t: PlacedTile, e: Edge, ramps: RampHeights): number[] {
   const r = ramps.get(t.id);
   if (!r) return [t.level * system.sizes.levelSpacing];
   const ends = portsOf(system, t).filter((p) => p.edge === e);
@@ -66,7 +66,7 @@ export function heightsAt(system: TrackSystem, t: PlacedTile, e: Edge, ramps: Ra
  * top of other tiles (see overlappingIds) are left out: they're marked as overlapping instead, and the tile underneath
  * is checked.
  */
-export function checkConnections(system: TrackSystem, tiles: readonly PlacedTile[], ramps: RampHeights = new Map()): TrackEnd[] {
+export function checkConnections(system: LayoutSystem, tiles: readonly PlacedTile[], ramps: RampHeights = new Map()): TrackEnd[] {
   const over = overlappingIds(tiles);
   const base = tiles.filter((t) => !over.has(t.id));
   const byHex = new Map<string, PlacedTile[]>();

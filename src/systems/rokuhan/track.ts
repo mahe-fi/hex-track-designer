@@ -1,12 +1,15 @@
-import type { JointParts, Sizes, TrackLook } from '../types';
+import type { JointParts, Sizes, TrackLook, TrackSystem } from '../types';
 
-// What both Rokuhan Z systems share: the same scale and the same track, so the same clearances, drawing and joints
-// (docs/rokuhan-z.md). Only the hex, and so the grid, pieces used and catalog, differ.
+// What both Z Hex TRAK systems share: the same scale and the same track, so the same clearances, drawing and joints
+// (docs/z-hex-trak.md). Only the hex, and so the grid, pieces used and catalog, differ.
+
+/** Rokuhan's sectional track, laid on both Z Hex TRAK systems. */
+export const ROKUHAN_TRACK: TrackSystem = { name: 'Rokuhan' };
 
 /**
  * docs/background/clearances-z.md: levels 50 mm apart and 10 mm tiles leave at least 34 mm over the
  * lower rail; NMRA Modern's Z clearance outline is 24 mm wide (12 mm each side); curve drag is N's rule scaled by gauge;
- * 4% for short trains; R195 as the safe radius. HEX TRAK's 8 mm posts.
+ * 4% for short trains; R195 as the safe radius. Hex TRAK's 8 mm posts.
  */
 export const ROKUHAN_SIZES: Sizes = {
   levelSpacing: 50,
@@ -18,11 +21,11 @@ export const ROKUHAN_SIZES: Sizes = {
   safeRadius: 195,
 };
 
-/** KATO N's drawing widths scaled from its 25 mm roadbed to Rokuhan's 16 mm. */
+/** Hex TRAK's drawing widths scaled from its 25 mm roadbed to Rokuhan's 16 mm. */
 export const ROKUHAN_LOOK: TrackLook = { bedWidth: 8, railWidth: 4.5 };
 
 /**
- * The joint rule (docs/rokuhan-z.md §7): every port bare, loose joiners at each joint. Spares: docs/background/rokuhan-track-lineup.md.
+ * The joint rule (docs/z-hex-trak.md §7): every port bare, loose joiners at each joint. Spares: docs/background/rokuhan-track-lineup.md.
  */
 export const ROKUHAN_JOINTS: JointParts = {
   perJoint: '2 metal rail joiners and 1 plastic roadbed joiner',

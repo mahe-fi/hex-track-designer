@@ -1,5 +1,5 @@
 import { checkCatalog } from '../../catalog/tiles';
-import type { TrackSystem, TrackSystemParts } from '../types';
+import type { LayoutSystem, LayoutSystemParts } from '../types';
 import { KATO_N_GRID } from './grid';
 import { KATO_N_PACKS } from './packs';
 import { KATO_N_PIECES } from './pieces';
@@ -9,9 +9,10 @@ import tileData from './tiles.json';
 
 export { KATO_N_GRID } from './grid';
 
-const parts: TrackSystemParts = {
+const parts: LayoutSystemParts = {
   id: 'kato-n',
-  name: 'KATO N',
+  hex: { name: 'Hex TRAK', scale: 'N' },
+  track: { name: 'KATO Unitrack' },
   grid: KATO_N_GRID,
   pieces: KATO_N_PIECES,
   primitives: KATO_N_PRIMITIVES,
@@ -22,9 +23,9 @@ const parts: TrackSystemParts = {
   recipes: KATO_N_RECIPES,
   vendor: 'KATO',
   packs: KATO_N_PACKS,
-  // As in the HEX TRAK deck's drawings.
+  // As in the Hex TRAK deck's drawings.
   look: { bedWidth: 12, railWidth: 7 },
 };
 
-/** KATO Unitrack in N scale: the HEX TRAK system. */
-export const KATO_N: TrackSystem = { ...parts, tiles: checkCatalog(parts, tileData) };
+/** Hex TRAK, the original N scale hex system, with KATO Unitrack. */
+export const KATO_N: LayoutSystem = { ...parts, tiles: checkCatalog(parts, tileData) };

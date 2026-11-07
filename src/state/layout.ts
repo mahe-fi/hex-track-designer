@@ -13,7 +13,7 @@ export interface PlacedTile {
   level: number;
 }
 
-/** The levels a tile can be on, lowest first. Their heights come from the track system (Sizes.levelSpacing). */
+/** The levels a tile can be on, lowest first. Their heights come from the layout system (Sizes.levelSpacing). */
 export const LEVELS = [0, 1] as const;
 
 export interface Layout {
