@@ -2,7 +2,9 @@
  * The third-party notices of the built site (docs/design.md §8). The bundle carries code from its dependencies (React,
  * zustand, jsPDF…), and their licences ask for their copyright notices to come with it. A Vite plugin collects the
  * packages the bundle really contains, checks their licences against an allowlist, and writes their notices to
- * third-party-notices.txt beside the app, which the About dialog links to.
+ * third-party-notices.txt beside the app, which the About dialog links to. What the bundle carries that isn't a module
+ * (the documentation pages' font, icons inside a theme's CSS) can't be traced that way: it is listed by hand as an
+ * ExtraNotice, and a font file that no ExtraNotice covers fails the build.
  */
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -20,11 +22,34 @@ export const ALLOWED_LICENCES: readonly string[] = ['MIT', 'ISC', 'BSD-2-Clause'
 /** A package in the bundle, as its notice needs it. */
 export interface BundledPackage {
   name: string;
+  /** Its version; empty for work that has none to name (see ExtraNotice). */
   version: string;
   /** SPDX licence expression from its package.json, e.g. 'MIT' or '(MPL-2.0 OR Apache-2.0)'; '' if it gives none. */
   license: string;
   /** Its licence file's text, if it has one. */
   licenseText?: string;
+}
+
+/**
+ * Third-party work in the bundle that isn't a module, so its package can't be found: a font, or icons inside a theme's
+ * CSS. Its notice is written by hand, after its licence has been read; the allowlist doesn't apply.
+ */
+export interface ExtraNotice extends BundledPackage {
+  /** The built files it is in, e.g. /^assets\/inter-.*\.woff2$/: listed only when one is there. Absent: always listed. */
+  assets?: RegExp;
+}
+
+/** Built files that are fonts, which need a notice of their own (ExtraNotice). */
+const FONT_FILE = /\.(woff2?|ttf|otf|eot)$/i;
+
+/** The extra notices for a bundle with these built file names: those always listed, and those whose files are there. */
+export function extrasPresent(fileNames: readonly string[], extras: readonly ExtraNotice[]): ExtraNotice[] {
+  return extras.filter((e) => !e.assets || fileNames.some((f) => e.assets!.test(f)));
+}
+
+/** The built font files no extra notice covers. */
+export function uncoveredFonts(fileNames: readonly string[], extras: readonly ExtraNotice[]): string[] {
+  return fileNames.filter((f) => FONT_FILE.test(f) && !extras.some((e) => e.assets?.test(f)));
 }
 
 /**
@@ -83,25 +108,64 @@ export function licenceAllowed(expression: string, allowed: readonly string[] = 
   return result === true && i === tokens.length;
 }
 
-/** The notices file: a short header, then each package (sorted by name) with its licence and licence text. */
+/** A licence text's copyright lines ("Copyright (c) 2019 Paul Henschel", "(c) …", "© …"), trimmed. */
+export function copyrightLines(text: string): string[] {
+  return text.split('\n').map((l) => l.trim()).filter((l) => COPYRIGHT_LINE.test(l));
+}
+
+const COPYRIGHT_LINE = /^(copyright\b|\(c\)|©)/i;
+
+/**
+ * A licence text with its copyright lines and its title line ("MIT License", "The MIT License (MIT)") left out, in
+ * lower case with quotes made straight and white space collapsed: two packages whose texts give the same key carry the
+ * same terms, worded the same, and differ only in whose copyright they name.
+ */
+export function licenceKey(text: string): string {
+  const lines = text.split('\n').filter((l) => !COPYRIGHT_LINE.test(l.trim()));
+  const first = lines.findIndex((l) => l.trim());
+  if (first >= 0 && /^[\s(]*(the\s+)?[\w.\- ]{0,30}licen[cs]e[\w.\- ()]{0,20}$/i.test(lines[first])) lines.splice(first, 1);
+  return lines.join(' ').replace(/[“”]/g, '"').replace(/[‘’]/g, "'").replace(/\s+/g, ' ').trim().toLowerCase();
+}
+
+/**
+ * The notices file: a short header, then the packages, grouped where they can be. Packages with the same licence and
+ * the same licence text apart from the copyright lines (licenceKey) share one entry: each is named with its own
+ * copyright lines, which the licences ask to be kept, then the text follows once, without the copyright lines. A
+ * package whose text differs in any other way gets its own entry with its whole text. Entries and the packages in them
+ * are sorted by name.
+ */
 export function noticesText(packages: readonly BundledPackage[]): string {
   const sorted = [...packages].sort((a, b) => a.name.localeCompare(b.name) || a.version.localeCompare(b.version));
+  const groups = new Map<string, BundledPackage[]>();
+  for (const p of sorted) {
+    // Packages without a licence file aren't grouped: there is no text to share.
+    const key = p.licenseText ? `${p.license}\n${licenceKey(p.licenseText)}` : `${p.name}\n${p.version}`;
+    groups.set(key, [...(groups.get(key) ?? []), p]);
+  }
   const rule = '-'.repeat(80);
+  const title = (p: BundledPackage) => (p.version ? `${p.name} ${p.version}` : p.name);
   const header = [
     'Hex Track Designer: third-party notices',
     '',
-    'The app includes code from the open-source packages below. Each is listed with its version, its licence and its',
-    "licence text as the package ships it. The app's own code is under the MIT licence (LICENSE in the repository).",
+    'The site includes code, and on its documentation pages a font and icons, from the open-source projects below. Each',
+    'is listed with its version where it has one, its licence and its licence text as the project ships it. Projects',
+    'whose licence texts differ only in their copyright lines are listed together: each with its own copyright lines,',
+    "then the text once. The site's own code is under the MIT licence (LICENSE in the repository).",
   ];
-  const entries = sorted.map((p) =>
-    [
-      rule,
-      `${p.name} ${p.version}`,
-      `Licence: ${p.license || 'not stated'}`,
-      '',
-      p.licenseText?.trim() ?? '(The package ships no licence file; its licence is the one named above.)',
-    ].join('\n'),
-  );
+  const entries = [...groups.values()].map((group) => {
+    const [first] = group;
+    const licence = `Licence: ${first.license || 'not stated'}`;
+    if (group.length === 1) {
+      const text = first.licenseText?.trim() ?? '(The package ships no licence file; its licence is the one named above.)';
+      return [rule, title(first), licence, '', text].join('\n');
+    }
+    const names = group.flatMap((p) => {
+      const lines = copyrightLines(p.licenseText!);
+      return [`  ${title(p)}`, ...(lines.length ? lines : ['(no copyright line in its licence file)']).map((l) => `      ${l}`)];
+    });
+    const text = first.licenseText!.split('\n').filter((l) => !COPYRIGHT_LINE.test(l.trim())).join('\n');
+    return [rule, licence, '', ...names, '', text.replace(/\n{3,}/g, '\n\n').trim()].join('\n');
+  });
   return `${[header.join('\n'), ...entries].join('\n\n')}\n`;
 }
 
@@ -125,10 +189,10 @@ function readPackage(dir: string): BundledPackage {
 }
 
 /**
- * The Vite plugin: at build time, writes NOTICES_FILE for every package in the bundle, and fails the build if one has
- * a licence ALLOWED_LICENCES doesn't cover.
+ * The Vite plugin: at build time, writes NOTICES_FILE for every package in the bundle and for the `extras` it carries,
+ * and fails the build if a package has a licence ALLOWED_LICENCES doesn't cover or a font file has no extra notice.
  */
-export function thirdPartyNotices(): Plugin {
+export function thirdPartyNotices(extras: readonly ExtraNotice[] = []): Plugin {
   return {
     name: 'third-party-notices',
     apply: 'build',
@@ -141,6 +205,11 @@ export function thirdPartyNotices(): Plugin {
           if (dir && existsSync(join(dir, 'package.json'))) dirs.add(dir);
         }
       }
+      const fileNames = Object.values(bundle).map((output) => output.fileName);
+      const fonts = uncoveredFonts(fileNames, extras);
+      if (fonts.length) {
+        this.error(`Font files without a notice (an ExtraNotice, scripts/thirdPartyNotices.ts): ${fonts.join(', ')}`);
+      }
       const packages = [...dirs].map(readPackage);
       const refused = packages.filter((p) => !licenceAllowed(p.license));
       if (refused.length) {
@@ -150,7 +219,7 @@ export function thirdPartyNotices(): Plugin {
             .join(', ')}`,
         );
       }
-      this.emitFile({ type: 'asset', fileName: NOTICES_FILE, source: noticesText(packages) });
+      this.emitFile({ type: 'asset', fileName: NOTICES_FILE, source: noticesText([...packages, ...extrasPresent(fileNames, extras)]) });
     },
   };
 }
