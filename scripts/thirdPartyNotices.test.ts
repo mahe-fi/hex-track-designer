@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { licenceAllowed, noticesText, packageDir } from './thirdPartyNotices';
+import { extrasPresent, licenceAllowed, noticesText, packageDir, uncoveredFonts, type ExtraNotice } from './thirdPartyNotices';
 
 describe('finding the package a bundled module comes from', () => {
   it("takes the last node_modules in pnpm's store path", () => {
@@ -74,5 +74,29 @@ describe('the notices file', () => {
   it('says so when a package ships no licence file or names no licence', () => {
     const text = noticesText([{ name: 'raf', version: '3.4.1', license: '' }]);
     expect(text).toContain('raf 3.4.1\nLicence: not stated\n\n(The package ships no licence file; its licence is the one named above.)');
+  });
+});
+
+describe('notices for what the bundle carries that is not a module', () => {
+  const font: ExtraNotice = { name: 'Inter font', version: '', license: 'OFL-1.1', licenseText: 'SIL OPEN FONT LICENSE', assets: /(^|\/)inter-[^/]*\.woff2$/ };
+  const icons: ExtraNotice = { name: 'Lucide icons', version: '', license: 'ISC', licenseText: 'ISC License' };
+
+  it('lists a font only when its files are in the bundle, and icons without files always', () => {
+    expect(extrasPresent(['assets/inter-roman-latin.BGqf.woff2', 'assets/app.js'], [font, icons])).toEqual([font, icons]);
+    expect(extrasPresent(['assets/app.js'], [font, icons])).toEqual([icons]);
+  });
+
+  it('finds the font files no notice covers, whatever their format', () => {
+    const files = ['assets/inter-roman-latin.BGqf.woff2', 'assets/other.woff', 'fonts/x.TTF', 'a.otf', 'b.eot', 'assets/app.js', 'logo.svg'];
+    expect(uncoveredFonts(files, [font, icons])).toEqual(['assets/other.woff', 'fonts/x.TTF', 'a.otf', 'b.eot']);
+    expect(uncoveredFonts(files, [])).toEqual(files.slice(0, 5));
+  });
+
+  it("doesn't take a file named like the font in another format, or with the name inside a word, as covered", () => {
+    expect(uncoveredFonts(['assets/inter-roman.ttf', 'assets/winter-x.woff2'], [font])).toEqual(['assets/inter-roman.ttf', 'assets/winter-x.woff2']);
+  });
+
+  it('writes a notice without a version as its name alone', () => {
+    expect(noticesText([font])).toContain('\nInter font\nLicence: OFL-1.1\n\nSIL OPEN FONT LICENSE');
   });
 });

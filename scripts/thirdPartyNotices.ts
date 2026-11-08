@@ -2,7 +2,9 @@
  * The third-party notices of the built site (docs/design.md §8). The bundle carries code from its dependencies (React,
  * zustand, jsPDF…), and their licences ask for their copyright notices to come with it. A Vite plugin collects the
  * packages the bundle really contains, checks their licences against an allowlist, and writes their notices to
- * third-party-notices.txt beside the app, which the About dialog links to.
+ * third-party-notices.txt beside the app, which the About dialog links to. What the bundle carries that isn't a module
+ * (the documentation pages' font, icons inside a theme's CSS) can't be traced that way: it is listed by hand as an
+ * ExtraNotice, and a font file that no ExtraNotice covers fails the build.
  */
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -20,11 +22,34 @@ export const ALLOWED_LICENCES: readonly string[] = ['MIT', 'ISC', 'BSD-2-Clause'
 /** A package in the bundle, as its notice needs it. */
 export interface BundledPackage {
   name: string;
+  /** Its version; empty for work that has none to name (see ExtraNotice). */
   version: string;
   /** SPDX licence expression from its package.json, e.g. 'MIT' or '(MPL-2.0 OR Apache-2.0)'; '' if it gives none. */
   license: string;
   /** Its licence file's text, if it has one. */
   licenseText?: string;
+}
+
+/**
+ * Third-party work in the bundle that isn't a module, so its package can't be found: a font, or icons inside a theme's
+ * CSS. Its notice is written by hand, after its licence has been read; the allowlist doesn't apply.
+ */
+export interface ExtraNotice extends BundledPackage {
+  /** The built files it is in, e.g. /^assets\/inter-.*\.woff2$/: listed only when one is there. Absent: always listed. */
+  assets?: RegExp;
+}
+
+/** Built files that are fonts, which need a notice of their own (ExtraNotice). */
+const FONT_FILE = /\.(woff2?|ttf|otf|eot)$/i;
+
+/** The extra notices for a bundle with these built file names: those always listed, and those whose files are there. */
+export function extrasPresent(fileNames: readonly string[], extras: readonly ExtraNotice[]): ExtraNotice[] {
+  return extras.filter((e) => !e.assets || fileNames.some((f) => e.assets!.test(f)));
+}
+
+/** The built font files no extra notice covers. */
+export function uncoveredFonts(fileNames: readonly string[], extras: readonly ExtraNotice[]): string[] {
+  return fileNames.filter((f) => FONT_FILE.test(f) && !extras.some((e) => e.assets?.test(f)));
 }
 
 /**
@@ -90,13 +115,14 @@ export function noticesText(packages: readonly BundledPackage[]): string {
   const header = [
     'Hex Track Designer: third-party notices',
     '',
-    'The app includes code from the open-source packages below. Each is listed with its version, its licence and its',
-    "licence text as the package ships it. The app's own code is under the MIT licence (LICENSE in the repository).",
+    'The site includes code, and on its documentation pages a font and icons, from the open-source projects below. Each',
+    'is listed with its version where it has one, its licence and its licence text as the project ships it. The',
+    "site's own code is under the MIT licence (LICENSE in the repository).",
   ];
   const entries = sorted.map((p) =>
     [
       rule,
-      `${p.name} ${p.version}`,
+      p.version ? `${p.name} ${p.version}` : p.name,
       `Licence: ${p.license || 'not stated'}`,
       '',
       p.licenseText?.trim() ?? '(The package ships no licence file; its licence is the one named above.)',
@@ -125,10 +151,10 @@ function readPackage(dir: string): BundledPackage {
 }
 
 /**
- * The Vite plugin: at build time, writes NOTICES_FILE for every package in the bundle, and fails the build if one has
- * a licence ALLOWED_LICENCES doesn't cover.
+ * The Vite plugin: at build time, writes NOTICES_FILE for every package in the bundle and for the `extras` it carries,
+ * and fails the build if a package has a licence ALLOWED_LICENCES doesn't cover or a font file has no extra notice.
  */
-export function thirdPartyNotices(): Plugin {
+export function thirdPartyNotices(extras: readonly ExtraNotice[] = []): Plugin {
   return {
     name: 'third-party-notices',
     apply: 'build',
@@ -141,6 +167,11 @@ export function thirdPartyNotices(): Plugin {
           if (dir && existsSync(join(dir, 'package.json'))) dirs.add(dir);
         }
       }
+      const fileNames = Object.values(bundle).map((output) => output.fileName);
+      const fonts = uncoveredFonts(fileNames, extras);
+      if (fonts.length) {
+        this.error(`Font files without a notice (an ExtraNotice, scripts/thirdPartyNotices.ts): ${fonts.join(', ')}`);
+      }
       const packages = [...dirs].map(readPackage);
       const refused = packages.filter((p) => !licenceAllowed(p.license));
       if (refused.length) {
@@ -150,7 +181,7 @@ export function thirdPartyNotices(): Plugin {
             .join(', ')}`,
         );
       }
-      this.emitFile({ type: 'asset', fileName: NOTICES_FILE, source: noticesText(packages) });
+      this.emitFile({ type: 'asset', fileName: NOTICES_FILE, source: noticesText([...packages, ...extrasPresent(fileNames, extras)]) });
     },
   };
 }
