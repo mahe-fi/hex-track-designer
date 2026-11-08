@@ -108,26 +108,64 @@ export function licenceAllowed(expression: string, allowed: readonly string[] = 
   return result === true && i === tokens.length;
 }
 
-/** The notices file: a short header, then each package (sorted by name) with its licence and licence text. */
+/** A licence text's copyright lines ("Copyright (c) 2019 Paul Henschel", "(c) …", "© …"), trimmed. */
+export function copyrightLines(text: string): string[] {
+  return text.split('\n').map((l) => l.trim()).filter((l) => COPYRIGHT_LINE.test(l));
+}
+
+const COPYRIGHT_LINE = /^(copyright\b|\(c\)|©)/i;
+
+/**
+ * A licence text with its copyright lines and its title line ("MIT License", "The MIT License (MIT)") left out, in
+ * lower case with quotes made straight and white space collapsed: two packages whose texts give the same key carry the
+ * same terms, worded the same, and differ only in whose copyright they name.
+ */
+export function licenceKey(text: string): string {
+  const lines = text.split('\n').filter((l) => !COPYRIGHT_LINE.test(l.trim()));
+  const first = lines.findIndex((l) => l.trim());
+  if (first >= 0 && /^[\s(]*(the\s+)?[\w.\- ]{0,30}licen[cs]e[\w.\- ()]{0,20}$/i.test(lines[first])) lines.splice(first, 1);
+  return lines.join(' ').replace(/[“”]/g, '"').replace(/[‘’]/g, "'").replace(/\s+/g, ' ').trim().toLowerCase();
+}
+
+/**
+ * The notices file: a short header, then the packages, grouped where they can be. Packages with the same licence and
+ * the same licence text apart from the copyright lines (licenceKey) share one entry: each is named with its own
+ * copyright lines, which the licences ask to be kept, then the text follows once, without the copyright lines. A
+ * package whose text differs in any other way gets its own entry with its whole text. Entries and the packages in them
+ * are sorted by name.
+ */
 export function noticesText(packages: readonly BundledPackage[]): string {
   const sorted = [...packages].sort((a, b) => a.name.localeCompare(b.name) || a.version.localeCompare(b.version));
+  const groups = new Map<string, BundledPackage[]>();
+  for (const p of sorted) {
+    // Packages without a licence file aren't grouped: there is no text to share.
+    const key = p.licenseText ? `${p.license}\n${licenceKey(p.licenseText)}` : `${p.name}\n${p.version}`;
+    groups.set(key, [...(groups.get(key) ?? []), p]);
+  }
   const rule = '-'.repeat(80);
+  const title = (p: BundledPackage) => (p.version ? `${p.name} ${p.version}` : p.name);
   const header = [
     'Hex Track Designer: third-party notices',
     '',
     'The site includes code, and on its documentation pages a font and icons, from the open-source projects below. Each',
-    'is listed with its version where it has one, its licence and its licence text as the project ships it. The',
-    "site's own code is under the MIT licence (LICENSE in the repository).",
+    'is listed with its version where it has one, its licence and its licence text as the project ships it. Projects',
+    'whose licence texts differ only in their copyright lines are listed together: each with its own copyright lines,',
+    "then the text once. The site's own code is under the MIT licence (LICENSE in the repository).",
   ];
-  const entries = sorted.map((p) =>
-    [
-      rule,
-      p.version ? `${p.name} ${p.version}` : p.name,
-      `Licence: ${p.license || 'not stated'}`,
-      '',
-      p.licenseText?.trim() ?? '(The package ships no licence file; its licence is the one named above.)',
-    ].join('\n'),
-  );
+  const entries = [...groups.values()].map((group) => {
+    const [first] = group;
+    const licence = `Licence: ${first.license || 'not stated'}`;
+    if (group.length === 1) {
+      const text = first.licenseText?.trim() ?? '(The package ships no licence file; its licence is the one named above.)';
+      return [rule, title(first), licence, '', text].join('\n');
+    }
+    const names = group.flatMap((p) => {
+      const lines = copyrightLines(p.licenseText!);
+      return [`  ${title(p)}`, ...(lines.length ? lines : ['(no copyright line in its licence file)']).map((l) => `      ${l}`)];
+    });
+    const text = first.licenseText!.split('\n').filter((l) => !COPYRIGHT_LINE.test(l.trim())).join('\n');
+    return [rule, licence, '', ...names, '', text.replace(/\n{3,}/g, '\n\n').trim()].join('\n');
+  });
   return `${[header.join('\n'), ...entries].join('\n\n')}\n`;
 }
 

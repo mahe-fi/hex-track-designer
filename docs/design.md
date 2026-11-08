@@ -330,4 +330,6 @@ browser's storage.
   The documentation pages get their own, linked from the footer. What a bundle carries that isn't a module can't be
   traced, so it is listed by hand in `site/.vitepress/config.ts`, with its licence text in `scripts/notices/`: VitePress's
   Inter font (SIL Open Font License 1.1) and Lucide icons (ISC). A font file that no such entry covers fails the build.
+  Packages whose licence texts differ only in their copyright lines (most of the MIT ones) share one entry: each named
+  with its own copyright lines, then the text once.
 - **Reporting:** [`SECURITY.md`](../SECURITY.md).

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { extrasPresent, licenceAllowed, noticesText, packageDir, uncoveredFonts, type ExtraNotice } from './thirdPartyNotices';
+import { copyrightLines, extrasPresent, licenceAllowed, licenceKey, noticesText, packageDir, uncoveredFonts, type ExtraNotice } from './thirdPartyNotices';
 
 describe('finding the package a bundled module comes from', () => {
   it("takes the last node_modules in pnpm's store path", () => {
@@ -61,19 +61,72 @@ describe('checking a licence expression against the allowlist', () => {
 });
 
 describe('the notices file', () => {
-  it('lists packages by name with their version, licence and licence text', () => {
+  const MIT_TERMS = 'Permission is hereby granted, free of charge, to any person obtaining a copy of this software.\n\nTHE SOFTWARE IS PROVIDED "AS IS".';
+
+  it('names a package alone with its version, licence and whole licence text', () => {
     const text = noticesText([
-      { name: 'zustand', version: '5.0.16', license: 'MIT', licenseText: 'MIT License\n\nCopyright (c) 2019 Paul Henschel\n' },
-      { name: 'react', version: '19.1.0', license: 'MIT', licenseText: 'MIT License\n\nCopyright (c) Meta Platforms, Inc. and affiliates.' },
+      { name: 'zustand', version: '5.0.16', license: 'MIT', licenseText: `MIT License\n\nCopyright (c) 2019 Paul Henschel\n\n${MIT_TERMS}\n` },
+      { name: 'dompurify', version: '3.4.17', license: '(MPL-2.0 OR Apache-2.0)', licenseText: 'Apache License\nVersion 2.0' },
     ]);
     expect(text).toMatch(/^Hex Track Designer: third-party notices\n/);
-    expect(text.indexOf('react 19.1.0')).toBeLessThan(text.indexOf('zustand 5.0.16'));
-    expect(text).toContain('zustand 5.0.16\nLicence: MIT\n\nMIT License\n\nCopyright (c) 2019 Paul Henschel\n');
+    expect(text.indexOf('dompurify 3.4.17')).toBeLessThan(text.indexOf('zustand 5.0.16'));
+    expect(text).toContain(`zustand 5.0.16\nLicence: MIT\n\nMIT License\n\nCopyright (c) 2019 Paul Henschel\n\n${MIT_TERMS}\n`);
   });
 
-  it('says so when a package ships no licence file or names no licence', () => {
-    const text = noticesText([{ name: 'raf', version: '3.4.1', license: '' }]);
+  it('lists packages with the same terms together, each with its copyright lines, and the terms once', () => {
+    const text = noticesText([
+      { name: 'zustand', version: '5.0.16', license: 'MIT', licenseText: `MIT License\n\nCopyright (c) 2019 Paul Henschel\n\n${MIT_TERMS}\n` },
+      // Another title, curly quotes, other line breaks and two copyright lines: still the same terms.
+      {
+        name: 'svg2pdf.js', version: '2.8.1', license: 'MIT',
+        licenseText: 'The MIT License (MIT)\n\nCopyright (c) 2015-2026 yWorks GmbH\nCopyright (c) 2013-2015 by Vitaly Puzrin\n\nPermission is hereby granted,\nfree of charge, to any person obtaining a copy of this software.\n\nTHE SOFTWARE IS PROVIDED “AS IS”.',
+      },
+      { name: 'raf', version: '3.4.1', license: 'MIT', licenseText: MIT_TERMS },
+    ]);
+    expect(text).toContain(
+      [
+        'Licence: MIT', '',
+        '  raf 3.4.1', '      (no copyright line in its licence file)',
+        '  svg2pdf.js 2.8.1', '      Copyright (c) 2015-2026 yWorks GmbH', '      Copyright (c) 2013-2015 by Vitaly Puzrin',
+        '  zustand 5.0.16', '      Copyright (c) 2019 Paul Henschel', '',
+        MIT_TERMS,
+      ].join('\n'),
+    );
+    expect(text.match(/Permission is hereby granted/g)).toHaveLength(1);
+  });
+
+  it('keeps a package apart whose text adds to the shared terms, or whose licence differs', () => {
+    const text = noticesText([
+      { name: 'a', version: '1.0.0', license: 'MIT', licenseText: `Copyright (c) A\n\n${MIT_TERMS}` },
+      { name: 'b', version: '1.0.0', license: 'MIT', licenseText: `Copyright (c) B\n\n${MIT_TERMS}\n\nThe icons are under CC BY 4.0.` },
+      { name: 'c', version: '1.0.0', license: 'ISC', licenseText: `Copyright (c) C\n\n${MIT_TERMS}` },
+    ]);
+    expect(text.match(/Permission is hereby granted/g)).toHaveLength(3);
+    expect(text).toContain('b 1.0.0\nLicence: MIT\n\nCopyright (c) B\n\n');
+    expect(text).toContain('c 1.0.0\nLicence: ISC\n\nCopyright (c) C\n\n');
+  });
+
+  it('says so when a package ships no licence file or names no licence, and groups none of them', () => {
+    const text = noticesText([
+      { name: 'raf', version: '3.4.1', license: '' },
+      { name: 'x', version: '1.0.0', license: '' },
+    ]);
     expect(text).toContain('raf 3.4.1\nLicence: not stated\n\n(The package ships no licence file; its licence is the one named above.)');
+    expect(text).toContain('x 1.0.0\nLicence: not stated\n\n(The package ships no licence file');
+  });
+});
+
+describe('copyright lines and licence keys', () => {
+  it('finds copyright lines written with Copyright, (c) or ©, in any case', () => {
+    expect(copyrightLines('MIT License\n  Copyright (c) 2019 A\n(C) 2020 B\n© 2021 C\nThe above copyright notice shall be included.')).toEqual([
+      'Copyright (c) 2019 A', '(C) 2020 B', '© 2021 C',
+    ]);
+  });
+
+  it("gives the same key to texts that differ only in title, copyright, quotes, case and line breaks, and not otherwise", () => {
+    const a = licenceKey('MIT License\n\nCopyright (c) A\n\nTHE SOFTWARE IS PROVIDED "AS IS".');
+    expect(licenceKey('(The MIT License)\nCopyright B\nThe software is provided\n“as is”.')).toBe(a);
+    expect(licenceKey('MIT License\n\nTHE SOFTWARE IS PROVIDED "AS IS", WITH WARRANTY.')).not.toBe(a);
   });
 });
 
