@@ -16,6 +16,7 @@
     "test:watch": "vitest --exclude 'src/research/kato/**'",
     "research": "tsx scripts/research.ts",
     "research:rokuhan": "tsx scripts/research-rokuhan.ts",
+    "research:eishindo": "tsx scripts/research-eishindo.ts",
     "test-fit": "tsx scripts/test-fit.ts",
     "test:research": "vitest run src/research",
     "test:all": "vitest run",

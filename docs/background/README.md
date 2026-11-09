@@ -71,6 +71,9 @@ The planner's name, the credit, the use of the deck and the Z scale variants wer
   the compact turnout's straight leg ([`../design.md`](../design.md) §2).
 - **Rokuhan (Z):** [`rokuhan-track-lineup.md`](rokuhan-track-lineup.md), compiled from
   [rokuhan.com](https://rokuhan.com/products/track/) product pages and instruction manuals (links in that file).
+- **Eishindo (T gauge):** [`eishindo-track-lineup.md`](eishindo-track-lineup.md), compiled from David K. Smith's
+  [T gauge track reference](http://davidksmith.com/modeling/resources/t-gauge/tech_2.htm) and TGauge.com's product pages
+  (links in that file).
 
 ## Clearances and grades
 
@@ -88,5 +91,5 @@ The planner's name, the credit, the use of the deck and the Z scale variants wer
 ## Made here
 
 Everything else in `docs/` and the repository is our own work: the research results in [`../research/`](../research/)
-(`pnpm research`), the figures in [`../z-hex-track/`](../z-hex-track/) (`scripts/rokuhan-figures.mjs`) and
-[`../palette/`](../palette/) (`scripts/palette-screenshots.mjs`), the CAD models and the test-fit templates.
+(`pnpm research`, `pnpm research:rokuhan`, `pnpm research:eishindo`), the figures in [`../z-hex-track/`](../z-hex-track/)
+(`scripts/rokuhan-figures.mjs`) and [`../palette/`](../palette/) (`scripts/palette-screenshots.mjs`), the CAD models and the test-fit templates.
