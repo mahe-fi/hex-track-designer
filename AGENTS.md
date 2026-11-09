@@ -106,6 +106,6 @@
 - **The site's pages (`site/`) are for people building layouts,** not developers: short, plain facts, sizes and how-to
   steps, with no reasoning about the design (that belongs in `docs/`) and none of the above history either.
 - Background material is in `docs/background/`, research results in `docs/research/` (regenerate with `pnpm research`,
-  and `pnpm research:rokuhan` for Z Hex Track 220).
+  `pnpm research:rokuhan` for Z Hex Track 220, and `pnpm research:eishindo` for T gauge).
 - **Don't commit third-party documents** (PDFs, scans, catalog pages). Link to where they are published and list them,
   with the download location, in `docs/background/README.md`.

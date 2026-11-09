@@ -286,7 +286,8 @@ src/
              persistence.ts (file format, autosave, import), fitsHere.ts
   export/    drawing.ts (print SVG, layout bounds), pages.ts (scale, page plan, parts rows), pdf.ts (jsPDF glue)
   research/  tile searches: kato/ (behind docs/research, `pnpm research`), rokuhan/ (behind docs/research/rokuhan,
-             `pnpm research:rokuhan`), shared/; tested by `pnpm test:research`
+             `pnpm research:rokuhan`), eishindo/ (behind docs/research/eishindo, `pnpm research:eishindo`), shared/;
+             tested by `pnpm test:research`
   site/      catalog.ts (each system's figures and tile catalog for the documentation pages)
   testing/   reference figures per layout system (systems.ts), the app's systems for them (appSystems.ts), and a
              made-up test system (madeUpSystem.ts)
