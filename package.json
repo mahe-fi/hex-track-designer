@@ -27,7 +27,7 @@
     "jspdf": "^4.2.1",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
-    "svg2pdf.js": "^2.8.1",
+    "svg2pdf.js": "^2.9.0",
     "zustand": "^5.1.0"
   },
   "devDependencies": {
