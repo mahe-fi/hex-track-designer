@@ -88,6 +88,15 @@ The planner's name, the credit, the use of the deck and the Z scale variants wer
 [`clearances-z.md`](clearances-z.md), the Z scale counterpart, from the same NEM 102, NEM 105 and NMRA S-7 documents
 (their Z rows), and Märklin users' forum threads and Wikipedia on Z scale grades (links in that file).
 
+[`clearances-t.md`](clearances-t.md), the T gauge counterpart: no standard covers T gauge, so its figures are the Z and N
+rows scaled by the gauges. Car sizes and track height from David K. Smith's T gauge technical reference
+([103 Series](http://davidksmith.com/modeling/resources/t-gauge/tech_1.htm),
+[Hankyu 9000 Series](http://davidksmith.com/modeling/resources/t-gauge/tech_3.htm),
+[KIHA 40 Series](http://davidksmith.com/modeling/resources/t-gauge/tech_4.htm),
+[track](http://davidksmith.com/modeling/resources/t-gauge/tech_2.htm)); magnetic wheels and grades from
+[Wikipedia](https://en.wikipedia.org/wiki/T_gauge) and a Japanese blog post taking a power unit apart
+([日ノ出前検車区](https://hinodemaeinspection.hatenablog.com/entry/20200501/1588310366)).
+
 ## Made here
 
 Everything else in `docs/` and the repository is our own work: the research results in [`../research/`](../research/)
