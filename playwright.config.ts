@@ -1,4 +1,9 @@
+import { existsSync } from 'node:fs';
 import { defineConfig, devices } from '@playwright/test';
+
+// Settings for this machine only, such as where the browsers' system libraries are (README.md, WSL). The browsers are
+// started after this, so they get these variables too.
+if (existsSync('.env')) process.loadEnvFile('.env');
 
 // Browser smoke tests (pnpm test:e2e), in Firefox, Chromium (Chrome, Edge) and WebKit (Safari); for the system libraries
 // they need, see "Tools" in README.md. The app is served on 5174 so it doesn't clash with a dev server on 5173. With E2E_BUILT set
