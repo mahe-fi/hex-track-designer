@@ -152,8 +152,36 @@ export const ROKUHAN_Z_L: TestSystem = {
   safeRadius: 195,
 };
 
+/**
+ * T Hex Track 180 (docs/research/eishindo): a 180 mm hex, S120 + S60 across the flats, edge 180 ÷ √3 = 103.92 mm;
+ * Eishindo's 12.5 mm track spacing, three lanes. From the tile research: ends within 2 mm of their port (the stock 60°
+ * curves miss by 1.62 mm), separate tracks 12.4 mm apart. docs/background/clearances-t.md: levels 30 mm apart, 8 mm
+ * tiles, 8 mm posts, train half-width 6.25 mm (half the roadbed), curve drag 1.6 ÷ R, 4% grade limit, R120 safe.
+ */
+export const EISHINDO_T: TestSystem = {
+  id: 'eishindo-t',
+  name: 'T Hex Track 180',
+  track: 'Eishindo',
+  scale: 'T',
+  acrossFlats: 180,
+  hexEdge: 103.92,
+  laneSpacing: 12.5,
+  laneOffsets: [-1, 0, 1],
+  snapTolerance: 2,
+  jointTolerance: 2, // issue #62
+  minClearance: 12.4,
+  trackHalfWidth: 6.25,
+  postSide: 8,
+  levelSpacing: 30,
+  tileThickness: 8,
+  defaultGradeLimit: 4,
+  curveDrag: 1.6,
+  // Eishindo's smallest curve and stated minimum (David K. Smith's track reference).
+  safeRadius: 120,
+};
+
 /** Every system the system-independent rules run against. */
-export const TEST_SYSTEMS: readonly TestSystem[] = [KATO_N, ROKUHAN_Z, ROKUHAN_Z_L, MADE_UP];
+export const TEST_SYSTEMS: readonly TestSystem[] = [KATO_N, ROKUHAN_Z, ROKUHAN_Z_L, EISHINDO_T, MADE_UP];
 
 /** A system's grid from these reference figures, to call the geometry functions with values independent of the app. */
 export function gridOf(s: TestSystem): Grid {

@@ -19,7 +19,7 @@ code and tests refer to it. All outside sources are listed in [`background/READM
 |---|---|
 | Editing | Place, move, copy, rotate, mirror and delete tiles and connected groups; undo and redo; layout names |
 | Levels | Two levels, joined by ramps (see [`multi-level.md`](multi-level.md)) |
-| Systems | Three hex systems, each with its track system: Hex TRAK (N scale, 248 mm hex) with KATO Unitrack; Z Hex Track 220 (Z scale, 220 mm hex, flex-track curves) and Z Hex Track 275 (Z scale, 275 mm hex, stock track only) with Rokuhan |
+| Systems | Four hex systems, each with its track system: Hex TRAK (N scale, 248 mm hex) with KATO Unitrack; Z Hex Track 220 (Z scale, 220 mm hex, flex-track curves) and Z Hex Track 275 (Z scale, 275 mm hex, stock track only) with Rokuhan; T Hex Track 180 (T gauge, 180 mm hex, stock track) with Eishindo |
 | Parts list | Pieces rounded up to the maker's packs, with the spares they leave; ramp parts; support posts; printed parts and tile joints where a system has them. No prices or shop links |
 | Storage | Local only: autosave in the browser, and layout files to import and export. No accounts, no sharing tools |
 | Export | PDF: the drawing at a standard scale and the parts list. No image export |
@@ -110,9 +110,9 @@ So tile geometry is **generated from a few primitives** instead of drawn by hand
 **Hex Track** is the app's general name for model railways of hexagonal track tiles. The app is inspired by and
 expands the original Hex TRAK, and keeps a little apart from that name, which stays Hex TRAK's own: only the N scale
 system is called Hex TRAK. A **hex system** is a module standard: one hex size in one scale (Hex TRAK, Z Hex Track 220,
-Z Hex Track 275). A **track system** is a maker's sectional track (KATO Unitrack, Rokuhan). A layout is built with a
+Z Hex Track 275, T Hex Track 180). A **track system** is a maker's sectional track (KATO Unitrack, Rokuhan, Eishindo). A layout is built with a
 **layout system** (`LayoutSystem`, `src/systems/types.ts`): one hex system with one track system laid on it, named for
-the user as both ("Z Hex Track 220 · Rokuhan", `systemName`). It holds everything that differs between the three: the
+the user as both ("Z Hex Track 220 · Rokuhan", `systemName`). It holds everything that differs between them: the
 grid (hex size, lane spacing, lane limit, snap tolerance), the pieces and packs, the primitive kinds and how pieces
 build them, the physical sizes (level spacing, tile thickness, posts, clearance, curve drag, default grade limit, safe
 radius), the build options, the vendor's wording, the track's look, the tile joints, and the tile catalog. Shared code
@@ -161,6 +161,11 @@ R249 and the double curve; compact, #4 and #6 turnouts, alone and with parallel 
 S; crossovers; the wye, and the deck's wye + 2× #4 ladder (slide 12), which the search doesn't cover; mixed tiles; and a
 scenery tile. Every tile but the ladder matches a research tile exactly, and a test checks it. Rokuhan's catalogs are in
 [`z-hex-track.md`](z-hex-track.md).
+
+T Hex Track 180's catalog is the stock-track research tiles for Eishindo track on a 180 mm hex
+([`research/eishindo/`](research/eishindo/README.md)), generated once from the research data and checked tile by tile
+against it: 257 tiles and a scenery tile. The research's 7 crossing tiles aren't in it yet. Ids are the research's (t009
+for T009), except the two plain straights, `straight` and `straight-offset`.
 
 ## 5. Parts list
 
@@ -267,7 +272,9 @@ src/
              rokuhan/ (what the Rokuhan systems share: pieces, packs, sizes, track look, tile joints, primitive kinds),
              rokuhanZ/ (Z Hex Track 220, 220 mm hex: grid, primitives, recipes, flex-track curves on named guides, tiles.json),
              rokuhanZL/ (Z Hex Track 275, 275 mm hex from stock track: grid, primitives, recipes, tiles.json),
-             eishindo/ (Eishindo's T gauge track: pieces, packs, sizes, track look; no hex system uses it yet)
+             eishindo/ (Eishindo's T gauge track: pieces, packs, sizes, track look),
+             eishindoT/ (T Hex Track 180, 180 mm hex from stock track: grid, primitives, recipes, tiles.json; no crossing
+             tiles yet)
   geometry/  grid.ts (a system's hex size, lane spacing, lane limit, snap tolerance), hex.ts (axial coordinates, pixel
              <-> hex, rotation about a hex, bounds), pose.ts (poses, line/arc/shift segments), ports.ts (edge + lane
              offset), track.ts (turtle builder from a piece table, sampling), primitives.ts (placements, mirroring, start
