@@ -181,7 +181,7 @@ export const EISHINDO_T: TestSystem = {
 };
 
 /** Every system the system-independent rules run against. */
-export const TEST_SYSTEMS: readonly TestSystem[] = [KATO_N, ROKUHAN_Z, ROKUHAN_Z_L, MADE_UP];
+export const TEST_SYSTEMS: readonly TestSystem[] = [KATO_N, ROKUHAN_Z, ROKUHAN_Z_L, EISHINDO_T, MADE_UP];
 
 /** A system's grid from these reference figures, to call the geometry functions with values independent of the app. */
 export function gridOf(s: TestSystem): Grid {
