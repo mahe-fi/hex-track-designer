@@ -113,6 +113,15 @@ The app is developed under WSL (Windows Subsystem for Linux) too. Two things dif
   done   # again after a Playwright update brings a new WebKit
   export PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS=1   # e.g. in ~/.bashrc
   ```
+
+  Instead of exporting the two variables, you can put them in a file `.env` in the checkout (each worktree needs its
+  own), which the browser tests read; git ignores it. It may set only these two, and the tests stop if it sets anything
+  else. Write the paths out in full, as `~` isn't expanded there:
+
+  ```sh
+  LD_LIBRARY_PATH=/home/you/.local/lib/browser-libs/usr/lib/x86_64-linux-gnu:/home/you/.local/lib/browser-libs/lib/x86_64-linux-gnu
+  PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS=1
+  ```
 - **A checkout on a Windows drive** (`/mnt/c`, `/mnt/d`…) doesn't pass file changes to Linux file watchers, so the dev
   server switches to polling there by itself (`vite.config.ts`). That works, but slower; a checkout in the Linux file
   system (under `~`) is faster.
