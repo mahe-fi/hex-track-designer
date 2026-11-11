@@ -37,8 +37,8 @@ test('offers every test-fit kit file for download, from the Test fit page', asyn
   await page.getByRole('link', { name: 'Test fit', exact: true }).first().click();
   await expect(page.getByRole('heading', { name: 'Test fit', level: 1 })).toBeVisible();
   const links = page.locator('a[download]');
-  // Z Hex Track 275: 2 PDFs; Z Hex Track 220: 2 PDFs and 5 guides; Hex TRAK: 2 PDFs.
-  await expect(links).toHaveCount(11);
+  // Z Hex Track 275: 2 PDFs; Z Hex Track 220: 2 PDFs and 5 guides; Hex TRAK: 2 PDFs; T Hex Track 180: 1 PDF.
+  await expect(links).toHaveCount(12);
   for (const href of await links.evaluateAll((as) => as.map((a) => (a as HTMLAnchorElement).href))) {
     const response = await page.request.get(href);
     expect(response.status(), href).toBe(200);

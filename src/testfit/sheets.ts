@@ -23,6 +23,11 @@ export interface Kit {
   /** Folder name under test-fit/, the system's id. */
   id: string;
   systemId: string;
+  /**
+   * The paper a sheet is drawn for, portrait: A3, also printed as two A4 halves, or A4 for a hex small enough to fit
+   * on one page.
+   */
+  paper: 'A3' | 'A4';
   /** Width of the track's roadbed in mm, drawn as a band either side of the centreline. */
   roadbed: number;
   sheets: readonly KitSheet[];
@@ -35,12 +40,16 @@ export interface Kit {
  * the S-track and the lane-change curve, the double curve, the double crossover. Z Hex Track 220's are its B sheets
  * with the lane-change curve added, for its guide. Hex TRAK's are the tiles Hex TRAK's deck doesn't have and the
  * research found, with the largest misses: the #6 turnout (2.28 mm, which docs/research says to check on real track
- * first), the compact turnout (1.99 mm) and the wide S (1.23 mm). Rokuhan's roadbed is 16 mm wide
- * (docs/background/rokuhan-track-lineup.md); KATO's is taken as 25 mm, still to measure (docs/tile-design.md).
+ * first), the compact turnout (1.99 mm) and the wide S (1.23 mm). T Hex Track 180's cover every stock shape of its
+ * catalog: the straight and the turnout, the two 60° curves, the S-curves one and two lanes over, the lane-change
+ * curve, the lane swap and both crossings; its 180 mm hex fits on A4. Rokuhan's roadbed is 16 mm wide
+ * (docs/background/rokuhan-track-lineup.md), Eishindo's 12.5 mm (docs/background/eishindo-track-lineup.md); KATO's is
+ * taken as 25 mm, still to measure (docs/tile-design.md).
  */
 export const KITS: readonly Kit[] = [
   {
     id: 'z-hex-track-275',
+    paper: 'A3',
     systemId: 'rokuhan-z-l',
     roadbed: 16,
     guides: false,
@@ -53,6 +62,7 @@ export const KITS: readonly Kit[] = [
   },
   {
     id: 'z-hex-track-220',
+    paper: 'A3',
     systemId: 'rokuhan-z',
     roadbed: 16,
     guides: true,
@@ -64,6 +74,7 @@ export const KITS: readonly Kit[] = [
   },
   {
     id: 'hex-trak',
+    paper: 'A3',
     systemId: 'kato-n',
     roadbed: 25,
     guides: false,
@@ -72,6 +83,22 @@ export const KITS: readonly Kit[] = [
       { id: 'K2', tileId: 'turnout-compact-L-parallel', checks: 'compact turnout' },
       { id: 'K3', tileId: 's-track-wide-curve-L', checks: 'wide S-track and curve' },
       { id: 'K4', tileId: 'turnout6-facing-4-L', checks: '#6 turnout facing a #4' },
+    ],
+  },
+  {
+    id: 't-hex-track-180',
+    systemId: 'eishindo-t',
+    paper: 'A4',
+    roadbed: 12.5,
+    guides: false,
+    sheets: [
+      { id: 'T1', tileId: 't168', checks: 'straight and turnout' },
+      { id: 'T2', tileId: 't018', checks: 'curves R157.5 and R145' },
+      { id: 'T3', tileId: 't080', checks: 'S-curve and lane-change curve' },
+      { id: 'T4', tileId: 't046', checks: 'double S-curve' },
+      { id: 'T5', tileId: 't258', checks: 'lane swap over the 30° crossing' },
+      { id: 'T6', tileId: 't259', checks: '30° crossing' },
+      { id: 'T7', tileId: 't260', checks: '90° crossing' },
     ],
   },
 ];
@@ -112,6 +139,14 @@ const KIND_NAMES: Record<string, string> = {
   wye: 'Wye',
   wyeLadder: 'Wye with #4 turnouts',
   crossover: 'Crossover',
+  curve60Split: 'Curve',
+  laneCurveIn: 'Lane-change curve',
+  laneCurveOut: 'Lane-change curve',
+  laneCurveOutSplit: 'Lane-change curve',
+  sTrack2: 'Double S-curve',
+  sTrack2Bend: 'Two-lane bend',
+  crossing: 'Crossing',
+  crossingSwap: 'Lane swap',
 };
 
 /** Polylines along a route from `pose`: a sideways shift (a double-track piece's second track) starts a new one. */
@@ -134,6 +169,17 @@ function routeLines(pose: Pose, segs: Segment[]): Point[][] {
   return lines;
 }
 
+/** Where a route's track starts after a shift: a double-track piece's second track, a crossing's second leg. */
+function shiftedStarts(pose: Pose, segs: Segment[]): Pose[] {
+  const starts: Pose[] = [];
+  let p = pose;
+  for (const s of segs) {
+    p = advance(p, s);
+    if (s.kind === 'shift') starts.push(p);
+  }
+  return starts;
+}
+
 /** A piece as the legend names it: its code, and for flex track the guide it is bent on. */
 const pieceLabel = (code: string, guide?: string) => (guide ? `${code} on guide ${guide}` : code);
 
@@ -146,6 +192,7 @@ export function sheetTracks(system: LayoutSystem, sheet: KitSheet): SheetTrack[]
     const joints = [
       ...asm.pieces.map((p) => p.pose),
       ...asm.pieces.flatMap((p) => pieceRoutes(p).map((segs) => advanceAll(p.pose, segs))),
+      ...asm.pieces.flatMap((p) => pieceRoutes(p).flatMap((segs) => shiftedStarts(p.pose, segs))),
     ];
     const ports = asm.endpoints.map((e) => {
       const port = snapToPort(system.grid, e);
@@ -154,7 +201,10 @@ export function sheetTracks(system: LayoutSystem, sheet: KitSheet): SheetTrack[]
     });
     const miss = Math.max(...asm.endpoints.map((e, i) => distance(e, portPose(system.grid, ports[i]))));
     const side = prim.dir ?? prim.hand;
-    const kind = `${KIND_NAMES[prim.kind] ?? prim.kind}${side ? (side === 'L' ? ' left' : ' right') : ''}`;
+    // A crossing's angle, e.g. "Crossing 30° right".
+    const { angle: a } = prim as { angle?: unknown };
+    const angle = typeof a === 'number' ? ` ${a}°` : '';
+    const kind = `${KIND_NAMES[prim.kind] ?? prim.kind}${angle}${side ? (side === 'L' ? ' left' : ' right') : ''}`;
     const route = ports.length === 2 ? `${portName(ports[0])} → ${portName(ports[1])}` : ports.map(portName).join(', ');
     const pieces = asm.pieces.map((p) => pieceLabel(p.code, p.guide)).join(' + ');
     return { lines, joints: dedupe(joints), ports, miss, label: `${kind}, ${route}: ${pieces}` };

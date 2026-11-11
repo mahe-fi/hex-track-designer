@@ -4,13 +4,46 @@ import type { Point } from '../geometry/pose';
 import { systemName, type LayoutSystem } from '../systems/types';
 import { missText, portName, sheetTracks, type Kit, type KitSheet } from './sheets';
 
-// A kit sheet as a list of shapes on an A3 portrait page, in page mm (y down), for the script to render as PDF and SVG.
+// A kit sheet as a list of shapes on a portrait page (A3 or A4, as the kit says), in page mm (y down), for the script to
+// render as PDF and SVG.
+
+/** A page's size in mm, portrait. */
+export interface Page {
+  w: number;
+  h: number;
+}
 
 /** A3 portrait, in mm. */
-export const A3 = { w: 297, h: 420 };
+export const A3: Page = { w: 297, h: 420 };
+/** A4 portrait, in mm. */
+export const A4: Page = { w: 210, h: 297 };
 
-/** Page y of the hex's top corner: room above for the title, below for the legend and the 100 mm bar. */
-const HEX_TOP = 36;
+/** The page a kit's sheets are drawn on. */
+export const pageOf = (kit: Kit): Page => (kit.paper === 'A4' ? A4 : A3);
+
+/** Space between the page edge and anything drawn on it, in mm, kept clear of printers' margins. */
+export const MARGIN = 5;
+
+/**
+ * About how wide `str` is set in Helvetica at `size` mm, a little over: 0.55 of the size per character, as Helvetica's
+ * letters and digits average about half an em.
+ */
+export const textWidth = (str: string, size: number) => str.length * size * 0.55;
+
+/** `str` broken at spaces into lines no wider than `width` mm at `size` mm (a single word longer than that stays whole). */
+export function wrapText(str: string, size: number, width: number): string[] {
+  const lines: string[] = [];
+  let line = '';
+  for (const word of str.split(' ')) {
+    const next = line ? `${line} ${word}` : word;
+    if (line && textWidth(next, size) > width) {
+      lines.push(line);
+      line = word;
+    } else line = next;
+  }
+  return [...lines, line];
+}
+
 const COLORS = ['#c0392b', '#1f6fb2', '#2e8b57', '#8e44ad'];
 
 export type Shape =
@@ -30,30 +63,41 @@ function offsetLine(points: Point[], d: number): Point[] {
 }
 
 /**
- * The shapes of one sheet of `kit`, for `system`: title and instructions, the hex outline, a tick at every lane of
- * every edge, each track's centreline in colour with its roadbed as a dashed band and a tick at every joint, the ports
- * the tracks end on, a legend with each track's pieces and expected fit, and a 100 mm bar to check the print scale.
+ * The shapes of one sheet of `kit`, for `system`, on the kit's page: title and instructions, the hex outline, a tick at
+ * every lane of every edge, each track's centreline in colour with its roadbed as a dashed band and a tick at every
+ * joint, the ports the tracks end on, a legend with each track's pieces and expected fit, and a 100 mm bar to check the
+ * print scale. Lines too long for the page are wrapped.
  */
 export function sheetShapes(system: LayoutSystem, kit: Kit, sheet: KitSheet): Shape[] {
   const shapes: Shape[] = [];
+  const page = pageOf(kit);
   const g = system.grid;
   const edge = g.acrossFlats / Math.sqrt(3);
-  const centre = { x: A3.w / 2, y: HEX_TOP + edge };
   const P = (p: Point): Point => ({ x: centre.x + p.x, y: centre.y + p.y });
   const poly = (points: Point[], width: number, color: string, dash?: number[]) =>
     shapes.push({ kind: 'poly', points: points.map(P), width, color, ...(dash ? { dash } : {}) });
   const text = (x: number, y: number, str: string, size = 3.4, extra: Partial<Extract<Shape, { kind: 'text' }>> = {}) =>
     shapes.push({ kind: 'text', x, y, str, size, ...extra });
 
-  text(14, 14, `Test fit · ${systemName(system)} · sheet ${sheet.id}: ${sheet.checks}`, 5.2, { bold: true });
-  text(14, 21, `Print at 100% (actual size) on A3 portrait, and check the 100 mm bar. Record the results in test-fit/${kit.id}/README.md.`, 3);
-  text(
+  /** Text from `x` to the page's right margin, wrapped; returns the y of its last line. */
+  const paragraph = (x: number, y: number, str: string, size: number, gap: number, extra: Partial<Extract<Shape, { kind: 'text' }>> = {}) => {
+    const lines = wrapText(str, size, page.w - MARGIN - x);
+    lines.forEach((line, i) => text(x, y + i * gap, line, size, extra));
+    return y + (lines.length - 1) * gap;
+  };
+
+  // The header; on A3 three lines, the hex's top corner at 36 mm, 10 mm below the last.
+  let top = paragraph(14, 14, `Test fit · ${systemName(system)} · sheet ${sheet.id}: ${sheet.checks}`, 5.2, 6.5, { bold: true });
+  top = paragraph(14, top + 7, `Print at 100% (actual size) on ${kit.paper} portrait, and check the 100 mm bar. Record the results in test-fit/${kit.id}/README.md.`, 3, 4.5);
+  top = paragraph(
     14,
-    26,
+    top + 5,
     `Hex ${g.acrossFlats} mm across the flats, edge ${edge.toFixed(1)} mm · lanes ${g.laneSpacing} mm apart · ` +
       `grey band: ${kit.roadbed} mm roadbed · ticks across the track: piece joints and track ends`,
     3,
+    4.5,
   );
+  const centre = { x: page.w / 2, y: top + 10 + edge };
 
   // The hex, pointy-top: corners at 30° + 60° k.
   const corners = [0, 1, 2, 3, 4, 5, 0].map((k) => ({ x: edge * Math.cos(((30 + 60 * k) * Math.PI) / 180), y: edge * Math.sin(((30 + 60 * k) * Math.PI) / 180) }));
@@ -105,8 +149,7 @@ export function sheetShapes(system: LayoutSystem, kit: Kit, sheet: KitSheet): Sh
   let y = centre.y + edge + 10;
   for (const [i, t] of tracks.entries()) {
     shapes.push({ kind: 'poly', points: [{ x: 16, y: y - 1.2 }, { x: 28, y: y - 1.2 }], width: 0.8, color: COLORS[i % COLORS.length] });
-    text(32, y, `${t.label} · expected off: ${missText(t.miss)}`, 3.2);
-    y += 5;
+    y = paragraph(32, y, `${t.label} · expected off: ${missText(t.miss)}`, 3.2, 4.5) + 5;
   }
   y += 4;
   shapes.push({ kind: 'poly', points: [{ x: 16, y }, { x: 116, y }], width: 0.6, color: '#000' });
@@ -117,8 +160,8 @@ export function sheetShapes(system: LayoutSystem, kit: Kit, sheet: KitSheet): Sh
   return shapes;
 }
 
-/** The sheet as an SVG document, A3 in mm, for previews. */
-export function sheetSvg(shapes: Shape[]): string {
+/** The sheet as an SVG document, `page` in mm, for previews. */
+export function sheetSvg(shapes: Shape[], page: Page): string {
   const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
   const anchor = { left: 'start', center: 'middle', right: 'end' };
   const body = shapes.map((s) =>
@@ -126,5 +169,5 @@ export function sheetSvg(shapes: Shape[]): string {
       ? `<polyline points="${s.points.map((p) => `${p.x.toFixed(2)},${p.y.toFixed(2)}`).join(' ')}" fill="none" stroke="${s.color}" stroke-width="${s.width}"${s.dash ? ` stroke-dasharray="${s.dash.join(' ')}"` : ''}/>`
       : `<text x="${s.x}" y="${s.y}" font-family="Helvetica, Arial, sans-serif" font-size="${s.size}"${s.bold ? ' font-weight="bold"' : ''} text-anchor="${anchor[s.align ?? 'left']}">${esc(s.str)}</text>`,
   );
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${A3.w}mm" height="${A3.h}mm" viewBox="0 0 ${A3.w} ${A3.h}"><rect width="100%" height="100%" fill="#fff"/>${body.join('')}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${page.w}mm" height="${page.h}mm" viewBox="0 0 ${page.w} ${page.h}"><rect width="100%" height="100%" fill="#fff"/>${body.join('')}</svg>`;
 }
