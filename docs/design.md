@@ -266,7 +266,8 @@ src/
              katoN/ (Hex TRAK: grid, pieces, packs, primitives, recipes, tiles.json),
              rokuhan/ (what the Rokuhan systems share: pieces, packs, sizes, track look, tile joints, primitive kinds),
              rokuhanZ/ (Z Hex Track 220, 220 mm hex: grid, primitives, recipes, flex-track curves on named guides, tiles.json),
-             rokuhanZL/ (Z Hex Track 275, 275 mm hex from stock track: grid, primitives, recipes, tiles.json)
+             rokuhanZL/ (Z Hex Track 275, 275 mm hex from stock track: grid, primitives, recipes, tiles.json),
+             eishindo/ (Eishindo's T gauge track: pieces, packs, sizes, track look; no hex system uses it yet)
   geometry/  grid.ts (a system's hex size, lane spacing, lane limit, snap tolerance), hex.ts (axial coordinates, pixel
              <-> hex, rotation about a hex, bounds), pose.ts (poses, line/arc/shift segments), ports.ts (edge + lane
              offset), track.ts (turtle builder from a piece table, sampling), primitives.ts (placements, mirroring, start
