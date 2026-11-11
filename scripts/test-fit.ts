@@ -1,6 +1,6 @@
 /**
  * Makes the test-fit kits in test-fit/<system>/ (test-fit/README.md): full-size sheets with a catalog
- * tile's track drawn on them, as A3 and as A4 halves, their previews, and for systems with printed curves the bending
+ * tile's track drawn on them, as A3 and as A4 halves, or as A4 for a kit whose hex fits on it, their previews, and for systems with printed curves the bending
  * guides from the OpenSCAD model's presets. The figures come from the app's systems (src/testfit/). Run with
  * `pnpm test-fit`; the previews need Playwright's Firefox (see "Tools" in README.md). Units are mm.
  */
@@ -9,7 +9,7 @@ import { join } from 'node:path';
 import { jsPDF } from 'jspdf';
 import { findSystem } from '../src/systems';
 import { systemName } from '../src/systems/types';
-import { A3, sheetShapes, sheetSvg, type Shape } from '../src/testfit/drawing';
+import { pageOf, sheetShapes, sheetSvg, type Page, type Shape } from '../src/testfit/drawing';
 import { guideFileName, guideMesh, meshStl, parsePresets, scadDefaults } from '../src/testfit/guides';
 import { KITS } from '../src/testfit/sheets';
 
@@ -65,33 +65,54 @@ function a4Halves(pdf: jsPDF, shapes: Shape[], sheetId: string, first: boolean) 
   });
 }
 
+/** Fixes a PDF's date and file id, so regenerating a kit whose sheets haven't changed leaves its files as they are. */
+function fixMetadata(pdf: jsPDF) {
+  pdf.setCreationDate(FIXED_DATE);
+  pdf.setFileId('00000000000000000000000000000000');
+}
+
+/** A kit drawn on A4: one portrait page per sheet, in sheets-a4.pdf. */
+function a4Kit(out: string, title: string, sheets: Shape[][]): void {
+  const pdf = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait' });
+  pdf.setProperties({ title: `${title} (A4)`, creator: 'Hex Track Designer' });
+  fixMetadata(pdf);
+  sheets.forEach((shapes, i) => {
+    if (i > 0) pdf.addPage('a4', 'portrait');
+    toPdf(pdf, shapes);
+  });
+  writeFileSync(join(out, 'sheets-a4.pdf'), Buffer.from(pdf.output('arraybuffer')));
+}
+
 async function main() {
-  const previews: [string, string][] = [];
+  const previews: [string, string, Page][] = [];
   for (const kit of KITS) {
     const system = findSystem(kit.systemId)!;
     const out = join(ROOT, 'test-fit', kit.id);
     rmSync(join(out, 'previews'), { recursive: true, force: true });
     mkdirSync(join(out, 'previews'), { recursive: true });
+    const page = pageOf(kit);
+    const sheetsShapes = kit.sheets.map((sheet) => sheetShapes(system, kit, sheet));
+    kit.sheets.forEach((sheet, i) => previews.push([join(out, 'previews', `${sheet.id}.png`), sheetSvg(sheetsShapes[i], page), page]));
 
-    const a3 = new jsPDF({ unit: 'mm', format: 'a3', orientation: 'portrait' });
-    a3.setProperties({ title: `Test fit, ${systemName(system)}: sheets (A3)`, creator: 'Hex Track Designer' });
-    const a4 = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'landscape' });
-    a4.setProperties({ title: `Test fit, ${systemName(system)}: sheets (A4, two pages per sheet)`, creator: 'Hex Track Designer' });
-    // A fixed date and file id, so regenerating a kit whose sheets haven't changed leaves its files as they are.
-    for (const pdf of [a3, a4]) {
-      pdf.setCreationDate(FIXED_DATE);
-      pdf.setFileId('00000000000000000000000000000000');
+    if (kit.paper === 'A4') {
+      a4Kit(out, `Test fit, ${systemName(system)}: sheets`, sheetsShapes);
+      console.log(`${kit.id}: ${kit.sheets.length} A4 sheets`);
+    } else {
+      const a3 = new jsPDF({ unit: 'mm', format: 'a3', orientation: 'portrait' });
+      a3.setProperties({ title: `Test fit, ${systemName(system)}: sheets (A3)`, creator: 'Hex Track Designer' });
+      const a4 = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'landscape' });
+      a4.setProperties({ title: `Test fit, ${systemName(system)}: sheets (A4, two pages per sheet)`, creator: 'Hex Track Designer' });
+      for (const pdf of [a3, a4]) fixMetadata(pdf);
+      kit.sheets.forEach((sheet, i) => {
+        const shapes = sheetsShapes[i];
+        if (i > 0) a3.addPage('a3', 'portrait');
+        toPdf(a3, shapes);
+        a4Halves(a4, shapes, sheet.id, i === 0);
+      });
+      writeFileSync(join(out, 'sheets-a3.pdf'), Buffer.from(a3.output('arraybuffer')));
+      writeFileSync(join(out, 'sheets-a4.pdf'), Buffer.from(a4.output('arraybuffer')));
+      console.log(`${kit.id}: ${kit.sheets.length} A3 sheets, ${2 * kit.sheets.length} A4 pages`);
     }
-    kit.sheets.forEach((sheet, i) => {
-      const shapes = sheetShapes(system, kit, sheet);
-      if (i > 0) a3.addPage('a3', 'portrait');
-      toPdf(a3, shapes);
-      a4Halves(a4, shapes, sheet.id, i === 0);
-      previews.push([join(out, 'previews', `${sheet.id}.png`), sheetSvg(shapes)]);
-    });
-    writeFileSync(join(out, 'sheets-a3.pdf'), Buffer.from(a3.output('arraybuffer')));
-    writeFileSync(join(out, 'sheets-a4.pdf'), Buffer.from(a4.output('arraybuffer')));
-    console.log(`${kit.id}: ${kit.sheets.length} A3 sheets, ${2 * kit.sheets.length} A4 pages`);
 
     if (kit.guides) {
       const defaults = scadDefaults(readFileSync(join(MODEL, 'model.scad'), 'utf8'));
@@ -109,10 +130,11 @@ async function main() {
     try {
       const { firefox } = await import('@playwright/test');
       const browser = await firefox.launch();
-      const page = await browser.newPage({ viewport: { width: 2 * A3.w, height: 2 * A3.h } });
-      for (const [path, svg] of previews) {
-        await page.setContent(`<html><body style="margin:0">${svg.replace(`width="${A3.w}mm" height="${A3.h}mm"`, `width="${2 * A3.w}" height="${2 * A3.h}"`)}</body></html>`);
-        await page.screenshot({ path });
+      const tab = await browser.newPage();
+      for (const [path, svg, { w, h }] of previews) {
+        await tab.setViewportSize({ width: 2 * w, height: 2 * h });
+        await tab.setContent(`<html><body style="margin:0">${svg.replace(`width="${w}mm" height="${h}mm"`, `width="${2 * w}" height="${2 * h}"`)}</body></html>`);
+        await tab.screenshot({ path });
       }
       await browser.close();
       console.log('previews written');

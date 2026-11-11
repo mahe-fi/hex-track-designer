@@ -15,6 +15,7 @@ body:
         - KATO N
         - Rokuhan Z (L)
         - Rokuhan Z
+        - Eishindo T
     validations:
       required: true
   - type: checkboxes
@@ -41,7 +42,7 @@ body:
     id: track
     attributes:
       label: Your track
-      description: Rokuhan Classic or PC track, or KATO Unitrack; how old, and anything unusual (cut pieces, other joiners).
+      description: Rokuhan Classic or PC track, KATO Unitrack or Eishindo T gauge track; how old, and anything unusual (cut pieces, other joiners).
     validations:
       required: true
   - type: textarea
@@ -50,7 +51,8 @@ body:
       label: Other checks
       description: >-
         Optional: the double crossover's track spacing, a joiner on one rail at a tile edge, how flex track kept its
-        curve with the guide off, which trains ran through the curves and turnouts.
+        curve with the guide off, whether Eishindo's joiner clips part when a piece is lifted straight up, which trains
+        ran through the curves, turnouts and crossings.
   - type: textarea
     id: photos
     attributes:

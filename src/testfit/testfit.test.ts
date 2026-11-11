@@ -4,10 +4,10 @@ import modelScad from '../../models/curve-guide/model.scad?raw';
 import { tileAssembly } from '../catalog/tiles';
 import { findSystem } from '../systems';
 import type { LayoutSystem } from '../systems/types';
-import { A3, sheetShapes } from './drawing';
+import { MARGIN, pageOf, sheetShapes, textWidth, wrapText } from './drawing';
 import { guideFileName, guideMesh, parsePresets, scadDefaults, type GuideParams } from './guides';
 import { KITS, missText, portName, sheetTracks, type Kit } from './sheets';
-import { KATO_N, ROKUHAN_Z, ROKUHAN_Z_L } from '../testing/systems';
+import { EISHINDO_T, KATO_N, ROKUHAN_Z, ROKUHAN_Z_L } from '../testing/systems';
 
 const kit = (id: string) => KITS.find((k) => k.id === id)!;
 const systemOf = (k: Kit): LayoutSystem => findSystem(k.systemId)!;
@@ -19,6 +19,7 @@ describe('test-fit kits', () => {
       ['z-hex-track-275', ROKUHAN_Z_L.id],
       ['z-hex-track-220', ROKUHAN_Z.id],
       ['hex-trak', KATO_N.id],
+      ['t-hex-track-180', EISHINDO_T.id],
     ]);
   });
 
@@ -60,6 +61,35 @@ describe('test-fit kits', () => {
     expect(pieces).toContain('R220-30');
   });
 
+  it('expects the T Hex Track 180 fits of its primitives: straights, S-curves and turnout exact, curves 1.6, lane-change curve 0.6, crossings 1.3', () => {
+    // The hand calculations in systems/eishindoT/primitives.test.ts, and docs/research/eishindo/README.md.
+    const t = kit('t-hex-track-180');
+    const round = (xs: number[]) => xs.map((x) => Math.round(x * 100) / 100);
+    expect(round(misses(t, 'T1'))).toEqual([0, 0]); // straight, turnout
+    expect(round(misses(t, 'T2'))).toEqual([1.62, 1.62]); // R145, R157.5
+    expect(round(misses(t, 'T3'))).toEqual([0.58, 0]); // lane-change curve, S-curve
+    expect(round(misses(t, 'T4'))).toEqual([0]); // double S-curve
+    for (const id of ['T5', 'T6', 'T7']) expect(round(misses(t, id)), id).toEqual([1.3]);
+  });
+
+  it('covers every stock shape of the T Hex Track 180 catalog the issue lists, and both crossings', () => {
+    const t = kit('t-hex-track-180');
+    const system = systemOf(t);
+    const tiles = t.sheets.map((s) => system.tiles.find((x) => x.id === s.tileId)!);
+    const kinds = new Set(tiles.flatMap((x) => x.primitives.map((p) => p.prim.kind)));
+    for (const k of ['straight', 'turnout', 'curve60', 'sTrack', 'sTrack2', 'laneCurveIn', 'crossing', 'crossingSwap']) expect(kinds, k).toContain(k);
+    const pieces = new Set(tiles.flatMap((x) => tileAssembly(system, x).pieces.map((p) => p.code)));
+    for (const code of ['X30', 'X90', 'R145-30', 'R157.5-30', 'T90L']) expect(pieces, code).toContain(code);
+  });
+
+  it('ticks every joint of a crossing tile, the near end of the second leg included', () => {
+    // The 30° crossing: 4 track ends; S30 | R120-15 and R120-15 | crossing on the lead-in; the crossing | R120-15 and
+    // R120-15 | S30 at each of the other three ends: 4 + 2 + 3 · 2 = 12.
+    const [crossing] = sheetTracks(systemOf(kit('t-hex-track-180')), kit('t-hex-track-180').sheets[5]);
+    expect(crossing.joints).toHaveLength(12);
+    expect(crossing.label).toBe('Crossing 30° right, W+1, E+1, SE−1, NW−1: S30 + R120-15 + X30 + R120-15 + S30 + R120-15 + S30 + R120-15 + S30');
+  });
+
   it('writes each track with its ports, pieces in laying order and expected fit', () => {
     const [straight, turnout] = sheetTracks(systemOf(kit('z-hex-track-275')), kit('z-hex-track-275').sheets[0]);
     expect(straight.label).toBe('Straight, W−1 → E+1: S220 + S55');
@@ -73,17 +103,40 @@ describe('test-fit kits', () => {
     expect([portName({ edge: 3, offset: -1 }), portName({ edge: 5, offset: 0 }), portName({ edge: 0, offset: 1 })]).toEqual(['W−1', 'NE0', 'E+1']);
   });
 
-  it.each(KITS.flatMap((k) => k.sheets.map((s) => [k.id, s.id, s] as const)))('%s sheet %s fits on A3 with 5 mm to spare', (id, _sheet, s) => {
+  it.each(KITS.flatMap((k) => k.sheets.map((s) => [k.id, s.id, s] as const)))('%s sheet %s fits on its page with 5 mm to spare, text included', (id, _sheet, s) => {
     const k = kit(id);
+    const page = pageOf(k);
     for (const shape of sheetShapes(systemOf(k), k, s)) {
-      const points = shape.kind === 'poly' ? shape.points : [{ x: shape.x, y: shape.y }];
+      let points = shape.kind === 'poly' ? shape.points : [];
+      if (shape.kind === 'text') {
+        // From the text's start to its end, as far as the anchor puts them.
+        const w = textWidth(shape.str, shape.size);
+        const left = { left: 0, center: w / 2, right: w }[shape.align ?? 'left'];
+        points = [{ x: shape.x - left, y: shape.y - shape.size }, { x: shape.x - left + w, y: shape.y }];
+      }
       for (const p of points) {
-        expect(p.x).toBeGreaterThanOrEqual(5);
-        expect(p.x).toBeLessThanOrEqual(A3.w - 5);
-        expect(p.y).toBeGreaterThanOrEqual(5);
-        expect(p.y).toBeLessThanOrEqual(A3.h - 5);
+        expect(p.x).toBeGreaterThanOrEqual(MARGIN);
+        expect(p.x).toBeLessThanOrEqual(page.w - MARGIN);
+        expect(p.y).toBeGreaterThanOrEqual(MARGIN);
+        expect(p.y).toBeLessThanOrEqual(page.h - MARGIN);
       }
     }
+  });
+
+  it('puts the T Hex Track 180 sheets on A4, the others on A3', () => {
+    expect(KITS.map((k) => [k.id, pageOf(k)])).toEqual([
+      ['z-hex-track-275', { w: 297, h: 420 }],
+      ['z-hex-track-220', { w: 297, h: 420 }],
+      ['hex-trak', { w: 297, h: 420 }],
+      ['t-hex-track-180', { w: 210, h: 297 }],
+    ]);
+  });
+
+  it('wraps text at spaces to a width, keeping a word too long for it whole', () => {
+    // At 2 mm a character is taken as 1.1 mm wide: 10 mm holds 9 characters.
+    expect(wrapText('aaaa bbbb cccc', 2, 10)).toEqual(['aaaa bbbb', 'cccc']);
+    expect(wrapText('aaaaaaaaaaaa b', 2, 10)).toEqual(['aaaaaaaaaaaa', 'b']);
+    expect(wrapText('short', 2, 10)).toEqual(['short']);
   });
 });
 

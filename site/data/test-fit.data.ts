@@ -3,16 +3,17 @@ import { join } from 'node:path';
 import { findSystem } from '../../src/systems';
 import { systemName } from '../../src/systems/types';
 import { tileType } from '../../src/catalog/tiles';
-import { KITS, missText, sheetTracks } from '../../src/testfit/sheets';
+import { KITS, missText, sheetTracks, type Kit } from '../../src/testfit/sheets';
 
 /** test-fit/ in the repository; the site build copies each kit's files to the same path in the site (config.ts). */
 const KITS_DIR = join(import.meta.dirname, '../../test-fit');
 
 const size = (bytes: number) => (bytes < 1024 * 1024 ? `${Math.round(bytes / 1024)} kB` : `${(bytes / 1024 / 1024).toFixed(1)} MB`);
 
-/** What each kit file is, by its name. */
-function describeFile(name: string): string {
+/** What each kit file is, by its name and the paper the kit's sheets are drawn for. */
+function describeFile(kit: Kit, name: string): string {
   if (name === 'sheets-a3.pdf') return 'Sheets, A3 portrait, one page each';
+  if (name === 'sheets-a4.pdf' && kit.paper === 'A4') return 'Sheets, A4 portrait, one page each';
   if (name === 'sheets-a4.pdf') return 'The same sheets on A4: two landscape pages each, to tape together';
   const guide = /^curve-guide-(.+)\.stl$/.exec(name);
   if (guide) return `Bending guide ${guide[1].replace(/-/g, ' ').replace(/^r/, 'R').replace(/ r/, ' + R').replace(/^s/, 'S')}`;
@@ -35,7 +36,7 @@ export default {
           name,
           href: `/test-fit/${kit.id}/${name}`,
           size: size(statSync(join(KITS_DIR, kit.id, name)).size),
-          description: describeFile(name),
+          description: describeFile(kit, name),
         }));
       return {
         id: kit.id,
