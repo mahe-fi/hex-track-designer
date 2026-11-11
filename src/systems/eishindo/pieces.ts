@@ -43,6 +43,16 @@ const curves: PieceDef[] = (
   routes: [[arc(radius, angle)]],
 }));
 
+/**
+ * A crossing's second 60 mm leg, crossing the first at both legs' centres, `angle` degrees to the right: a shift from the
+ * first leg's start to the second leg's near end, then the leg.
+ */
+function crossingLeg(angle: number): Segment[] {
+  const half = 30;
+  const a = (angle * Math.PI) / 180;
+  return [{ kind: 'shift', forward: half - half * Math.cos(a), lateral: -half * Math.sin(a), turn: angle }, line(60)];
+}
+
 const defs: PieceDef[] = [
   { code: 'S30', item: 'R-012', group: 'straight', description: 'Straight 30 mm', routes: [[line(30)]] },
   { code: 'S60', item: 'R-003', group: 'straight', description: 'Straight 60 mm', routes: [[line(60)]] },
@@ -63,10 +73,10 @@ const defs: PieceDef[] = [
   // Manual turnouts. The one-way (R-031, R-032) and electric (R-016E, R-017E) turnouts are taken to have the same geometry.
   { code: 'T90L', item: 'R-016', group: 'turnout', description: 'Turnout left, manual, 90 mm', routes: [[line(90)], toLeft] },
   { code: 'T90R', item: 'R-017', group: 'turnout', description: 'Turnout right, manual, 90 mm', routes: [[line(90)], toRight] },
-  // Crossings: two 60 mm legs crossing at their centres (taken so until a test fit). Only the first leg is a route
-  // here; the second, at 30° or 90° to it, comes with the crossing tiles (issue #73).
-  { code: 'X30', item: 'R-029', group: 'turnout', description: '30° crossing, 60 mm legs', routes: [[line(60)]] },
-  { code: 'X90', item: 'R-019', group: 'turnout', description: '90° crossing, 60 mm legs', routes: [[line(60)]] },
+  // Crossings: two 60 mm legs crossing at their centres (taken so until a test fit). Route 1 is the second leg, turned
+  // right of the first by the crossing angle (TrackChain.crossing).
+  { code: 'X30', item: 'R-029', group: 'turnout', description: '30° crossing, 60 mm legs', routes: [[line(60)], crossingLeg(30)] },
+  { code: 'X90', item: 'R-019', group: 'turnout', description: '90° crossing, 60 mm legs', routes: [[line(60)], crossingLeg(90)] },
 ];
 
 /** Every Eishindo piece the planner knows, by code. */
