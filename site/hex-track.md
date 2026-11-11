@@ -2,7 +2,7 @@
 
 Hex Track is a modular model railway built from hexagonal tiles. Each tile carries a short piece of track, and the
 tiles fit together in any order and any of six rotations, so a layout can be rearranged at will. The designer plans
-three hex systems: Hex TRAK, the original in N scale, and Z Hex Track 220 and 275 in Z scale.
+four hex systems: Hex TRAK, the original in N scale, Z Hex Track 220 and 275 in Z scale, and T Hex Track 180 in T gauge.
 
 ## Hex TRAK, the original
 
@@ -34,5 +34,6 @@ Each hex system has its own hex size and its own track. A layout is built in one
   track.
 - [Z Hex Track 275](/z-hex-track-275): Z scale, Rokuhan track from stock pieces only, on a larger 275 mm hex, with fewer
   tiles.
+- [T Hex Track 180](/t-hex-track-180): T gauge, Eishindo track from stock pieces only, on a 180 mm hex.
 
-Hex TRAK, KATO, Unitrack, Rokuhan and Märklin are their owners' names. This project is not affiliated with any of them.
+Hex TRAK, KATO, Unitrack, Rokuhan, Märklin and Eishindo are their owners' names. This project is not affiliated with any of them.
