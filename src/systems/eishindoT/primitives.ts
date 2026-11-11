@@ -39,7 +39,18 @@ export type EishindoTPrimitive =
    * (S60 + S30), or one lane further with an S-curve towards or away from `hand`. When both run straight on, the
    * straights go before the turnout instead.
    */
-  | { kind: 'turnout'; hand: 'L' | 'R'; offset: number; main?: Branch; diverging?: Branch };
+  | { kind: 'turnout'; hand: 'L' | 'R'; offset: number; main?: Branch; diverging?: Branch }
+  /**
+   * A 30° or 90° crossing set at 15° to the hex: from the outer lane, S30 + R120-15 towards `dir` lead in, the crossing,
+   * and R120-15 back + S30 out to the far side's other outer lane. The second leg turns further towards `dir` and
+   * carries on R120-15 + S30 at both ends.
+   */
+  | { kind: 'crossing'; dir: 'L' | 'R'; angle: 30 | 90 }
+  /**
+   * Two tracks swapping their outer lanes over the 30° crossing: R120-15 towards `dir`, the crossing, R120-15 back + S60;
+   * the second leg turns back against `dir`, with R120-15 + S60 ahead and R120-15 behind it.
+   */
+  | { kind: 'crossingSwap'; dir: 'L' | 'R' };
 
 /** The other side. */
 const other = (side: 'L' | 'R'): 'L' | 'R' => (side === 'L' ? 'R' : 'L');
@@ -79,14 +90,36 @@ const builders: Builders = {
     });
     if (!bothStraight) carryOn(t, p.hand, p.main);
   },
+  crossing: (p, t) =>
+    t
+      .straight('S30')
+      .curve('R120-15', p.dir)
+      .crossing(`X${p.angle}`, p.dir, (ahead, behind) => {
+        ahead.curve('R120-15', p.dir).straight('S30');
+        behind.curve('R120-15', p.dir).straight('S30');
+      })
+      .curve('R120-15', other(p.dir))
+      .straight('S30'),
+  crossingSwap: (p, t) =>
+    t
+      .curve('R120-15', p.dir)
+      .crossing('X30', other(p.dir), (ahead, behind) => {
+        ahead.curve('R120-15', p.dir).straight('S60');
+        behind.curve('R120-15', p.dir);
+      })
+      .curve('R120-15', other(p.dir))
+      .straight('S60'),
 };
 
+/** The kinds that start on the outer lane away from where they go: south (−1) for those going north (L). */
+const FROM_OUTER_LANE: readonly string[] = ['laneCurveIn', 'sTrack2', 'sTrack2Bend', 'crossing', 'crossingSwap'];
+
 /**
- * The lane a primitive starts on. The lane-change curve inwards and the two-lane S-tracks start on the outer lane away
- * from where they go: south (−1) for those going north (L).
+ * The lane a primitive starts on. The lane-change curve inwards, the two-lane S-tracks and the crossings start on the
+ * outer lane away from where they go.
  */
 function startOffset(p: EishindoTPrimitive): number {
-  if (p.kind === 'laneCurveIn' || p.kind === 'sTrack2' || p.kind === 'sTrack2Bend') return p.dir === 'L' ? -1 : 1;
+  if (FROM_OUTER_LANE.includes(p.kind) && 'dir' in p) return p.dir === 'L' ? -1 : 1;
   return 'offset' in p ? p.offset : 0;
 }
 
@@ -122,6 +155,8 @@ export const EISHINDO_T_PRIMITIVES: PrimitiveSet = {
     sTrack2: { feature: 'lane-change' },
     sTrack2Bend: { feature: 'lane-change' },
     turnout: { feature: 'turnout' },
+    crossing: { feature: 'crossing', tracks: 2 },
+    crossingSwap: { feature: 'crossing', tracks: 2 },
   },
   assembly: (p: Primitive) => primitiveAssembly(p as EishindoTPrimitive),
 };

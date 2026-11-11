@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import researchData from '../../../docs/research/eishindo/stock-tile-variants.md?raw';
 import { portKey, rotatePort, type Port } from '../../geometry/ports';
+import { tileTab, trackCount } from '../../catalog/palette';
 import { tileMinRadius } from '../../catalog/radius';
 import { tileAssembly, tilePorts, tileTracks, tileType } from '../../catalog/tiles';
 import { appSystem } from '../../testing/appSystems';
@@ -44,9 +45,6 @@ function pieceCounts(id: string): Record<string, number> {
   return counts;
 }
 
-// The crossing tiles (T258 to T264) wait for the crossings' second leg (issue #73).
-const CROSSING_TILES = ['T258', 'T259', 'T260', 'T261', 'T262', 'T263', 'T264'];
-
 describe('tile catalog, T Hex Track 180', () => {
   // The catalog is the research's stock tiles, generated once from the research data and kept by hand: each track
   // matched to the primitive with its pieces and ends. Ids are the research's (t009 for T009).
@@ -60,12 +58,20 @@ describe('tile catalog, T Hex Track 180', () => {
     expect(pieceCounts(id)).toEqual(rows.get(rid)!.pieces);
   });
 
-  it('has every stock tile of the research, 264, except the 7 crossing tiles, each once, and a scenery tile', () => {
+  it('has every stock tile of the research, 264, each once, and a scenery tile', () => {
     expect(rows.size).toBe(264);
-    const made = new Set(tiles.map(([, rid]) => rid));
-    expect(made.size).toBe(257);
-    expect([...rows.keys()].filter((rid) => !made.has(rid))).toEqual(CROSSING_TILES);
-    expect(system.tiles).toHaveLength(258);
+    const made = tiles.map(([, rid]) => rid);
+    expect(new Set(made).size).toBe(made.length);
+    expect(new Set(made)).toEqual(new Set(rows.keys()));
+    expect(system.tiles).toHaveLength(265);
+  });
+
+  it('puts the 7 crossing tiles under Crossing, each with two tracks crossing', () => {
+    for (const id of ['t258', 't259', 't260', 't261', 't262', 't263', 't264']) {
+      expect(tileTab(system, tileType(system, id)), id).toBe('crossing');
+    }
+    expect(trackCount(system, tileType(system, 't259'))).toBe(2);
+    expect(trackCount(system, tileType(system, 't264'))).toBe(4);
   });
 
   it('has no curve tighter than R120, and no flex track', () => {
