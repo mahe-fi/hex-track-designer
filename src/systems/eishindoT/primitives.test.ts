@@ -155,4 +155,68 @@ describe('primitives, T Hex Track 180', () => {
     ]);
     expect(worst(away)).toBeCloseTo(0, 9);
   });
+
+  // The crossings, worked out separately: the lead-in R120-15° sets the crossing at 15° to the hex; the legs cross at
+  // their centres, 30 mm along each. Ends in order: start, first leg's far side, second leg ahead, second leg behind.
+  it('sets the 30° crossing at 15° to the hex, joining four ports 1.30 mm off at most', () => {
+    // First leg: 30 + 120 · sin 15° + 60 · cos 15° + 120 · sin 15° + 30 = 180.07 mm along, 23.71 mm across (W+1 to E+1,
+    // as the two-lane bend), 1.295 mm off. Second leg at 45°, then R120-15° to 60°: to SE−1, 0.58 mm off; back at 225°,
+    // R120-15° to 240°: to NW−1, 1.16 mm off.
+    const p: EishindoTPrimitive = { kind: 'crossing', dir: 'R', angle: 30 };
+    expect(codes(p)).toEqual(['S30', 'R120-15', 'X30', 'R120-15', 'S30', 'R120-15', 'S30', 'R120-15', 'S30']);
+    expect(ports(p)).toEqual([
+      { edge: 3, offset: 1 },
+      { edge: 0, offset: 1 },
+      { edge: 1, offset: -1 },
+      { edge: 4, offset: -1 },
+    ]);
+    const m = misses(p);
+    expect(m[0]).toBeCloseTo(0, 9);
+    expect(m[1]).toBeCloseTo(1.295, 2);
+    expect(m[2]).toBeCloseTo(0.584, 2);
+    expect(m[3]).toBeCloseTo(1.156, 2);
+  });
+
+  it('sets the 90° crossing the same way, its second leg to SW−1 and NE−1', () => {
+    // Second leg at 105°, then R120-15° to 120°: to SW−1, 1.08 mm off; back at 285° to 300°: to NE−1, 0.71 mm off.
+    const p: EishindoTPrimitive = { kind: 'crossing', dir: 'R', angle: 90 };
+    expect(codes(p)).toContain('X90');
+    expect(ports(p)).toEqual([
+      { edge: 3, offset: 1 },
+      { edge: 0, offset: 1 },
+      { edge: 2, offset: -1 },
+      { edge: 5, offset: -1 },
+    ]);
+    const m = misses(p);
+    expect(m[1]).toBeCloseTo(1.295, 2);
+    expect(m[2]).toBeCloseTo(1.084, 2);
+    expect(m[3]).toBeCloseTo(0.709, 2);
+  });
+
+  it('mirrors the crossing for the left, starting from the south lane', () => {
+    expect(ports({ kind: 'crossing', dir: 'L', angle: 30 })).toEqual([
+      { edge: 3, offset: -1 },
+      { edge: 0, offset: -1 },
+      { edge: 5, offset: 1 },
+      { edge: 2, offset: 1 },
+    ]);
+  });
+
+  it('swaps the outer lanes over the 30° crossing, 1.30 mm off at most', () => {
+    // W+1 to E+1 and W−1 to E−1: the second leg at −15°, R120-15° + S60 ahead to E−1 (0.07 mm off), R120-15° behind to
+    // W−1 (1.29 mm off).
+    const p: EishindoTPrimitive = { kind: 'crossingSwap', dir: 'R' };
+    // The second leg's tracks are laid first (ahead, then behind), then the first leg's.
+    expect(codes(p)).toEqual(['R120-15', 'X30', 'R120-15', 'S60', 'R120-15', 'R120-15', 'S60']);
+    expect(ports(p)).toEqual([
+      { edge: 3, offset: 1 },
+      { edge: 0, offset: 1 },
+      { edge: 0, offset: -1 },
+      { edge: 3, offset: -1 },
+    ]);
+    const m = misses(p);
+    expect(m[1]).toBeCloseTo(1.295, 2);
+    expect(m[2]).toBeCloseTo(0.072, 2);
+    expect(m[3]).toBeCloseTo(1.293, 2);
+  });
 });

@@ -164,8 +164,9 @@ scenery tile. Every tile but the ladder matches a research tile exactly, and a t
 
 T Hex Track 180's catalog is the stock-track research tiles for Eishindo track on a 180 mm hex
 ([`research/eishindo/`](research/eishindo/README.md)), generated once from the research data and checked tile by tile
-against it: 257 tiles and a scenery tile. The research's 7 crossing tiles aren't in it yet. Ids are the research's (t009
-for T009), except the two plain straights, `straight` and `straight-offset`.
+against it: all 264 tiles and a scenery tile. Ids are the research's (t009 for T009), except the two plain straights,
+`straight` and `straight-offset`. The crossings' second leg is a route that starts with a shift to its near end, turned
+by the crossing angle (`TrackChain.crossing` lays it and builds on from both its ends).
 
 ## 5. Parts list
 
@@ -273,8 +274,7 @@ src/
              rokuhanZ/ (Z Hex Track 220, 220 mm hex: grid, primitives, recipes, flex-track curves on named guides, tiles.json),
              rokuhanZL/ (Z Hex Track 275, 275 mm hex from stock track: grid, primitives, recipes, tiles.json),
              eishindo/ (Eishindo's T gauge track: pieces, packs, sizes, track look),
-             eishindoT/ (T Hex Track 180, 180 mm hex from stock track: grid, primitives, recipes, tiles.json; no crossing
-             tiles yet)
+             eishindoT/ (T Hex Track 180, 180 mm hex from stock track: grid, primitives, recipes, tiles.json)
   geometry/  grid.ts (a system's hex size, lane spacing, lane limit, snap tolerance), hex.ts (axial coordinates, pixel
              <-> hex, rotation about a hex, bounds), pose.ts (poses, line/arc/shift segments), ports.ts (edge + lane
              offset), track.ts (turtle builder from a piece table, sampling), primitives.ts (placements, mirroring, start

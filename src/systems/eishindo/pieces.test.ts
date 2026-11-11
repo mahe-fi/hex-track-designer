@@ -62,4 +62,22 @@ describe('Eishindo pieces', () => {
   it('gives the crossings a 60 mm leg', () => {
     for (const code of ['X30', 'X90']) expect(end(code).x, code).toBeCloseTo(60, 9);
   });
+
+  it('crosses the second leg over the first at both centres, turned right by the crossing angle', () => {
+    // Hand calculation: the legs cross at (30, 0). The second leg runs 30 mm either side of it at the crossing angle a:
+    // from (30 − 30 cos a, −30 sin a) to (30 + 30 cos a, 30 sin a). For 30°: (4.019, −15) to (55.981, 15); for 90°:
+    // (30, −30) to (30, 30).
+    for (const [code, a, near, far] of [
+      ['X30', 30, [4.019, -15], [55.981, 15]],
+      ['X90', 90, [30, -30], [30, 30]],
+    ] as const) {
+      const [shift, leg] = route(code, 1);
+      const nearEnd = advanceAll(start, [shift]);
+      expect([nearEnd.x, nearEnd.y], code).toEqual([expect.closeTo(near[0], 3), expect.closeTo(near[1], 3)]);
+      expect(nearEnd.heading, code).toBeCloseTo((a * Math.PI) / 180, 9);
+      expect(leg, code).toEqual({ kind: 'line', length: 60 });
+      const e = end(code, 1);
+      expect([e.x, e.y], code).toEqual([expect.closeTo(far[0], 3), expect.closeTo(far[1], 3)]);
+    }
+  });
 });

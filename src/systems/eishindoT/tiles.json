@@ -1779,6 +1779,61 @@
     "mirrorOf": "t256"
   },
   {
+    "id": "t258",
+    "name": "Lane swap",
+    "primitives": [
+      { "prim": { "kind": "crossingSwap", "dir": "R" }, "rotation": 0 }
+    ]
+  },
+  {
+    "id": "t259",
+    "name": "Crossing 30°",
+    "primitives": [
+      { "prim": { "kind": "crossing", "dir": "R", "angle": 30 }, "rotation": 0 }
+    ]
+  },
+  {
+    "id": "t260",
+    "name": "Crossing 90°",
+    "primitives": [
+      { "prim": { "kind": "crossing", "dir": "R", "angle": 90 }, "rotation": 1 }
+    ]
+  },
+  {
+    "id": "t261",
+    "name": "Crossing 30° + curve R145",
+    "primitives": [
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "crossing", "dir": "R", "angle": 30 }, "rotation": 0 }
+    ]
+  },
+  {
+    "id": "t262",
+    "name": "Crossing 30° + curve R157.5/R145",
+    "primitives": [
+      { "prim": { "kind": "curve60Split", "dir": "R" }, "rotation": 0 },
+      { "prim": { "kind": "crossing", "dir": "R", "angle": 30 }, "rotation": 0 }
+    ]
+  },
+  {
+    "id": "t263",
+    "name": "Crossing 30° + 2 × curve R145",
+    "primitives": [
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 3 },
+      { "prim": { "kind": "crossing", "dir": "R", "angle": 30 }, "rotation": 0 }
+    ]
+  },
+  {
+    "id": "t264",
+    "name": "Crossing 30° + curve R145 + curve R157.5/R145",
+    "primitives": [
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "curve60Split", "dir": "L" }, "rotation": 1 },
+      { "prim": { "kind": "crossing", "dir": "L", "angle": 30 }, "rotation": 1 }
+    ]
+  },
+  {
     "id": "scenery",
     "name": "Scenery",
     "primitives": []

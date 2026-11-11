@@ -21,11 +21,18 @@ export interface Assembly {
   endpoints: Pose[];
 }
 
+/** A segment mirrored left for right: arcs turn the other way, shifts go to the other side and turn the other way. */
+function mirrorSegment(s: Segment): Segment {
+  if (s.kind === 'arc') return { ...s, angle: -s.angle };
+  if (s.kind === 'shift') return { ...s, lateral: -s.lateral, ...(s.turn === undefined ? {} : { turn: -s.turn }) };
+  return s;
+}
+
 /** The routes a placed piece lays, turned the way it was laid. */
 export function pieceRoutes(p: PlacedPiece): Segment[][] {
   const { routes } = p;
   if (!p.mirrored) return routes;
-  return routes.map((segs) => segs.map((s) => (s.kind === 'arc' ? { ...s, angle: -s.angle } : s)));
+  return routes.map((segs) => segs.map(mirrorSegment));
 }
 
 /** A run of pieces laid end to end from a pose, like a turtle. */
@@ -96,6 +103,22 @@ export class TrackChain {
     this.assembly.loose.push({ ...secondStart, heading: secondStart.heading + Math.PI });
     const chain = this.assembly.chain(advanceAll(this.pose, other));
     second?.(chain);
+    this.pose = advanceAll(this.pose, main);
+    return this;
+  }
+
+  /**
+   * Lay a crossing whose route 1 is its second leg (it starts with a shift to the leg's near end). The chain continues
+   * along route 0. `second` builds on from both ends of the second leg: `ahead` from its far end, `behind` from its near
+   * end, heading away from the crossing. The table's second leg turns right of the first; `side` L mirrors the piece so
+   * it turns left.
+   */
+  crossing(code: string, side: 'L' | 'R', second: (ahead: TrackChain, behind: TrackChain) => void): this {
+    const placed = this.assembly.place(code, this.pose, side === 'L');
+    const [main, leg] = pieceRoutes(placed);
+    this.assembly.pieces.push(placed);
+    const near = advance(this.pose, leg[0]);
+    second(this.assembly.chain(advanceAll(this.pose, leg)), this.assembly.chain({ ...near, heading: near.heading + Math.PI }));
     this.pose = advanceAll(this.pose, main);
     return this;
   }
