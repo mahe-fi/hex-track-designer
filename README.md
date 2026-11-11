@@ -115,7 +115,8 @@ The app is developed under WSL (Windows Subsystem for Linux) too. Two things dif
   ```
 
   Instead of exporting the two variables, you can put them in a file `.env` in the checkout (each worktree needs its
-  own), which the browser tests read; git ignores it. Write the paths out in full, as `~` isn't expanded there:
+  own), which the browser tests read; git ignores it. It may set only these two, and the tests stop if it sets anything
+  else. Write the paths out in full, as `~` isn't expanded there:
 
   ```sh
   LD_LIBRARY_PATH=/home/you/.local/lib/browser-libs/usr/lib/x86_64-linux-gnu:/home/you/.local/lib/browser-libs/lib/x86_64-linux-gnu
