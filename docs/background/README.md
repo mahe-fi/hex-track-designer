@@ -56,10 +56,10 @@ ignored by git.
 ### Asked about this project
 
 The planner's name, the credit, the use of the deck and the Z scale variants were put to HEX TRAK's creators by email on
-2026-11-03. Answers, as of 2026-11-06:
+2026-11-03. Answers, as of 2026-11-11:
 
-- **Train Trax UK:** the scales are to be kept apart: the Z scale variants are to be called **Z Hex TRAK**, clearly. The
-  spelling of the name (HEX TRAK, Hex TRAK, Hex-TRAK…) is asked and not yet answered.
+- **Train Trax UK:** fine to publish. The scales are to be kept apart: the Z scale variants are to be called **Z Hex
+  TRAK**, clearly. The spelling of the name (HEX TRAK, Hex TRAK, Hex-TRAK…) is asked and not yet answered.
 - **Terry Moore** (the deck): praised the work and asked for no changes.
 - **Justin** (TableTopRailroad): no answer.
 
