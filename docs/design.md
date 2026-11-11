@@ -5,7 +5,7 @@ hex grid, rotate and mirror them, and get a live parts list of the track pieces 
 page describes the app as it is: its
 scope, the geometry it rests on, the domain model, the user interface and the code. Levels and ramps have their own
 page, [`multi-level.md`](multi-level.md); the printed tiles [`tile-design.md`](tile-design.md); the Z Hex Track systems
-[`z-hex-track.md`](z-hex-track.md); the site and its deployment [`site.md`](site.md). Work still to do is in the GitHub
+[`z-hex-track.md`](z-hex-track.md); T Hex Track 180 [`t-hex-track.md`](t-hex-track.md); the site and its deployment [`site.md`](site.md). Work still to do is in the GitHub
 issues.
 
 Source: the Hex TRAK deck, Terry Moore's *Hex-TRAK Introduction* ("HEX TRAK Expanded", 28 slides, scanned, no text
@@ -166,7 +166,8 @@ T Hex Track 180's catalog is the stock-track research tiles for Eishindo track o
 ([`research/eishindo/`](research/eishindo/README.md)), generated once from the research data and checked tile by tile
 against it: all 264 tiles and a scenery tile. Ids are the research's (t009 for T009), except the two plain straights,
 `straight` and `straight-offset`. The crossings' second leg is a route that starts with a shift to its near end, turned
-by the crossing angle (`TrackChain.crossing` lays it and builds on from both its ends).
+by the crossing angle (`TrackChain.crossing` lays it and builds on from both its ends). More in
+[`t-hex-track.md`](t-hex-track.md).
 
 ## 5. Parts list
 

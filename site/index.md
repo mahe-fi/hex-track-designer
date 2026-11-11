@@ -22,7 +22,8 @@ the designer with Import.
 
 Hex Track Designer is inspired by and expands the original [Hex TRAK](/hex-track#hex-trak-the-original), the N scale
 system originated by Justin (TableTopRailroad) and developed with Train Trax UK. The designer plans Hex TRAK layouts
-with KATO Unitrack, and Z scale layouts with Rokuhan track in two systems built on the same rules,
-[Z Hex Track 220](/z-hex-track-220) and [Z Hex Track 275](/z-hex-track-275).
+with KATO Unitrack, Z scale layouts with Rokuhan track in two systems built on the same rules,
+[Z Hex Track 220](/z-hex-track-220) and [Z Hex Track 275](/z-hex-track-275), and T gauge layouts with Eishindo track in
+[T Hex Track 180](/t-hex-track-180).
 
 </div>
