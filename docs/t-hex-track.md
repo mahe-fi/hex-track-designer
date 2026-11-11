@@ -78,6 +78,7 @@ The designer doesn't offer them.
 Every Eishindo track end has a metal rail joiner and a plastic tab on one rail and a notch on the other, the joiner and tab
 on the left seen from outside the end (TGauge.com's photos). Two ends facing each other then meet joiner to bare rail and tab
 to notch, at any rotation, as KATO's Unijoiners do. The tile edges need no loose parts, and the parts list counts none.
+The tiles have no magnets.
 
 Whether the joiners and tabs engage and part again when a tile is dropped in, or lifted out, from above is part of the
 test fit.

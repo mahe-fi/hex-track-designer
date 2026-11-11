@@ -44,8 +44,7 @@ can go into a gap between several neighbours, round the track ends sticking out 
   way round as it goes in, and shows a wrong one by pushing away.
 - **Test coupons,** a corner of the tile printed on its own, try a printer's fit of the magnets, posts and notches before
   printing whole tiles.
-- **T Hex Track 180:** its edges are too short for the magnet places the other tiles use, and its own aren't worked out
-  yet.
+- **T Hex Track 180's tiles have no magnets.**
 
 ## Levels
 
