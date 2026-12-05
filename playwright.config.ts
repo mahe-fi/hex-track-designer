@@ -1,4 +1,10 @@
+import { existsSync, readFileSync } from 'node:fs';
 import { defineConfig, devices } from '@playwright/test';
+import { parseLocalEnv } from './e2e/localEnv';
+
+// Settings for this machine only: where the browsers' system libraries are (README.md, WSL). It may set nothing else;
+// see e2e/localEnv.ts. The browsers are started after this, so they get these variables too.
+if (existsSync('.env')) Object.assign(process.env, parseLocalEnv(readFileSync('.env', 'utf8')));
 
 // Browser smoke tests (pnpm test:e2e), in Firefox, Chromium (Chrome, Edge) and WebKit (Safari); for the system libraries
 // they need, see "Tools" in README.md. The app is served on 5174 so it doesn't clash with a dev server on 5173. With E2E_BUILT set
