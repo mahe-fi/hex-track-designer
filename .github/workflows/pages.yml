@@ -1,5 +1,5 @@
 # Builds the GitHub Pages site (the documentation pages, with the app in app/) and deploys it, after CI has
-# passed on main. Skipped while the repository is private: Pages needs a public repository on this plan.
+# passed on main. Skipped if the repository is private: Pages needs a public repository on this plan.
 name: Pages
 
 on:

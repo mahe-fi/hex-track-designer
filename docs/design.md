@@ -323,7 +323,11 @@ browser's storage.
   VitePress puts inline scripts in every page, and they show only our own text.
 - **Dependencies and build:** `pnpm audit` in CI; the lockfile installed frozen; only esbuild may run install scripts;
   new versions wait 3 days (AGENTS.md); GitHub Actions pinned to commit hashes, each workflow `contents: read` unless it
-  needs more; CodeQL (`.github/workflows/codeql.yml`), skipped while the repository is private.
+  needs more; CodeQL (`.github/workflows/codeql.yml`), with its alerts in the Security tab.
+- **Repository settings:** secret scanning with push protection, Dependabot alerts and security updates, private
+  vulnerability reporting (`SECURITY.md`), approval before workflows from outside contributors' forks run, the default
+  `GITHUB_TOKEN` read-only, and rulesets on `main`, `z-scale` and `t-gauge` (`.github/rulesets/`): changes only through
+  pull requests, merge commits only, CI must pass, no force-push or deletion.
 - **Licences of bundled code:** a Vite plugin (`scripts/thirdPartyNotices.ts`) collects the packages the bundle really
   contains, fails the build on a licence outside its allowlist (MIT, ISC, BSD-2/3-Clause, Apache-2.0, 0BSD, Zlib; SPDX
   `OR` needs one allowed, `AND` all), and writes `third-party-notices.txt` beside the app, linked from the About dialog.

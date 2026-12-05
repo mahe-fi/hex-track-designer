@@ -1,9 +1,8 @@
 # The site and how it is deployed
 
 The project's site is the documentation for people building layouts, with the designer app inside it. It is built from
-this repository and served by GitHub Pages at `https://mahe-fi.github.io/hex-track-designer/` once the repository is
-public; until then, and for branches, a private preview on Cloudflare Pages shows the same build, under
-`/hex-trak-designer/`.
+this repository and served by GitHub Pages at `https://mahe-fi.github.io/hex-track-designer/`. For branches, a private
+preview on Cloudflare Pages shows the same build, under `/hex-trak-designer/`.
 
 ## What is where
 
@@ -41,8 +40,8 @@ header and front page link to the app through the site base, and its footer to i
 ## GitHub Pages
 
 `.github/workflows/pages.yml` runs when CI has passed on `main`, builds the commit CI checked, and deploys `dist` with
-`actions/deploy-pages` (pinned actions, `pages: write` only in the deploy job). It is skipped while the repository is
-private, and can also be started by hand.
+`actions/deploy-pages` (pinned actions, `pages: write` only in the deploy job). It can also be started by hand. It
+is skipped if the repository is private, as Pages needs a public repository on this plan.
 
 ## Private preview
 
@@ -51,7 +50,8 @@ addresses on its list, who log in with a one-time code; the pages also ask searc
 sits under `/hex-trak-designer/`, not GitHub Pages' path, because that is the address the invited people have: the
 workflow sets `SITE_BASE`, which `pnpm build:site` uses instead of its own. The root of each address redirects there.
 
-- **`main`, while the repository is private:** deployed after CI has passed on it, to
+- **`main`:** served by GitHub Pages, as the repository is public. Only if the repository were private would the
+  workflow deploy `main` here after CI has passed on it, to
   `https://hex-trak-designer-preview.pages.dev/hex-trak-designer/`.
 - **Any branch, by hand:** Actions → Preview → Run workflow and pick the branch, or
   `gh workflow run preview.yml --ref <branch>`. It goes to `https://<branch>.hex-trak-designer-preview.pages.dev/`
