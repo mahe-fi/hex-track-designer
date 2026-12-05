@@ -8,7 +8,7 @@
 import { cpSync, mkdirSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { defineConfig } from 'vitepress';
-import { thirdPartyNotices, type ExtraNotice } from '../../scripts/thirdPartyNotices';
+import { thirdPartyNotices, type ExtraNotice } from '../../scripts/thirdPartyNotices.ts';
 
 // The data loaders (site/data/) import the app's own modules, written for Vite's bundler rather than Node's module rules
 // that Vite's newer config loader warns about. They load fine; keep the warnings out of the build's output.
