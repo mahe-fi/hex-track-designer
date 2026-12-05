@@ -327,4 +327,9 @@ browser's storage.
 - **Licences of bundled code:** a Vite plugin (`scripts/thirdPartyNotices.ts`) collects the packages the bundle really
   contains, fails the build on a licence outside its allowlist (MIT, ISC, BSD-2/3-Clause, Apache-2.0, 0BSD, Zlib; SPDX
   `OR` needs one allowed, `AND` all), and writes `third-party-notices.txt` beside the app, linked from the About dialog.
+  The documentation pages get their own, linked from the footer. What a bundle carries that isn't a module can't be
+  traced, so it is listed by hand in `site/.vitepress/config.ts`, with its licence text in `scripts/notices/`: VitePress's
+  Inter font (SIL Open Font License 1.1) and Lucide icons (ISC). A font file that no such entry covers fails the build.
+  Packages whose licence texts differ only in their copyright lines (most of the MIT ones) share one entry: each named
+  with its own copyright lines, then the text once.
 - **Reporting:** [`SECURITY.md`](../SECURITY.md).

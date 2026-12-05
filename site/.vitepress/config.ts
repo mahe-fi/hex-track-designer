@@ -5,10 +5,10 @@
  *
  * Links to the app and to the notices go through the site base, so they work from pages in subfolders too.
  */
-import { cpSync, mkdirSync, readdirSync } from 'node:fs';
+import { cpSync, mkdirSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { defineConfig } from 'vitepress';
-import { thirdPartyNotices } from '../../scripts/thirdPartyNotices';
+import { thirdPartyNotices, type ExtraNotice } from '../../scripts/thirdPartyNotices';
 
 // The data loaders (site/data/) import the app's own modules, written for Vite's bundler rather than Node's module rules
 // that Vite's newer config loader warns about. They load fine; keep the warnings out of the build's output.
@@ -17,6 +17,18 @@ process.env.VITE_CONFIG_NATIVE_IGNORE_WARNING ??= 'true';
 /** The site's path, as for the app (vite.config.ts): /hex-track-designer/ on GitHub Pages, / otherwise. */
 const siteBase = process.env.SITE_BASE ?? '/';
 
+/** A licence text kept in scripts/notices/, copied from the project's own repository. */
+const licence = (file: string) => readFileSync(join(import.meta.dirname, '../../scripts/notices', file), 'utf8');
+
+/**
+ * What VitePress's default theme carries that isn't a module, so the notices plugin can't trace it: the Inter font
+ * (its woff2 files) and Lucide's icons (the sun, the moon and others, inside the theme's CSS).
+ */
+const THEME_NOTICES: ExtraNotice[] = [
+  { name: "Inter font (VitePress's default theme)", version: '', license: 'OFL-1.1', licenseText: licence('inter-LICENSE.txt'), assets: /(^|\/)inter-[^/]*\.woff2$/ },
+  { name: "Lucide icons (VitePress's default theme)", version: '', license: 'ISC', licenseText: licence('lucide-LICENSE.txt') },
+];
+
 export default defineConfig({
   title: 'Hex Track Designer',
   description: 'Plan model railway layouts of hexagonal track tiles (Hex TRAK in N scale, Z Hex Track in Z scale), and build the tiles: hex systems, track, parts and printed pieces.',
@@ -24,8 +36,8 @@ export default defineConfig({
   base: siteBase,
   outDir: '../dist',
   cleanUrls: false,
-  // The pages' own bundle (Vue, VitePress's theme) gets its notices too, at the site root (the app's are in app/).
-  vite: { plugins: [thirdPartyNotices()] },
+  // The pages' own bundle (Vue, VitePress's theme, its font and icons) gets its notices too, at the site root (the app's are in app/).
+  vite: { plugins: [thirdPartyNotices(THEME_NOTICES)] },
   // The test-fit kits' sheets and guides, copied from test-fit/ so the Test fit page's links serve what the repository
   // holds (its previews and READMEs stay in the repository).
   buildEnd: ({ outDir }) => {

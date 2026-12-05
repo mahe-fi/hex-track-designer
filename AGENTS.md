@@ -9,24 +9,25 @@
   setup; a sibling directory works, e.g. `git worktree add -b m6-persistence ../hex-track-designer-worktrees/m6-persistence
   main`. The main checkout stays on `main` for the user. Run `pnpm install` in a new worktree before testing. After the
   branch is merged, remove it with `git worktree remove <path>`, delete the local branch and run `git fetch --prune`;
-  GitHub deletes the merged branch itself. Never delete `z-scale`: until its ruleset is in place, GitHub deletes it too
-  after a pull request from `z-scale` is merged, so push it back from the local copy if it's gone.
+  GitHub deletes the merged branch itself. Never delete `z-scale` or `t-gauge`: until their rulesets are in place,
+  GitHub deletes them too after a pull request from one is merged, so push it back from the local copy if it's gone.
 - **Merge into `main` only after the user explicitly says to.** Finished work, passing tests, or permission
   given for an earlier merge do not count. Ask, then wait.
 - Commit in meaningful, self-contained steps. Each commit should typecheck and pass the tests on its own.
 - **Pushing:** feature branches may be pushed to `origin` freely. Push `main` only when the user asks. Never force-push.
   GitHub is reached over SSH (the user's git config rewrites `https://github.com/` to `git@github.com:`).
-- **Z scale work goes through the `z-scale` branch,** a long-lived branch from `main`:
-  - Branch each piece of Z scale work from `z-scale`, in its own worktree as above, and open its pull request against
-    `z-scale`, not `main`. Merge into `z-scale` only after the user says so, as for `main`.
+- **Z scale and T gauge work go through long-lived branches from `main`:** `z-scale` for Z scale, `t-gauge` for T gauge
+  (issue #67). For either one, called the *scale branch* here:
+  - Branch each piece of its work from the scale branch, in its own worktree as above, and open its pull request against
+    the scale branch, not `main`. Merge into the scale branch only after the user says so, as for `main`.
   - N scale work carries on in branches from `main`, as before.
-  - Keep the two in step by merging `main` into `z-scale` through a pull request from `main` (or from a branch of
-    `z-scale` with `main` merged in, when conflicts need fixing), when the user asks or before a Z pull request that
-    needs the latest `main`. A merge commit; never rebase `z-scale`, never force-push it.
-  - `z-scale` is merged into `main` whenever it has changes that would benefit work in `main`, and only when the
-    user asks. Resolve conflicts in `z-scale` first: merge `main` into `z-scale`, fix any conflicts there and check it
-    passes, then merge `z-scale` into `main` through a pull request (a merge commit; `z-scale` stays for the next Z work).
-  - `z-scale` changes only through pull requests, as `main` does (rulesets in `.github/rulesets/`).
+  - Keep the two in step by merging `main` into the scale branch through a pull request from `main` (or from a branch
+    of the scale branch with `main` merged in, when conflicts need fixing), when the user asks or before a pull request
+    that needs the latest `main`. A merge commit; never rebase a scale branch, never force-push it.
+  - A scale branch is merged into `main` whenever it has changes that would benefit work in `main`, and only when the
+    user asks. Resolve conflicts in the scale branch first: merge `main` into it, fix any conflicts there and check it
+    passes, then merge it into `main` through a pull request (a merge commit; the scale branch stays for the next work).
+  - Scale branches change only through pull requests, as `main` does (rulesets in `.github/rulesets/`).
 
 ## Code
 

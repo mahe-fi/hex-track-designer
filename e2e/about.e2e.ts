@@ -39,7 +39,11 @@ test('links the app and the documentation pages both ways, on the built site und
   await expect(page.getByRole('heading', { name: 'Hex Track Designer', level: 1 })).toBeVisible();
   // The pages' own notices, at the site root (a relative request would resolve against the app's base URL).
   const docsNotices = await page.request.get(new URL('third-party-notices.txt', page.url()).href);
-  expect(await docsNotices.text()).toMatch(/^vitepress \d/m);
+  const docsText = await docsNotices.text();
+  expect(docsText).toMatch(/^ *vitepress \d/m);
+  // The theme's font and icons, which the plugin can't trace from the modules.
+  expect(docsText).toMatch(/^Inter font \(VitePress's default theme\)\nLicence: OFL-1\.1\n\nCopyright \(c\) 2016 The Inter Project Authors/m);
+  expect(docsText).toMatch(/^Lucide icons \(VitePress's default theme\)\nLicence: ISC\n\nISC License/m);
   await page.getByRole('link', { name: 'Open the designer' }).first().click();
   await expect(page).toHaveURL(/\/hex-track-designer\/app\/$/);
   await expect(page.getByRole('button', { name: 'About' })).toBeVisible();
@@ -51,5 +55,5 @@ test('serves the third-party notices with the built app', async ({ page }) => {
   expect(response.ok()).toBe(true);
   const text = await response.text();
   expect(text).toMatch(/^Hex Track Designer: third-party notices/);
-  for (const name of ['react', 'zustand', 'jspdf']) expect(text).toMatch(new RegExp(`^${name} \\d`, 'm'));
+  for (const name of ['react', 'zustand', 'jspdf']) expect(text).toMatch(new RegExp(`^ *${name} \\d`, 'm'));
 });
