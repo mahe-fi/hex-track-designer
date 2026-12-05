@@ -2,8 +2,9 @@ import { existsSync, readFileSync } from 'node:fs';
 import { defineConfig, devices } from '@playwright/test';
 import { parseLocalEnv } from './e2e/localEnv';
 
-// Settings for this machine only: where the browsers' system libraries are (README.md, WSL). It may set nothing else;
-// see e2e/localEnv.ts. The browsers are started after this, so they get these variables too.
+// Settings for this machine only: where the browsers' system libraries are, written by `pnpm setup:browser-libs`
+// (README.md, "The browsers' system libraries"). It may set nothing else; see e2e/localEnv.ts. The browsers are started
+// after this, so they get these variables too.
 if (existsSync('.env')) Object.assign(process.env, parseLocalEnv(readFileSync('.env', 'utf8')));
 
 // Browser smoke tests (pnpm test:e2e), in Firefox, Chromium (Chrome, Edge) and WebKit (Safari); for the system libraries
