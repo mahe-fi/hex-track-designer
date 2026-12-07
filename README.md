@@ -61,8 +61,8 @@ pnpm dev               # the designer at http://localhost:5173/
 pnpm test              # unit tests
 ```
 
-The tools are listed below. On Linux, `pnpm install` may warn that the host is missing libraries for the browsers; the
-install still succeeds, and only the browser tests need them (see the system libraries below, and WSL).
+The tools are listed below. On Linux, `pnpm install` also fetches the system libraries the browsers lack (see the
+system libraries below).
 
 ### Tools
 
@@ -76,52 +76,32 @@ install still succeeds, and only the browser tests need them (see the system lib
 
 Only pnpm is used: no npm or yarn lockfile is kept.
 
-**The browsers' system libraries (Linux only).** Playwright's browsers need shared libraries a desktop system normally
-has, but a minimal server or container may lack; WebKit needs the most (GStreamer, GTK and more). If `pnpm test:e2e`
-says a browser can't start because libraries are missing, install them with `pnpm exec playwright install-deps`
-(needs administrator rights; Debian and Ubuntu), or install the libraries named in the error with your package manager.
-macOS and Windows need nothing extra. Without administrator rights, see WSL below.
+**The browsers' system libraries (Linux only).** Playwright's browsers are built for Ubuntu and need shared libraries
+a desktop system normally has, but a minimal system (WSL's Ubuntu, a container) may lack; WebKit needs the most
+(GStreamer, ICU and more), and on other distributions (Fedora, Arch…) some versions differ from the system's.
+`pnpm install` fills these in without administrator rights: after downloading the browsers it runs
+`pnpm setup:browser-libs` (`scripts/setupBrowserLibs.mts`), which
+
+- asks `ldd` which libraries each browser can't find;
+- downloads the Ubuntu packages that hold them from archive.ubuntu.com (the release Playwright built the browsers for:
+  the system's own on Ubuntu and distributions built on it, 24.04 elsewhere), checks them against the archive's
+  checksums, and unpacks them into `~/.cache/hex-track-designer/browser-libs/`, shared by all checkouts;
+- links them into WebKit's folder, and writes a file `.env` in the checkout that turns off Playwright's library check
+  for the windowed WebKit (the headless tests don't use it) and, if Firefox or Chromium need libraries too, points
+  `LD_LIBRARY_PATH` at them. The browser tests read `.env`; git ignores it. It may set only these two variables, and
+  the tests stop if it sets anything else.
+
+Where nothing is missing (macOS, Windows, CI, a full desktop) it does nothing. When Playwright downloads a new
+browser, it may print a warning that libraries are missing just before this step fills them in. After an install it only reports
+problems; run `pnpm setup:browser-libs` to see what it does, or to try again after a network error. A library it can't
+place is named in its message: install that one with your package manager. On Debian, which has browser builds of its
+own, install the libraries with `pnpm exec playwright install-deps` (needs administrator rights) instead.
 
 ### WSL
 
 The app is developed under WSL (Windows Subsystem for Linux) too. Two things differ there:
 
-- **The browsers need libraries WSL's Ubuntu doesn't install.** With administrator rights,
-  `pnpm exec playwright install-deps` installs them all. Without them, download the packages and unpack them into your
-  home directory. On Ubuntu 22.04 these were missing (package names change between releases: `libasound2t64` from
-  24.04, for example; `pnpm exec playwright install-deps --dry-run` and the error messages name what's needed):
-
-  | Browser | Packages |
-  |---|---|
-  | Firefox | `libasound2` |
-  | Chromium | `libnss3 libnspr4` |
-  | WebKit | `libatomic1 libavif13 libenchant-2-2 libevent-2.1-7 libflite1 libgstreamer-plugins-base1.0-0 libgstreamer-gl1.0-0 libgstreamer-plugins-bad1.0-0 libharfbuzz-icu0 libhyphen0 libmanette-0.2-0 libopus0 libwebpdemux2 libwebpmux3 libxslt1.1 libgles2`, and what those need: `libaom3 libaspell15 libdav1d5 libevdev2 libgav1-0 libgudev-1.0-0 libhunspell-1.7-0 liborc-0.4-0 libva-drm2 libva2 libyuv0 libabsl20210324` |
-
-  ```sh
-  mkdir -p /tmp/debs && cd /tmp/debs && apt download libasound2 libnss3 libnspr4   # and WebKit's list
-  for f in *.deb; do dpkg -x "$f" ~/.local/lib/browser-libs; done
-  export LD_LIBRARY_PATH=~/.local/lib/browser-libs/usr/lib/x86_64-linux-gnu:~/.local/lib/browser-libs/lib/x86_64-linux-gnu   # e.g. in ~/.bashrc
-  ```
-
-  Firefox and Chromium then start. WebKit needs two more steps: its start script replaces `LD_LIBRARY_PATH` with its own
-  folders, so link the libraries into its folder, and Playwright's check before starting it looks for the libraries of
-  the windowed WebKit too, which the headless tests don't use, so turn that check off:
-
-  ```sh
-  for f in ~/.local/lib/browser-libs/{usr/,}lib/x86_64-linux-gnu/*.so*; do
-    ln -sf "$f" ~/.cache/ms-playwright/webkit-*/minibrowser-wpe/sys/lib/
-  done   # again after a Playwright update brings a new WebKit
-  export PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS=1   # e.g. in ~/.bashrc
-  ```
-
-  Instead of exporting the two variables, you can put them in a file `.env` in the checkout (each worktree needs its
-  own), which the browser tests read; git ignores it. It may set only these two, and the tests stop if it sets anything
-  else. Write the paths out in full, as `~` isn't expanded there:
-
-  ```sh
-  LD_LIBRARY_PATH=/home/you/.local/lib/browser-libs/usr/lib/x86_64-linux-gnu:/home/you/.local/lib/browser-libs/lib/x86_64-linux-gnu
-  PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS=1
-  ```
+- **The browsers need libraries WSL's Ubuntu doesn't install;** `pnpm install` fetches them (see above).
 - **A checkout on a Windows drive** (`/mnt/c`, `/mnt/d`…) doesn't pass file changes to Linux file watchers, so the dev
   server switches to polling there by itself (`vite.config.ts`). That works, but slower; a checkout in the Linux file
   system (under `~`) is faster.
@@ -136,6 +116,7 @@ pnpm test:all       # every test, including the research search (about 15 s)
 pnpm test:research  # only the research search
 pnpm test:e2e       # browser smoke tests with Playwright in Firefox, Chromium and WebKit (about 45 s)
 pnpm test:e2e:built # the same, against the built site under its subpath, with its Content Security Policy (about 60 s)
+pnpm setup:browser-libs  # fetch the system libraries the browsers lack (Linux; pnpm install runs it)
 pnpm research       # regenerate docs/research (the Hex TRAK tile search)
 pnpm research:rokuhan  # regenerate docs/research/rokuhan (the Rokuhan tile search)
 pnpm research:eishindo # regenerate docs/research/eishindo (the Eishindo T gauge tile search)
