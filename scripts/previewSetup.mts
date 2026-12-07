@@ -23,13 +23,17 @@ const SESSION = '168h';
 
 /**
  * The email addresses in PREVIEW_EMAILS, separated by commas, spaces or new lines: trimmed, lower-cased, each once.
- * Throws if there are none or one isn't an address, so the preview is never opened to an empty or broken list.
+ * Throws if there are none or one isn't an address, so the preview is never opened to an empty or broken list; the
+ * error gives the positions of bad entries, never the entries themselves.
  */
 export function parseEmails(text: string): string[] {
   const emails = [...new Set(text.split(/[\s,;]+/).map((e) => e.trim().toLowerCase()).filter((e) => e !== ''))];
   if (emails.length === 0) throw new Error('PREVIEW_EMAILS lists no email addresses.');
-  const bad = emails.filter((e) => !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e));
-  if (bad.length > 0) throw new Error(`PREVIEW_EMAILS has entries that are not email addresses: ${bad.join(', ')}`);
+  // Names bad entries by position only: the list is a secret, and the log masks it only when written out whole.
+  const bad = emails.flatMap((e, i) => (/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e) ? [] : [i + 1]));
+  if (bad.length > 0) {
+    throw new Error(`PREVIEW_EMAILS has entries that are not email addresses, at positions ${bad.join(', ')} (counting from 1, repeats left out).`);
+  }
   return emails;
 }
 
