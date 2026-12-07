@@ -8,7 +8,7 @@ preview on Cloudflare Pages shows the same build, under `/hex-trak-designer/`.
 
 - `/`: the documentation pages (VitePress, sources in `site/`). The front page says what the designer does, with a
   screenshot, an example layout to download and links to the designer and the guide. The other pages: What Hex Track
-  is (with the credit), Hex TRAK, Z Hex Track 220, Z Hex Track 275, Building the tiles, Using the designer, Test fit (the kits to
+  is (with the credit), Hex TRAK, Z Hex Track 220, Z Hex Track 275, T Hex Track 180, Building the tiles, Using the designer, Test fit (the kits to
   download), Want to help? and Reporting a problem.
 - `/app/`: the designer.
 - `third-party-notices.txt` at the root (Vue and VitePress) and in `/app/` (the app's bundle).

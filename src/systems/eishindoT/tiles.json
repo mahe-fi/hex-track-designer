@@ -1,0 +1,1841 @@
+[
+  {
+    "id": "straight-offset",
+    "name": "Straight, offset",
+    "primitives": [
+      { "prim": { "kind": "straight", "offset": -1 }, "rotation": 0 }
+    ]
+  },
+  {
+    "id": "straight",
+    "name": "Straight",
+    "primitives": [
+      { "prim": { "kind": "straight", "offset": 0 }, "rotation": 0 }
+    ]
+  },
+  {
+    "id": "t003",
+    "name": "2 × straight (a)",
+    "primitives": [
+      { "prim": { "kind": "straight", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "straight", "offset": 0 }, "rotation": 0 }
+    ]
+  },
+  {
+    "id": "t004",
+    "name": "2 × straight (b)",
+    "primitives": [
+      { "prim": { "kind": "straight", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "straight", "offset": -1 }, "rotation": 3 }
+    ]
+  },
+  {
+    "id": "t005",
+    "name": "3 × straight",
+    "primitives": [
+      { "prim": { "kind": "straight", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "straight", "offset": -1 }, "rotation": 3 },
+      { "prim": { "kind": "straight", "offset": 0 }, "rotation": 0 }
+    ]
+  },
+  {
+    "id": "t006",
+    "name": "Curve R157.5",
+    "primitives": [
+      { "prim": { "kind": "curve60", "dir": "R", "offset": 0 }, "rotation": 0 }
+    ]
+  },
+  {
+    "id": "t007",
+    "name": "Curve R145",
+    "primitives": [
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 0 }
+    ]
+  },
+  {
+    "id": "t008",
+    "name": "Outer curve R132.5/R145",
+    "primitives": [
+      { "prim": { "kind": "curve60", "dir": "L", "offset": -1 }, "rotation": 0 }
+    ]
+  },
+  {
+    "id": "t009",
+    "name": "Curve R157.5 + straight",
+    "primitives": [
+      { "prim": { "kind": "straight", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "curve60", "dir": "L", "offset": 0 }, "rotation": 0 }
+    ]
+  },
+  {
+    "id": "t010",
+    "name": "Curve R157.5 + straight, mirrored",
+    "mirrorOf": "t009"
+  },
+  {
+    "id": "t011",
+    "name": "2 × curve R157.5",
+    "primitives": [
+      { "prim": { "kind": "curve60", "dir": "R", "offset": 0 }, "rotation": 0 },
+      { "prim": { "kind": "curve60", "dir": "R", "offset": 0 }, "rotation": 3 }
+    ]
+  },
+  {
+    "id": "t012",
+    "name": "Curve R145 + straight (a)",
+    "primitives": [
+      { "prim": { "kind": "straight", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 2 }
+    ]
+  },
+  {
+    "id": "t013",
+    "name": "Curve R145 + straight, mirrored (a)",
+    "mirrorOf": "t012"
+  },
+  {
+    "id": "t014",
+    "name": "Curve R145 + curve R157.5 (a)",
+    "primitives": [
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "curve60", "dir": "L", "offset": 0 }, "rotation": 0 }
+    ]
+  },
+  {
+    "id": "t015",
+    "name": "Curve R145 + curve R157.5, mirrored",
+    "mirrorOf": "t014"
+  },
+  {
+    "id": "t016",
+    "name": "Curve R145 + straight (b)",
+    "primitives": [
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "straight", "offset": 0 }, "rotation": 0 }
+    ]
+  },
+  {
+    "id": "t017",
+    "name": "Curve R145 + straight, mirrored (b)",
+    "mirrorOf": "t016"
+  },
+  {
+    "id": "t018",
+    "name": "Curve R145 + curve R157.5 (b)",
+    "primitives": [
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "curve60", "dir": "R", "offset": 0 }, "rotation": 0 }
+    ]
+  },
+  {
+    "id": "t019",
+    "name": "2 × curve R145 (a)",
+    "primitives": [
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 2 }
+    ]
+  },
+  {
+    "id": "t020",
+    "name": "Curve R145 + curve R157.5 (c)",
+    "primitives": [
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "curve60", "dir": "R", "offset": 0 }, "rotation": 3 }
+    ]
+  },
+  {
+    "id": "t021",
+    "name": "2 × curve R145 (b)",
+    "primitives": [
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 3 }
+    ]
+  },
+  {
+    "id": "t022",
+    "name": "Curve R145 + outer curve R132.5/R145 (a)",
+    "primitives": [
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "curve60", "dir": "L", "offset": -1 }, "rotation": 4 }
+    ]
+  },
+  {
+    "id": "t023",
+    "name": "Curve R157.5 + outer curve R132.5/R145",
+    "primitives": [
+      { "prim": { "kind": "curve60", "dir": "L", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "curve60", "dir": "R", "offset": 0 }, "rotation": 5 }
+    ]
+  },
+  {
+    "id": "t024",
+    "name": "Curve R145 + outer curve R132.5/R145 (b)",
+    "primitives": [
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "curve60", "dir": "L", "offset": -1 }, "rotation": 1 }
+    ]
+  },
+  {
+    "id": "t025",
+    "name": "2 × outer curve R132.5/R145",
+    "primitives": [
+      { "prim": { "kind": "curve60", "dir": "L", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "curve60", "dir": "L", "offset": -1 }, "rotation": 3 }
+    ]
+  },
+  {
+    "id": "t026",
+    "name": "Curve R145 + curve R157.5 + straight",
+    "primitives": [
+      { "prim": { "kind": "straight", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "curve60", "dir": "L", "offset": 1 }, "rotation": 0 },
+      { "prim": { "kind": "curve60", "dir": "L", "offset": 0 }, "rotation": 0 }
+    ]
+  },
+  {
+    "id": "t027",
+    "name": "Curve R145 + curve R157.5 + straight, mirrored",
+    "mirrorOf": "t026"
+  },
+  {
+    "id": "t028",
+    "name": "Curve R145 + 2 × straight",
+    "primitives": [
+      { "prim": { "kind": "straight", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "curve60", "dir": "L", "offset": 1 }, "rotation": 0 },
+      { "prim": { "kind": "straight", "offset": 0 }, "rotation": 0 }
+    ]
+  },
+  {
+    "id": "t029",
+    "name": "Curve R145 + 2 × straight, mirrored",
+    "mirrorOf": "t028"
+  },
+  {
+    "id": "t030",
+    "name": "2 × curve R145 + curve R157.5 (a)",
+    "primitives": [
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "curve60", "dir": "L", "offset": 1 }, "rotation": 0 },
+      { "prim": { "kind": "curve60", "dir": "L", "offset": 0 }, "rotation": 0 }
+    ]
+  },
+  {
+    "id": "t031",
+    "name": "2 × curve R145 + curve R157.5, mirrored",
+    "mirrorOf": "t030"
+  },
+  {
+    "id": "t032",
+    "name": "2 × curve R145 + straight (a)",
+    "primitives": [
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "curve60", "dir": "L", "offset": 1 }, "rotation": 0 },
+      { "prim": { "kind": "straight", "offset": 0 }, "rotation": 0 }
+    ]
+  },
+  {
+    "id": "t033",
+    "name": "2 × curve R145 + straight (b)",
+    "primitives": [
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 3 },
+      { "prim": { "kind": "straight", "offset": 0 }, "rotation": 0 }
+    ]
+  },
+  {
+    "id": "t034",
+    "name": "2 × curve R145 + straight, mirrored",
+    "mirrorOf": "t033"
+  },
+  {
+    "id": "t035",
+    "name": "Curve R145 + 2 × curve R157.5",
+    "primitives": [
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "curve60", "dir": "R", "offset": 0 }, "rotation": 0 },
+      { "prim": { "kind": "curve60", "dir": "R", "offset": 0 }, "rotation": 3 }
+    ]
+  },
+  {
+    "id": "t036",
+    "name": "2 × curve R145 + curve R157.5 (b)",
+    "primitives": [
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 3 },
+      { "prim": { "kind": "curve60", "dir": "R", "offset": 0 }, "rotation": 0 }
+    ]
+  },
+  {
+    "id": "t037",
+    "name": "3 × curve R145",
+    "primitives": [
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 2 },
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 4 }
+    ]
+  },
+  {
+    "id": "t038",
+    "name": "2 × curve R145 + curve R157.5/R145",
+    "primitives": [
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 2 },
+      { "prim": { "kind": "curve60Split", "dir": "L" }, "rotation": 2 }
+    ]
+  },
+  {
+    "id": "t039",
+    "name": "Curve R145 + curve R157.5 + outer curve R132.5/R145 (a)",
+    "primitives": [
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "curve60", "dir": "L", "offset": -1 }, "rotation": 4 },
+      { "prim": { "kind": "curve60", "dir": "R", "offset": 0 }, "rotation": 3 }
+    ]
+  },
+  {
+    "id": "t040",
+    "name": "2 × curve R145 + outer curve R132.5/R145",
+    "primitives": [
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 3 },
+      { "prim": { "kind": "curve60", "dir": "L", "offset": -1 }, "rotation": 1 }
+    ]
+  },
+  {
+    "id": "t041",
+    "name": "Curve R145 + curve R157.5 + outer curve R132.5/R145 (b)",
+    "primitives": [
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "curve60", "dir": "L", "offset": -1 }, "rotation": 1 },
+      { "prim": { "kind": "curve60", "dir": "R", "offset": 0 }, "rotation": 0 }
+    ]
+  },
+  {
+    "id": "t042",
+    "name": "Curve R145 + 2 × outer curve R132.5/R145",
+    "primitives": [
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "curve60", "dir": "L", "offset": -1 }, "rotation": 1 },
+      { "prim": { "kind": "curve60", "dir": "L", "offset": -1 }, "rotation": 4 }
+    ]
+  },
+  {
+    "id": "t043",
+    "name": "2 × curve R145 + 2 × curve R157.5",
+    "primitives": [
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 3 },
+      { "prim": { "kind": "curve60", "dir": "R", "offset": 0 }, "rotation": 0 },
+      { "prim": { "kind": "curve60", "dir": "R", "offset": 0 }, "rotation": 3 }
+    ]
+  },
+  {
+    "id": "t044",
+    "name": "2 × curve R145 + curve R157.5 + outer curve R132.5/R145",
+    "primitives": [
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 3 },
+      { "prim": { "kind": "curve60", "dir": "L", "offset": -1 }, "rotation": 1 },
+      { "prim": { "kind": "curve60", "dir": "R", "offset": 0 }, "rotation": 0 }
+    ]
+  },
+  {
+    "id": "t045",
+    "name": "2 × curve R145 + 2 × outer curve R132.5/R145",
+    "primitives": [
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 3 },
+      { "prim": { "kind": "curve60", "dir": "L", "offset": -1 }, "rotation": 1 },
+      { "prim": { "kind": "curve60", "dir": "L", "offset": -1 }, "rotation": 4 }
+    ]
+  },
+  {
+    "id": "t046",
+    "name": "Double S-curve",
+    "primitives": [
+      { "prim": { "kind": "sTrack2", "dir": "L" }, "rotation": 0 }
+    ]
+  },
+  {
+    "id": "t047",
+    "name": "Double S-curve, mirrored",
+    "mirrorOf": "t046"
+  },
+  {
+    "id": "t048",
+    "name": "S-curve",
+    "primitives": [
+      { "prim": { "kind": "sTrack", "dir": "L", "offset": -1 }, "rotation": 0 }
+    ]
+  },
+  {
+    "id": "t049",
+    "name": "S-curve, mirrored",
+    "mirrorOf": "t048"
+  },
+  {
+    "id": "t050",
+    "name": "Lane-change curve",
+    "primitives": [
+      { "prim": { "kind": "laneCurveIn", "dir": "L" }, "rotation": 0 }
+    ]
+  },
+  {
+    "id": "t051",
+    "name": "Lane-change curve, mirrored",
+    "mirrorOf": "t050"
+  },
+  {
+    "id": "t052",
+    "name": "Double S-curve + curve R145",
+    "primitives": [
+      { "prim": { "kind": "sTrack2", "dir": "L" }, "rotation": 0 },
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 2 }
+    ]
+  },
+  {
+    "id": "t053",
+    "name": "Double S-curve + curve R145, mirrored",
+    "mirrorOf": "t052"
+  },
+  {
+    "id": "t054",
+    "name": "S-curve + straight",
+    "primitives": [
+      { "prim": { "kind": "sTrack", "dir": "L", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "straight", "offset": -1 }, "rotation": 3 }
+    ]
+  },
+  {
+    "id": "t055",
+    "name": "S-curve + straight, mirrored",
+    "mirrorOf": "t054"
+  },
+  {
+    "id": "t056",
+    "name": "S-curve + curve R157.5",
+    "primitives": [
+      { "prim": { "kind": "sTrack", "dir": "L", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "curve60", "dir": "L", "offset": 0 }, "rotation": 0 }
+    ]
+  },
+  {
+    "id": "t057",
+    "name": "S-curve + curve R157.5, mirrored",
+    "mirrorOf": "t056"
+  },
+  {
+    "id": "t058",
+    "name": "Double S-curve + curve R157.5/R145",
+    "primitives": [
+      { "prim": { "kind": "sTrack2", "dir": "L" }, "rotation": 0 },
+      { "prim": { "kind": "curve60Split", "dir": "R" }, "rotation": 2 }
+    ]
+  },
+  {
+    "id": "t059",
+    "name": "Double S-curve + curve R157.5/R145, mirrored",
+    "mirrorOf": "t058"
+  },
+  {
+    "id": "t060",
+    "name": "S-curve + curve R145 (a)",
+    "primitives": [
+      { "prim": { "kind": "sTrack", "dir": "L", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 2 }
+    ]
+  },
+  {
+    "id": "t061",
+    "name": "S-curve + curve R145, mirrored (a)",
+    "mirrorOf": "t060"
+  },
+  {
+    "id": "t062",
+    "name": "S-curve + curve R145 (b)",
+    "primitives": [
+      { "prim": { "kind": "sTrack", "dir": "L", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 3 }
+    ]
+  },
+  {
+    "id": "t063",
+    "name": "S-curve + curve R145, mirrored (b)",
+    "mirrorOf": "t062"
+  },
+  {
+    "id": "t064",
+    "name": "S-curve + curve R145 (c)",
+    "primitives": [
+      { "prim": { "kind": "sTrack", "dir": "L", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "curve60", "dir": "L", "offset": 1 }, "rotation": 3 }
+    ]
+  },
+  {
+    "id": "t065",
+    "name": "S-curve + curve R145, mirrored (c)",
+    "mirrorOf": "t064"
+  },
+  {
+    "id": "t066",
+    "name": "2 × S-curve",
+    "primitives": [
+      { "prim": { "kind": "sTrack", "dir": "L", "offset": 0 }, "rotation": 3 },
+      { "prim": { "kind": "sTrack", "dir": "L", "offset": 0 }, "rotation": 0 }
+    ]
+  },
+  {
+    "id": "t067",
+    "name": "2 × S-curve, mirrored",
+    "mirrorOf": "t066"
+  },
+  {
+    "id": "t068",
+    "name": "Lane-change curve + curve R145 (a)",
+    "primitives": [
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "laneCurveOut", "dir": "R" }, "rotation": 0 }
+    ]
+  },
+  {
+    "id": "t069",
+    "name": "Lane-change curve + curve R145, mirrored (a)",
+    "mirrorOf": "t068"
+  },
+  {
+    "id": "t070",
+    "name": "Lane-change curve + curve R145 (b)",
+    "primitives": [
+      { "prim": { "kind": "curve60", "dir": "L", "offset": 1 }, "rotation": 4 },
+      { "prim": { "kind": "laneCurveIn", "dir": "L" }, "rotation": 2 }
+    ]
+  },
+  {
+    "id": "t071",
+    "name": "Lane-change curve + curve R145, mirrored (b)",
+    "mirrorOf": "t070"
+  },
+  {
+    "id": "t072",
+    "name": "Lane-change curve + straight",
+    "primitives": [
+      { "prim": { "kind": "straight", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "laneCurveIn", "dir": "L" }, "rotation": 1 }
+    ]
+  },
+  {
+    "id": "t073",
+    "name": "Lane-change curve + straight, mirrored",
+    "mirrorOf": "t072"
+  },
+  {
+    "id": "t074",
+    "name": "Double S-curve + lane-change curve",
+    "primitives": [
+      { "prim": { "kind": "laneCurveOutSplit", "dir": "R" }, "rotation": 2 },
+      { "prim": { "kind": "sTrack2", "dir": "R" }, "rotation": 2 }
+    ]
+  },
+  {
+    "id": "t075",
+    "name": "Double S-curve + lane-change curve, mirrored",
+    "mirrorOf": "t074"
+  },
+  {
+    "id": "t076",
+    "name": "Lane-change curve + curve R157.5",
+    "primitives": [
+      { "prim": { "kind": "laneCurveIn", "dir": "L" }, "rotation": 0 },
+      { "prim": { "kind": "curve60", "dir": "R", "offset": 0 }, "rotation": 5 }
+    ]
+  },
+  {
+    "id": "t077",
+    "name": "Lane-change curve + curve R157.5, mirrored",
+    "mirrorOf": "t076"
+  },
+  {
+    "id": "t078",
+    "name": "Lane-change curve + curve R145 (c)",
+    "primitives": [
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "laneCurveIn", "dir": "L" }, "rotation": 1 }
+    ]
+  },
+  {
+    "id": "t079",
+    "name": "Lane-change curve + curve R145, mirrored (c)",
+    "mirrorOf": "t078"
+  },
+  {
+    "id": "t080",
+    "name": "S-curve + lane-change curve",
+    "primitives": [
+      { "prim": { "kind": "laneCurveIn", "dir": "L" }, "rotation": 0 },
+      { "prim": { "kind": "sTrack", "dir": "R", "offset": 0 }, "rotation": 5 }
+    ]
+  },
+  {
+    "id": "t081",
+    "name": "S-curve + lane-change curve, mirrored",
+    "mirrorOf": "t080"
+  },
+  {
+    "id": "t082",
+    "name": "Lane-change curve + outer curve R132.5/R145",
+    "primitives": [
+      { "prim": { "kind": "laneCurveIn", "dir": "L" }, "rotation": 0 },
+      { "prim": { "kind": "curve60", "dir": "L", "offset": -1 }, "rotation": 3 }
+    ]
+  },
+  {
+    "id": "t083",
+    "name": "Lane-change curve + outer curve R132.5/R145, mirrored",
+    "mirrorOf": "t082"
+  },
+  {
+    "id": "t084",
+    "name": "2 × lane-change curve (a)",
+    "primitives": [
+      { "prim": { "kind": "laneCurveIn", "dir": "L" }, "rotation": 0 },
+      { "prim": { "kind": "laneCurveIn", "dir": "L" }, "rotation": 3 }
+    ]
+  },
+  {
+    "id": "t085",
+    "name": "2 × lane-change curve, mirrored",
+    "mirrorOf": "t084"
+  },
+  {
+    "id": "t086",
+    "name": "2 × lane-change curve (b)",
+    "primitives": [
+      { "prim": { "kind": "laneCurveIn", "dir": "L" }, "rotation": 0 },
+      { "prim": { "kind": "laneCurveIn", "dir": "R" }, "rotation": 5 }
+    ]
+  },
+  {
+    "id": "t087",
+    "name": "Double S-curve + 2 × curve R145",
+    "primitives": [
+      { "prim": { "kind": "sTrack2", "dir": "L" }, "rotation": 0 },
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 2 },
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 5 }
+    ]
+  },
+  {
+    "id": "t088",
+    "name": "Double S-curve + 2 × curve R145, mirrored",
+    "mirrorOf": "t087"
+  },
+  {
+    "id": "t089",
+    "name": "Double S-curve + curve R145 + curve R157.5/R145",
+    "primitives": [
+      { "prim": { "kind": "sTrack2", "dir": "L" }, "rotation": 0 },
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 2 },
+      { "prim": { "kind": "curve60Split", "dir": "R" }, "rotation": 5 }
+    ]
+  },
+  {
+    "id": "t090",
+    "name": "Double S-curve + curve R145 + curve R157.5/R145, mirrored",
+    "mirrorOf": "t089"
+  },
+  {
+    "id": "t091",
+    "name": "S-curve + curve R145 + curve R157.5 (a)",
+    "primitives": [
+      { "prim": { "kind": "sTrack", "dir": "L", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "curve60", "dir": "L", "offset": 1 }, "rotation": 0 },
+      { "prim": { "kind": "curve60", "dir": "L", "offset": 0 }, "rotation": 0 }
+    ]
+  },
+  {
+    "id": "t092",
+    "name": "S-curve + curve R145 + curve R157.5, mirrored (a)",
+    "mirrorOf": "t091"
+  },
+  {
+    "id": "t093",
+    "name": "S-curve + curve R145 + curve R157.5 (b)",
+    "primitives": [
+      { "prim": { "kind": "sTrack", "dir": "L", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "curve60", "dir": "L", "offset": 1 }, "rotation": 3 },
+      { "prim": { "kind": "curve60", "dir": "L", "offset": 0 }, "rotation": 0 }
+    ]
+  },
+  {
+    "id": "t094",
+    "name": "S-curve + curve R145 + curve R157.5, mirrored (b)",
+    "mirrorOf": "t093"
+  },
+  {
+    "id": "t095",
+    "name": "S-curve + 2 × curve R145 (a)",
+    "primitives": [
+      { "prim": { "kind": "sTrack", "dir": "L", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 2 },
+      { "prim": { "kind": "curve60", "dir": "L", "offset": 1 }, "rotation": 3 }
+    ]
+  },
+  {
+    "id": "t096",
+    "name": "S-curve + 2 × curve R145, mirrored (a)",
+    "mirrorOf": "t095"
+  },
+  {
+    "id": "t097",
+    "name": "S-curve + curve R145 + straight",
+    "primitives": [
+      { "prim": { "kind": "sTrack", "dir": "L", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "straight", "offset": -1 }, "rotation": 3 },
+      { "prim": { "kind": "curve60", "dir": "L", "offset": 1 }, "rotation": 3 }
+    ]
+  },
+  {
+    "id": "t098",
+    "name": "S-curve + curve R145 + straight, mirrored",
+    "mirrorOf": "t097"
+  },
+  {
+    "id": "t099",
+    "name": "S-curve + 2 × curve R145 (b)",
+    "primitives": [
+      { "prim": { "kind": "sTrack", "dir": "L", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 3 },
+      { "prim": { "kind": "curve60", "dir": "L", "offset": 1 }, "rotation": 3 }
+    ]
+  },
+  {
+    "id": "t100",
+    "name": "S-curve + 2 × curve R145, mirrored (b)",
+    "mirrorOf": "t099"
+  },
+  {
+    "id": "t101",
+    "name": "Double S-curve + 2 × curve R157.5/R145",
+    "primitives": [
+      { "prim": { "kind": "sTrack2", "dir": "L" }, "rotation": 0 },
+      { "prim": { "kind": "curve60Split", "dir": "R" }, "rotation": 2 },
+      { "prim": { "kind": "curve60Split", "dir": "R" }, "rotation": 5 }
+    ]
+  },
+  {
+    "id": "t102",
+    "name": "Double S-curve + 2 × curve R157.5/R145, mirrored",
+    "mirrorOf": "t101"
+  },
+  {
+    "id": "t103",
+    "name": "2 × S-curve + curve R145",
+    "primitives": [
+      { "prim": { "kind": "sTrack", "dir": "L", "offset": 0 }, "rotation": 3 },
+      { "prim": { "kind": "sTrack", "dir": "L", "offset": 0 }, "rotation": 0 },
+      { "prim": { "kind": "curve60", "dir": "L", "offset": 1 }, "rotation": 0 }
+    ]
+  },
+  {
+    "id": "t104",
+    "name": "2 × S-curve + curve R145, mirrored",
+    "mirrorOf": "t103"
+  },
+  {
+    "id": "t105",
+    "name": "Lane-change curve + 2 × curve R145 (a)",
+    "primitives": [
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "curve60", "dir": "L", "offset": 1 }, "rotation": 0 },
+      { "prim": { "kind": "laneCurveOut", "dir": "R" }, "rotation": 0 }
+    ]
+  },
+  {
+    "id": "t106",
+    "name": "Lane-change curve + 2 × curve R145, mirrored (a)",
+    "mirrorOf": "t105"
+  },
+  {
+    "id": "t107",
+    "name": "Lane-change curve + curve R145 + straight",
+    "primitives": [
+      { "prim": { "kind": "straight", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 3 },
+      { "prim": { "kind": "laneCurveOut", "dir": "R" }, "rotation": 3 }
+    ]
+  },
+  {
+    "id": "t108",
+    "name": "Lane-change curve + curve R145 + straight, mirrored",
+    "mirrorOf": "t107"
+  },
+  {
+    "id": "t109",
+    "name": "Lane-change curve + curve R145 + curve R157.5 (a)",
+    "primitives": [
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "laneCurveOut", "dir": "R" }, "rotation": 0 },
+      { "prim": { "kind": "curve60", "dir": "R", "offset": 0 }, "rotation": 3 }
+    ]
+  },
+  {
+    "id": "t110",
+    "name": "Lane-change curve + curve R145 + curve R157.5, mirrored (a)",
+    "mirrorOf": "t109"
+  },
+  {
+    "id": "t111",
+    "name": "Lane-change curve + 2 × curve R145 (b)",
+    "primitives": [
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 3 },
+      { "prim": { "kind": "laneCurveOut", "dir": "R" }, "rotation": 3 }
+    ]
+  },
+  {
+    "id": "t112",
+    "name": "Lane-change curve + 2 × curve R145, mirrored (b)",
+    "mirrorOf": "t111"
+  },
+  {
+    "id": "t113",
+    "name": "Double S-curve + lane-change curve + curve R145",
+    "primitives": [
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "laneCurveOutSplit", "dir": "R" }, "rotation": 3 },
+      { "prim": { "kind": "sTrack2", "dir": "R" }, "rotation": 0 }
+    ]
+  },
+  {
+    "id": "t114",
+    "name": "Double S-curve + lane-change curve + curve R145, mirrored",
+    "mirrorOf": "t113"
+  },
+  {
+    "id": "t115",
+    "name": "Lane-change curve + curve R145 + curve R157.5 (b)",
+    "primitives": [
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "laneCurveIn", "dir": "L" }, "rotation": 1 },
+      { "prim": { "kind": "curve60", "dir": "R", "offset": 0 }, "rotation": 0 }
+    ]
+  },
+  {
+    "id": "t116",
+    "name": "Lane-change curve + curve R145 + curve R157.5, mirrored (b)",
+    "mirrorOf": "t115"
+  },
+  {
+    "id": "t117",
+    "name": "S-curve + lane-change curve + curve R145 (a)",
+    "primitives": [
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "laneCurveOut", "dir": "R" }, "rotation": 0 },
+      { "prim": { "kind": "sTrack", "dir": "R", "offset": 0 }, "rotation": 3 }
+    ]
+  },
+  {
+    "id": "t118",
+    "name": "S-curve + lane-change curve + curve R145, mirrored (a)",
+    "mirrorOf": "t117"
+  },
+  {
+    "id": "t119",
+    "name": "Lane-change curve + curve R145 + outer curve R132.5/R145 (a)",
+    "primitives": [
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "laneCurveOut", "dir": "R" }, "rotation": 0 },
+      { "prim": { "kind": "curve60", "dir": "L", "offset": -1 }, "rotation": 1 }
+    ]
+  },
+  {
+    "id": "t120",
+    "name": "Lane-change curve + curve R145 + outer curve R132.5/R145, mirrored (a)",
+    "mirrorOf": "t119"
+  },
+  {
+    "id": "t121",
+    "name": "S-curve + lane-change curve + curve R145 (b)",
+    "primitives": [
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "laneCurveIn", "dir": "L" }, "rotation": 1 },
+      { "prim": { "kind": "sTrack", "dir": "R", "offset": 0 }, "rotation": 0 }
+    ]
+  },
+  {
+    "id": "t122",
+    "name": "S-curve + lane-change curve + curve R145, mirrored (b)",
+    "mirrorOf": "t121"
+  },
+  {
+    "id": "t123",
+    "name": "Double S-curve + lane-change curve + curve R157.5/R145",
+    "primitives": [
+      { "prim": { "kind": "laneCurveOutSplit", "dir": "R" }, "rotation": 2 },
+      { "prim": { "kind": "curve60Split", "dir": "L" }, "rotation": 3 },
+      { "prim": { "kind": "sTrack2", "dir": "R" }, "rotation": 2 }
+    ]
+  },
+  {
+    "id": "t124",
+    "name": "Double S-curve + lane-change curve + curve R157.5/R145, mirrored",
+    "mirrorOf": "t123"
+  },
+  {
+    "id": "t125",
+    "name": "Lane-change curve + curve R145 + outer curve R132.5/R145 (b)",
+    "primitives": [
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "laneCurveIn", "dir": "L" }, "rotation": 1 },
+      { "prim": { "kind": "curve60", "dir": "L", "offset": -1 }, "rotation": 4 }
+    ]
+  },
+  {
+    "id": "t126",
+    "name": "Lane-change curve + curve R145 + outer curve R132.5/R145, mirrored (b)",
+    "mirrorOf": "t125"
+  },
+  {
+    "id": "t127",
+    "name": "S-bend R120 + curve R145 + curve R157.5",
+    "primitives": [
+      { "prim": { "kind": "sTrack2Bend", "dir": "L" }, "rotation": 0 },
+      { "prim": { "kind": "curve60", "dir": "L", "offset": 1 }, "rotation": 0 },
+      { "prim": { "kind": "curve60", "dir": "L", "offset": 0 }, "rotation": 0 }
+    ]
+  },
+  {
+    "id": "t128",
+    "name": "S-bend R120 + curve R145 + curve R157.5, mirrored",
+    "mirrorOf": "t127"
+  },
+  {
+    "id": "t129",
+    "name": "2 × lane-change curve + curve R145 (a)",
+    "primitives": [
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "laneCurveIn", "dir": "L" }, "rotation": 1 },
+      { "prim": { "kind": "laneCurveOut", "dir": "R" }, "rotation": 0 }
+    ]
+  },
+  {
+    "id": "t130",
+    "name": "2 × lane-change curve + curve R145, mirrored (a)",
+    "mirrorOf": "t129"
+  },
+  {
+    "id": "t131",
+    "name": "2 × lane-change curve + curve R145 (b)",
+    "primitives": [
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "laneCurveOut", "dir": "R" }, "rotation": 0 },
+      { "prim": { "kind": "laneCurveOut", "dir": "L" }, "rotation": 1 }
+    ]
+  },
+  {
+    "id": "t132",
+    "name": "2 × lane-change curve + curve R145, mirrored (b)",
+    "mirrorOf": "t131"
+  },
+  {
+    "id": "t133",
+    "name": "Double S-curve + 2 × lane-change curve",
+    "primitives": [
+      { "prim": { "kind": "laneCurveOutSplit", "dir": "R" }, "rotation": 2 },
+      { "prim": { "kind": "laneCurveOutSplit", "dir": "R" }, "rotation": 5 },
+      { "prim": { "kind": "sTrack2", "dir": "R" }, "rotation": 2 }
+    ]
+  },
+  {
+    "id": "t134",
+    "name": "Double S-curve + 2 × lane-change curve, mirrored",
+    "mirrorOf": "t133"
+  },
+  {
+    "id": "t135",
+    "name": "S-curve + 2 × curve R145 + curve R157.5",
+    "primitives": [
+      { "prim": { "kind": "sTrack", "dir": "L", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "curve60", "dir": "L", "offset": 1 }, "rotation": 0 },
+      { "prim": { "kind": "curve60", "dir": "L", "offset": 1 }, "rotation": 3 },
+      { "prim": { "kind": "curve60", "dir": "L", "offset": 0 }, "rotation": 0 }
+    ]
+  },
+  {
+    "id": "t136",
+    "name": "S-curve + 2 × curve R145 + curve R157.5, mirrored",
+    "mirrorOf": "t135"
+  },
+  {
+    "id": "t137",
+    "name": "2 × S-curve + 2 × curve R145",
+    "primitives": [
+      { "prim": { "kind": "sTrack", "dir": "L", "offset": 0 }, "rotation": 3 },
+      { "prim": { "kind": "sTrack", "dir": "L", "offset": 0 }, "rotation": 0 },
+      { "prim": { "kind": "curve60", "dir": "L", "offset": 1 }, "rotation": 0 },
+      { "prim": { "kind": "curve60", "dir": "L", "offset": 1 }, "rotation": 3 }
+    ]
+  },
+  {
+    "id": "t138",
+    "name": "2 × S-curve + 2 × curve R145, mirrored",
+    "mirrorOf": "t137"
+  },
+  {
+    "id": "t139",
+    "name": "Lane-change curve + 2 × curve R145 + curve R157.5",
+    "primitives": [
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 3 },
+      { "prim": { "kind": "laneCurveOut", "dir": "R" }, "rotation": 3 },
+      { "prim": { "kind": "curve60", "dir": "R", "offset": 0 }, "rotation": 0 }
+    ]
+  },
+  {
+    "id": "t140",
+    "name": "Lane-change curve + 2 × curve R145 + curve R157.5, mirrored",
+    "mirrorOf": "t139"
+  },
+  {
+    "id": "t141",
+    "name": "S-curve + lane-change curve + 2 × curve R145",
+    "primitives": [
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 3 },
+      { "prim": { "kind": "laneCurveOut", "dir": "R" }, "rotation": 3 },
+      { "prim": { "kind": "sTrack", "dir": "R", "offset": 0 }, "rotation": 0 }
+    ]
+  },
+  {
+    "id": "t142",
+    "name": "S-curve + lane-change curve + 2 × curve R145, mirrored",
+    "mirrorOf": "t141"
+  },
+  {
+    "id": "t143",
+    "name": "Lane-change curve + 2 × curve R145 + outer curve R132.5/R145",
+    "primitives": [
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 3 },
+      { "prim": { "kind": "laneCurveOut", "dir": "R" }, "rotation": 3 },
+      { "prim": { "kind": "curve60", "dir": "L", "offset": -1 }, "rotation": 4 }
+    ]
+  },
+  {
+    "id": "t144",
+    "name": "Lane-change curve + 2 × curve R145 + outer curve R132.5/R145, mirrored",
+    "mirrorOf": "t143"
+  },
+  {
+    "id": "t145",
+    "name": "S-bend R120 + 2 × curve R145 + curve R157.5",
+    "primitives": [
+      { "prim": { "kind": "sTrack2Bend", "dir": "L" }, "rotation": 0 },
+      { "prim": { "kind": "curve60", "dir": "L", "offset": 1 }, "rotation": 0 },
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 5 },
+      { "prim": { "kind": "curve60", "dir": "L", "offset": 0 }, "rotation": 0 }
+    ]
+  },
+  {
+    "id": "t146",
+    "name": "S-bend R120 + 2 × curve R145 + curve R157.5, mirrored",
+    "mirrorOf": "t145"
+  },
+  {
+    "id": "t147",
+    "name": "2 × lane-change curve + 2 × curve R145 (a)",
+    "primitives": [
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 3 },
+      { "prim": { "kind": "laneCurveOut", "dir": "R" }, "rotation": 3 },
+      { "prim": { "kind": "laneCurveOut", "dir": "R" }, "rotation": 0 }
+    ]
+  },
+  {
+    "id": "t148",
+    "name": "2 × lane-change curve + 2 × curve R145, mirrored",
+    "mirrorOf": "t147"
+  },
+  {
+    "id": "t149",
+    "name": "2 × lane-change curve + 2 × curve R145 (b)",
+    "primitives": [
+      { "prim": { "kind": "curve60", "dir": "L", "offset": 1 }, "rotation": 4 },
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 3 },
+      { "prim": { "kind": "laneCurveOut", "dir": "R" }, "rotation": 3 },
+      { "prim": { "kind": "laneCurveOut", "dir": "L" }, "rotation": 4 }
+    ]
+  },
+  {
+    "id": "t150",
+    "name": "S-bend R120 + curve R145 + curve R157.5 + curve R157.5/R145",
+    "primitives": [
+      { "prim": { "kind": "sTrack2Bend", "dir": "L" }, "rotation": 0 },
+      { "prim": { "kind": "curve60", "dir": "L", "offset": 1 }, "rotation": 0 },
+      { "prim": { "kind": "curve60", "dir": "L", "offset": 0 }, "rotation": 0 },
+      { "prim": { "kind": "curve60Split", "dir": "R" }, "rotation": 5 }
+    ]
+  },
+  {
+    "id": "t151",
+    "name": "S-bend R120 + curve R145 + curve R157.5 + curve R157.5/R145, mirrored",
+    "mirrorOf": "t150"
+  },
+  {
+    "id": "t152",
+    "name": "Turnout left (a)",
+    "primitives": [
+      { "prim": { "kind": "turnout", "hand": "L", "offset": -1, "main": "toward", "diverging": "toward" }, "rotation": 0 }
+    ]
+  },
+  {
+    "id": "t153",
+    "name": "Turnout right (a)",
+    "mirrorOf": "t152"
+  },
+  {
+    "id": "t154",
+    "name": "Turnout left (b)",
+    "primitives": [
+      { "prim": { "kind": "turnout", "hand": "L", "offset": 0 }, "rotation": 0 }
+    ]
+  },
+  {
+    "id": "t155",
+    "name": "Turnout right (b)",
+    "mirrorOf": "t154"
+  },
+  {
+    "id": "t156",
+    "name": "Turnout left (c)",
+    "primitives": [
+      { "prim": { "kind": "turnout", "hand": "L", "offset": 1, "main": "away", "diverging": "away" }, "rotation": 0 }
+    ]
+  },
+  {
+    "id": "t157",
+    "name": "Turnout right (c)",
+    "mirrorOf": "t156"
+  },
+  {
+    "id": "t158",
+    "name": "Turnout left (d)",
+    "primitives": [
+      { "prim": { "kind": "turnout", "hand": "L", "offset": -1 }, "rotation": 0 }
+    ]
+  },
+  {
+    "id": "t159",
+    "name": "Turnout right (d)",
+    "mirrorOf": "t158"
+  },
+  {
+    "id": "t160",
+    "name": "Turnout left (e)",
+    "primitives": [
+      { "prim": { "kind": "turnout", "hand": "L", "offset": 0, "main": "away", "diverging": "away" }, "rotation": 0 }
+    ]
+  },
+  {
+    "id": "t161",
+    "name": "Turnout right (e)",
+    "mirrorOf": "t160"
+  },
+  {
+    "id": "t162",
+    "name": "Turnout left (f)",
+    "primitives": [
+      { "prim": { "kind": "turnout", "hand": "L", "offset": -1, "diverging": "toward" }, "rotation": 0 }
+    ]
+  },
+  {
+    "id": "t163",
+    "name": "Turnout right (f)",
+    "mirrorOf": "t162"
+  },
+  {
+    "id": "t164",
+    "name": "Turnout left (g)",
+    "primitives": [
+      { "prim": { "kind": "turnout", "hand": "L", "offset": 0, "main": "away" }, "rotation": 0 }
+    ]
+  },
+  {
+    "id": "t165",
+    "name": "Turnout right (g)",
+    "mirrorOf": "t164"
+  },
+  {
+    "id": "t166",
+    "name": "Turnout left + straight (a)",
+    "primitives": [
+      { "prim": { "kind": "straight", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "turnout", "hand": "L", "offset": -1 }, "rotation": 3 }
+    ]
+  },
+  {
+    "id": "t167",
+    "name": "Turnout right + straight (a)",
+    "mirrorOf": "t166"
+  },
+  {
+    "id": "t168",
+    "name": "Turnout left + straight (b)",
+    "primitives": [
+      { "prim": { "kind": "straight", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "turnout", "hand": "L", "offset": 0 }, "rotation": 0 }
+    ]
+  },
+  {
+    "id": "t169",
+    "name": "Turnout right + straight (b)",
+    "mirrorOf": "t168"
+  },
+  {
+    "id": "t170",
+    "name": "Turnout left + straight (c)",
+    "primitives": [
+      { "prim": { "kind": "straight", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "turnout", "hand": "L", "offset": 1, "main": "away", "diverging": "away" }, "rotation": 0 }
+    ]
+  },
+  {
+    "id": "t171",
+    "name": "Turnout right + straight (c)",
+    "mirrorOf": "t170"
+  },
+  {
+    "id": "t172",
+    "name": "Turnout left + curve R157.5 (a)",
+    "primitives": [
+      { "prim": { "kind": "curve60", "dir": "L", "offset": 0 }, "rotation": 4 },
+      { "prim": { "kind": "turnout", "hand": "L", "offset": -1 }, "rotation": 4 }
+    ]
+  },
+  {
+    "id": "t173",
+    "name": "Turnout right + curve R157.5 (a)",
+    "mirrorOf": "t172"
+  },
+  {
+    "id": "t174",
+    "name": "Turnout left + curve R157.5 (b)",
+    "primitives": [
+      { "prim": { "kind": "curve60", "dir": "R", "offset": 0 }, "rotation": 0 },
+      { "prim": { "kind": "turnout", "hand": "L", "offset": 1, "main": "away", "diverging": "away" }, "rotation": 0 }
+    ]
+  },
+  {
+    "id": "t175",
+    "name": "Turnout right + curve R157.5 (b)",
+    "mirrorOf": "t174"
+  },
+  {
+    "id": "t176",
+    "name": "Turnout left + curve R145 (a)",
+    "primitives": [
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "turnout", "hand": "L", "offset": -1 }, "rotation": 3 }
+    ]
+  },
+  {
+    "id": "t177",
+    "name": "Turnout right + curve R145 (a)",
+    "mirrorOf": "t176"
+  },
+  {
+    "id": "t178",
+    "name": "Turnout left + curve R145 (b)",
+    "primitives": [
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "turnout", "hand": "L", "offset": 0, "main": "away", "diverging": "away" }, "rotation": 3 }
+    ]
+  },
+  {
+    "id": "t179",
+    "name": "Turnout right + curve R145 (b)",
+    "mirrorOf": "t178"
+  },
+  {
+    "id": "t180",
+    "name": "Turnout left + curve R145 (c)",
+    "primitives": [
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "turnout", "hand": "L", "offset": 0 }, "rotation": 0 }
+    ]
+  },
+  {
+    "id": "t181",
+    "name": "Turnout right + curve R145 (c)",
+    "mirrorOf": "t180"
+  },
+  {
+    "id": "t182",
+    "name": "Turnout left + curve R145 (d)",
+    "primitives": [
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "turnout", "hand": "L", "offset": 0, "main": "away", "diverging": "away" }, "rotation": 0 }
+    ]
+  },
+  {
+    "id": "t183",
+    "name": "Turnout right + curve R145 (d)",
+    "mirrorOf": "t182"
+  },
+  {
+    "id": "t184",
+    "name": "Turnout left + curve R145 (e)",
+    "primitives": [
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "turnout", "hand": "L", "offset": 1, "main": "away", "diverging": "away" }, "rotation": 0 }
+    ]
+  },
+  {
+    "id": "t185",
+    "name": "Turnout right + curve R145 (e)",
+    "mirrorOf": "t184"
+  },
+  {
+    "id": "t186",
+    "name": "Turnout left + curve R145 (f)",
+    "primitives": [
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "turnout", "hand": "L", "offset": -1, "main": "toward", "diverging": "toward" }, "rotation": 4 }
+    ]
+  },
+  {
+    "id": "t187",
+    "name": "Turnout right + curve R145 (f)",
+    "mirrorOf": "t186"
+  },
+  {
+    "id": "t188",
+    "name": "Turnout left + curve R145 (g)",
+    "primitives": [
+      { "prim": { "kind": "curve60", "dir": "L", "offset": 1 }, "rotation": 4 },
+      { "prim": { "kind": "turnout", "hand": "L", "offset": 0 }, "rotation": 4 }
+    ]
+  },
+  {
+    "id": "t189",
+    "name": "Turnout right + curve R145 (g)",
+    "mirrorOf": "t188"
+  },
+  {
+    "id": "t190",
+    "name": "Turnout left + curve R145 (h)",
+    "primitives": [
+      { "prim": { "kind": "curve60", "dir": "L", "offset": 1 }, "rotation": 4 },
+      { "prim": { "kind": "turnout", "hand": "L", "offset": -1, "main": "toward", "diverging": "toward" }, "rotation": 1 }
+    ]
+  },
+  {
+    "id": "t191",
+    "name": "Turnout right + curve R145 (h)",
+    "mirrorOf": "t190"
+  },
+  {
+    "id": "t192",
+    "name": "Turnout left + curve R145 (i)",
+    "primitives": [
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "turnout", "hand": "L", "offset": -1 }, "rotation": 4 }
+    ]
+  },
+  {
+    "id": "t193",
+    "name": "Turnout right + curve R145 (i)",
+    "mirrorOf": "t192"
+  },
+  {
+    "id": "t194",
+    "name": "Turnout left + curve R145 (j)",
+    "primitives": [
+      { "prim": { "kind": "curve60", "dir": "L", "offset": 1 }, "rotation": 4 },
+      { "prim": { "kind": "turnout", "hand": "L", "offset": 0, "main": "away", "diverging": "away" }, "rotation": 4 }
+    ]
+  },
+  {
+    "id": "t195",
+    "name": "Turnout right + curve R145 (j)",
+    "mirrorOf": "t194"
+  },
+  {
+    "id": "t196",
+    "name": "Turnout left + curve R145 (k)",
+    "primitives": [
+      { "prim": { "kind": "curve60", "dir": "L", "offset": 1 }, "rotation": 4 },
+      { "prim": { "kind": "turnout", "hand": "L", "offset": 0 }, "rotation": 1 }
+    ]
+  },
+  {
+    "id": "t197",
+    "name": "Turnout right + curve R145 (k)",
+    "mirrorOf": "t196"
+  },
+  {
+    "id": "t198",
+    "name": "Turnout left + curve R145 (l)",
+    "primitives": [
+      { "prim": { "kind": "curve60", "dir": "L", "offset": 1 }, "rotation": 4 },
+      { "prim": { "kind": "turnout", "hand": "L", "offset": 1, "main": "away", "diverging": "away" }, "rotation": 1 }
+    ]
+  },
+  {
+    "id": "t199",
+    "name": "Turnout right + curve R145 (l)",
+    "mirrorOf": "t198"
+  },
+  {
+    "id": "t200",
+    "name": "Turnout left + S-curve (a)",
+    "primitives": [
+      { "prim": { "kind": "sTrack", "dir": "L", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "turnout", "hand": "L", "offset": -1 }, "rotation": 3 }
+    ]
+  },
+  {
+    "id": "t201",
+    "name": "Turnout right + S-curve (a)",
+    "mirrorOf": "t200"
+  },
+  {
+    "id": "t202",
+    "name": "Turnout right + S-curve (b)",
+    "primitives": [
+      { "prim": { "kind": "sTrack", "dir": "L", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "turnout", "hand": "R", "offset": -1, "main": "away", "diverging": "away" }, "rotation": 3 }
+    ]
+  },
+  {
+    "id": "t203",
+    "name": "Turnout left + S-curve (b)",
+    "mirrorOf": "t202"
+  },
+  {
+    "id": "t204",
+    "name": "2 × turnout left (a)",
+    "primitives": [
+      { "prim": { "kind": "turnout", "hand": "L", "offset": 1, "main": "away", "diverging": "away" }, "rotation": 0 },
+      { "prim": { "kind": "turnout", "hand": "L", "offset": 1, "main": "away", "diverging": "away" }, "rotation": 3 }
+    ]
+  },
+  {
+    "id": "t205",
+    "name": "2 × turnout right (a)",
+    "mirrorOf": "t204"
+  },
+  {
+    "id": "t206",
+    "name": "Turnout left + turnout right",
+    "primitives": [
+      { "prim": { "kind": "turnout", "hand": "L", "offset": 1, "main": "away", "diverging": "away" }, "rotation": 0 },
+      { "prim": { "kind": "turnout", "hand": "R", "offset": 1 }, "rotation": 3 }
+    ]
+  },
+  {
+    "id": "t207",
+    "name": "Turnout right + turnout left",
+    "mirrorOf": "t206"
+  },
+  {
+    "id": "t208",
+    "name": "2 × turnout left (b)",
+    "primitives": [
+      { "prim": { "kind": "turnout", "hand": "L", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "turnout", "hand": "L", "offset": -1 }, "rotation": 3 }
+    ]
+  },
+  {
+    "id": "t209",
+    "name": "2 × turnout right (b)",
+    "mirrorOf": "t208"
+  },
+  {
+    "id": "t210",
+    "name": "Turnout left + curve R145 (m)",
+    "primitives": [
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "turnout", "hand": "L", "offset": 0, "main": "away" }, "rotation": 0 }
+    ]
+  },
+  {
+    "id": "t211",
+    "name": "Turnout right + curve R145 (m)",
+    "mirrorOf": "t210"
+  },
+  {
+    "id": "t212",
+    "name": "Turnout left + curve R145 (n)",
+    "primitives": [
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "turnout", "hand": "L", "offset": -1, "diverging": "toward" }, "rotation": 4 }
+    ]
+  },
+  {
+    "id": "t213",
+    "name": "Turnout right + curve R145 (n)",
+    "mirrorOf": "t212"
+  },
+  {
+    "id": "t214",
+    "name": "Turnout left + curve R145 (o)",
+    "primitives": [
+      { "prim": { "kind": "curve60", "dir": "L", "offset": 1 }, "rotation": 4 },
+      { "prim": { "kind": "turnout", "hand": "L", "offset": 0, "main": "away" }, "rotation": 4 }
+    ]
+  },
+  {
+    "id": "t215",
+    "name": "Turnout right + curve R145 (o)",
+    "mirrorOf": "t214"
+  },
+  {
+    "id": "t216",
+    "name": "Turnout left + curve R157.5/R145 (a)",
+    "primitives": [
+      { "prim": { "kind": "curve60Split", "dir": "R" }, "rotation": 0 },
+      { "prim": { "kind": "turnout", "hand": "L", "offset": -1, "main": "toward", "diverging": "toward" }, "rotation": 4 }
+    ]
+  },
+  {
+    "id": "t217",
+    "name": "Turnout right + curve R157.5/R145 (a)",
+    "mirrorOf": "t216"
+  },
+  {
+    "id": "t218",
+    "name": "Turnout left + curve R157.5/R145 (b)",
+    "primitives": [
+      { "prim": { "kind": "curve60Split", "dir": "R" }, "rotation": 0 },
+      { "prim": { "kind": "turnout", "hand": "L", "offset": -1, "diverging": "toward" }, "rotation": 4 }
+    ]
+  },
+  {
+    "id": "t219",
+    "name": "Turnout right + curve R157.5/R145 (b)",
+    "mirrorOf": "t218"
+  },
+  {
+    "id": "t220",
+    "name": "Turnout left + lane-change curve (a)",
+    "primitives": [
+      { "prim": { "kind": "laneCurveIn", "dir": "L" }, "rotation": 0 },
+      { "prim": { "kind": "turnout", "hand": "L", "offset": 1, "main": "away", "diverging": "away" }, "rotation": 2 }
+    ]
+  },
+  {
+    "id": "t221",
+    "name": "Turnout right + lane-change curve (a)",
+    "mirrorOf": "t220"
+  },
+  {
+    "id": "t222",
+    "name": "Turnout right + lane-change curve (b)",
+    "primitives": [
+      { "prim": { "kind": "laneCurveIn", "dir": "L" }, "rotation": 0 },
+      { "prim": { "kind": "turnout", "hand": "R", "offset": 1 }, "rotation": 2 }
+    ]
+  },
+  {
+    "id": "t223",
+    "name": "Turnout left + lane-change curve (b)",
+    "mirrorOf": "t222"
+  },
+  {
+    "id": "t224",
+    "name": "Turnout right + lane-change curve (c)",
+    "primitives": [
+      { "prim": { "kind": "laneCurveOutSplit", "dir": "R" }, "rotation": 2 },
+      { "prim": { "kind": "turnout", "hand": "R", "offset": 1, "main": "toward", "diverging": "toward" }, "rotation": 2 }
+    ]
+  },
+  {
+    "id": "t225",
+    "name": "Turnout left + lane-change curve (c)",
+    "mirrorOf": "t224"
+  },
+  {
+    "id": "t226",
+    "name": "Turnout right + lane-change curve (d)",
+    "primitives": [
+      { "prim": { "kind": "laneCurveOutSplit", "dir": "R" }, "rotation": 2 },
+      { "prim": { "kind": "turnout", "hand": "R", "offset": 1, "diverging": "toward" }, "rotation": 2 }
+    ]
+  },
+  {
+    "id": "t227",
+    "name": "Turnout left + lane-change curve (d)",
+    "mirrorOf": "t226"
+  },
+  {
+    "id": "t228",
+    "name": "Turnout left + curve R145 + straight",
+    "primitives": [
+      { "prim": { "kind": "straight", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "curve60", "dir": "L", "offset": 1 }, "rotation": 0 },
+      { "prim": { "kind": "turnout", "hand": "L", "offset": 0 }, "rotation": 0 }
+    ]
+  },
+  {
+    "id": "t229",
+    "name": "Turnout right + curve R145 + straight",
+    "mirrorOf": "t228"
+  },
+  {
+    "id": "t230",
+    "name": "Turnout left + curve R145 + curve R157.5 (a)",
+    "primitives": [
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "curve60", "dir": "R", "offset": 0 }, "rotation": 0 },
+      { "prim": { "kind": "turnout", "hand": "L", "offset": 1, "main": "away", "diverging": "away" }, "rotation": 0 }
+    ]
+  },
+  {
+    "id": "t231",
+    "name": "Turnout right + curve R145 + curve R157.5 (a)",
+    "mirrorOf": "t230"
+  },
+  {
+    "id": "t232",
+    "name": "Turnout left + curve R145 + curve R157.5 (b)",
+    "primitives": [
+      { "prim": { "kind": "curve60", "dir": "L", "offset": 1 }, "rotation": 4 },
+      { "prim": { "kind": "curve60", "dir": "L", "offset": 0 }, "rotation": 4 },
+      { "prim": { "kind": "turnout", "hand": "L", "offset": -1 }, "rotation": 4 }
+    ]
+  },
+  {
+    "id": "t233",
+    "name": "Turnout right + curve R145 + curve R157.5 (b)",
+    "mirrorOf": "t232"
+  },
+  {
+    "id": "t234",
+    "name": "Turnout left + 2 × curve R145 (a)",
+    "primitives": [
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "curve60", "dir": "L", "offset": 1 }, "rotation": 0 },
+      { "prim": { "kind": "turnout", "hand": "L", "offset": 0 }, "rotation": 0 }
+    ]
+  },
+  {
+    "id": "t235",
+    "name": "Turnout right + 2 × curve R145 (a)",
+    "mirrorOf": "t234"
+  },
+  {
+    "id": "t236",
+    "name": "Turnout left + 2 × curve R145 (b)",
+    "primitives": [
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "curve60", "dir": "L", "offset": 1 }, "rotation": 0 },
+      { "prim": { "kind": "turnout", "hand": "L", "offset": 0, "main": "away", "diverging": "away" }, "rotation": 0 }
+    ]
+  },
+  {
+    "id": "t237",
+    "name": "Turnout right + 2 × curve R145 (b)",
+    "mirrorOf": "t236"
+  },
+  {
+    "id": "t238",
+    "name": "Turnout left + 2 × curve R145 (c)",
+    "primitives": [
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 3 },
+      { "prim": { "kind": "turnout", "hand": "L", "offset": 0, "main": "away", "diverging": "away" }, "rotation": 0 }
+    ]
+  },
+  {
+    "id": "t239",
+    "name": "Turnout right + 2 × curve R145 (c)",
+    "mirrorOf": "t238"
+  },
+  {
+    "id": "t240",
+    "name": "Turnout left + 2 × curve R145 (d)",
+    "primitives": [
+      { "prim": { "kind": "curve60", "dir": "L", "offset": 1 }, "rotation": 4 },
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 3 },
+      { "prim": { "kind": "turnout", "hand": "L", "offset": -1, "main": "toward", "diverging": "toward" }, "rotation": 1 }
+    ]
+  },
+  {
+    "id": "t241",
+    "name": "Turnout right + 2 × curve R145 (d)",
+    "mirrorOf": "t240"
+  },
+  {
+    "id": "t242",
+    "name": "Turnout left + 2 × curve R145 (e)",
+    "primitives": [
+      { "prim": { "kind": "curve60", "dir": "L", "offset": 1 }, "rotation": 4 },
+      { "prim": { "kind": "curve60", "dir": "L", "offset": 1 }, "rotation": 1 },
+      { "prim": { "kind": "turnout", "hand": "L", "offset": 0 }, "rotation": 1 }
+    ]
+  },
+  {
+    "id": "t243",
+    "name": "Turnout right + 2 × curve R145 (e)",
+    "mirrorOf": "t242"
+  },
+  {
+    "id": "t244",
+    "name": "Turnout left + S-curve + curve R145 (a)",
+    "primitives": [
+      { "prim": { "kind": "sTrack", "dir": "L", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "curve60", "dir": "L", "offset": 1 }, "rotation": 3 },
+      { "prim": { "kind": "turnout", "hand": "L", "offset": -1 }, "rotation": 3 }
+    ]
+  },
+  {
+    "id": "t245",
+    "name": "Turnout right + S-curve + curve R145 (a)",
+    "mirrorOf": "t244"
+  },
+  {
+    "id": "t246",
+    "name": "Turnout right + S-curve + curve R145 (b)",
+    "primitives": [
+      { "prim": { "kind": "sTrack", "dir": "L", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "curve60", "dir": "L", "offset": 1 }, "rotation": 3 },
+      { "prim": { "kind": "turnout", "hand": "R", "offset": -1, "main": "away", "diverging": "away" }, "rotation": 3 }
+    ]
+  },
+  {
+    "id": "t247",
+    "name": "Turnout left + S-curve + curve R145 (b)",
+    "mirrorOf": "t246"
+  },
+  {
+    "id": "t248",
+    "name": "Turnout left + 2 × curve R145 (f)",
+    "primitives": [
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "curve60", "dir": "L", "offset": 1 }, "rotation": 0 },
+      { "prim": { "kind": "turnout", "hand": "L", "offset": 0, "main": "away" }, "rotation": 0 }
+    ]
+  },
+  {
+    "id": "t249",
+    "name": "Turnout right + 2 × curve R145 (f)",
+    "mirrorOf": "t248"
+  },
+  {
+    "id": "t250",
+    "name": "Turnout left + curve R145 + curve R157.5/R145",
+    "primitives": [
+      { "prim": { "kind": "curve60", "dir": "L", "offset": 1 }, "rotation": 4 },
+      { "prim": { "kind": "curve60Split", "dir": "R" }, "rotation": 3 },
+      { "prim": { "kind": "turnout", "hand": "L", "offset": -1, "main": "toward", "diverging": "toward" }, "rotation": 1 }
+    ]
+  },
+  {
+    "id": "t251",
+    "name": "Turnout right + curve R145 + curve R157.5/R145",
+    "mirrorOf": "t250"
+  },
+  {
+    "id": "t252",
+    "name": "Turnout left + lane-change curve + curve R145 (a)",
+    "primitives": [
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "laneCurveOut", "dir": "R" }, "rotation": 0 },
+      { "prim": { "kind": "turnout", "hand": "L", "offset": 1, "main": "away", "diverging": "away" }, "rotation": 0 }
+    ]
+  },
+  {
+    "id": "t253",
+    "name": "Turnout right + lane-change curve + curve R145 (a)",
+    "mirrorOf": "t252"
+  },
+  {
+    "id": "t254",
+    "name": "Turnout right + lane-change curve + curve R145 (b)",
+    "primitives": [
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "laneCurveOut", "dir": "R" }, "rotation": 0 },
+      { "prim": { "kind": "turnout", "hand": "R", "offset": 1 }, "rotation": 0 }
+    ]
+  },
+  {
+    "id": "t255",
+    "name": "Turnout left + lane-change curve + curve R145 (b)",
+    "mirrorOf": "t254"
+  },
+  {
+    "id": "t256",
+    "name": "Turnout right + lane-change curve + curve R145 (c)",
+    "primitives": [
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "laneCurveOutSplit", "dir": "R" }, "rotation": 3 },
+      { "prim": { "kind": "turnout", "hand": "R", "offset": 1, "main": "toward", "diverging": "toward" }, "rotation": 3 }
+    ]
+  },
+  {
+    "id": "t257",
+    "name": "Turnout left + lane-change curve + curve R145 (c)",
+    "mirrorOf": "t256"
+  },
+  {
+    "id": "t258",
+    "name": "Lane swap",
+    "primitives": [
+      { "prim": { "kind": "crossingSwap", "dir": "R" }, "rotation": 0 }
+    ]
+  },
+  {
+    "id": "t259",
+    "name": "Crossing 30°",
+    "primitives": [
+      { "prim": { "kind": "crossing", "dir": "R", "angle": 30 }, "rotation": 0 }
+    ]
+  },
+  {
+    "id": "t260",
+    "name": "Crossing 90°",
+    "primitives": [
+      { "prim": { "kind": "crossing", "dir": "R", "angle": 90 }, "rotation": 1 }
+    ]
+  },
+  {
+    "id": "t261",
+    "name": "Crossing 30° + curve R145",
+    "primitives": [
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "crossing", "dir": "R", "angle": 30 }, "rotation": 0 }
+    ]
+  },
+  {
+    "id": "t262",
+    "name": "Crossing 30° + curve R157.5/R145",
+    "primitives": [
+      { "prim": { "kind": "curve60Split", "dir": "R" }, "rotation": 0 },
+      { "prim": { "kind": "crossing", "dir": "R", "angle": 30 }, "rotation": 0 }
+    ]
+  },
+  {
+    "id": "t263",
+    "name": "Crossing 30° + 2 × curve R145",
+    "primitives": [
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 3 },
+      { "prim": { "kind": "crossing", "dir": "R", "angle": 30 }, "rotation": 0 }
+    ]
+  },
+  {
+    "id": "t264",
+    "name": "Crossing 30° + curve R145 + curve R157.5/R145",
+    "primitives": [
+      { "prim": { "kind": "curve60", "dir": "R", "offset": -1 }, "rotation": 0 },
+      { "prim": { "kind": "curve60Split", "dir": "L" }, "rotation": 1 },
+      { "prim": { "kind": "crossing", "dir": "L", "angle": 30 }, "rotation": 1 }
+    ]
+  },
+  {
+    "id": "scenery",
+    "name": "Scenery",
+    "primitives": []
+  }
+]

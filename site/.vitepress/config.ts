@@ -57,6 +57,7 @@ export default defineConfig({
       { text: 'Hex TRAK', link: '/hex-trak' },
       { text: 'Z Hex Track 220', link: '/z-hex-track-220' },
       { text: 'Z Hex Track 275', link: '/z-hex-track-275' },
+      { text: 'T Hex Track 180', link: '/t-hex-track-180' },
       { text: 'Building the tiles', link: '/building' },
       { text: 'Using the designer', link: '/designer' },
       { text: 'Test fit', link: '/test-fit' },

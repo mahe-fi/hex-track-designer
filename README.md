@@ -119,6 +119,7 @@ pnpm test:e2e:built # the same, against the built site under its subpath, with i
 pnpm setup:browser-libs  # fetch the system libraries the browsers lack (Linux; pnpm install runs it)
 pnpm research       # regenerate docs/research (the Hex TRAK tile search)
 pnpm research:rokuhan  # regenerate docs/research/rokuhan (the Rokuhan tile search)
+pnpm research:eishindo # regenerate docs/research/eishindo (the Eishindo T gauge tile search)
 pnpm test-fit       # regenerate the test-fit kits in test-fit/
 pnpm build          # typecheck + production build of the app
 pnpm build:site     # the GitHub Pages site in dist: documentation pages at the root, the app in app/

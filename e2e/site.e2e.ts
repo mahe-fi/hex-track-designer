@@ -32,13 +32,24 @@ test('lists the Z Hex Track 275 tiles with their stock pieces', async ({ page })
   await expect(curve).toContainText('R030');
 });
 
+test('lists the T Hex Track 180 tiles with their Eishindo pieces, crossings included', async ({ page }) => {
+  await page.goto('../t-hex-track-180.html');
+  await expect(page.getByRole('heading', { name: 'T Hex Track 180', level: 1 })).toBeVisible();
+  // The straight is S120 + S60; the 30° crossing tile has the crossing itself.
+  const straight = page.locator('.tile-card', { hasText: /^Straight1 ×/ });
+  await expect(straight.locator('svg .hex')).toHaveCount(1);
+  await expect(straight).toContainText('R-023');
+  await expect(straight).toContainText('R-003');
+  await expect(page.locator('.tile-card', { hasText: /^Crossing 30°\d+ ×/ })).toContainText('R-029');
+});
+
 test('offers every test-fit kit file for download, from the Test fit page', async ({ page }) => {
   await page.goto('../help.html');
   await page.getByRole('link', { name: 'Test fit', exact: true }).first().click();
   await expect(page.getByRole('heading', { name: 'Test fit', level: 1 })).toBeVisible();
   const links = page.locator('a[download]');
-  // Z Hex Track 275: 2 PDFs; Z Hex Track 220: 2 PDFs and 5 guides; Hex TRAK: 2 PDFs.
-  await expect(links).toHaveCount(11);
+  // Z Hex Track 275: 2 PDFs; Z Hex Track 220: 2 PDFs and 5 guides; Hex TRAK: 2 PDFs; T Hex Track 180: 1 PDF.
+  await expect(links).toHaveCount(12);
   for (const href of await links.evaluateAll((as) => as.map((a) => (a as HTMLAnchorElement).href))) {
     const response = await page.request.get(href);
     expect(response.status(), href).toBe(200);
