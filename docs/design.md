@@ -333,7 +333,9 @@ browser's storage.
   VitePress puts inline scripts in every page, and they show only our own text.
 - **Dependencies and build:** `pnpm audit` in CI; the lockfile installed frozen; only esbuild may run install scripts;
   new versions wait 3 days (AGENTS.md); GitHub Actions pinned to commit hashes, each workflow `contents: read` unless it
-  needs more; CodeQL (`.github/workflows/codeql.yml`), with its alerts in the Security tab.
+  needs more; CodeQL (`.github/workflows/codeql.yml`), with its alerts in the Security tab. Dependabot
+  (`.github/dependabot.yml`) proposes updates weekly for npm packages and for the pinned actions: npm minor and patch
+  updates in one pull request and each major in its own, all action updates in one.
 - **Repository settings:** secret scanning with push protection, Dependabot alerts and security updates, private
   vulnerability reporting (`SECURITY.md`), approval before workflows from outside contributors' forks run, the default
   `GITHUB_TOKEN` read-only, and rulesets on `main`, `z-scale` and `t-gauge` (`.github/rulesets/`): changes only through

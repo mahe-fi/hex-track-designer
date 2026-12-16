@@ -9,3 +9,25 @@ updates:
     # Propose a version only once it is 3 days old, the same window as minimumReleaseAge in pnpm-workspace.yaml.
     cooldown:
       default-days: 3
+    # Minor and patch updates come in one pull request; each major update gets its own, as it may need code changes.
+    groups:
+      npm-minor-and-patch:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
+
+  # The workflows pin each action to a commit hash; this keeps those pins (and the version comments beside them) current.
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    # The same 3-day wait as for npm packages.
+    cooldown:
+      default-days: 3
+    # All action updates come in one pull request.
+    groups:
+      github-actions:
+        patterns:
+          - "*"
