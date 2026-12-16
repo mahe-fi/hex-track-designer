@@ -5,6 +5,7 @@ import { assemblyPaths, hexOutlinePath, jointPoses, jointTick } from '../geometr
 import { pieceRoutes } from '../geometry/track';
 import { aboveIds, drawingOrder, type PlacedTile } from '../state/layout';
 import type { LayoutSystem } from '../systems/types';
+import { escapeXml } from './xml';
 
 /** The track of one tile as SVG path data, in mm around the hex centre. */
 export interface TileDrawing {
@@ -59,7 +60,6 @@ const STYLE = {
 /** Room around the hexes so their outlines aren't clipped, in mm. */
 const PADDING = 2;
 
-const escapeXml = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const n = (v: number) => +v.toFixed(2);
 
 /**

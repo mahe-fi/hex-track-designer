@@ -23,13 +23,17 @@ const SESSION = '168h';
 
 /**
  * The email addresses in PREVIEW_EMAILS, separated by commas, spaces or new lines: trimmed, lower-cased, each once.
- * Throws if there are none or one isn't an address, so the preview is never opened to an empty or broken list.
+ * Throws if there are none or one isn't an address, so the preview is never opened to an empty or broken list; the
+ * error gives the positions of bad entries, never the entries themselves.
  */
 export function parseEmails(text: string): string[] {
   const emails = [...new Set(text.split(/[\s,;]+/).map((e) => e.trim().toLowerCase()).filter((e) => e !== ''))];
   if (emails.length === 0) throw new Error('PREVIEW_EMAILS lists no email addresses.');
-  const bad = emails.filter((e) => !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e));
-  if (bad.length > 0) throw new Error(`PREVIEW_EMAILS has entries that are not email addresses: ${bad.join(', ')}`);
+  // Names bad entries by position only: the list is a secret, and the log masks it only when written out whole.
+  const bad = emails.flatMap((e, i) => (/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e) ? [] : [i + 1]));
+  if (bad.length > 0) {
+    throw new Error(`PREVIEW_EMAILS has entries that are not email addresses, at positions ${bad.join(', ')} (counting from 1, repeats left out).`);
+  }
   return emails;
 }
 
@@ -110,11 +114,22 @@ interface Answer<T> {
   result: T;
 }
 
-/** Calls the Cloudflare API; throws with Cloudflare's own messages on failure, except for the statuses in `allow`. */
-async function cf<T>(token: string, method: string, path: string, body?: object, allow: number[] = []): Promise<Answer<T>> {
-  const response = await fetch(API + path, {
+/** What the API calls go with: the token, and the account once it is known. */
+interface Connection {
+  token: string;
+  account?: string;
+}
+
+/**
+ * Calls the Cloudflare API, under /accounts/<account> when the connection has one; throws with Cloudflare's own
+ * messages on failure, except for the statuses in `allow`. The error names the path without the account, so the
+ * account ID, a secret when set, stays out of the log.
+ */
+async function cf<T>(api: Connection, method: string, path: string, body?: object, allow: number[] = []): Promise<Answer<T>> {
+  const prefix = api.account ? `/accounts/${api.account}` : '';
+  const response = await fetch(API + prefix + path, {
     method,
-    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+    headers: { Authorization: `Bearer ${api.token}`, 'Content-Type': 'application/json' },
     body: body && JSON.stringify(body),
   });
   if (allow.includes(response.status)) return { status: response.status, result: undefined as T };
@@ -136,7 +151,7 @@ function required(name: string): string {
 async function findAccount(token: string): Promise<string> {
   const given = process.env.CLOUDFLARE_ACCOUNT_ID?.trim();
   if (given) return given;
-  const { result: accounts } = await cf<{ id: string; name: string }[]>(token, 'GET', '/accounts');
+  const { result: accounts } = await cf<{ id: string; name: string }[]>({ token }, 'GET', '/accounts');
   if (accounts.length !== 1) {
     throw new Error(`The token reaches ${accounts.length} accounts; set CLOUDFLARE_ACCOUNT_ID to choose one.`);
   }
@@ -148,24 +163,24 @@ async function setup(): Promise<void> {
   const project = required('PROJECT');
   const emails = parseEmails(required('PREVIEW_EMAILS'));
   const account = await findAccount(token);
-  const base = `/accounts/${account}`;
+  const api: Connection = { token, account };
 
   // Zero Trust is joined in the dashboard (a team name and the Free plan); the API can't do that part.
-  const org = await cf<{ auth_domain?: string }>(token, 'GET', `${base}/access/organizations`, undefined, [404]);
+  const org = await cf<{ auth_domain?: string }>(api, 'GET', `/access/organizations`, undefined, [404]);
   if (org.status === 404 || !org.result?.auth_domain) {
     throw new Error('Cloudflare Zero Trust is not set up on this account: join it once in the dashboard (Free plan).');
   }
 
-  const found = await cf(token, 'GET', `${base}/pages/projects/${project}`, undefined, [404]);
+  const found = await cf(api, 'GET', `/pages/projects/${project}`, undefined, [404]);
   if (found.status === 404) {
-    await cf(token, 'POST', `${base}/pages/projects`, { name: project, production_branch: 'main' });
+    await cf(api, 'POST', `/pages/projects`, { name: project, production_branch: 'main' });
     console.log(`Created the Pages project ${project}.`);
   }
 
-  const { result: logins } = await cf<{ id: string; type: string }[]>(token, 'GET', `${base}/access/identity_providers`);
+  const { result: logins } = await cf<{ id: string; type: string }[]>(api, 'GET', `/access/identity_providers`);
   let login = logins.find((l) => l.type === 'onetimepin');
   if (!login) {
-    ({ result: login } = await cf<{ id: string; type: string }>(token, 'POST', `${base}/access/identity_providers`, {
+    ({ result: login } = await cf<{ id: string; type: string }>(api, 'POST', `/access/identity_providers`, {
       name: 'One-time PIN',
       type: 'onetimepin',
       config: {},
@@ -173,23 +188,23 @@ async function setup(): Promise<void> {
     console.log('Turned on the One-time PIN login.');
   }
 
-  const { result: policies } = await cf<{ id: string; name: string }[]>(token, 'GET', `${base}/access/policies?per_page=100`);
+  const { result: policies } = await cf<{ id: string; name: string }[]>(api, 'GET', `/access/policies?per_page=100`);
   let policy = policies.find((p) => p.name === POLICY_NAME);
   if (policy) {
-    await cf(token, 'PUT', `${base}/access/policies/${policy.id}`, policySettings(emails));
+    await cf(api, 'PUT', `/access/policies/${policy.id}`, policySettings(emails));
   } else {
-    ({ result: policy } = await cf<{ id: string; name: string }>(token, 'POST', `${base}/access/policies`, policySettings(emails)));
+    ({ result: policy } = await cf<{ id: string; name: string }>(api, 'POST', `/access/policies`, policySettings(emails)));
     console.log('Created the policy for the invited people.');
   }
   console.log(`The policy lets in ${emails.length} address${emails.length === 1 ? '' : 'es'}.`);
 
-  const { result: apps } = await cf<AccessApp[]>(token, 'GET', `${base}/access/apps?per_page=100`);
+  const { result: apps } = await cf<AccessApp[]>(api, 'GET', `/access/apps?per_page=100`);
   const [app, ...others] = projectApps(apps, project);
   const settings = appSettings(project, policy.id, login.id);
   if (app) {
-    await cf(token, 'PUT', `${base}/access/apps/${app.id}`, settings);
+    await cf(api, 'PUT', `/access/apps/${app.id}`, settings);
   } else {
-    await cf(token, 'POST', `${base}/access/apps`, settings);
+    await cf(api, 'POST', `/access/apps`, settings);
     console.log(`Created the Access application for ${projectHosts(project).join(' and ')}.`);
   }
   // Left alone: they only add their own policies on top, and deleting things isn't this script's job.

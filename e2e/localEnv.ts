@@ -1,5 +1,6 @@
-// The browser tests' local settings file (.env in the checkout, README.md, WSL). It may set only the variables below;
-// anything else is a mistake, so it stops the tests rather than being passed on to the browsers.
+// The browser tests' local settings file: .env in the checkout, written by scripts/setupBrowserLibs.mts (README.md, "The
+// browsers' system libraries"). It may set only the variables below; anything else is a mistake, so it stops the tests
+// rather than being passed on to the browsers.
 
 /** Where the browsers' system libraries were unpacked: absolute folders, separated by colons. */
 const LIBRARY_PATH = 'LD_LIBRARY_PATH';

@@ -2,6 +2,7 @@ import { billOfMaterials } from '../bom/aggregate';
 import { paletteTabs } from '../catalog/palette';
 import { tileType, type TileType } from '../catalog/tiles';
 import { tileDrawing } from '../export/drawing';
+import { escapeXml } from '../export/xml';
 import { hexSize } from '../geometry/grid';
 import { hexOutlinePath } from '../geometry/svg';
 import { systemName, type LayoutSystem } from '../systems/types';
@@ -59,7 +60,6 @@ export interface CatalogGroup {
 }
 
 const n = (v: number) => +v.toFixed(2);
-const escapeXml = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 /** The system's main figures. */
 export function systemFacts(system: LayoutSystem): SystemFacts {

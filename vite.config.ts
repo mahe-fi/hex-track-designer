@@ -1,6 +1,6 @@
 import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
-import { thirdPartyNotices } from './scripts/thirdPartyNotices'
+import { thirdPartyNotices } from './scripts/thirdPartyNotices.ts'
 
 /**
  * The Content Security Policy of the built site. GitHub Pages can't send headers, so it goes in a <meta> tag: scripts,

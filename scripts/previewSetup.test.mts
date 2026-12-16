@@ -15,8 +15,14 @@ describe('reading the preview email list', () => {
     expect(() => parseEmails(' ,\n ')).toThrow(/no email addresses/);
   });
 
-  it('refuses entries that are not addresses, naming them', () => {
-    expect(() => parseEmails('ann@example.com, bob, carl@localhost')).toThrow(/bob, carl@localhost/);
+  it('refuses entries that are not addresses, giving their positions', () => {
+    expect(() => parseEmails('ann@example.com, bob, carl@localhost')).toThrow(/positions 2, 3 /);
+  });
+
+  it('keeps the bad entries out of the error, since the list is a secret', () => {
+    expect(() => parseEmails('ann@example.com, bob, carl@localhost')).toThrow(
+      expect.objectContaining({ message: expect.not.stringMatching(/bob|carl|ann/) }),
+    );
   });
 });
 

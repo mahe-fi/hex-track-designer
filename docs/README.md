@@ -11,6 +11,7 @@ git.
 | [`multi-level.md`](multi-level.md) | Levels, ramps, ramp parts and level supports |
 | [`tile-design.md`](tile-design.md) | The 3D-printed tiles: sizes, joints, sockets, spacers, tools and test pieces, per hex system |
 | [`z-hex-track.md`](z-hex-track.md) | The two Z Hex Track systems, with Rokuhan track: hex sizes, pieces, tiles, flex-track curves, joints |
+| [`t-hex-track.md`](t-hex-track.md) | T Hex Track 180, with Eishindo track: hex size, pieces, tiles, crossings, joints, levels |
 | [`palette.md`](palette.md) | The colours, light and dark, and the PDF's |
 | [`site.md`](site.md) | The documentation site, the build, GitHub Pages and the private preview |
 | [`research/`](research/README.md) | The tile searches and their results (generated) |

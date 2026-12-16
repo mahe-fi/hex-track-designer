@@ -65,13 +65,36 @@ jobs:
           path: test-results/
           retention-days: 7
 
-  e2e-webkit:
-    name: Browser tests (WebKit)
+  # The Playwright image for the WebKit tests, named after the version of @playwright/test in package.json, so the update
+  # that bumps Playwright (by hand or from Dependabot) moves the image with it.
+  playwright-image:
+    name: Playwright image
     if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository
     runs-on: ubuntu-latest
+    outputs:
+      image: ${{ steps.image.outputs.image }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: package.json
+          sparse-checkout-cone-mode: false
+      - id: image
+        run: |
+          version=$(node -p "require('./package.json').devDependencies['@playwright/test']")
+          # An exact version only: a range would leave the image unknown.
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || {
+            echo "::error::@playwright/test in package.json must be an exact version, not '$version'"
+            exit 1
+          }
+          echo "image=mcr.microsoft.com/playwright:v$version-noble" >> "$GITHUB_OUTPUT"
+
+  e2e-webkit:
+    name: Browser tests (WebKit)
+    needs: playwright-image
+    runs-on: ubuntu-latest
     # WebKit needs many system libraries the runner lacks (GStreamer, GTK…), and installing them from Ubuntu's mirror
-    # took over 10 minutes. Playwright's image has them. Its version must be the one in pnpm-lock.yaml (checked below).
-    container: mcr.microsoft.com/playwright:v1.65.0-noble
+    # took over 10 minutes. Playwright's image has them.
+    container: ${{ needs.playwright-image.outputs.image }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
@@ -80,13 +103,6 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - name: Check the image matches the Playwright version
-        run: |
-          version=$(node -p "require('@playwright/test/package.json').version")
-          grep -q "playwright:v$version-" .github/workflows/ci.yml || {
-            echo "::error::Playwright is $version: change the container image in .github/workflows/ci.yml to v$version"
-            exit 1
-          }
       - run: pnpm test:e2e --project webkit
       - run: pnpm test:e2e:built --project webkit
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
