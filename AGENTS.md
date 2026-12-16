@@ -77,8 +77,7 @@
   one browser only. WebKit reports the styles of its own drop-down lists as blocked by the Content Security Policy;
   `e2e/helpers.ts` ignores those reports and no others.
 - CI runs WebKit in Playwright's Docker image (`mcr.microsoft.com/playwright`), which has the system libraries it needs.
-  When Playwright is updated, change the image's version in `.github/workflows/ci.yml` to match; a CI step fails until
-  it does.
+  CI takes the image's version from `@playwright/test` in `package.json`, which must therefore stay an exact version.
 - A layout can be set up quickly by writing the autosave key `hex-trak-designer/layout` in localStorage (the export file
   format) and reloading; `openWithLayout` in `e2e/helpers.ts` does this.
 - Check for console errors (the e2e tests fail on them), and look at screenshots, not just DOM state.

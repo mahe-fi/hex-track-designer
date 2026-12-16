@@ -335,7 +335,8 @@ browser's storage.
   new versions wait 3 days (AGENTS.md); GitHub Actions pinned to commit hashes, each workflow `contents: read` unless it
   needs more; CodeQL (`.github/workflows/codeql.yml`), with its alerts in the Security tab. Dependabot
   (`.github/dependabot.yml`) proposes updates weekly for npm packages and for the pinned actions: npm minor and patch
-  updates in one pull request and each major in its own, all action updates in one.
+  updates in one pull request and each major in its own, all action updates in one. The Playwright image the WebKit tests run in
+  takes its version from `package.json`, so it moves with the npm update of Playwright.
 - **Repository settings:** secret scanning with push protection, Dependabot alerts and security updates, private
   vulnerability reporting (`SECURITY.md`), approval before workflows from outside contributors' forks run, the default
   `GITHUB_TOKEN` read-only, and rulesets on `main`, `z-scale` and `t-gauge` (`.github/rulesets/`): changes only through
