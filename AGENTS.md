@@ -77,8 +77,7 @@
   one browser only. WebKit reports the styles of its own drop-down lists as blocked by the Content Security Policy;
   `e2e/helpers.ts` ignores those reports and no others.
 - CI runs WebKit in Playwright's Docker image (`mcr.microsoft.com/playwright`), which has the system libraries it needs.
-  When Playwright is updated, change the image's version in `.github/workflows/ci.yml` to match; a CI step fails until
-  it does.
+  CI takes the image's version from `@playwright/test` in `package.json`, which must therefore stay an exact version.
 - A layout can be set up quickly by writing the autosave key `hex-trak-designer/layout` in localStorage (the export file
   format) and reloading; `openWithLayout` in `e2e/helpers.ts` does this.
 - Check for console errors (the e2e tests fail on them), and look at screenshots, not just DOM state.
@@ -87,9 +86,9 @@
 
 - Tools: see "Tools" in README.md. Package manager: **pnpm** (not npm). Node: the major version in `.nvmrc`.
 - **New package versions wait 3 days:** pnpm (`minimumReleaseAge` in `pnpm-workspace.yaml`) and Dependabot (`cooldown`
-  in `.github/dependabot.yml`) both skip versions younger than that; keep the two equal. If pnpm stops with
-  `ERR_PNPM_NO_MATURE_MATCHING_VERSION`, wait, or for an urgent security fix list that package in
-  `minimumReleaseAgeExclude` and remove it again once the version is 3 days old.
+  in `.github/dependabot.yml`, for npm packages and GitHub Actions alike) skip versions younger than that; keep them all
+  equal. If pnpm stops with `ERR_PNPM_NO_MATURE_MATCHING_VERSION`, wait, or for an urgent security fix list that
+  package in `minimumReleaseAgeExclude` and remove it again once the version is 3 days old.
 - **Pull requests and CI with the GitHub CLI (`gh`)**, recommended for agents: `gh pr create`, `gh pr view`,
   `gh run list`, `gh run watch`. If it isn't installed or logged in, ask the user rather than working around it.
 - Tests: `pnpm test` (about 1 s) while working; it skips the slow research search (`pnpm test:research`, about 15 s).
