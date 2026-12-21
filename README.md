@@ -73,6 +73,7 @@ system libraries below).
 | **pnpm**, the version in `package.json` (`packageManager`) | installing, scripts | `corepack enable pnpm` (Corepack comes with Node 24), or pnpm's own installer |
 | **Playwright's Firefox, Chromium and WebKit** | browser tests (Firefox also for the figure scripts) | automatic: `pnpm install` downloads them (`postinstall`); again by hand with `pnpm exec playwright install firefox chromium webkit` |
 | **GitHub CLI** (`gh`), recommended | pull requests and CI checks from the command line, which AI agents use (AGENTS.md) | [cli.github.com](https://cli.github.com), then `gh auth login` |
+| **keyhole**, optional | the MCP servers in `keyhole.json` for AI agents (a Playwright browser, needing no secrets) | keyhole's own installer, then `keyhole apply` in the checkout; it writes `.mcp.json`, which git ignores |
 
 Only pnpm is used: no npm or yarn lockfile is kept.
 
